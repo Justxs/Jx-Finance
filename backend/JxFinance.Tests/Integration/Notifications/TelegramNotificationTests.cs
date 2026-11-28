@@ -17,7 +17,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
 {
     private const string SettingsUrl = "/api/settings/telegram";
     private const string TestUrl = SettingsUrl + "/test";
-    private const string KindsUrl = "/api/users/me/telegram-notifications";
+    private const string KindsUrl = "/api/users/me/notifications/telegram";
 
     private static readonly string[] BillAndBudget = ["billDue", "budgetWarning"];
     private static readonly string[] BillTwice = ["billDue", "billDue"];

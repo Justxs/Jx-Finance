@@ -297,166 +297,6 @@ export const UpdateMyDigestScopesResponse = zod.object({
 });
 
 /**
- * Replaces the list of notification kinds of yours that are also posted to the installation's Discord channel, with your name in front. Every in-app notification of a chosen kind then queues one Discord message, at most once per kind, subject and day. Nothing is posted while an administrator has not switched Discord on and saved a webhook. The channel is shared: everyone who can read it sees what you tick. An empty list is allowed and posts nothing.
- * @summary Choose which notifications are posted to Discord
- */
-export const UpdateMyDiscordNotificationsBody = zod.object({
-  types: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-});
-
-export const UpdateMyDiscordNotificationsResponse = zod.object({
-  id: zod.uuid(),
-  email: zod.string(),
-  displayName: zod.string(),
-  role: zod.string(),
-  twoFactorEnabled: zod.boolean(),
-  isActive: zod.boolean(),
-  emailConfirmed: zod.boolean(),
-  emailNotificationTypes: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-  discordNotificationTypes: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-  telegramNotificationTypes: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-  language: zod.string().nullable(),
-  monthlyDigestEverything: zod.boolean(),
-  monthlyDigestHouseholdIds: zod.array(zod.uuid()),
-});
-
-/**
- * Replaces the list of notification kinds that are also sent to your email address. Every in-app notification of a chosen kind then queues one email, at most once per kind, subject and day. Nothing is sent while the installation has no working mail server or while your address is not confirmed. An empty list is allowed and sends no notification email; account mail such as password reset links does not depend on it.
- * @summary Choose which notifications you are emailed
- */
-export const UpdateMyEmailNotificationsBody = zod.object({
-  types: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-});
-
-export const UpdateMyEmailNotificationsResponse = zod.object({
-  id: zod.uuid(),
-  email: zod.string(),
-  displayName: zod.string(),
-  role: zod.string(),
-  twoFactorEnabled: zod.boolean(),
-  isActive: zod.boolean(),
-  emailConfirmed: zod.boolean(),
-  emailNotificationTypes: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-  discordNotificationTypes: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-  telegramNotificationTypes: zod.array(
-    zod.enum([
-      "billDue",
-      "budgetWarning",
-      "budgetExceeded",
-      "unusualAmount",
-      "unusualAmounts",
-      "recurringPriceRise",
-      "monthReadyToClose",
-      "monthlyDigest",
-      "lowBalance",
-      "warrantyExpiring",
-      "importWaiting",
-    ]),
-  ),
-  language: zod.string().nullable(),
-  monthlyDigestEverything: zod.boolean(),
-  monthlyDigestHouseholdIds: zod.array(zod.uuid()),
-});
-
-/**
  * Streams a zip archive named jx-finance-export-<date>.zip with every record you own: data.json in the backup's table format (format jx-finance-user-export, version 1, with your user id), accounts.csv, transactions.csv and transfers.csv for a spreadsheet, and ledger.beancount, a Beancount double-entry journal of your own accounts, assets and debts with a balance assertion for each. It holds your accounts, personal, shared and archived, with everything recorded on them by anyone, the transfers that touch them, your categories, tags, rules, budgets, goals, assets, debts, recurring entries, notifications, month closes and trash, and the categories, tags and securities your records point at. It never holds passwords, two-factor secrets, passkeys, API tokens, sessions, the broker token, households, memberships or the activity log, nor another member's accounts. The active household is ignored. Nothing is kept on the server, and the answer carries no Content-Length. POST /api/users/me/import loads the file into an empty member.
  * @summary Download your own data
  */
@@ -544,10 +384,10 @@ export const UpdateMyLanguageResponse = zod.object({
 });
 
 /**
- * Replaces the list of notification kinds of yours that are also posted to the installation's Telegram group, with your name in front. Every in-app notification of a chosen kind then queues one Telegram message, at most once per kind, subject and day. Nothing is posted while an administrator has not switched Telegram on and saved a bot token and a group. The group is shared: everyone in it sees what you tick. An empty list is allowed and posts nothing.
- * @summary Choose which notifications are posted to Telegram
+ * Replaces the list of notification kinds of yours that are also sent on one channel: email to your address, or a message in the installation's Discord channel or Telegram group with your name in front. Every in-app notification of a chosen kind then queues one message on that channel, at most once per kind, subject and day. Nothing is sent while the channel is not set up and switched on by an administrator, and no email is sent while your address is not confirmed. The Discord channel and the Telegram group are shared: everyone in them sees what you tick. An empty list is allowed and sends nothing on that channel; account mail such as password reset links does not depend on it.
+ * @summary Choose which notifications reach you on a channel
  */
-export const UpdateMyTelegramNotificationsBody = zod.object({
+export const UpdateMyNotificationsBody = zod.object({
   types: zod.array(
     zod.enum([
       "billDue",
@@ -565,7 +405,7 @@ export const UpdateMyTelegramNotificationsBody = zod.object({
   ),
 });
 
-export const UpdateMyTelegramNotificationsResponse = zod.object({
+export const UpdateMyNotificationsResponse = zod.object({
   id: zod.uuid(),
   email: zod.string(),
   displayName: zod.string(),

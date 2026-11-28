@@ -64,7 +64,7 @@ public abstract class EmailTestBase(ApiFixture fixture) : IntegrationTestBase(fi
 
     protected static async Task ChooseEmailKindsAsync(HttpClient member, params string[] types)
     {
-        var response = await member.PutAsJsonAsync("/api/users/me/email-notifications", new { types });
+        var response = await member.PutAsJsonAsync("/api/users/me/notifications/email", new { types });
         response.EnsureSuccessStatusCode();
     }
 

@@ -17,7 +17,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
 {
     private const string SettingsUrl = "/api/settings/discord";
     private const string TestUrl = SettingsUrl + "/test";
-    private const string KindsUrl = "/api/users/me/discord-notifications";
+    private const string KindsUrl = "/api/users/me/notifications/discord";
 
     private static readonly string[] BillAndBudget = ["billDue", "budgetWarning"];
     private static readonly string[] BillTwice = ["billDue", "billDue"];

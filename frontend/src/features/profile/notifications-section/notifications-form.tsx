@@ -2,12 +2,7 @@ import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { z } from "zod";
-import {
-  useUpdateMyDigestScopes,
-  useUpdateMyDiscordNotifications,
-  useUpdateMyEmailNotifications,
-  useUpdateMyTelegramNotifications,
-} from "@/api/generated";
+import { useUpdateMyDigestScopes, useUpdateMyNotifications } from "@/api/generated";
 import { NotificationType } from "@/api/generated/model";
 import type { HouseholdResponse, UserProfileResponse } from "@/api/generated/model";
 import { useServerForm } from "@/components/form";
@@ -43,9 +38,7 @@ export function NotificationsForm({ profile, households }: Readonly<Props>) {
   };
   const channels = notificationChannels.filter((channel) => available[channel]);
 
-  const emailMutation = useUpdateMyEmailNotifications({ mutation: silentMutation });
-  const discordMutation = useUpdateMyDiscordNotifications({ mutation: silentMutation });
-  const telegramMutation = useUpdateMyTelegramNotifications({ mutation: silentMutation });
+  const channelMutation = useUpdateMyNotifications({ mutation: silentMutation });
   const digestMutation = useUpdateMyDigestScopes({ mutation: silentMutation });
 
   const schema = z.object({
@@ -71,15 +64,18 @@ export function NotificationsForm({ profile, households }: Readonly<Props>) {
     defaultValues,
     schema,
     submit: async (value, formApi) => {
-      if (!sameKinds(value.email, profile.emailNotificationTypes)) {
-        await emailMutation.mutateAsync({ data: { types: value.email } });
-      }
-      if (!sameKinds(value.discord, profile.discordNotificationTypes)) {
-        await discordMutation.mutateAsync({ data: { types: value.discord } });
-      }
-      if (!sameKinds(value.telegram, profile.telegramNotificationTypes)) {
-        await telegramMutation.mutateAsync({ data: { types: value.telegram } });
-      }
+      const saved = {
+        email: profile.emailNotificationTypes,
+        discord: profile.discordNotificationTypes,
+        telegram: profile.telegramNotificationTypes,
+      };
+      await Promise.all(
+        notificationChannels
+          .filter((channel) => !sameKinds(value[channel], saved[channel]))
+          .map((channel) =>
+            channelMutation.mutateAsync({ channel, data: { types: value[channel] } }),
+          ),
+      );
       const householdIds = value.digestHouseholds
         .filter((household) => household.chosen)
         .map((household) => household.id);
@@ -165,24 +161,12 @@ export function NotificationsForm({ profile, households }: Readonly<Props>) {
           ) : null}
         </Section>
 
-        <FormError
-          error={
-            emailMutation.error ??
-            discordMutation.error ??
-            telegramMutation.error ??
-            digestMutation.error
-          }
-        />
+        <FormError error={channelMutation.error ?? digestMutation.error} />
 
         {channels.length > 0 ? (
           <form.FormActions
             submitLabel={t("actions.save")}
-            pending={
-              emailMutation.isPending ||
-              discordMutation.isPending ||
-              telegramMutation.isPending ||
-              digestMutation.isPending
-            }
+            pending={channelMutation.isPending || digestMutation.isPending}
           />
         ) : null}
       </form.FormShell>

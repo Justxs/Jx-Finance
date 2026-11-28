@@ -79,7 +79,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
             using var listenerClient = await LoginAsync(listener);
             await SpendInSeptemberAsync(listenerClient, "Fuel", "40.00");
             (await listenerClient.PutAsJsonAsync(
-                "/api/users/me/discord-notifications",
+                "/api/users/me/notifications/discord",
                 new { types = DigestOnly },
                 TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 

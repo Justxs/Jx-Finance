@@ -13,11 +13,9 @@ import type {
   ImportMyDataResponse,
   ResetUserPasswordRequest,
   UpdateMyDigestScopesRequest,
-  UpdateMyDiscordNotificationsRequest,
-  UpdateMyEmailNotificationsRequest,
   UpdateMyLanguageRequest,
+  UpdateMyNotificationsRequest,
   UpdateMyProfileRequest,
-  UpdateMyTelegramNotificationsRequest,
   UpdateUserRoleRequest,
   UserProfileResponse,
 } from "../model";
@@ -118,58 +116,6 @@ export const getUpdateMyDigestScopesMockHandler = (
   );
 };
 
-export const getUpdateMyDiscordNotificationsMockHandler = (
-  overrideResponse?:
-    | UserProfileResponse
-    | ((
-        info: Parameters<HttpResponseResolver<PathParams, UpdateMyDiscordNotificationsRequest>>[0],
-      ) => Promise<UserProfileResponse> | UserProfileResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.put<PathParams, UpdateMyDiscordNotificationsRequest>(
-    "*/api/users/me/discord-notifications",
-    async (
-      info: Parameters<HttpResponseResolver<PathParams, UpdateMyDiscordNotificationsRequest>>[0],
-    ) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : undefined,
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getUpdateMyEmailNotificationsMockHandler = (
-  overrideResponse?:
-    | UserProfileResponse
-    | ((
-        info: Parameters<HttpResponseResolver<PathParams, UpdateMyEmailNotificationsRequest>>[0],
-      ) => Promise<UserProfileResponse> | UserProfileResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.put<PathParams, UpdateMyEmailNotificationsRequest>(
-    "*/api/users/me/email-notifications",
-    async (
-      info: Parameters<HttpResponseResolver<PathParams, UpdateMyEmailNotificationsRequest>>[0],
-    ) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : undefined,
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
 export const getExportMyDataMockHandler = (
   overrideResponse?: Blob | ((info: Parameters<HttpResponseResolver>[0]) => Promise<Blob> | Blob),
   options?: RequestHandlerOptions,
@@ -240,18 +186,20 @@ export const getUpdateMyLanguageMockHandler = (
   );
 };
 
-export const getUpdateMyTelegramNotificationsMockHandler = (
+export const getUpdateMyNotificationsMockHandler = (
   overrideResponse?:
     | UserProfileResponse
     | ((
-        info: Parameters<HttpResponseResolver<PathParams, UpdateMyTelegramNotificationsRequest>>[0],
+        info: Parameters<
+          HttpResponseResolver<{ channel: string }, UpdateMyNotificationsRequest>
+        >[0],
       ) => Promise<UserProfileResponse> | UserProfileResponse),
   options?: RequestHandlerOptions,
 ) => {
-  return http.put<PathParams, UpdateMyTelegramNotificationsRequest>(
-    "*/api/users/me/telegram-notifications",
+  return http.put<{ channel: string }, UpdateMyNotificationsRequest>(
+    "*/api/users/me/notifications/:channel",
     async (
-      info: Parameters<HttpResponseResolver<PathParams, UpdateMyTelegramNotificationsRequest>>[0],
+      info: Parameters<HttpResponseResolver<{ channel: string }, UpdateMyNotificationsRequest>>[0],
     ) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -356,12 +304,10 @@ export const getUsersMock = () => [
   getUsersMockHandler(),
   getUpdateMyProfileMockHandler(),
   getUpdateMyDigestScopesMockHandler(),
-  getUpdateMyDiscordNotificationsMockHandler(),
-  getUpdateMyEmailNotificationsMockHandler(),
   getExportMyDataMockHandler(),
   getImportMyDataMockHandler(),
   getUpdateMyLanguageMockHandler(),
-  getUpdateMyTelegramNotificationsMockHandler(),
+  getUpdateMyNotificationsMockHandler(),
   getDeactivateUserMockHandler(),
   getReactivateUserMockHandler(),
   getResetUserPasswordMockHandler(),

@@ -445,9 +445,9 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
     public async Task Restore_keeps_the_chat_channels_month_closes_and_reconciliations_and_drops_queued_chat_messages()
     {
         const string discordUrl = "/api/settings/discord";
-        const string kindsUrl = "/api/users/me/discord-notifications";
+        const string kindsUrl = "/api/users/me/notifications/discord";
         const string telegramUrl = "/api/settings/telegram";
-        const string telegramKindsUrl = "/api/users/me/telegram-notifications";
+        const string telegramKindsUrl = "/api/users/me/notifications/telegram";
         const string telegramToken = "77077:restore-token-restore-token-restore-token";
         const string closeUrl = "/api/month-close/2025-05";
         var administrator = await CreateUserAsync("Admin");

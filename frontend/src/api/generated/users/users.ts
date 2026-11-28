@@ -28,14 +28,13 @@ import type {
   ExportMyDataParams,
   ImportMyDataRequest,
   ImportMyDataResponse,
+  NotificationDelivery,
   ProblemDetails,
   ResetUserPasswordRequest,
   UpdateMyDigestScopesRequest,
-  UpdateMyDiscordNotificationsRequest,
-  UpdateMyEmailNotificationsRequest,
   UpdateMyLanguageRequest,
+  UpdateMyNotificationsRequest,
   UpdateMyProfileRequest,
-  UpdateMyTelegramNotificationsRequest,
   UpdateUserRoleRequest,
   UserProfileResponse,
   UsersParams,
@@ -498,230 +497,6 @@ export const useUpdateMyDigestScopes = <
 > => {
   return useMutation(getUpdateMyDigestScopesMutationOptions(options), queryClient);
 };
-export const getUpdateMyDiscordNotificationsUrl = () => {
-  return `/api/users/me/discord-notifications`;
-};
-
-/**
- * Replaces the list of notification kinds of yours that are also posted to the installation's Discord channel, with your name in front. Every in-app notification of a chosen kind then queues one Discord message, at most once per kind, subject and day. Nothing is posted while an administrator has not switched Discord on and saved a webhook. The channel is shared: everyone who can read it sees what you tick. An empty list is allowed and posts nothing.
- * @summary Choose which notifications are posted to Discord
- */
-export const updateMyDiscordNotifications = async (
-  updateMyDiscordNotificationsRequest: UpdateMyDiscordNotificationsRequest,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<UserProfileResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return customFetch<UserProfileResponse>(getUpdateMyDiscordNotificationsUrl(), {
-    ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateMyDiscordNotificationsRequest),
-  });
-};
-
-export const getUpdateMyDiscordNotificationsMutationKey = () =>
-  ["updateMyDiscordNotifications"] as const;
-
-export const getUpdateMyDiscordNotificationsMutationOptions = <
-  TError = ErrorType<ProblemDetails | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateMyDiscordNotifications>>,
-    TError,
-    UpdateMyDiscordNotificationsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateMyDiscordNotifications>>,
-  TError,
-  UpdateMyDiscordNotificationsMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateMyDiscordNotificationsMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateMyDiscordNotifications>>,
-    UpdateMyDiscordNotificationsMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return updateMyDiscordNotifications(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type UpdateMyDiscordNotificationsMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateMyDiscordNotifications>>
->;
-export type UpdateMyDiscordNotificationsMutationBody = UpdateMyDiscordNotificationsRequest;
-export type UpdateMyDiscordNotificationsMutationError = ErrorType<ProblemDetails | void>;
-export type UpdateMyDiscordNotificationsMutationVariables = {
-  data: UpdateMyDiscordNotificationsRequest;
-};
-
-/**
- * @summary Choose which notifications are posted to Discord
- */
-export const useUpdateMyDiscordNotifications = <
-  TError = ErrorType<ProblemDetails | void>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateMyDiscordNotifications>>,
-      TError,
-      UpdateMyDiscordNotificationsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateMyDiscordNotifications>>,
-  TError,
-  UpdateMyDiscordNotificationsMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateMyDiscordNotificationsMutationOptions(options), queryClient);
-};
-export const getUpdateMyEmailNotificationsUrl = () => {
-  return `/api/users/me/email-notifications`;
-};
-
-/**
- * Replaces the list of notification kinds that are also sent to your email address. Every in-app notification of a chosen kind then queues one email, at most once per kind, subject and day. Nothing is sent while the installation has no working mail server or while your address is not confirmed. An empty list is allowed and sends no notification email; account mail such as password reset links does not depend on it.
- * @summary Choose which notifications you are emailed
- */
-export const updateMyEmailNotifications = async (
-  updateMyEmailNotificationsRequest: UpdateMyEmailNotificationsRequest,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<UserProfileResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return customFetch<UserProfileResponse>(getUpdateMyEmailNotificationsUrl(), {
-    ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateMyEmailNotificationsRequest),
-  });
-};
-
-export const getUpdateMyEmailNotificationsMutationKey = () =>
-  ["updateMyEmailNotifications"] as const;
-
-export const getUpdateMyEmailNotificationsMutationOptions = <
-  TError = ErrorType<ProblemDetails | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateMyEmailNotifications>>,
-    TError,
-    UpdateMyEmailNotificationsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateMyEmailNotifications>>,
-  TError,
-  UpdateMyEmailNotificationsMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateMyEmailNotificationsMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateMyEmailNotifications>>,
-    UpdateMyEmailNotificationsMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return updateMyEmailNotifications(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type UpdateMyEmailNotificationsMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateMyEmailNotifications>>
->;
-export type UpdateMyEmailNotificationsMutationBody = UpdateMyEmailNotificationsRequest;
-export type UpdateMyEmailNotificationsMutationError = ErrorType<ProblemDetails | void>;
-export type UpdateMyEmailNotificationsMutationVariables = {
-  data: UpdateMyEmailNotificationsRequest;
-};
-
-/**
- * @summary Choose which notifications you are emailed
- */
-export const useUpdateMyEmailNotifications = <
-  TError = ErrorType<ProblemDetails | void>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateMyEmailNotifications>>,
-      TError,
-      UpdateMyEmailNotificationsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateMyEmailNotifications>>,
-  TError,
-  UpdateMyEmailNotificationsMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateMyEmailNotificationsMutationOptions(options), queryClient);
-};
 export const getExportMyDataUrl = (params?: ExportMyDataParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1050,16 +825,17 @@ export const useUpdateMyLanguage = <TError = ErrorType<ProblemDetails | void>, T
 > => {
   return useMutation(getUpdateMyLanguageMutationOptions(options), queryClient);
 };
-export const getUpdateMyTelegramNotificationsUrl = () => {
-  return `/api/users/me/telegram-notifications`;
+export const getUpdateMyNotificationsUrl = (channel: NotificationDelivery) => {
+  return `/api/users/me/notifications/${channel}`;
 };
 
 /**
- * Replaces the list of notification kinds of yours that are also posted to the installation's Telegram group, with your name in front. Every in-app notification of a chosen kind then queues one Telegram message, at most once per kind, subject and day. Nothing is posted while an administrator has not switched Telegram on and saved a bot token and a group. The group is shared: everyone in it sees what you tick. An empty list is allowed and posts nothing.
- * @summary Choose which notifications are posted to Telegram
+ * Replaces the list of notification kinds of yours that are also sent on one channel: email to your address, or a message in the installation's Discord channel or Telegram group with your name in front. Every in-app notification of a chosen kind then queues one message on that channel, at most once per kind, subject and day. Nothing is sent while the channel is not set up and switched on by an administrator, and no email is sent while your address is not confirmed. The Discord channel and the Telegram group are shared: everyone in them sees what you tick. An empty list is allowed and sends nothing on that channel; account mail such as password reset links does not depend on it.
+ * @summary Choose which notifications reach you on a channel
  */
-export const updateMyTelegramNotifications = async (
-  updateMyTelegramNotificationsRequest: UpdateMyTelegramNotificationsRequest,
+export const updateMyNotifications = async (
+  channel: NotificationDelivery,
+  updateMyNotificationsRequest: UpdateMyNotificationsRequest,
   options?: Parameters<typeof customFetch>[1],
 ): Promise<UserProfileResponse> => {
   const getHeaders = (
@@ -1081,35 +857,34 @@ export const updateMyTelegramNotifications = async (
     }
     return headers;
   };
-  return customFetch<UserProfileResponse>(getUpdateMyTelegramNotificationsUrl(), {
+  return customFetch<UserProfileResponse>(getUpdateMyNotificationsUrl(channel), {
     ...options,
     method: "PUT",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateMyTelegramNotificationsRequest),
+    body: JSON.stringify(updateMyNotificationsRequest),
   });
 };
 
-export const getUpdateMyTelegramNotificationsMutationKey = () =>
-  ["updateMyTelegramNotifications"] as const;
+export const getUpdateMyNotificationsMutationKey = () => ["updateMyNotifications"] as const;
 
-export const getUpdateMyTelegramNotificationsMutationOptions = <
+export const getUpdateMyNotificationsMutationOptions = <
   TError = ErrorType<ProblemDetails | void>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateMyTelegramNotifications>>,
+    Awaited<ReturnType<typeof updateMyNotifications>>,
     TError,
-    UpdateMyTelegramNotificationsMutationVariables,
+    UpdateMyNotificationsMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof updateMyTelegramNotifications>>,
+  Awaited<ReturnType<typeof updateMyNotifications>>,
   TError,
-  UpdateMyTelegramNotificationsMutationVariables,
+  UpdateMyNotificationsMutationVariables,
   TContext
 > => {
-  const mutationKey = getUpdateMyTelegramNotificationsMutationKey();
+  const mutationKey = getUpdateMyNotificationsMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
       ? options
@@ -1117,50 +892,51 @@ export const getUpdateMyTelegramNotificationsMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateMyTelegramNotifications>>,
-    UpdateMyTelegramNotificationsMutationVariables
+    Awaited<ReturnType<typeof updateMyNotifications>>,
+    UpdateMyNotificationsMutationVariables
   > = (props) => {
-    const { data } = props ?? {};
+    const { channel, data } = props ?? {};
 
-    return updateMyTelegramNotifications(data, requestOptions);
+    return updateMyNotifications(channel, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type UpdateMyTelegramNotificationsMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateMyTelegramNotifications>>
+export type UpdateMyNotificationsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMyNotifications>>
 >;
-export type UpdateMyTelegramNotificationsMutationBody = UpdateMyTelegramNotificationsRequest;
-export type UpdateMyTelegramNotificationsMutationError = ErrorType<ProblemDetails | void>;
-export type UpdateMyTelegramNotificationsMutationVariables = {
-  data: UpdateMyTelegramNotificationsRequest;
+export type UpdateMyNotificationsMutationBody = UpdateMyNotificationsRequest;
+export type UpdateMyNotificationsMutationError = ErrorType<ProblemDetails | void>;
+export type UpdateMyNotificationsMutationVariables = {
+  channel: NotificationDelivery;
+  data: UpdateMyNotificationsRequest;
 };
 
 /**
- * @summary Choose which notifications are posted to Telegram
+ * @summary Choose which notifications reach you on a channel
  */
-export const useUpdateMyTelegramNotifications = <
+export const useUpdateMyNotifications = <
   TError = ErrorType<ProblemDetails | void>,
   TContext = unknown,
 >(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateMyTelegramNotifications>>,
+      Awaited<ReturnType<typeof updateMyNotifications>>,
       TError,
-      UpdateMyTelegramNotificationsMutationVariables,
+      UpdateMyNotificationsMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof updateMyTelegramNotifications>>,
+  Awaited<ReturnType<typeof updateMyNotifications>>,
   TError,
-  UpdateMyTelegramNotificationsMutationVariables,
+  UpdateMyNotificationsMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateMyTelegramNotificationsMutationOptions(options), queryClient);
+  return useMutation(getUpdateMyNotificationsMutationOptions(options), queryClient);
 };
 export const getDeactivateUserUrl = (id: string) => {
   return `/api/users/${id}/deactivate`;
