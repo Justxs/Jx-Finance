@@ -280,28 +280,8 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
         return await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private async Task FlushAsync(CancellationToken cancellationToken)
-    {
-        if (pending.Count == 0)
-        {
-            return;
-        }
-
-        await using var batch = new NpgsqlBatch(Connection, (NpgsqlTransaction)transaction!.GetDbTransaction());
-        foreach (var row in pending)
-        {
-            var command = new NpgsqlBatchCommand(insertSql);
-            foreach (var value in row)
-            {
-                command.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)value ?? DBNull.Value });
-            }
-
-            batch.BatchCommands.Add(command);
-        }
-
-        await batch.ExecuteNonQueryAsync(cancellationToken);
-        pending.Clear();
-    }
+    private Task FlushAsync(CancellationToken cancellationToken) =>
+        BackupDatabase.InsertBatchAsync(Connection, transaction!, insertSql, pending, cancellationToken);
 
     private static string Q(string identifier) => BackupDatabase.Quote(identifier);
 
