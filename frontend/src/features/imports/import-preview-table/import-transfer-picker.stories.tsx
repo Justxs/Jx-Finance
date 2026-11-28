@@ -151,7 +151,7 @@ const reversalRow = camtPreviewRows.find((row) => row.isReversal);
 
 export const ProposedAsRefund: Story = {
   args: {
-    row: toPreviewRows(reversalRow ? [reversalRow] : [], [], [])[0] ?? toState(undefined, {}),
+    row: toPreviewRows(reversalRow ? [reversalRow] : [])[0] ?? toState(undefined, {}),
   },
   play: async ({ canvas }) => {
     const recordAs = canvas.getByRole("combobox", { name: "Record as" });

@@ -1,13 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  accounts,
-  categorySuggestionByRule,
-  categorySuggestionLearned,
-  checkingAccount,
-  ids,
-  noCategorySuggestion,
-} from "@/storybook/fixtures";
-import { chooseQuickAddCategory, parseQuickAdd, quickAddAccount } from "./quick-add";
+import { accounts, checkingAccount, ids } from "@/storybook/fixtures";
+import { parseQuickAdd, quickAddAccount } from "./quick-add";
 
 describe("parseQuickAdd", () => {
   test.each([
@@ -73,25 +66,5 @@ describe("quickAddAccount", () => {
 
   test("no account means nothing can be added", () => {
     expect(quickAddAccount([], checkingAccount.id, null)).toBeUndefined();
-  });
-});
-
-describe("chooseQuickAddCategory", () => {
-  const recalled = ids.categories.cafes;
-
-  test("a rule beats the recall, which beats a learned guess", () => {
-    expect(chooseQuickAddCategory(categorySuggestionByRule, recalled)).toBe(
-      categorySuggestionByRule.categoryId,
-    );
-    expect(chooseQuickAddCategory(categorySuggestionLearned, recalled)).toBe(recalled);
-    expect(chooseQuickAddCategory(categorySuggestionLearned, "")).toBe(
-      categorySuggestionLearned.categoryId,
-    );
-  });
-
-  test("with nothing known the category stays empty", () => {
-    expect(chooseQuickAddCategory(noCategorySuggestion, "")).toBeNull();
-    expect(chooseQuickAddCategory(null, "")).toBeNull();
-    expect(chooseQuickAddCategory(null, recalled)).toBe(recalled);
   });
 });

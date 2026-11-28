@@ -30,6 +30,7 @@ const swedbankRows = [
     suggestedCategoryId: ids.categories.food,
     suggestedTagIds: [],
     matchedRuleName: "Parduotuvės",
+    categorySource: "rule",
   },
   {
     importRef: "2026091800000003",
@@ -69,6 +70,7 @@ const swedbankRows = [
     suggestedCategoryId: ids.categories.transport,
     suggestedTagIds: [],
     matchedRuleName: "Viešasis transportas",
+    categorySource: "rule",
   },
   {
     importRef: "2026091600000021",
@@ -96,6 +98,7 @@ const swedbankRows = [
     suggestedCategoryId: ids.categories.utilities,
     suggestedTagIds: [ids.tags.renovation],
     matchedRuleName: "Elektra",
+    categorySource: "rule",
   },
   {
     importRef: "2026091500000009",

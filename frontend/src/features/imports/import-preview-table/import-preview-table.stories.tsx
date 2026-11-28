@@ -9,7 +9,6 @@ import {
   importPreviewRows,
   tags,
   transactionGroups,
-  transactions,
 } from "@/storybook/fixtures";
 import { type Canvas, chooseOption, first } from "@/storybook/interactions";
 import { ImportPreviewTable } from "./import-preview-table";
@@ -23,9 +22,15 @@ interface HarnessProps {
 
 const confirmed = fn();
 
-const defaultRows: PreviewRowState[] = toPreviewRows(importPreviewRows, [], categories);
+const defaultRows: PreviewRowState[] = toPreviewRows(importPreviewRows);
 
-const recalledRows: PreviewRowState[] = toPreviewRows(importPreviewRows, transactions, categories);
+const recalledRows: PreviewRowState[] = toPreviewRows(
+  importPreviewRows.map((row) =>
+    row.description?.includes("BOLT.EU")
+      ? { ...row, suggestedCategoryId: ids.categories.transport, categorySource: "recall" as const }
+      : row,
+  ),
+);
 
 const duplicateRows = defaultRows.map((row) => ({ ...row, isDuplicate: true, selected: false }));
 
@@ -53,8 +58,6 @@ const matchedRows: PreviewRowState[] = toPreviewRows(
         }
       : row,
   ),
-  [],
-  categories,
 );
 
 const learnedRows: PreviewRowState[] = toPreviewRows(
@@ -62,16 +65,14 @@ const learnedRows: PreviewRowState[] = toPreviewRows(
     row.payee === "IGNITIS, UAB"
       ? {
           ...row,
-          suggestedCategoryId: null,
           suggestedTagIds: [],
           matchedRuleName: null,
-          learnedCategoryId: ids.categories.utilities,
+          suggestedCategoryId: ids.categories.utilities,
+          categorySource: "learned" as const,
           learnedConfidence: 0.93,
         }
       : row,
   ),
-  [],
-  categories,
 );
 
 const manyRows: PreviewRowState[] = Array.from({ length: 5 }, (_, batch) =>

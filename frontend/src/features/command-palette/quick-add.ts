@@ -1,4 +1,4 @@
-import type { AccountResponse, CategorySuggestionResponse } from "@/api/generated/model";
+import type { AccountResponse } from "@/api/generated/model";
 import type { TransactionDraft } from "@/lib/transaction-draft";
 
 export interface QuickAdd {
@@ -69,14 +69,4 @@ export function quickAddAccount(
     accounts.find((account) => account.id === defaultAccountId) ??
     accounts[0]
   );
-}
-
-export function chooseQuickAddCategory(
-  suggestion: CategorySuggestionResponse | null,
-  recalledId: string,
-): string | null {
-  if (suggestion?.source === "rule") {
-    return suggestion.categoryId;
-  }
-  return recalledId || (suggestion?.categoryId ?? null);
 }

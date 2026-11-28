@@ -33,6 +33,25 @@ public sealed class CategorySuggestionTests(LedgerFixture fixture) : Integration
     }
 
     [Fact]
+    public async Task Without_any_switch_the_form_suggestion_recalls_the_newest_category_of_an_exact_repeat_of_the_same_type()
+    {
+        using var member = await CreateUserClientAsync();
+        var account = await CreateAccountAsync("500.00", client: member);
+        var older = await CreateCategoryAsync(client: member);
+        var newer = await CreateCategoryAsync(client: member);
+        var salary = await CreateCategoryAsync("income", member);
+        await CreateTransactionAsync(member, account, older, "expense", "4.00", DateText(9), "Kiosk coffee");
+        await CreateTransactionAsync(member, account, newer, "expense", "4.00", DateText(3), "KIOSK COFFEE");
+        await CreateTransactionAsync(member, account, salary, "income", "4.00", DateText(1), "Kiosk refund");
+
+        var recalled = await SuggestAsync(member, account, "  kiosk coffee ");
+        var otherType = await SuggestAsync(member, account, "Kiosk refund");
+
+        Assert.Equal(new SuggestionDto(newer, "recall", null, null), recalled);
+        Assert.Equal(new SuggestionDto(null, null, null, null), otherType);
+    }
+
+    [Fact]
     public async Task The_form_suggestion_refuses_an_unknown_account_and_answers_only_rules_while_the_switch_is_off()
     {
         using var member = await CreateUserClientAsync();

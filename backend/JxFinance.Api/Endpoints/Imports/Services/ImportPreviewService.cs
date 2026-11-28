@@ -2,7 +2,6 @@ using System.Buffers;
 using FastEndpoints;
 using JxFinance.Common.Errors;
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Common.LearnedCategories;
 using JxFinance.Common.Refunds;
 using JxFinance.Common.Settings;
 using JxFinance.Common.Subscriptions;
@@ -14,15 +13,15 @@ using JxFinance.Domain.Imports;
 using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Accounts.Shared;
-using JxFinance.Endpoints.CategorizationRules.Interfaces;
-using JxFinance.Endpoints.CategorizationRules.Shared;
 using JxFinance.Endpoints.Imports.InspectCsv;
 using JxFinance.Endpoints.Imports.Interfaces;
 using JxFinance.Endpoints.Imports.Matching;
 using JxFinance.Endpoints.Imports.Parsing;
 using JxFinance.Endpoints.Imports.Preview;
 using JxFinance.Endpoints.Imports.Shared;
+using JxFinance.Endpoints.Transactions.Interfaces;
 using JxFinance.Endpoints.Transactions.Mappers;
+using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,9 +32,8 @@ public sealed class ImportPreviewService(
     AppDbContext db,
     IExchangeRateService rates,
     ITransactionValuation valuations,
-    ICategorizationRuleService rules,
+    ICategorySuggestionService categories,
     IUnusualAmountService unusualAmounts,
-    ILearnedCategoryService learned,
     IInstanceSettingsStore settings) : IImportPreviewService
 {
     private static readonly SearchValues<string> TransferKeywords = SearchValues.Create(
@@ -108,8 +106,7 @@ public sealed class ImportPreviewService(
         var parsedRows = statement.Rows;
         var existingRefSet = await ImportQueries.ExistingRefsAsync(db, typedAccountId, parsedRows.Select(r => r.ImportRef), cancellationToken);
         var duplicates = parsedRows.Select(r => !existingRefSet.Add(r.ImportRef)).ToList();
-        var suggestions = await SuggestionsAsync(typedAccountId, parsedRows, cancellationToken);
-        var guesses = await LearnedAsync(typedAccountId, parsedRows, duplicates, suggestions, cancellationToken);
+        var suggestions = await SuggestionsAsync(typedAccountId, parsedRows, duplicates, cancellationToken);
         var unusualVerdicts = await UnusualAsync(typedAccountId, parsedRows, suggestions, cancellationToken);
         var matchedEntries = await ManualMatchesAsync(typedAccountId, parsedRows, duplicates, cancellationToken);
         var refundCandidates = await RefundCandidatesAsync(typedAccountId, parsedRows, duplicates, matchedEntries, cancellationToken);
@@ -125,16 +122,16 @@ public sealed class ImportPreviewService(
                 duplicates[index],
                 LooksLikeTransfer(r.Payee, r.Description) || OtherAccount(r.CounterpartyIban) is not null,
                 r.Currency,
-                suggestions[index]?.CategoryId,
-                suggestions[index]?.TagIds ?? [],
-                suggestions[index]?.RuleName,
+                suggestions[index].CategoryId,
+                suggestions[index].TagIds,
+                suggestions[index].RuleName,
                 r.IsReversal,
                 OtherAccount(r.CounterpartyIban),
                 unusualVerdicts[index].ToResponse(),
                 matchedEntries[index],
                 refundCandidates[index],
-                guesses[index]?.CategoryId.Value,
-                guesses[index]?.Confidence))
+                suggestions[index].Source,
+                suggestions[index].Confidence))
             .ToList();
 
         var closing = statement.ClosingBalance;
@@ -255,40 +252,20 @@ public sealed class ImportPreviewService(
         return found;
     }
 
-    private async Task<IReadOnlyList<RuleSuggestion?>> SuggestionsAsync(
-        AccountId accountId,
-        IReadOnlyList<ParsedRow> parsedRows,
-        CancellationToken cancellationToken)
-    {
-        if (!settings.Current.IsEnabled(Feature.CategorizationRules))
-        {
-            return parsedRows.Select(_ => (RuleSuggestion?)null).ToList();
-        }
-
-        var candidates = parsedRows
-            .Select(r => new RuleCandidate(r.Description, r.Amount, r.Type))
-            .ToList();
-
-        return await rules.SuggestAsync(accountId, candidates, cancellationToken);
-    }
-
-    private async Task<IReadOnlyList<LearnedGuess?>> LearnedAsync(
+    private async Task<IReadOnlyList<CategorySuggestion>> SuggestionsAsync(
         AccountId accountId,
         IReadOnlyList<ParsedRow> parsedRows,
         List<bool> duplicates,
-        IReadOnlyList<RuleSuggestion?> suggestions,
         CancellationToken cancellationToken)
     {
-        var open = Enumerable.Range(0, parsedRows.Count)
-            .Where(index => !duplicates[index] && suggestions[index]?.CategoryId is null)
-            .ToList();
-        var guesses = await learned.SuggestAsync(
-            open.Select(index => new LearnedCandidate(accountId, parsedRows[index].Type, parsedRows[index].Amount, parsedRows[index].Description, parsedRows[index].Payee)).ToList(),
+        var open = Enumerable.Range(0, parsedRows.Count).Where(index => !duplicates[index]).ToList();
+        var suggested = await categories.SuggestManyAsync(
+            open.Select(index => new CategoryCandidate(accountId, parsedRows[index].Type, parsedRows[index].Amount, parsedRows[index].Description, parsedRows[index].Payee)).ToList(),
             cancellationToken);
-        var found = new LearnedGuess?[parsedRows.Count];
+        var found = parsedRows.Select(_ => CategorySuggestion.None).ToArray();
         for (var position = 0; position < open.Count; position++)
         {
-            found[open[position]] = guesses[position];
+            found[open[position]] = suggested[position];
         }
 
         return found;
@@ -297,7 +274,7 @@ public sealed class ImportPreviewService(
     private async Task<IReadOnlyList<UnusualVerdict?>> UnusualAsync(
         AccountId accountId,
         IReadOnlyList<ParsedRow> parsedRows,
-        IReadOnlyList<RuleSuggestion?> suggestions,
+        IReadOnlyList<CategorySuggestion> suggestions,
         CancellationToken cancellationToken)
     {
         var verdicts = new UnusualVerdict?[parsedRows.Count];
@@ -327,7 +304,7 @@ public sealed class ImportPreviewService(
                 continue;
             }
 
-            var categoryId = suggestions[index]?.CategoryId is { } suggested ? new CategoryId(suggested) : (CategoryId?)null;
+            var categoryId = suggestions[index] is { Source: CategorySuggestionSource.Rule, CategoryId: { } suggested } ? new CategoryId(suggested) : (CategoryId?)null;
             candidates.Add((index, new UnusualCandidate(accountId, categoryId, row.Date, valued.ReportingAmount, SubscriptionDescription.KeyOf(row.Payee, row.Description))));
         }
 

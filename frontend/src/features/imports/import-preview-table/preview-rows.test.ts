@@ -1,12 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import type {
-  CategoryResponse,
-  FlowType,
-  ImportPreviewRow,
-  TransactionResponse,
-} from "@/api/generated/model";
-import { recallCategoryId } from "@/lib/category-recall";
-import { transaction } from "@/storybook/fixtures/transactions";
+import type { CategoryResponse, FlowType, ImportPreviewRow } from "@/api/generated/model";
 import {
   applyCategory,
   categoryTargetCount,
@@ -33,11 +26,6 @@ function category(id: string, name: string, type: FlowType): CategoryResponse {
 }
 
 const food = category("food", "Food", "expense");
-const categories = [
-  food,
-  category("transport", "Transport", "expense"),
-  category("salary", "Salary", "income"),
-];
 
 function row(
   importRef: string,
@@ -65,193 +53,92 @@ function row(
   };
 }
 
-function recorded(
-  date: string,
-  description: string | null,
-  type: FlowType,
-  categoryId: string | null,
-): TransactionResponse {
-  return transaction({
-    id: `${date}-${description}`,
-    accountId: "account",
-    categoryId,
-    type,
-    amount: "1.00",
-    reportingAmount: "1.00",
-    date,
-    description,
-    createdAt: `${date}T00:00:00Z`,
-  });
-}
+describe("category suggestions", () => {
+  test("a row takes the server's suggestion with its rule name and tags", () => {
+    const rows = toPreviewRows([
+      row("1", "Trafi bilietas", "expense", "29.00", {
+        suggestedCategoryId: "transport",
+        suggestedTagIds: ["commute"],
+        matchedRuleName: "Transport",
+        categorySource: "rule",
+      }),
+      row("2", "Trafi bilietas", "expense", "29.00", {
+        suggestedCategoryId: "food",
+        categorySource: "recall",
+      }),
+      row("3", "Trafi", "expense", "5.00"),
+    ]);
 
-describe("category recall", () => {
-  test("takes the most recent exact match of the same type", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "TRAFI bilietas", "expense", "29.00"),
-        row("2", "Trafi bilietas", "income", "29.00"),
-        row("3", "Trafi", "expense", "5.00"),
-        row("4", "Trafi bilietas", "expense", "29.00", { isDuplicate: true }),
-      ],
-      [
-        recorded("2026-07-01", "Trafi bilietas", "expense", "food"),
-        recorded("2026-08-01", " trafi bilietas ", "expense", "transport"),
-        recorded("2026-08-15", "Trafi bilietas", "expense", null),
-      ],
-      categories,
-    );
-
-    expect(rows.map((item) => [item.categoryId, item.categorySuggested])).toEqual([
-      ["transport", true],
-      ["", false],
-      ["", false],
-      ["", false],
+    expect(
+      rows.map((item) => [item.categoryId, item.categorySuggested, item.ruleName, item.tagIds]),
+    ).toEqual([
+      ["transport", true, "Transport", ["commute"]],
+      ["food", true, null, []],
+      ["", false, null, []],
     ]);
   });
 
-  test("rows without a description recall nothing", () => {
-    const history = [recorded("2026-08-01", null, "expense", "food")];
-
-    expect(recallCategoryId(row("1", null, "expense", "1.00"), history, categories)).toBe("");
-    expect(recallCategoryId(row("2", "   ", "expense", "1.00"), history, categories)).toBe("");
-  });
-
-  test("ignores history whose category is gone or of the other type", () => {
-    const history = [
-      recorded("2026-08-02", "Lidl", "expense", "deleted"),
-      recorded("2026-08-01", "Lidl", "expense", "salary"),
-    ];
-
-    expect(recallCategoryId(row("1", "Lidl", "expense", "1.00"), history, categories)).toBe("");
-  });
-});
-
-describe("rule suggestions", () => {
-  test("a matching rule fills the category and the tags and beats the recall", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Trafi bilietas", "expense", "29.00", {
-          suggestedCategoryId: "transport",
-          suggestedTagIds: ["commute"],
-          matchedRuleName: "Transport",
-        }),
-      ],
-      [recorded("2026-08-01", "Trafi bilietas", "expense", "food")],
-      categories,
-    );
+  test("a rule that only adds tags keeps its name and tags beside another source's category", () => {
+    const rows = toPreviewRows([
+      row("1", "Trafi bilietas", "expense", "29.00", {
+        suggestedCategoryId: "transport",
+        suggestedTagIds: ["commute"],
+        matchedRuleName: "Commuting",
+        categorySource: "learned",
+        learnedConfidence: 0.85,
+      }),
+    ]);
 
     expect(rows[0]).toMatchObject({
       categoryId: "transport",
-      categorySuggested: true,
-      ruleName: "Transport",
-      tagIds: ["commute"],
-    });
-  });
-
-  test("a rule that only adds tags leaves the recall to pick the category", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Trafi bilietas", "expense", "29.00", {
-          suggestedTagIds: ["commute"],
-          matchedRuleName: "Commuting",
-        }),
-      ],
-      [recorded("2026-08-01", "Trafi bilietas", "expense", "food")],
-      categories,
-    );
-
-    expect(rows[0]).toMatchObject({
-      categoryId: "food",
+      learnedConfidence: 0.85,
       ruleName: "Commuting",
       tagIds: ["commute"],
     });
   });
 
-  test("a duplicate row is left untouched by its rule", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Trafi bilietas", "expense", "29.00", {
-          isDuplicate: true,
-          suggestedCategoryId: "transport",
-          suggestedTagIds: ["commute"],
-          matchedRuleName: "Transport",
-        }),
-      ],
-      [],
-      categories,
-    );
-
-    expect(rows[0]).toMatchObject({ categoryId: "", ruleName: null, tagIds: [] });
-  });
-});
-
-describe("learned suggestions", () => {
-  const history = [recorded("2026-08-01", "Trafi bilietas", "expense", "food")];
-
-  test("a rule beats a learned guess, which beats the recall", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Trafi bilietas", "expense", "29.00", {
-          suggestedCategoryId: "transport",
-          matchedRuleName: "Transport",
-          learnedCategoryId: "food",
-          learnedConfidence: 0.9,
-        }),
-        row("2", "Trafi bilietas", "expense", "29.00", {
-          learnedCategoryId: "transport",
-          learnedConfidence: 0.91,
-        }),
-        row("3", "Trafi bilietas", "expense", "29.00"),
-        row("4", "Trafi bilietas", "expense", "29.00", {
-          isDuplicate: true,
-          learnedCategoryId: "transport",
-          learnedConfidence: 0.91,
-        }),
-      ],
-      history,
-      categories,
-    );
+  test("only a learned suggestion carries a confidence", () => {
+    const rows = toPreviewRows([
+      row("1", "Trafi bilietas", "expense", "29.00", {
+        suggestedCategoryId: "food",
+        categorySource: "recall",
+        learnedConfidence: 0.9,
+      }),
+      row("2", "Trafi bilietas", "expense", "29.00", {
+        suggestedCategoryId: "transport",
+        categorySource: "learned",
+        learnedConfidence: 0.91,
+      }),
+    ]);
 
     expect(rows.map((item) => [item.categoryId, item.learnedConfidence])).toEqual([
-      ["transport", null],
-      ["transport", 0.91],
       ["food", null],
-      ["", null],
+      ["transport", 0.91],
     ]);
   });
 
-  test("a rule that only adds tags leaves the category to the learned guess", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Trafi bilietas", "expense", "29.00", {
-          suggestedTagIds: ["commute"],
-          matchedRuleName: "Commuting",
-          learnedCategoryId: "transport",
-          learnedConfidence: 0.85,
-        }),
-      ],
-      history,
-      categories,
-    );
+  test("a duplicate row is left untouched", () => {
+    const rows = toPreviewRows([
+      row("1", "Trafi bilietas", "expense", "29.00", {
+        isDuplicate: true,
+        suggestedCategoryId: "transport",
+        suggestedTagIds: ["commute"],
+        matchedRuleName: "Transport",
+        categorySource: "rule",
+      }),
+    ]);
 
-    expect(rows[0]).toMatchObject({
-      categoryId: "transport",
-      learnedConfidence: 0.85,
-      tagIds: ["commute"],
-    });
+    expect(rows[0]).toMatchObject({ categoryId: "", ruleName: null, tagIds: [] });
   });
 
   test("choosing a category or recording a refund clears the learned mark", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Trafi bilietas", "expense", "29.00", {
-          learnedCategoryId: "transport",
-          learnedConfidence: 0.91,
-        }),
-      ],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Trafi bilietas", "expense", "29.00", {
+        suggestedCategoryId: "transport",
+        categorySource: "learned",
+        learnedConfidence: 0.91,
+      }),
+    ]);
 
     expect(applyCategory(rows, food)[0]).toMatchObject({
       categoryId: "food",
@@ -270,15 +157,11 @@ describe("learned suggestions", () => {
 
 describe("initial state", () => {
   test("duplicates and likely transfers start unselected", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Lidl", "expense", "1.00"),
-        row("2", "Maxima", "expense", "1.00", { isDuplicate: true }),
-        row("3", "Savings", "expense", "1.00", { looksLikeTransfer: true }),
-      ],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Lidl", "expense", "1.00"),
+      row("2", "Maxima", "expense", "1.00", { isDuplicate: true }),
+      row("3", "Savings", "expense", "1.00", { looksLikeTransfer: true }),
+    ]);
 
     expect(rows.map((item) => item.selected)).toEqual([true, false, false]);
     expect(rows.map((item) => item.transferAccountId + item.existingTransferId)).toEqual([
@@ -295,18 +178,14 @@ describe("initial state", () => {
       description: "Savings",
       categoryId: null,
     };
-    const rows = toPreviewRows(
-      [
-        row("1", "Savings", "expense", "1.00", {
-          looksLikeTransfer: true,
-          suggestedTransferAccountId: "savings",
-          matchedTransaction,
-        }),
-        row("2", "Maxima", "expense", "1.00", { isDuplicate: true, matchedTransaction }),
-      ],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Savings", "expense", "1.00", {
+        looksLikeTransfer: true,
+        suggestedTransferAccountId: "savings",
+        matchedTransaction,
+      }),
+      row("2", "Maxima", "expense", "1.00", { isDuplicate: true, matchedTransaction }),
+    ]);
 
     expect(
       rows.map((item) => [item.selected, item.existingTransactionId, item.transferAccountId]),
@@ -324,23 +203,19 @@ describe("refunds", () => {
   const candidate = { id: "boots", date: "2026-09-01", description: "Boots", categoryId: "food" };
 
   test("an incoming row with a refund candidate or a reversal starts as a refund, selected", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Boots", "income", "20.00", {
-          refundCandidate: candidate,
-          matchedRuleName: "Pay",
-        }),
-        row("2", "Bolt", "income", "7.40", { isReversal: true, looksLikeTransfer: true }),
-        row("3", "Salary", "income", "900.00"),
-        row("4", "Boots", "income", "20.00", { refundCandidate: candidate, isDuplicate: true }),
-        row("5", "Boots", "income", "20.00", {
-          refundCandidate: candidate,
-          suggestedTransferAccountId: "savings",
-        }),
-      ],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Boots", "income", "20.00", {
+        refundCandidate: candidate,
+        matchedRuleName: "Pay",
+      }),
+      row("2", "Bolt", "income", "7.40", { isReversal: true, looksLikeTransfer: true }),
+      row("3", "Salary", "income", "900.00"),
+      row("4", "Boots", "income", "20.00", { refundCandidate: candidate, isDuplicate: true }),
+      row("5", "Boots", "income", "20.00", {
+        refundCandidate: candidate,
+        suggestedTransferAccountId: "savings",
+      }),
+    ]);
 
     expect(
       rows.map((item) => [
@@ -368,16 +243,12 @@ describe("refunds", () => {
   });
 
   test("choosing a refund links the candidate and takes its category, and a plain refund keeps its own", () => {
-    const [income] = toPreviewRows(
-      [
-        row("1", "Boots", "income", "20.00", {
-          refundCandidate: candidate,
-          looksLikeTransfer: true,
-        }),
-      ],
-      [],
-      categories,
-    );
+    const [income] = toPreviewRows([
+      row("1", "Boots", "income", "20.00", {
+        refundCandidate: candidate,
+        looksLikeTransfer: true,
+      }),
+    ]);
     if (!income) {
       throw new Error("expected a row");
     }
@@ -401,16 +272,12 @@ describe("refunds", () => {
 
 describe("selection summary", () => {
   test("select all leaves duplicates alone and the summary nets selected rows", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Lidl", "expense", "38.64"),
-        row("2", "VMI", "income", "134.27"),
-        row("3", "Maxima", "expense", "42.18", { isDuplicate: true }),
-        row("4", "Savings", "expense", "250.00", { looksLikeTransfer: true }),
-      ],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Lidl", "expense", "38.64"),
+      row("2", "VMI", "income", "134.27"),
+      row("3", "Maxima", "expense", "42.18", { isDuplicate: true }),
+      row("4", "Savings", "expense", "250.00", { looksLikeTransfer: true }),
+    ]);
 
     expect(summarizeSelection(rows)).toEqual({
       total: 4,
@@ -435,15 +302,11 @@ describe("selection summary", () => {
   });
 
   test("keeps one net per currency", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Lidl", "expense", "38.64"),
-        row("2", "Dividend", "income", "42.50", { currency: "usd" }),
-        row("3", "Broker fee", "expense", "2.50", { currency: "usd" }),
-      ],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Lidl", "expense", "38.64"),
+      row("2", "Dividend", "income", "42.50", { currency: "usd" }),
+      row("3", "Broker fee", "expense", "2.50", { currency: "usd" }),
+    ]);
 
     expect(summarizeSelection(rows).nets).toEqual([
       { currency: "eur", cents: -3864 },
@@ -452,29 +315,22 @@ describe("selection summary", () => {
   });
 
   test("sums in whole cents and reads comma decimals", () => {
-    const rows = toPreviewRows(
-      [row("1", "A", "income", "0,10"), row("2", "B", "income", "0.20")],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([row("1", "A", "income", "0,10"), row("2", "B", "income", "0.20")]);
 
     expect(summarizeSelection(rows).nets).toEqual([{ currency: "eur", cents: 30 }]);
   });
 
   test("rows assigned to a transfer account count as transfers", () => {
-    const rows = toPreviewRows([row("1", "To savings", "expense", "50.00")], [], categories).map(
-      (item) => ({ ...item, transferAccountId: "savings" }),
-    );
+    const rows = toPreviewRows([row("1", "To savings", "expense", "50.00")]).map((item) => ({
+      ...item,
+      transferAccountId: "savings",
+    }));
 
     expect(summarizeSelection(rows).transfers).toBe(1);
   });
 
   test("an import of only duplicates has nothing to select", () => {
-    const rows = toPreviewRows(
-      [row("1", "Lidl", "expense", "1.00", { isDuplicate: true })],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([row("1", "Lidl", "expense", "1.00", { isDuplicate: true })]);
 
     expect(summarizeSelection(rows)).toMatchObject({ allSelected: false, selectableCount: 0 });
     expect(summarizeSelection([]).allSelected).toBe(false);
@@ -483,26 +339,21 @@ describe("selection summary", () => {
 
 describe("bulk category", () => {
   test("only touches selected rows of the category type", () => {
-    const rows = toPreviewRows(
-      [row("1", "Lidl", "expense", "38.64"), row("2", "VMI", "income", "134.27")],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Lidl", "expense", "38.64"),
+      row("2", "VMI", "income", "134.27"),
+    ]);
 
     expect(applyCategory(rows, food).map((item) => item.categoryId)).toEqual(["food", ""]);
     expect(categoryTargetCount(rows, food)).toBe(1);
   });
 
   test("skips unselected rows and rows turned into transfers", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "Lidl", "expense", "1.00"),
-        row("2", "Maxima", "expense", "1.00"),
-        row("3", "Iki", "expense", "1.00"),
-      ],
-      [],
-      categories,
-    ).map((item, index) => ({
+    const rows = toPreviewRows([
+      row("1", "Lidl", "expense", "1.00"),
+      row("2", "Maxima", "expense", "1.00"),
+      row("3", "Iki", "expense", "1.00"),
+    ]).map((item, index) => ({
       ...item,
       selected: index !== 1,
       transferAccountId: index === 2 ? "savings" : "",
@@ -513,11 +364,12 @@ describe("bulk category", () => {
   });
 
   test("a manual pick clears the suggested mark", () => {
-    const rows = toPreviewRows(
-      [row("1", "Lidl", "expense", "1.00")],
-      [recorded("2026-08-01", "Lidl", "expense", "transport")],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "Lidl", "expense", "1.00", {
+        suggestedCategoryId: "transport",
+        categorySource: "recall",
+      }),
+    ]);
 
     expect(rows[0]).toMatchObject({ categoryId: "transport", categorySuggested: true });
     expect(applyCategory(rows, food)[0]).toMatchObject({
@@ -529,15 +381,11 @@ describe("bulk category", () => {
 
 describe("importDateRange", () => {
   test("spans the earliest to the latest row", () => {
-    const rows = toPreviewRows(
-      [
-        row("1", "B", "expense", "1.00", { date: "2026-09-10" }),
-        row("2", "A", "expense", "1.00", { date: "2026-08-28" }),
-        row("3", "C", "expense", "1.00", { date: "2026-09-18" }),
-      ],
-      [],
-      categories,
-    );
+    const rows = toPreviewRows([
+      row("1", "B", "expense", "1.00", { date: "2026-09-10" }),
+      row("2", "A", "expense", "1.00", { date: "2026-08-28" }),
+      row("3", "C", "expense", "1.00", { date: "2026-09-18" }),
+    ]);
 
     expect(importDateRange(rows)).toEqual({ dateFrom: "2026-08-28", dateTo: "2026-09-18" });
   });
@@ -548,16 +396,12 @@ describe("importDateRange", () => {
 });
 
 describe("views and search", () => {
-  const rows = toPreviewRows(
-    [
-      row("1", "Lidl", "expense", "38.64"),
-      row("2", "Unknown shop", "expense", "12.00"),
-      row("3", "Maxima", "expense", "42.18", { isDuplicate: true }),
-      row("4", "Savings", "expense", "250.00", { looksLikeTransfer: true }),
-    ],
-    [recorded("2026-09-01", "Lidl", "expense", "food")],
-    categories,
-  );
+  const rows = toPreviewRows([
+    row("1", "Lidl", "expense", "38.64", { suggestedCategoryId: "food", categorySource: "recall" }),
+    row("2", "Unknown shop", "expense", "12.00"),
+    row("3", "Maxima", "expense", "42.18", { isDuplicate: true }),
+    row("4", "Savings", "expense", "250.00", { looksLikeTransfer: true }),
+  ]);
 
   test("counts each view, with attention meaning selected rows that would enter uncategorized", () => {
     expect(viewCounts(rows)).toEqual({ all: 4, attention: 1, transfers: 1, duplicates: 1 });
