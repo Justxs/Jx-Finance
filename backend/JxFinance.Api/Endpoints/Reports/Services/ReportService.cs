@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FastEndpoints;
 using JxFinance.Common;
 using JxFinance.Common.CategoryAttributions;
@@ -9,11 +10,13 @@ using JxFinance.Common.SettleUp;
 using JxFinance.Common.Spreads;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Settings;
+using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Dashboard.Shared;
 using JxFinance.Endpoints.Reports.Interfaces;
 using JxFinance.Endpoints.Reports.Shared;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace JxFinance.Endpoints.Reports.Services;
 
@@ -27,6 +30,15 @@ public sealed class ReportService(
     IInstanceSettingsStore settings) : IReportService
 {
     private sealed record Bucket(DateOnly Start, decimal Income, decimal Expense);
+
+    private sealed record KeyTotal(string Key, decimal Amount, decimal? Earlier, int Count);
+
+    private sealed class KeyedAmount
+    {
+        public string? Key { get; init; }
+        public bool Current { get; init; }
+        public decimal Amount { get; init; }
+    }
 
     public async Task<ReportSummaryResponse> GetSummaryAsync(
         DateOnly? dateFrom,
@@ -168,43 +180,18 @@ public sealed class ReportService(
         IReadOnlyList<SpreadSlice> shares,
         CancellationToken cancellationToken)
     {
-        var start = period.Start;
-        var end = period.ExclusiveEnd;
-        var expenses = db.Transactions.Within(period, comparison).Where(t => t.Type == FlowType.Expense);
-
-        var grouped = (await expenses
-            .Where(t => t.SpreadMonths == null)
-            .GroupBy(t => new { t.PayeeKey, Current = t.Date >= start && t.Date < end })
-            .Select(group => new
-            {
-                group.Key.PayeeKey,
-                group.Key.Current,
-                Amount = group.Sum(t => t.ReportingAmount),
-                Count = group.Count(),
-            })
-            .ToListAsync(cancellationToken))
-            .Select(entry => (entry.PayeeKey, entry.Current, entry.Amount, entry.Count))
-            .Concat(slices
-                .GroupBy(slice => (slice.PayeeKey, Current: period.Contains(slice.Date)))
-                .Select(group => (group.Key.PayeeKey, group.Key.Current, Amount: group.Sum(slice => slice.Amount), Count: group.Select(slice => slice.Id).Distinct().Count())))
-            .Concat(shares.Select(slice => (slice.PayeeKey, Current: period.Contains(slice.Date), slice.Amount, Count: 0)))
-            .ToList();
-
-        var totals = grouped
-            .GroupBy(entry => entry.PayeeKey ?? string.Empty)
-            .Select(group => new
-            {
-                group.Key,
-                Amount = Money.Round(group.Where(entry => entry.Current).Sum(entry => entry.Amount)),
-                Earlier = comparison is null
-                    ? null
-                    : (decimal?)Money.Round(group.Where(entry => !entry.Current).Sum(entry => entry.Amount)),
-                Count = group.Where(entry => entry.Current).Sum(entry => entry.Count),
-            })
-            .OrderByDescending(item => item.Earlier is { } earlier ? Math.Max(item.Amount, earlier) : item.Amount)
-            .ThenBy(item => item.Key, StringComparer.Ordinal)
-            .Take(PayeeBreakdownItem.MaxItems)
-            .ToList();
+        var expenses = ExpensesWithin(period, comparison);
+        var totals = await KeyTotalsAsync(
+            expenses,
+            t => t.PayeeKey,
+            slice => slice.PayeeKey,
+            key => key ?? string.Empty,
+            period,
+            comparison,
+            slices,
+            shares,
+            PayeeBreakdownItem.MaxItems,
+            cancellationToken);
 
         var keys = totals.Select(item => item.Key).Where(key => key.Length > 0).ToList();
         var spreadIds = slices.Select(slice => slice.Id).Distinct().ToList();
@@ -243,43 +230,18 @@ public sealed class ReportService(
         IReadOnlyList<SpreadSlice> shares,
         CancellationToken cancellationToken)
     {
-        var start = period.Start;
-        var end = period.ExclusiveEnd;
-        var expenses = db.Transactions.Within(period, comparison).Where(t => t.Type == FlowType.Expense);
-
-        var grouped = (await expenses
-            .Where(t => t.SpreadMonths == null)
-            .GroupBy(t => new { t.Place, Current = t.Date >= start && t.Date < end })
-            .Select(group => new
-            {
-                group.Key.Place,
-                group.Key.Current,
-                Amount = group.Sum(t => t.ReportingAmount),
-                Count = group.Count(),
-            })
-            .ToListAsync(cancellationToken))
-            .Select(entry => (entry.Place, entry.Current, entry.Amount, entry.Count))
-            .Concat(slices
-                .GroupBy(slice => (slice.Place, Current: period.Contains(slice.Date)))
-                .Select(group => (group.Key.Place, group.Key.Current, Amount: group.Sum(slice => slice.Amount), Count: group.Select(slice => slice.Id).Distinct().Count())))
-            .Concat(shares.Select(slice => (slice.Place, Current: period.Contains(slice.Date), slice.Amount, Count: 0)))
-            .ToList();
-
-        var totals = grouped
-            .GroupBy(entry => entry.Place is { } place ? PlaceSpellings.KeyOf(place) : string.Empty)
-            .Select(group => new
-            {
-                group.Key,
-                Amount = Money.Round(group.Where(entry => entry.Current).Sum(entry => entry.Amount)),
-                Earlier = comparison is null
-                    ? null
-                    : (decimal?)Money.Round(group.Where(entry => !entry.Current).Sum(entry => entry.Amount)),
-                Count = group.Where(entry => entry.Current).Sum(entry => entry.Count),
-            })
-            .OrderByDescending(item => item.Earlier is { } earlier ? Math.Max(item.Amount, earlier) : item.Amount)
-            .ThenBy(item => item.Key, StringComparer.Ordinal)
-            .Take(PlaceBreakdownItem.MaxItems)
-            .ToList();
+        var expenses = ExpensesWithin(period, comparison);
+        var totals = await KeyTotalsAsync(
+            expenses,
+            t => t.Place,
+            slice => slice.Place,
+            place => place is { } named ? PlaceSpellings.KeyOf(named) : string.Empty,
+            period,
+            comparison,
+            slices,
+            shares,
+            PlaceBreakdownItem.MaxItems,
+            cancellationToken);
 
         var spreadIds = slices.Select(slice => slice.Id).Distinct().ToList();
         var places = PlaceSpellings.Fold(await db.Transactions
@@ -293,6 +255,72 @@ public sealed class ReportService(
                 ? new PlaceBreakdownItem(place.Name, item.Amount, item.Earlier, item.Count, place.Latitude, place.Longitude)
                 : new PlaceBreakdownItem(null, item.Amount, item.Earlier, item.Count, null, null))
             .ToList();
+    }
+
+    private IQueryable<Transaction> ExpensesWithin(DateWindow period, DateWindow? comparison) =>
+        db.Transactions.Within(period, comparison).Where(t => t.Type == FlowType.Expense);
+
+    private static async Task<List<KeyTotal>> KeyTotalsAsync(
+        IQueryable<Transaction> expenses,
+        Expression<Func<Transaction, string?>> key,
+        Func<SpreadSlice, string?> sliceKey,
+        Func<string?, string> fold,
+        DateWindow period,
+        DateWindow? comparison,
+        IReadOnlyList<SpreadSlice> slices,
+        IReadOnlyList<SpreadSlice> shares,
+        int max,
+        CancellationToken cancellationToken)
+    {
+        var grouped = (await expenses
+            .Where(t => t.SpreadMonths == null)
+            .Select(Keyed(key, period.Start, period.ExclusiveEnd))
+            .GroupBy(row => new { row.Key, row.Current })
+            .Select(group => new
+            {
+                group.Key.Key,
+                group.Key.Current,
+                Amount = group.Sum(row => row.Amount),
+                Count = group.Count(),
+            })
+            .ToListAsync(cancellationToken))
+            .Select(entry => (entry.Key, entry.Current, entry.Amount, entry.Count))
+            .Concat(slices
+                .GroupBy(slice => (Key: sliceKey(slice), Current: period.Contains(slice.Date)))
+                .Select(group => (group.Key.Key, group.Key.Current, Amount: group.Sum(slice => slice.Amount), Count: group.Select(slice => slice.Id).Distinct().Count())))
+            .Concat(shares.Select(slice => (Key: sliceKey(slice), Current: period.Contains(slice.Date), slice.Amount, Count: 0)));
+
+        return grouped
+            .GroupBy(entry => fold(entry.Key))
+            .Select(group => new KeyTotal(
+                group.Key,
+                Money.Round(group.Where(entry => entry.Current).Sum(entry => entry.Amount)),
+                comparison is null
+                    ? null
+                    : Money.Round(group.Where(entry => !entry.Current).Sum(entry => entry.Amount)),
+                group.Where(entry => entry.Current).Sum(entry => entry.Count)))
+            .OrderByDescending(item => item.Earlier is { } earlier ? Math.Max(item.Amount, earlier) : item.Amount)
+            .ThenBy(item => item.Key, StringComparer.Ordinal)
+            .Take(max)
+            .ToList();
+    }
+
+    private static Expression<Func<Transaction, KeyedAmount>> Keyed(
+        Expression<Func<Transaction, string?>> key,
+        DateOnly start,
+        DateOnly end)
+    {
+        Expression<Func<Transaction, string?, KeyedAmount>> shape = (t, k) => new KeyedAmount
+        {
+            Key = k,
+            Current = t.Date >= start && t.Date < end,
+            Amount = t.ReportingAmount,
+        };
+        var transaction = shape.Parameters[0];
+        var keyBody = ReplacingExpressionVisitor.Replace(key.Parameters[0], transaction, key.Body);
+        return Expression.Lambda<Func<Transaction, KeyedAmount>>(
+            ReplacingExpressionVisitor.Replace(shape.Parameters[1], keyBody, shape.Body),
+            transaction);
     }
 
     private static (IReadOnlyList<ReportTrendPoint> Trend, string Bucket) BuildTrend(

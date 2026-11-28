@@ -6,7 +6,9 @@ using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
+using NpgsqlTypes;
 
 namespace JxFinance.Endpoints.Backups.Shared;
 
@@ -135,6 +137,34 @@ public static class BackupDatabase
         json.WriteEndArray();
         json.WriteEndObject();
         return written;
+    }
+
+    public static async Task InsertBatchAsync(
+        NpgsqlConnection connection,
+        IDbContextTransaction transaction,
+        string insertSql,
+        List<IReadOnlyList<string?>> rows,
+        CancellationToken cancellationToken)
+    {
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        await using var batch = new NpgsqlBatch(connection, (NpgsqlTransaction)transaction.GetDbTransaction());
+        foreach (var row in rows)
+        {
+            var command = new NpgsqlBatchCommand(insertSql);
+            foreach (var value in row)
+            {
+                command.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)value ?? DBNull.Value });
+            }
+
+            batch.BatchCommands.Add(command);
+        }
+
+        await batch.ExecuteNonQueryAsync(cancellationToken);
+        rows.Clear();
     }
 
     public static async Task ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)

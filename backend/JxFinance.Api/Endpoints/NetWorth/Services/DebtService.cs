@@ -301,19 +301,13 @@ public sealed class DebtService(
 
     public async Task<Result<DebtResponse>> UpdateDebtPaymentAsync(UpdateDebtPaymentRequest request, CancellationToken cancellationToken)
     {
-        var found = await FindDebtAsync(request.Id, cancellationToken);
-        if (!found.TryGetValue(out var debt))
+        var found = await FindPaymentAsync(request.Id, request.PaymentId, cancellationToken);
+        if (!found.TryGetValue(out var link))
         {
             return found.Error;
         }
 
-        var paymentId = new DebtPaymentId(request.PaymentId);
-        var link = await db.DebtPayments.FindOrNotFoundAsync(p => p.Id == paymentId && p.DebtId == debt.Id, PaymentNotFound, cancellationToken);
-        if (!link.TryGetValue(out var payment))
-        {
-            return link.Error;
-        }
-
+        var (debt, payment) = link;
         payment.Kind = request.Kind;
         payment.Principal = request.Principal;
         await db.SaveChangesAsync(cancellationToken);
@@ -322,20 +316,13 @@ public sealed class DebtService(
 
     public async Task<Result> UnlinkDebtPaymentAsync(UnlinkDebtPaymentRequest request, CancellationToken cancellationToken)
     {
-        var found = await FindDebtAsync(request.Id, cancellationToken);
-        if (!found.TryGetValue(out var debt))
+        var found = await FindPaymentAsync(request.Id, request.PaymentId, cancellationToken);
+        if (!found.TryGetValue(out var link))
         {
             return found.Error;
         }
 
-        var paymentId = new DebtPaymentId(request.PaymentId);
-        var link = await db.DebtPayments.FindOrNotFoundAsync(p => p.Id == paymentId && p.DebtId == debt.Id, PaymentNotFound, cancellationToken);
-        if (!link.TryGetValue(out var payment))
-        {
-            return link.Error;
-        }
-
-        db.DebtPayments.Remove(payment);
+        db.DebtPayments.Remove(link.Payment);
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
@@ -401,6 +388,22 @@ public sealed class DebtService(
     {
         var debtId = new DebtId(id);
         return db.Debts.FindOrNotFoundAsync(d => d.Id == debtId, DebtNotFound, cancellationToken);
+    }
+
+    private async Task<Result<(Debt Debt, DebtPayment Payment)>> FindPaymentAsync(
+        Guid debtId,
+        Guid paymentId,
+        CancellationToken cancellationToken)
+    {
+        var found = await FindDebtAsync(debtId, cancellationToken);
+        if (!found.TryGetValue(out var debt))
+        {
+            return found.Error;
+        }
+
+        var id = new DebtPaymentId(paymentId);
+        var link = await db.DebtPayments.FindOrNotFoundAsync(p => p.Id == id && p.DebtId == debt.Id, PaymentNotFound, cancellationToken);
+        return link.Map(payment => (debt, payment));
     }
 
     private async Task<DebtResponse> ToResponseAsync(Debt debt, CancellationToken cancellationToken) =>
