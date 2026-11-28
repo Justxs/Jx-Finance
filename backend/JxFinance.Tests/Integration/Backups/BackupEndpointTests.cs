@@ -466,16 +466,18 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         (await memberClient.PutAsJsonAsync(telegramKindsUrl, new { types = DiscordKinds }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         await WithDbAsync(async db =>
         {
-            db.TelegramMessages.Add(new TelegramMessage
+            db.ChatMessages.Add(new ChatMessage
             {
+                Channel = ChatChannel.Telegram,
                 UserId = member.Id,
                 NotificationType = NotificationType.BillDue,
                 Content = "queued before the backup",
                 CreatedAt = DateTimeOffset.UtcNow,
                 NextAttemptAt = DateTimeOffset.UtcNow.AddHours(1),
             });
-            db.DiscordMessages.Add(new DiscordMessage
+            db.ChatMessages.Add(new ChatMessage
             {
+                Channel = ChatChannel.Discord,
                 UserId = member.Id,
                 NotificationType = NotificationType.BillDue,
                 Content = "queued before the backup",
@@ -523,11 +525,11 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         Assert.Single(Services.GetRequiredService<FakeDiscordWebhookClient>().To("77"));
         var me = await restoredClient.GetFromJsonAsync<JsonObject>("/api/auth/me", TestContext.Current.CancellationToken);
         Assert.Equal(DiscordKinds, me!["discordNotificationTypes"]!.AsArray().Select(t => t!.GetValue<string>()));
-        Assert.Equal(0, await WithDbAsync(db => db.DiscordMessages.CountAsync(m => m.UserId == member.Id, TestContext.Current.CancellationToken)));
+        Assert.Equal(0, await WithDbAsync(db => db.ChatMessages.CountAsync(m => m.Channel == ChatChannel.Discord && m.UserId == member.Id, TestContext.Current.CancellationToken)));
         (await restoredAdmin.PostAsync($"{telegramUrl}/test", null, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         Assert.Equal(telegramToken, Assert.Single(Services.GetRequiredService<FakeTelegramBotClient>().To(-77077)).Target.Token);
         Assert.Equal(DiscordKinds, me["telegramNotificationTypes"]!.AsArray().Select(t => t!.GetValue<string>()));
-        Assert.Equal(0, await WithDbAsync(db => db.TelegramMessages.CountAsync(m => m.UserId == member.Id, TestContext.Current.CancellationToken)));
+        Assert.Equal(0, await WithDbAsync(db => db.ChatMessages.CountAsync(m => m.Channel == ChatChannel.Telegram && m.UserId == member.Id, TestContext.Current.CancellationToken)));
         var review = await restoredClient.GetFromJsonAsync<JsonObject>(closeUrl, TestContext.Current.CancellationToken);
         Assert.Equal("closed", review!["status"]!.GetValue<string>());
         Assert.Equal("Kept", review["note"]!.GetValue<string>());

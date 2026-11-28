@@ -10,25 +10,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Infrastructure.BackgroundJobs;
 
-public abstract class ChatOutboxJob<TMessage>(
+public abstract class ChatOutboxJob(
     IServiceScopeFactory scopeFactory,
     ILogger logger) : PeriodicJob(scopeFactory, logger)
-    where TMessage : OutboxMessage, IChatMessage
 {
     public const int KeepDays = 7;
     public const int BatchSize = 5;
 
     protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromSeconds(30));
 
-    protected abstract string Channel { get; }
+    protected abstract ChatChannel Channel { get; }
 
     protected abstract AppLock Lock { get; }
 
-    protected abstract DbSet<TMessage> Messages(AppDbContext db);
-
-    protected abstract bool IsEnabled(InstanceSettingsSnapshot settings);
-
-    protected abstract bool IsActive(InstanceSettings settings);
+    protected virtual bool IsActive(InstanceSettings settings) => settings.Chat(Channel).IsActive;
 
     protected abstract Expression<Func<AppUser, ChosenKinds>> Chosen { get; }
 
@@ -36,28 +31,26 @@ public abstract class ChatOutboxJob<TMessage>(
         IServiceProvider services,
         InstanceSettings settings);
 
-    protected abstract void Record(InstanceSettings settings, DateTimeOffset now, string? error, bool gone = false);
-
     protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
         var clock = services.GetRequiredService<IClock>();
         var settings = services.GetRequiredService<IInstanceSettingsStore>().Current;
         var cutoff = clock.UtcNow.AddDays(-KeepDays);
-        await Messages(db)
-            .Where(m => m.CreatedAt < cutoff)
+        await db.ChatMessages
+            .Where(m => m.Channel == Channel && m.CreatedAt < cutoff)
             .ExecuteDeleteAsync(ct);
-        if (!IsEnabled(settings))
+        if (!settings.IsChatEnabled(Channel))
         {
             return;
         }
 
         var now = clock.UtcNow;
-        List<TMessage> due;
+        List<ChatMessage> due;
         await using (var transaction = await db.Database.BeginTransactionAsync(ct))
         {
             await db.Database.LockAsync(Lock, ct);
-            due = await Messages(db).Due(now)
+            due = await db.ChatMessages.Where(m => m.Channel == Channel).Due(now)
                 .OrderBy(m => m.CreatedAt)
                 .Take(BatchSize)
                 .ToListAsync(ct);
@@ -114,7 +107,7 @@ public abstract class ChatOutboxJob<TMessage>(
         IServiceProvider services,
         IClock clock,
         InstanceSettings? channel,
-        List<TMessage> messages,
+        List<ChatMessage> messages,
         Dictionary<Guid, List<NotificationType>> chosen,
         CancellationToken ct)
     {
@@ -128,7 +121,7 @@ public abstract class ChatOutboxJob<TMessage>(
         if (!opened.TryGetValue(out var send))
         {
             GiveUpAll(messages, opened.ErrorMessage!);
-            Record(channel, clock.UtcNow, opened.ErrorMessage);
+            channel.Chat(Channel).RecordSend(clock.UtcNow, opened.ErrorMessage);
             return;
         }
 
@@ -154,7 +147,7 @@ public abstract class ChatOutboxJob<TMessage>(
             {
                 Logger.LogError(ex, "Sending the {Channel} message {MessageId} failed.", Channel, message.Id);
                 message.LastError = TextLimit.Cut(ex.Message, OutboxMessage.ErrorMaxLength);
-                Record(channel, clock.UtcNow, message.LastError);
+                channel.Chat(Channel).RecordSend(clock.UtcNow, message.LastError);
                 LogIfGivenUp(message);
                 continue;
             }
@@ -164,7 +157,7 @@ public abstract class ChatOutboxJob<TMessage>(
             {
                 message.SentAt = now;
                 message.LastError = null;
-                Record(channel, now, null);
+                channel.Chat(Channel).RecordSend(now, null);
                 continue;
             }
 
@@ -179,7 +172,7 @@ public abstract class ChatOutboxJob<TMessage>(
                 return;
             }
 
-            Record(channel, now, error.Message, result.Gone);
+            channel.Chat(Channel).RecordSend(now, error.Message, result.Gone);
             if (result.Gone)
             {
                 GiveUpAll(messages.Skip(index), error.Message);
@@ -191,7 +184,7 @@ public abstract class ChatOutboxJob<TMessage>(
         }
     }
 
-    private void LogIfGivenUp(TMessage message)
+    private void LogIfGivenUp(ChatMessage message)
     {
         if (message.IsGivenUp)
         {
@@ -204,7 +197,7 @@ public abstract class ChatOutboxJob<TMessage>(
         }
     }
 
-    private static void GiveUpAll(IEnumerable<TMessage> messages, string reason)
+    private static void GiveUpAll(IEnumerable<ChatMessage> messages, string reason)
     {
         foreach (var message in messages)
         {

@@ -18,7 +18,7 @@ namespace JxFinance.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1825,7 +1825,7 @@ namespace JxFinance.Infrastructure.Data.Migrations
                     b.ToTable("NetWorthSnapshots");
                 });
 
-            modelBuilder.Entity("JxFinance.Domain.Notifications.DiscordMessage", b =>
+            modelBuilder.Entity("JxFinance.Domain.Notifications.ChatMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1834,10 +1834,15 @@ namespace JxFinance.Infrastructure.Data.Migrations
                     b.Property<int>("Attempts")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1866,15 +1871,15 @@ namespace JxFinance.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DedupeKey")
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Channel", "DedupeKey")
                         .IsUnique()
                         .HasFilter("\"DedupeKey\" IS NOT NULL");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("Channel", "SentAt", "NextAttemptAt");
 
-                    b.HasIndex("SentAt", "NextAttemptAt");
-
-                    b.ToTable("DiscordMessages");
+                    b.ToTable("ChatMessages");
                 });
 
             modelBuilder.Entity("JxFinance.Domain.Notifications.Notification", b =>
@@ -1928,58 +1933,6 @@ namespace JxFinance.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "IsRead");
 
                     b.ToTable("Notifications");
-                });
-
-            modelBuilder.Entity("JxFinance.Domain.Notifications.TelegramMessage", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Attempts")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasMaxLength(4096)
-                        .HasColumnType("character varying(4096)");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("DedupeKey")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("LastError")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<DateTimeOffset>("NextAttemptAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("NotificationType")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)");
-
-                    b.Property<DateTimeOffset?>("SentAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DedupeKey")
-                        .IsUnique()
-                        .HasFilter("\"DedupeKey\" IS NOT NULL");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("SentAt", "NextAttemptAt");
-
-                    b.ToTable("TelegramMessages");
                 });
 
             modelBuilder.Entity("JxFinance.Domain.Payees.PayeeName", b =>
@@ -2249,25 +2202,6 @@ namespace JxFinance.Infrastructure.Data.Migrations
                     b.Property<bool>("DemoData")
                         .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset?>("DiscordDisabledByDiscordAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("DiscordEnabled")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTimeOffset?>("DiscordLastDeliveredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("DiscordLastError")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("DiscordProtectedUrl")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
                     b.Property<string>("EnabledCurrencyCodes")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -2351,29 +2285,39 @@ namespace JxFinance.Infrastructure.Data.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
-                    b.Property<DateTimeOffset?>("TelegramDisabledByTelegramAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("TelegramEnabled")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTimeOffset?>("TelegramLastDeliveredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("TelegramLastError")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("TelegramProtectedToken")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
                     b.Property<string>("TimeZone")
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Discord", "JxFinance.Domain.Settings.InstanceSettings.Discord#ChatChannelSettings", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<DateTimeOffset?>("DisabledByProviderAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("DiscordDisabledByDiscordAt");
+
+                            b1.Property<bool>("Enabled")
+                                .HasColumnType("boolean")
+                                .HasColumnName("DiscordEnabled");
+
+                            b1.Property<DateTimeOffset?>("LastDeliveredAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("DiscordLastDeliveredAt");
+
+                            b1.Property<string>("LastError")
+                                .HasMaxLength(500)
+                                .HasColumnType("character varying(500)")
+                                .HasColumnName("DiscordLastError");
+
+                            b1.Property<string>("ProtectedSecret")
+                                .IsConcurrencyToken()
+                                .IsRequired()
+                                .HasMaxLength(1000)
+                                .HasColumnType("character varying(1000)")
+                                .HasColumnName("DiscordProtectedUrl");
+                        });
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Features", "JxFinance.Domain.Settings.InstanceSettings.Features#FeatureFlags", b1 =>
                         {
@@ -2454,6 +2398,35 @@ namespace JxFinance.Infrastructure.Data.Migrations
                                 .ValueGeneratedOnAdd()
                                 .HasColumnType("boolean")
                                 .HasDefaultValue(true);
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Telegram", "JxFinance.Domain.Settings.InstanceSettings.Telegram#ChatChannelSettings", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<DateTimeOffset?>("DisabledByProviderAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("TelegramDisabledByTelegramAt");
+
+                            b1.Property<bool>("Enabled")
+                                .HasColumnType("boolean")
+                                .HasColumnName("TelegramEnabled");
+
+                            b1.Property<DateTimeOffset?>("LastDeliveredAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("TelegramLastDeliveredAt");
+
+                            b1.Property<string>("LastError")
+                                .HasMaxLength(500)
+                                .HasColumnType("character varying(500)")
+                                .HasColumnName("TelegramLastError");
+
+                            b1.Property<string>("ProtectedSecret")
+                                .IsConcurrencyToken()
+                                .IsRequired()
+                                .HasMaxLength(1000)
+                                .HasColumnType("character varying(1000)")
+                                .HasColumnName("TelegramProtectedToken");
                         });
 
                     b.HasKey("Id");

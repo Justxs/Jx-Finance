@@ -29,14 +29,14 @@ public sealed class DiscordSettingsService(
     public async Task<DiscordSettingsResponse> GetDiscordAsync(CancellationToken cancellationToken)
     {
         var settings = await StoredSettings.ReadAsync(db, store, cancellationToken);
-        var hasWebhook = settings.DiscordProtectedUrl.Length > 0;
+        var hasWebhook = settings.Discord.HasSecret;
         return new DiscordSettingsResponse(
-            settings.DiscordEnabled,
+            settings.Discord.Enabled,
             hasWebhook,
-            settings.DiscordLastDeliveredAt,
-            settings.DiscordLastError,
-            settings.DiscordDisabledByDiscordAt is not null,
-            hasWebhook && DiscordWebhookSecret.Read(protection, settings.DiscordProtectedUrl).IsFailure);
+            settings.Discord.LastDeliveredAt,
+            settings.Discord.LastError,
+            settings.Discord.DisabledByProviderAt is not null,
+            hasWebhook && DiscordWebhookSecret.Read(protection, settings.Discord.ProtectedSecret).IsFailure);
     }
 
     public async Task<Result<DiscordSettingsResponse>> UpdateDiscordAsync(
@@ -49,7 +49,7 @@ public sealed class DiscordSettingsService(
             store,
             settings =>
             {
-                if (request.Enabled && url is null && settings.DiscordProtectedUrl.Length == 0)
+                if (request.Enabled && url is null && !settings.Discord.HasSecret)
                 {
                     return Task.FromResult<DomainError?>(new DomainError(
                         ErrorCodes.DiscordInvalidWebhook,
@@ -58,12 +58,11 @@ public sealed class DiscordSettingsService(
 
                 if (url is not null)
                 {
-                    settings.DiscordProtectedUrl = DiscordWebhookSecret.Protect(protection, url);
-                    settings.DiscordDisabledByDiscordAt = null;
-                    settings.DiscordLastError = null;
+                    settings.Discord.ProtectedSecret = DiscordWebhookSecret.Protect(protection, url);
+                    settings.Discord.ClearProviderBlock();
                 }
 
-                settings.DiscordEnabled = request.Enabled;
+                settings.Discord.Enabled = request.Enabled;
                 return Task.FromResult<DomainError?>(null);
             },
             cancellationToken);
@@ -73,12 +72,12 @@ public sealed class DiscordSettingsService(
     public async Task<Result> SendTestDiscordAsync(CancellationToken cancellationToken)
     {
         var stored = await db.InstanceSettings.FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, cancellationToken);
-        if (stored is not { DiscordProtectedUrl.Length: > 0 })
+        if (stored is not { Discord.HasSecret: true })
         {
             return EntityLookup.NotFound("No Discord webhook is saved.");
         }
 
-        var target = DiscordWebhookSecret.Read(protection, stored.DiscordProtectedUrl);
+        var target = DiscordWebhookSecret.Read(protection, stored.Discord.ProtectedSecret);
         if (!target.TryGetValue(out var destination))
         {
             return target.Error;
@@ -92,7 +91,7 @@ public sealed class DiscordSettingsService(
             new DiscordPost(NotificationTexts.DiscordTest(language, product), DiscordText.Username(product)),
             cancellationToken);
 
-        stored.RecordDiscordSend(clock.UtcNow, sent.Error?.Message, sent.Error?.Code == ErrorCodes.DiscordWebhookGone);
+        stored.Discord.RecordSend(clock.UtcNow, sent.Error?.Message, sent.Error?.Code == ErrorCodes.DiscordWebhookGone);
         await db.SaveChangesAsync(cancellationToken);
         return sent.IsSuccess ? Result.Success() : sent.Error!;
     }
