@@ -29,15 +29,15 @@ public sealed class TelegramSettingsService(
     public async Task<TelegramSettingsResponse> GetTelegramAsync(CancellationToken cancellationToken)
     {
         var settings = await StoredSettings.ReadAsync(db, store, cancellationToken);
-        var hasToken = settings.TelegramProtectedToken.Length > 0;
+        var hasToken = settings.Telegram.HasSecret;
         return new TelegramSettingsResponse(
-            settings.TelegramEnabled,
+            settings.Telegram.Enabled,
             hasToken,
             settings.TelegramChatId,
-            settings.TelegramLastDeliveredAt,
-            settings.TelegramLastError,
-            settings.TelegramDisabledByTelegramAt is not null,
-            hasToken && TelegramTokenSecret.Read(protection, settings.TelegramProtectedToken).IsFailure);
+            settings.Telegram.LastDeliveredAt,
+            settings.Telegram.LastError,
+            settings.Telegram.DisabledByProviderAt is not null,
+            hasToken && TelegramTokenSecret.Read(protection, settings.Telegram.ProtectedSecret).IsFailure);
     }
 
     public async Task<Result<TelegramSettingsResponse>> UpdateTelegramAsync(
@@ -56,12 +56,12 @@ public sealed class TelegramSettingsService(
     public async Task<Result> SendTestTelegramAsync(CancellationToken cancellationToken)
     {
         var stored = await db.InstanceSettings.FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, cancellationToken);
-        if (stored is not { TelegramProtectedToken.Length: > 0, TelegramChatId: not null })
+        if (stored is not { Telegram.HasSecret: true, TelegramChatId: not null })
         {
             return EntityLookup.NotFound("No Telegram bot token and group are saved.");
         }
 
-        var token = TelegramTokenSecret.Read(protection, stored.TelegramProtectedToken);
+        var token = TelegramTokenSecret.Read(protection, stored.Telegram.ProtectedSecret);
         if (!token.TryGetValue(out var botToken))
         {
             return token.Error;
@@ -72,14 +72,14 @@ public sealed class TelegramSettingsService(
         var language = (await authService.CurrentAsync(cancellationToken))?.Language ?? settings.DefaultLanguage;
         var sent = await telegram.SendAsync(stored, botToken, NotificationTexts.TelegramTest(language, product), cancellationToken);
 
-        stored.RecordTelegramSend(clock.UtcNow, sent.Error?.Message, sent.Error?.Code == ErrorCodes.TelegramBotRemoved);
+        stored.Telegram.RecordSend(clock.UtcNow, sent.Error?.Message, sent.Error?.Code == ErrorCodes.TelegramBotRemoved);
         await db.SaveChangesAsync(cancellationToken);
         return sent.IsSuccess ? Result.Success() : sent.Error!;
     }
 
     private DomainError? Apply(InstanceSettings settings, UpdateTelegramSettingsRequest request, string? token)
     {
-        if (request.Enabled && token is null && settings.TelegramProtectedToken.Length == 0)
+        if (request.Enabled && token is null && !settings.Telegram.HasSecret)
         {
             return new DomainError(
                 ErrorCodes.TelegramInvalidToken,
@@ -95,17 +95,16 @@ public sealed class TelegramSettingsService(
 
         if (token is not null || request.ChatId != settings.TelegramChatId)
         {
-            settings.TelegramDisabledByTelegramAt = null;
-            settings.TelegramLastError = null;
+            settings.Telegram.ClearProviderBlock();
         }
 
         if (token is not null)
         {
-            settings.TelegramProtectedToken = TelegramTokenSecret.Protect(protection, token);
+            settings.Telegram.ProtectedSecret = TelegramTokenSecret.Protect(protection, token);
         }
 
         settings.TelegramChatId = request.ChatId;
-        settings.TelegramEnabled = request.Enabled;
+        settings.Telegram.Enabled = request.Enabled;
         return null;
     }
 }

@@ -13,8 +13,8 @@ flowchart TD
     Digest["MonthlyDigestJob<br/>daily at 08:00 on days 1 to 5, needs MonthClose,<br/>only for members who ticked it"] --> Dedupe
     Dedupe["Publish under an advisory lock<br/>unless the same row already exists in the same period"] --> Pub["INotificationPublisher.Publish<br/>in the job's own transaction"]
     Pub --> Row["Notification: user, kind, title, typed payload, related row"]
-    Pub --> Discord["A DiscordMessages row when the installation's Discord channel<br/>is set up and the owner ticked that kind for Discord"]
-    Pub --> Telegram["A TelegramMessages row when the installation's Telegram group<br/>is set up and the owner ticked that kind for Telegram"]
+    Pub --> Discord["A Discord ChatMessages row when the installation's Discord channel<br/>is set up and the owner ticked that kind for Discord"]
+    Pub --> Telegram["A Telegram ChatMessages row when the installation's Telegram group<br/>is set up and the owner ticked that kind for Telegram"]
     Pub --> Email["An EmailMessages row when the owner ticked that kind for email,<br/>the address is confirmed and the mail server is on"]
     Row --> List["GET /api/notifications, unread first for the badge"]
     List --> Bell["NotificationBell renders each kind from its payload"]
@@ -36,11 +36,11 @@ That makes the publisher the extension point. A new producer calls it and reache
 
 ## Discord beside the bell
 
-Discord, since 2026-09-26, is the second channel outside the application, and it follows the same rule: one more row, `DiscordMessages`, written by the publisher next to the notification and drained by its own outbox job. Like the email, it is not chosen by the producer. Since 2026-10-03 there is one Discord channel for the whole installation, set up by an administrator, and the publisher adds the message for any kind the owner ticked in `AspNetUsers.DiscordNotificationTypes` while Discord is switched on and a webhook is saved. The text is built by `NotificationTexts` in the owner's language (`AspNetUsers.Language`, or the installation's while it is null), mirrors the bell's sentences, and starts with the owner's display name, because everyone who reads the channel sees it. A new kind therefore reaches Discord once it has a sentence there, and a unit test fails until it does. See [Discord notifications](discord-notifications.md).
+Discord, since 2026-09-26, is the second channel outside the application, and it follows the same rule: one more row, in `ChatMessages` with the channel `Discord`, written by the publisher next to the notification and drained by its own outbox job. Like the email, it is not chosen by the producer. Since 2026-10-03 there is one Discord channel for the whole installation, set up by an administrator, and the publisher adds the message for any kind the owner ticked in `AspNetUsers.DiscordNotificationTypes` while Discord is switched on and a webhook is saved. The text is built by `NotificationTexts` in the owner's language (`AspNetUsers.Language`, or the installation's while it is null), mirrors the bell's sentences, and starts with the owner's display name, because everyone who reads the channel sees it. A new kind therefore reaches Discord once it has a sentence there, and a unit test fails until it does. See [Discord notifications](discord-notifications.md).
 
 ## Telegram beside the bell
 
-Telegram, since 2026-10-03, is the third channel outside the application and works exactly like Discord: one installation group set up by an administrator, a `TelegramMessages` row written by the publisher for any kind the owner ticked in `AspNetUsers.TelegramNotificationTypes` while Telegram is switched on and a bot token and chat id are saved, the text from `NotificationTexts.Telegram` in the owner's language with the owner's name in front, and its own outbox job. A unit test fails for a kind without a Telegram text. See [Telegram notifications](telegram-notifications.md).
+Telegram, since 2026-10-03, is the third channel outside the application and works exactly like Discord: one installation group set up by an administrator, a `ChatMessages` row with the channel `Telegram` written by the publisher for any kind the owner ticked in `AspNetUsers.TelegramNotificationTypes` while Telegram is switched on and a bot token and chat id are saved, the text from `NotificationTexts.Telegram` in the owner's language with the owner's name in front, and its own outbox job. A unit test fails for a kind without a Telegram text. See [Telegram notifications](telegram-notifications.md).
 
 ## Choosing channels
 

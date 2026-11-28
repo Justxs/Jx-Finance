@@ -28,7 +28,7 @@ public sealed partial class QueryFilterTests
         typeof(AppRole),
         typeof(AppUser),
         typeof(AuditEvent),
-        typeof(DiscordMessage),
+        typeof(ChatMessage),
         typeof(EmailMessage),
         typeof(ExchangeRate),
         typeof(IdentityRoleClaim<Guid>),
@@ -41,7 +41,6 @@ public sealed partial class QueryFilterTests
         typeof(PersonalApiToken),
         typeof(Security),
         typeof(SecurityPrice),
-        typeof(TelegramMessage),
         typeof(UserSession),
     ];
 

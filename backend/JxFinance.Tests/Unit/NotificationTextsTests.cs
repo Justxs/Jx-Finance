@@ -87,7 +87,7 @@ public sealed class NotificationTextsTests
 
         var content = NotificationTexts.Discord("en", notification, "Ona", "https://finance.test");
 
-        Assert.Equal(DiscordMessage.ContentMaxLength, content.Length);
+        Assert.Equal(ChatMessage.DiscordMaxLength, content.Length);
         Assert.EndsWith("…", content, StringComparison.Ordinal);
     }
 
@@ -142,7 +142,7 @@ public sealed class NotificationTextsTests
 
         var content = NotificationTexts.Telegram("en", notification, "Ona", null);
 
-        Assert.True(content.Length <= TelegramMessage.ContentMaxLength);
+        Assert.True(content.Length <= ChatMessage.TelegramMaxLength);
         Assert.Contains("&amp;…</b>", content, StringComparison.Ordinal);
     }
 

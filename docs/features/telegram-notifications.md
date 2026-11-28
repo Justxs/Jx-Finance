@@ -2,7 +2,7 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/telegram-notifications.md), [Discord notifications](discord-notifications.md), [architecture: Background work and notifications](../architecture/background-jobs.md).
 
-Backend `Settings` (`settings/telegram` and `settings/telegram/test` through `TelegramSettingsService`) and `Users` (`users/me/telegram-notifications`), the fan-out in `Common/Notifications` (`INotificationPublisher`, `NotificationTexts.Telegram`), the token rules, texts and delivery in `Common/Telegram`, the transport in `Infrastructure/Telegram/TelegramBotClient` and the drain in `Infrastructure/BackgroundJobs/TelegramOutboxJob`, which shares `ChatOutboxJob` with Discord. Frontend: the Telegram tab of the `notificationProviders` section of `/settings` (`features/settings/telegram-section`, inside `features/settings/notification-providers-section`) and the Telegram column of the `notifications` section of `/profile`.
+Backend `Settings` (`settings/telegram` and `settings/telegram/test` through `TelegramSettingsService`) and `Users` (`users/me/notifications/{channel}`), the fan-out in `Common/Notifications` (`INotificationPublisher`, `NotificationTexts.Telegram`), the token rules, texts and delivery in `Common/Telegram`, the transport in `Infrastructure/Telegram/TelegramBotClient` and the drain in `Infrastructure/BackgroundJobs/TelegramOutboxJob`, which shares `ChatOutboxJob` with Discord. Frontend: the Telegram tab of the `notificationProviders` section of `/settings` (`features/settings/telegram-section`, inside `features/settings/notification-providers-section`) and the Telegram column of the `notifications` section of `/profile`.
 
 An administrator creates a bot with @BotFather, adds it to a Telegram group, and saves the bot token and the group's chat id in Settings › Installation › Notification providers › Telegram, then switches Telegram on. Each member then ticks, in Settings › Personal › Notifications, which of their notification kinds should also go to that group, and from then on every in-app notification of those kinds is posted there with the member's display name in front. It is the same model as [Discord](discord-notifications.md): one shared group for the installation, so everyone in it sees every member's ticked notifications.
 
@@ -17,11 +17,11 @@ A message is queued only when the installation switch is on, a token and a chat 
 | Row | What it holds |
 | --- | --- |
 | `InstanceSettings.TelegramEnabled` | The installation switch, default false |
-| `InstanceSettings.TelegramProtectedToken` | The bot token as Data Protection ciphertext (max 1000), empty when none is saved; a concurrency token |
+| `InstanceSettings.Telegram.ProtectedSecret` (column `TelegramProtectedToken`) | The bot token as Data Protection ciphertext (max 1000), empty when none is saved; a concurrency token |
 | `InstanceSettings.TelegramChatId?` | The group's id, a `bigint`, negative for a group; a concurrency token |
-| `InstanceSettings.TelegramLastDeliveredAt?`, `TelegramLastError?` (max 500), `TelegramDisabledByTelegramAt?` | The delivery status, written by `RecordTelegramSend(now, error, gone)` the way `RecordDiscordSend` writes Discord's |
+| `InstanceSettings.Telegram.LastDeliveredAt?`, `LastError?` (max 500), `DisabledByProviderAt?` (columns `TelegramLastDeliveredAt`, `TelegramLastError`, `TelegramDisabledByTelegramAt`) | The delivery status, written by the `RecordSend(now, error, gone)` that Discord shares |
 | `AspNetUsers.TelegramNotificationTypes` | The member's kinds, a `jsonb` list of `NotificationType`, default `'[]'` |
-| `TelegramMessage` | The outbox, shaped like `DiscordMessage`: `Id`, `UserId`, `NotificationType`, `Content` (max 4096, Telegram's limit), `DedupeKey?` (unique, filtered), `CreatedAt`, `NextAttemptAt`, `SentAt?`, `Attempts`, `LastError?` |
+| `ChatMessage` | The outbox Telegram shares with Discord, its rows marked with the channel `Telegram`: `Content` up to 4096 characters, Telegram's limit; the columns are listed under [Discord](discord-notifications.md) |
 
 The outbox row stores the member's id, never the token or the chat id, so a replaced token or group applies to messages still queued.
 
@@ -59,7 +59,7 @@ A group that gains enough members or admins becomes a supergroup with a new id, 
 
 ## The outbox job
 
-`TelegramOutboxJob` is a `ChatOutboxJob<TelegramMessage>`, the drain it shares with `DiscordOutboxJob`, under `AppLock.TelegramOutbox` (`738192450`). It runs every 30 seconds and sends at most five rows a pass, which stays under Telegram's limit of about 20 messages a minute in one group. Pruning after seven days, the claim before any socket is opened, the members' current kinds, the order, the backoff and the save that drops an outcome for a token or chat id an administrator replaced meanwhile are described under [the Discord outbox job](discord-notifications.md#the-outbox-job); `telegram.rateLimited` and `telegram.botRemoved` play the parts of Discord's 429 and gone webhook, and `TelegramDisabledByTelegramAt` is the mark. A removed bot stays marked until an administrator saves a new token or chat id or a test send succeeds.
+`TelegramOutboxJob` is a `ChatOutboxJob` for the `Telegram` rows of `ChatMessages`, the drain it shares with `DiscordOutboxJob`, under `AppLock.TelegramOutbox` (`738192450`). It runs every 30 seconds and sends at most five rows a pass, which stays under Telegram's limit of about 20 messages a minute in one group. Pruning after seven days, the claim before any socket is opened, the members' current kinds, the order, the backoff and the save that drops an outcome for a token or chat id an administrator replaced meanwhile are described under [the Discord outbox job](discord-notifications.md#the-outbox-job); `telegram.rateLimited` and `telegram.botRemoved` play the parts of Discord's 429 and gone webhook, and `Telegram.DisabledByProviderAt` is the mark. A removed bot stays marked until an administrator saves a new token or chat id or a test send succeeds.
 
 ## Endpoints
 
@@ -67,18 +67,18 @@ A group that gains enough members or admins becomes a supergroup with a new id, 
 | --- | --- | --- |
 | `GET /api/settings/telegram` | Admin | `{ enabled, hasToken, chatId, lastDeliveredAt, lastError, disabledByTelegram, unreadable }`, never the token |
 | `PUT /api/settings/telegram` | Admin | `{ enabled, botToken?, chatId? }`, throttled to 20 calls per five minutes, answers the same response as `GET`. An empty token keeps the stored one; `chatId` is stored as sent, and null removes it. A new token or a different chat id clears the mark and the last error. Switching on without a token answers `telegram.invalidToken`, without a chat id `telegram.invalidChat`, and so does a chat id of 0. The settings store is refreshed after the commit |
-| `POST /api/settings/telegram/test` | Admin | Throttled to 10 calls per five minutes. 404 without a token and a chat id. Works while the switch is off. Sends synchronously in the administrator's language, follows a supergroup move, and answers 204 or Telegram's own error; the outcome is recorded with `RecordTelegramSend` |
-| `PUT /api/users/me/telegram-notifications` | any signed-in user | `{ types }`, throttled to 20 calls per five minutes, answers `UserProfileResponse` with `telegramNotificationTypes`. A kind listed twice answers `collection.invalidSize` |
+| `POST /api/settings/telegram/test` | Admin | Throttled to 10 calls per five minutes. 404 without a token and a chat id. Works while the switch is off. Sends synchronously in the administrator's language, follows a supergroup move, and answers 204 or Telegram's own error; the outcome is recorded with `RecordSend` |
+| `PUT /api/users/me/notifications/telegram` | any signed-in user | `{ types }`, throttled to 20 calls per five minutes, answers `UserProfileResponse` with `telegramNotificationTypes`. A kind listed twice answers `collection.invalidSize` |
 
 ## Screens
 
 Settings › Installation › Notification providers has a third tab, Telegram, holding `TelegramSection`: a description, then one form with the alerts for a removed bot and an unreadable token, the checkbox "Send notifications to Telegram", the bot token as a password input, the group chat id as a text input, the delivery line and last error of `DeliveryStatus` (shared with the Discord tab), "Send a test message", disabled until a token and a chat id are saved, and Save. The hints say how to get a token from @BotFather and how to read the group's id from `getUpdates` after adding the bot. The test and save row is `ChannelActions`, also shared with Discord. A client-side check mirrors the server's token rule, takes a chat id of up to 16 digits with an optional minus that a JavaScript number holds exactly, and requires both when Telegram is switched on. The form is keyed on the stored chat id, so after a test send that followed the group to a supergroup the field shows the new id rather than writing the old one back on the next Save.
 
-In Settings › Personal › Notifications the table gains a Telegram column while `telegramEnabled` from the public settings is true (`useTelegramEnabled()` in `hooks/use-settings.ts`). Save calls `PUT users/me/telegram-notifications` only when the ticked Telegram kinds changed.
+In Settings › Personal › Notifications the table gains a Telegram column while `telegramEnabled` from the public settings is true (`useTelegramEnabled()` in `hooks/use-settings.ts`). Save calls `PUT users/me/notifications/telegram` only when the ticked Telegram kinds changed.
 
 ## Backup and restore
 
-`TelegramProtectedToken` travels inside `InstanceSettings` as ciphertext and is readable again only under the same key ring, and `TelegramChatId` with it. `TelegramNotificationTypes` travels with `AspNetUsers` and is part of the member export's user row. `TelegramMessages` is transient like `DiscordMessages`: a restore drops it, and the member export leaves it out as an outbox.
+The bot token travels inside `InstanceSettings` as ciphertext and is readable again only under the same key ring, and `TelegramChatId` with it. `TelegramNotificationTypes` travels with `AspNetUsers` and is part of the member export's user row. `ChatMessages` is transient: a restore drops it, and the member export leaves it out as an outbox.
 
 ## Error codes
 

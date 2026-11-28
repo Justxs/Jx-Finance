@@ -7,6 +7,6 @@
  */
 import type { NotificationType } from "./notificationType";
 
-export interface UpdateMyDiscordNotificationsRequest {
+export interface UpdateMyNotificationsRequest {
   types: NotificationType[];
 }

@@ -35,8 +35,8 @@ flowchart LR
     Review --> Pub
     Pub --> Notif["Notifications"]
     Pub --> Mail["An EmailMessages row, only for a bill reminder<br/>whose owner asked for reminder emails"]
-    Pub --> Disc["A DiscordMessages row, only when the installation's<br/>Discord channel is set up and the owner ticked that kind"]
-    Pub --> Tele["A TelegramMessages row, only when the installation's<br/>Telegram group is set up and the owner ticked that kind"]
+    Pub --> Disc["A ChatMessages row for Discord, only when the installation's<br/>Discord channel is set up and the owner ticked that kind"]
+    Pub --> Tele["A ChatMessages row for Telegram, only when the installation's<br/>Telegram group is set up and the owner ticked that kind"]
     R --> BillDedupe["Bill reminders, deduplicated per bill and local day"]
     M --> Send["Claim, send with a timeout, retry with backoff,<br/>give up after five attempts, prune after a week"]
     D --> Post["Claim at most five, post in order to the one webhook,<br/>wait out a 429, disable a webhook Discord deleted,<br/>prune every row after a week"]

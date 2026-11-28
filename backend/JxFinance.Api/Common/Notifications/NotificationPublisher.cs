@@ -25,8 +25,7 @@ public sealed class NotificationPublisher(
 
     private readonly Dictionary<Guid, Member> members = [];
     private readonly Dictionary<Guid, EmailRecipient> emailRecipients = [];
-    private readonly HashSet<string> queuedDiscordKeys = new(StringComparer.Ordinal);
-    private readonly HashSet<string> queuedTelegramKeys = new(StringComparer.Ordinal);
+    private readonly HashSet<ChatKey> queuedChatKeys = [];
     private readonly HashSet<string> queuedEmailKeys = new(StringComparer.Ordinal);
 
     public async Task PreloadAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
@@ -44,19 +43,15 @@ public sealed class NotificationPublisher(
 
         var since = clock.StartOfDay(clock.Today);
         await PreloadUsersAsync(missing, since, cancellationToken);
-        if (store.Current.DiscordEnabled)
+        var channels = Enum.GetValues<ChatChannel>().Where(store.Current.IsChatEnabled).ToList();
+        if (channels.Count > 0)
         {
-            queuedDiscordKeys.UnionWith(await db.DiscordMessages
-                .Where(m => missing.Contains(m.UserId) && m.CreatedAt >= since && m.DedupeKey != null)
-                .Select(m => m.DedupeKey!)
-                .ToListAsync(cancellationToken));
-        }
-
-        if (store.Current.TelegramEnabled)
-        {
-            queuedTelegramKeys.UnionWith(await db.TelegramMessages
-                .Where(m => missing.Contains(m.UserId) && m.CreatedAt >= since && m.DedupeKey != null)
-                .Select(m => m.DedupeKey!)
+            queuedChatKeys.UnionWith(await db.ChatMessages
+                .Where(m => channels.Contains(m.Channel)
+                    && missing.Contains(m.UserId)
+                    && m.CreatedAt >= since
+                    && m.DedupeKey != null)
+                .Select(m => new ChatKey(m.Channel, m.DedupeKey!))
                 .ToListAsync(cancellationToken));
         }
     }
@@ -76,33 +71,10 @@ public sealed class NotificationPublisher(
         var key = string.Create(
             CultureInfo.InvariantCulture,
             $"{notification.UserId:N}:{notification.Type}:{notification.RelatedId ?? notification.Id.Value:N}:{clock.Today:yyyy-MM-dd}");
-        if (member.Discord.Contains(notification.Type) && queuedDiscordKeys.Add(key))
-        {
-            var now = clock.UtcNow;
-            db.DiscordMessages.Add(new DiscordMessage
-            {
-                UserId = notification.UserId,
-                NotificationType = notification.Type,
-                Content = NotificationTexts.Discord(language, notification, member.Name, options.Value.SiteUrl),
-                DedupeKey = key,
-                CreatedAt = now,
-                NextAttemptAt = now,
-            });
-        }
-
-        if (member.Telegram.Contains(notification.Type) && queuedTelegramKeys.Add(key))
-        {
-            var now = clock.UtcNow;
-            db.TelegramMessages.Add(new TelegramMessage
-            {
-                UserId = notification.UserId,
-                NotificationType = notification.Type,
-                Content = NotificationTexts.Telegram(language, notification, member.Name, options.Value.SiteUrl),
-                DedupeKey = key,
-                CreatedAt = now,
-                NextAttemptAt = now,
-            });
-        }
+        QueueChat(ChatChannel.Discord, member.Discord, notification, key, () =>
+            NotificationTexts.Discord(language, notification, member.Name, options.Value.SiteUrl));
+        QueueChat(ChatChannel.Telegram, member.Telegram, notification, key, () =>
+            NotificationTexts.Telegram(language, notification, member.Name, options.Value.SiteUrl));
 
         if (emailRecipients.TryGetValue(notification.UserId, out var recipient)
             && recipient.Types.Contains(notification.Type)
@@ -110,6 +82,31 @@ public sealed class NotificationPublisher(
         {
             QueueEmail(notification, recipient, language, key);
         }
+    }
+
+    private void QueueChat(
+        ChatChannel channel,
+        IReadOnlySet<NotificationType> chosen,
+        Notification notification,
+        string key,
+        Func<string> content)
+    {
+        if (!chosen.Contains(notification.Type) || !queuedChatKeys.Add(new ChatKey(channel, key)))
+        {
+            return;
+        }
+
+        var now = clock.UtcNow;
+        db.ChatMessages.Add(new ChatMessage
+        {
+            Channel = channel,
+            UserId = notification.UserId,
+            NotificationType = notification.Type,
+            Content = content(),
+            DedupeKey = key,
+            CreatedAt = now,
+            NextAttemptAt = now,
+        });
     }
 
     private async Task PreloadUsersAsync(List<Guid> userIds, DateTimeOffset since, CancellationToken cancellationToken)
@@ -136,8 +133,8 @@ public sealed class NotificationPublisher(
             members[user.Id] = new Member(
                 user.DisplayName,
                 user.Language,
-                settings.DiscordEnabled ? user.DiscordNotificationTypes.ToHashSet() : Nobody.Discord,
-                settings.TelegramEnabled ? user.TelegramNotificationTypes.ToHashSet() : Nobody.Telegram);
+                settings.IsChatEnabled(ChatChannel.Discord) ? user.DiscordNotificationTypes.ToHashSet() : Nobody.Discord,
+                settings.IsChatEnabled(ChatChannel.Telegram) ? user.TelegramNotificationTypes.ToHashSet() : Nobody.Telegram);
         }
 
         var recipients = users.Where(u => u.EmailConfirmed && u.Email != null && u.EmailNotificationTypes.Count > 0).ToList();
@@ -202,6 +199,8 @@ public sealed class NotificationPublisher(
         string? Language,
         IReadOnlySet<NotificationType> Discord,
         IReadOnlySet<NotificationType> Telegram);
+
+    private sealed record ChatKey(ChatChannel Channel, string Key);
 
     private sealed record EmailRecipient(string Address, string DisplayName, IReadOnlySet<NotificationType> Types);
 }

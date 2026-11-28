@@ -22872,158 +22872,6 @@
         ]
       }
     },
-    "/api/users/me/discord-notifications": {
-      "put": {
-        "tags": [
-          "Users"
-        ],
-        "summary": "Choose which notifications are posted to Discord",
-        "description": "Replaces the list of notification kinds of yours that are also posted to the installation's Discord channel, with your name in front. Every in-app notification of a chosen kind then queues one Discord message, at most once per kind, subject and day. Nothing is posted while an administrator has not switched Discord on and saved a webhook. The channel is shared: everyone who can read it sees what you tick. An empty list is allowed and posts nothing.",
-        "operationId": "UpdateMyDiscordNotifications",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMyDiscordNotificationsRequest"
-              },
-              "example": {
-                "types": [
-                  "billDue",
-                  "budgetExceeded"
-                ]
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Your profile with the saved list of Discord notification kinds.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserProfileResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many changes from this client; wait and retry."
-          },
-          "500": {
-            "description": "Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Cookie": [ ]
-          }
-        ]
-      }
-    },
-    "/api/users/me/email-notifications": {
-      "put": {
-        "tags": [
-          "Users"
-        ],
-        "summary": "Choose which notifications you are emailed",
-        "description": "Replaces the list of notification kinds that are also sent to your email address. Every in-app notification of a chosen kind then queues one email, at most once per kind, subject and day. Nothing is sent while the installation has no working mail server or while your address is not confirmed. An empty list is allowed and sends no notification email; account mail such as password reset links does not depend on it.",
-        "operationId": "UpdateMyEmailNotifications",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMyEmailNotificationsRequest"
-              },
-              "example": {
-                "types": [
-                  "billDue",
-                  "budgetExceeded"
-                ]
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Your profile with the saved list of emailed notification kinds.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserProfileResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many changes from this client; wait and retry."
-          },
-          "500": {
-            "description": "Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Cookie": [ ]
-          }
-        ]
-      }
-    },
     "/api/users/me/export": {
       "get": {
         "tags": [
@@ -23321,19 +23169,31 @@
         ]
       }
     },
-    "/api/users/me/telegram-notifications": {
+    "/api/users/me/notifications/{channel}": {
       "put": {
         "tags": [
           "Users"
         ],
-        "summary": "Choose which notifications are posted to Telegram",
-        "description": "Replaces the list of notification kinds of yours that are also posted to the installation's Telegram group, with your name in front. Every in-app notification of a chosen kind then queues one Telegram message, at most once per kind, subject and day. Nothing is posted while an administrator has not switched Telegram on and saved a bot token and a group. The group is shared: everyone in it sees what you tick. An empty list is allowed and posts nothing.",
-        "operationId": "UpdateMyTelegramNotifications",
+        "summary": "Choose which notifications reach you on a channel",
+        "description": "Replaces the list of notification kinds of yours that are also sent on one channel: email to your address, or a message in the installation's Discord channel or Telegram group with your name in front. Every in-app notification of a chosen kind then queues one message on that channel, at most once per kind, subject and day. Nothing is sent while the channel is not set up and switched on by an administrator, and no email is sent while your address is not confirmed. The Discord channel and the Telegram group are shared: everyone in them sees what you tick. An empty list is allowed and sends nothing on that channel; account mail such as password reset links does not depend on it.",
+        "operationId": "UpdateMyNotifications",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "description": "The channel: email, discord or telegram.",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NotificationDelivery"
+            },
+            "example": "email"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateMyTelegramNotificationsRequest"
+                "$ref": "#/components/schemas/UpdateMyNotificationsRequest"
               },
               "example": {
                 "types": [
@@ -23347,7 +23207,7 @@
         },
         "responses": {
           "200": {
-            "description": "Your profile with the saved list of Telegram notification kinds.",
+            "description": "Your profile with the saved list of notification kinds for that channel.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30943,6 +30803,14 @@
         ],
         "type": "string"
       },
+      "NotificationDelivery": {
+        "enum": [
+          "email",
+          "discord",
+          "telegram"
+        ],
+        "type": "string"
+      },
       "NotificationPayload": {
         "type": "object",
         "properties": {
@@ -36413,34 +36281,6 @@
           }
         }
       },
-      "UpdateMyDiscordNotificationsRequest": {
-        "required": [
-          "types"
-        ],
-        "type": "object",
-        "properties": {
-          "types": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NotificationType"
-            }
-          }
-        }
-      },
-      "UpdateMyEmailNotificationsRequest": {
-        "required": [
-          "types"
-        ],
-        "type": "object",
-        "properties": {
-          "types": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NotificationType"
-            }
-          }
-        }
-      },
       "UpdateMyLanguageRequest": {
         "required": [
           "language"
@@ -36449,6 +36289,20 @@
         "properties": {
           "language": {
             "type": "string"
+          }
+        }
+      },
+      "UpdateMyNotificationsRequest": {
+        "required": [
+          "types"
+        ],
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationType"
+            }
           }
         }
       },
@@ -36480,20 +36334,6 @@
               "string"
             ],
             "description": "Omit to leave the password alone."
-          }
-        }
-      },
-      "UpdateMyTelegramNotificationsRequest": {
-        "required": [
-          "types"
-        ],
-        "type": "object",
-        "properties": {
-          "types": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NotificationType"
-            }
           }
         }
       },

@@ -3,6 +3,7 @@ using JxFinance.Common;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
+using JxFinance.Domain.Notifications;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Auth.Shared;
 using JxFinance.Endpoints.Users.CreateUser;
@@ -10,11 +11,9 @@ using JxFinance.Endpoints.Users.GetUsers;
 using JxFinance.Endpoints.Users.Interfaces;
 using JxFinance.Endpoints.Users.ResetUserPassword;
 using JxFinance.Endpoints.Users.UpdateMyDigestScopes;
-using JxFinance.Endpoints.Users.UpdateMyDiscordNotifications;
-using JxFinance.Endpoints.Users.UpdateMyEmailNotifications;
 using JxFinance.Endpoints.Users.UpdateMyLanguage;
+using JxFinance.Endpoints.Users.UpdateMyNotifications;
 using JxFinance.Endpoints.Users.UpdateMyProfile;
-using JxFinance.Endpoints.Users.UpdateMyTelegramNotifications;
 using JxFinance.Endpoints.Users.UpdateUserRole;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
@@ -313,20 +312,27 @@ public sealed class UserService(
         return profile;
     }
 
-    public Task<Result<UserProfileResponse>> UpdateOwnEmailNotificationsAsync(
-        UpdateMyEmailNotificationsRequest request,
+    public Task<Result<UserProfileResponse>> UpdateOwnNotificationsAsync(
+        UpdateMyNotificationsRequest request,
         CancellationToken cancellationToken) =>
-        UpdateOwnAsync(user => user.EmailNotificationTypes = [.. request.Types], cancellationToken);
-
-    public Task<Result<UserProfileResponse>> UpdateOwnDiscordNotificationsAsync(
-        UpdateMyDiscordNotificationsRequest request,
-        CancellationToken cancellationToken) =>
-        UpdateOwnAsync(user => user.DiscordNotificationTypes = [.. request.Types], cancellationToken);
-
-    public Task<Result<UserProfileResponse>> UpdateOwnTelegramNotificationsAsync(
-        UpdateMyTelegramNotificationsRequest request,
-        CancellationToken cancellationToken) =>
-        UpdateOwnAsync(user => user.TelegramNotificationTypes = [.. request.Types], cancellationToken);
+        UpdateOwnAsync(
+            user =>
+            {
+                List<NotificationType> types = [.. request.Types];
+                switch (request.Channel)
+                {
+                    case NotificationDelivery.Email:
+                        user.EmailNotificationTypes = types;
+                        break;
+                    case NotificationDelivery.Discord:
+                        user.DiscordNotificationTypes = types;
+                        break;
+                    case NotificationDelivery.Telegram:
+                        user.TelegramNotificationTypes = types;
+                        break;
+                }
+            },
+            cancellationToken);
 
     public Task<Result<UserProfileResponse>> UpdateOwnLanguageAsync(
         UpdateMyLanguageRequest request,

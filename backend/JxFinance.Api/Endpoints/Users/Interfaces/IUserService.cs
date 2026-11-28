@@ -4,11 +4,9 @@ using JxFinance.Endpoints.Users.CreateUser;
 using JxFinance.Endpoints.Users.GetUsers;
 using JxFinance.Endpoints.Users.ResetUserPassword;
 using JxFinance.Endpoints.Users.UpdateMyDigestScopes;
-using JxFinance.Endpoints.Users.UpdateMyDiscordNotifications;
-using JxFinance.Endpoints.Users.UpdateMyEmailNotifications;
 using JxFinance.Endpoints.Users.UpdateMyLanguage;
+using JxFinance.Endpoints.Users.UpdateMyNotifications;
 using JxFinance.Endpoints.Users.UpdateMyProfile;
-using JxFinance.Endpoints.Users.UpdateMyTelegramNotifications;
 using JxFinance.Endpoints.Users.UpdateUserRole;
 
 namespace JxFinance.Endpoints.Users.Interfaces;
@@ -35,16 +33,8 @@ public interface IUserService
         UpdateMyProfileRequest request,
         CancellationToken cancellationToken);
 
-    Task<Result<UserProfileResponse>> UpdateOwnEmailNotificationsAsync(
-        UpdateMyEmailNotificationsRequest request,
-        CancellationToken cancellationToken);
-
-    Task<Result<UserProfileResponse>> UpdateOwnDiscordNotificationsAsync(
-        UpdateMyDiscordNotificationsRequest request,
-        CancellationToken cancellationToken);
-
-    Task<Result<UserProfileResponse>> UpdateOwnTelegramNotificationsAsync(
-        UpdateMyTelegramNotificationsRequest request,
+    Task<Result<UserProfileResponse>> UpdateOwnNotificationsAsync(
+        UpdateMyNotificationsRequest request,
         CancellationToken cancellationToken);
 
     Task<Result<UserProfileResponse>> UpdateOwnLanguageAsync(
