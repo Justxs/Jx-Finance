@@ -33,10 +33,17 @@ public sealed class InstanceSettingsConfiguration : IEntityTypeConfiguration<Ins
         builder.Property(s => s.SmtpFromName).HasMaxLength(100);
         builder.Property(s => s.SupportLinkEnabled).HasDefaultValue(true);
         builder.Property(s => s.EodhdProtectedKey).HasMaxLength(1000);
-        builder.Property(s => s.DiscordProtectedUrl).HasMaxLength(1000).IsConcurrencyToken();
-        builder.Property(s => s.DiscordLastError).HasMaxLength(InstanceSettings.ChannelErrorMaxLength);
-        builder.Property(s => s.TelegramProtectedToken).HasMaxLength(1000).IsConcurrencyToken();
+        MapChatChannel(builder.ComplexProperty(s => s.Discord), "Discord", "DiscordProtectedUrl");
+        MapChatChannel(builder.ComplexProperty(s => s.Telegram), "Telegram", "TelegramProtectedToken");
         builder.Property(s => s.TelegramChatId).IsConcurrencyToken();
-        builder.Property(s => s.TelegramLastError).HasMaxLength(InstanceSettings.ChannelErrorMaxLength);
+    }
+
+    private static void MapChatChannel(ComplexPropertyBuilder<ChatChannelSettings> channel, string name, string secretColumn)
+    {
+        channel.Property(c => c.Enabled).HasColumnName($"{name}Enabled");
+        channel.Property(c => c.ProtectedSecret).HasColumnName(secretColumn).HasMaxLength(1000).IsConcurrencyToken();
+        channel.Property(c => c.LastDeliveredAt).HasColumnName($"{name}LastDeliveredAt");
+        channel.Property(c => c.LastError).HasColumnName($"{name}LastError").HasMaxLength(InstanceSettings.ChannelErrorMaxLength);
+        channel.Property(c => c.DisabledByProviderAt).HasColumnName($"{name}DisabledBy{name}At");
     }
 }

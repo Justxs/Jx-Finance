@@ -15,7 +15,7 @@ group one transaction
   J -> P : advisory lock, read per-user state
   J -> N : PreloadAsync(owners)
   J -> N : Publish(notification)
-  N -> P : Notification, EmailMessages,\nDiscordMessages, TelegramMessages rows
+  N -> P : Notification, EmailMessages,\nChatMessages rows
 end
 
 loop drain the outboxes

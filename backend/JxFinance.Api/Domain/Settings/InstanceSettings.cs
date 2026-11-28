@@ -1,5 +1,6 @@
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Email;
+using JxFinance.Domain.Notifications;
 
 namespace JxFinance.Domain.Settings;
 
@@ -28,17 +29,9 @@ public sealed class InstanceSettings
     public string SmtpProtectedPassword { get; set; } = string.Empty;
     public string? SmtpFromAddress { get; set; }
     public string? SmtpFromName { get; set; }
-    public bool DiscordEnabled { get; set; }
-    public string DiscordProtectedUrl { get; set; } = string.Empty;
-    public DateTimeOffset? DiscordLastDeliveredAt { get; set; }
-    public string? DiscordLastError { get; set; }
-    public DateTimeOffset? DiscordDisabledByDiscordAt { get; set; }
-    public bool TelegramEnabled { get; set; }
-    public string TelegramProtectedToken { get; set; } = string.Empty;
+    public ChatChannelSettings Discord { get; set; } = new();
+    public ChatChannelSettings Telegram { get; set; } = new();
     public long? TelegramChatId { get; set; }
-    public DateTimeOffset? TelegramLastDeliveredAt { get; set; }
-    public string? TelegramLastError { get; set; }
-    public DateTimeOffset? TelegramDisabledByTelegramAt { get; set; }
     public bool SupportLinkEnabled { get; set; } = true;
     public bool PriceSyncEnabled { get; set; }
     public string EodhdProtectedKey { get; set; } = string.Empty;
@@ -48,31 +41,10 @@ public sealed class InstanceSettings
     public bool SetupPending { get; set; }
     public bool DemoData { get; set; }
 
-    public void RecordDiscordSend(DateTimeOffset now, string? error, bool gone = false)
+    public ChatChannelSettings Chat(ChatChannel channel) => channel switch
     {
-        DiscordLastError = error;
-        if (error is null)
-        {
-            DiscordLastDeliveredAt = now;
-            DiscordDisabledByDiscordAt = null;
-        }
-        else if (gone)
-        {
-            DiscordDisabledByDiscordAt = now;
-        }
-    }
-
-    public void RecordTelegramSend(DateTimeOffset now, string? error, bool gone = false)
-    {
-        TelegramLastError = error;
-        if (error is null)
-        {
-            TelegramLastDeliveredAt = now;
-            TelegramDisabledByTelegramAt = null;
-        }
-        else if (gone)
-        {
-            TelegramDisabledByTelegramAt = now;
-        }
-    }
+        ChatChannel.Discord => Discord,
+        ChatChannel.Telegram => Telegram,
+        _ => throw new ArgumentOutOfRangeException(nameof(channel), channel, null),
+    };
 }

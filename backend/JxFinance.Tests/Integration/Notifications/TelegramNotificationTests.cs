@@ -63,8 +63,8 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
     {
         using var admin = await CreateUserClientAsync("Admin");
         await WithDbAsync(db => db.InstanceSettings.ExecuteUpdateAsync(
-            s => s.SetProperty(x => x.TelegramEnabled, false)
-                .SetProperty(x => x.TelegramProtectedToken, string.Empty)
+            s => s.SetProperty(x => x.Telegram.Enabled, false)
+                .SetProperty(x => x.Telegram.ProtectedSecret, string.Empty)
                 .SetProperty(x => x.TelegramChatId, (long?)null),
             TestContext.Current.CancellationToken));
 
@@ -258,7 +258,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
     private async Task SwitchOffAsync(HttpClient admin)
     {
         await SaveAsync(admin, false, null);
-        await WithDbAsync(db => db.TelegramMessages.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
+        await WithDbAsync(db => db.ChatMessages.Where(m => m.Channel == ChatChannel.Telegram).ExecuteDeleteAsync(TestContext.Current.CancellationToken));
     }
 
     private async Task<Member> MemberAsync(params string[] types)
@@ -273,12 +273,12 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
 
     private Task DrainAsync() => Job<TelegramOutboxJob>().RunOnceAsync(TestContext.Current.CancellationToken);
 
-    private Task<List<TelegramMessage>> MessagesAsync(Guid userId) =>
-        WithDbAsync(db => db.TelegramMessages.AsNoTracking()
-            .Where(m => m.UserId == userId)
+    private Task<List<ChatMessage>> MessagesAsync(Guid userId) =>
+        WithDbAsync(db => db.ChatMessages.AsNoTracking()
+            .Where(m => m.Channel == ChatChannel.Telegram && m.UserId == userId)
             .ToListAsync(TestContext.Current.CancellationToken));
 
-    private async Task<TelegramMessage> SingleMessageAsync(Guid userId) => Assert.Single(await MessagesAsync(userId));
+    private async Task<ChatMessage> SingleMessageAsync(Guid userId) => Assert.Single(await MessagesAsync(userId));
 
     private async Task<int> MessageCountAsync(Guid userId) => (await MessagesAsync(userId)).Count;
 

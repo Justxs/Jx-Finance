@@ -114,7 +114,7 @@ public static class NotificationTexts
             lines.Add($"<{url}>");
         }
 
-        return TextLimit.Ellipsize(string.Join('\n', lines), DiscordMessage.ContentMaxLength);
+        return TextLimit.Ellipsize(string.Join('\n', lines), ChatMessage.DiscordMaxLength);
     }
 
     public static string DiscordTest(string language, string product) =>
@@ -136,7 +136,7 @@ public static class NotificationTexts
             lines.Add(TelegramText.Escape(url));
         }
 
-        return TelegramText.Clip(string.Join('\n', lines), TelegramMessage.ContentMaxLength);
+        return TelegramText.Clip(string.Join('\n', lines), ChatMessage.TelegramMaxLength);
     }
 
     public static string TelegramTest(string language, string product) =>

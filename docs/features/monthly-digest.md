@@ -16,8 +16,8 @@ flowchart TD
     Build --> Pub["INotificationPublisher.Publish"]
     Pub --> Row["Notification monthlyDigest:<br/>payload month, digest and household name,<br/>RelatedId the household or null"]
     Pub --> Mail["EmailMessages row: EmailTexts.MonthlyDigest<br/>in the member's language"]
-    Pub --> Discord["DiscordMessages row: NotificationTexts.Discord<br/>with movers, open items and the close line"]
-    Pub --> Telegram["TelegramMessages row: NotificationTexts.Telegram<br/>with the same lines"]
+    Pub --> Discord["ChatMessages row for Discord: NotificationTexts.Discord<br/>with movers, open items and the close line"]
+    Pub --> Telegram["ChatMessages row for Telegram: NotificationTexts.Telegram<br/>with the same lines"]
 ```
 
 ## Opting in

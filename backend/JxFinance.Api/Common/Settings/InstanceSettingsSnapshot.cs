@@ -1,4 +1,5 @@
 using JxFinance.Domain.Common;
+using JxFinance.Domain.Notifications;
 using JxFinance.Domain.Settings;
 
 namespace JxFinance.Common.Settings;
@@ -24,6 +25,8 @@ public sealed record InstanceSettingsSnapshot(
     bool DemoData)
 {
     public bool IsEnabled(Feature feature) => Features.IsEnabled(feature);
+
+    public bool IsChatEnabled(ChatChannel channel) => channel == ChatChannel.Discord ? DiscordEnabled : TelegramEnabled;
 
     public IReadOnlyList<Currency> UsableCurrencies { get; } =
         Features.MultiCurrency
@@ -52,8 +55,8 @@ public sealed record InstanceSettingsSnapshot(
             settings.DefaultAccountId,
             settings.DefaultPageSize,
             SmtpSettingsSnapshot.From(settings),
-            settings.DiscordEnabled && settings.DiscordProtectedUrl.Length > 0,
-            settings is { TelegramEnabled: true, TelegramProtectedToken.Length: > 0, TelegramChatId: not null },
+            settings.Discord is { Enabled: true, HasSecret: true },
+            settings is { Telegram: { Enabled: true, HasSecret: true }, TelegramChatId: not null },
             settings.SupportLinkEnabled,
             settings.PriceSyncEnabled,
             settings.SetupPending,
