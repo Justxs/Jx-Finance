@@ -17,7 +17,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
 {
     private const string SettingsUrl = "/api/settings/discord";
     private const string TestUrl = SettingsUrl + "/test";
-    private const string KindsUrl = "/api/users/me/discord-notifications";
+    private const string KindsUrl = "/api/users/me/notifications/discord";
 
     private static readonly string[] BillAndBudget = ["billDue", "budgetWarning"];
     private static readonly string[] BillTwice = ["billDue", "billDue"];
@@ -62,7 +62,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
     {
         using var admin = await CreateUserClientAsync("Admin");
         await WithDbAsync(db => db.InstanceSettings.ExecuteUpdateAsync(
-            s => s.SetProperty(x => x.DiscordEnabled, false).SetProperty(x => x.DiscordProtectedUrl, string.Empty),
+            s => s.SetProperty(x => x.Discord.Enabled, false).SetProperty(x => x.Discord.ProtectedSecret, string.Empty),
             TestContext.Current.CancellationToken));
 
         var tested = await admin.PostAsync(TestUrl, null, TestContext.Current.CancellationToken);
@@ -256,7 +256,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
     private async Task SwitchOffAsync(HttpClient admin)
     {
         await SaveAsync(admin, false);
-        await WithDbAsync(db => db.DiscordMessages.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
+        await WithDbAsync(db => db.ChatMessages.Where(m => m.Channel == ChatChannel.Discord).ExecuteDeleteAsync(TestContext.Current.CancellationToken));
     }
 
     private async Task<Member> MemberAsync(params string[] types)
@@ -274,12 +274,12 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
 
     private Task DrainAsync() => Job<DiscordOutboxJob>().RunOnceAsync(TestContext.Current.CancellationToken);
 
-    private Task<List<DiscordMessage>> MessagesAsync(Guid userId) =>
-        WithDbAsync(db => db.DiscordMessages.AsNoTracking()
-            .Where(m => m.UserId == userId)
+    private Task<List<ChatMessage>> MessagesAsync(Guid userId) =>
+        WithDbAsync(db => db.ChatMessages.AsNoTracking()
+            .Where(m => m.Channel == ChatChannel.Discord && m.UserId == userId)
             .ToListAsync(TestContext.Current.CancellationToken));
 
-    private async Task<DiscordMessage> SingleMessageAsync(Guid userId) => Assert.Single(await MessagesAsync(userId));
+    private async Task<ChatMessage> SingleMessageAsync(Guid userId) => Assert.Single(await MessagesAsync(userId));
 
     private async Task<int> MessageCountAsync(Guid userId) => (await MessagesAsync(userId)).Count;
 

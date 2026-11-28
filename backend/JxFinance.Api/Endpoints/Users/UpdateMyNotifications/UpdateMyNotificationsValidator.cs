@@ -3,12 +3,13 @@ using FluentValidation;
 using JxFinance.Common.Errors;
 using JxFinance.Common.Validation;
 
-namespace JxFinance.Endpoints.Users.UpdateMyTelegramNotifications;
+namespace JxFinance.Endpoints.Users.UpdateMyNotifications;
 
-public sealed class UpdateMyTelegramNotificationsValidator : Validator<UpdateMyTelegramNotificationsRequest>
+public sealed class UpdateMyNotificationsValidator : Validator<UpdateMyNotificationsRequest>
 {
-    public UpdateMyTelegramNotificationsValidator()
+    public UpdateMyNotificationsValidator()
     {
+        RuleFor(r => r.Channel).IsKnownEnum();
         RuleFor(r => r.Types).IsPresent();
         RuleFor(r => r.Types)
             .Must(types => types is null || types.Distinct().Count() == types.Count)

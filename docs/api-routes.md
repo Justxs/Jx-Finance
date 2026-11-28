@@ -423,12 +423,10 @@ Generated from `frontend/openapi.json` by `just gen`, one table per tag; `just c
 | POST | `/api/users` | Create a user |
 | PUT | `/api/users/me` | Update your own profile |
 | PUT | `/api/users/me/digest-scopes` | Choose which scopes get a monthly digest |
-| PUT | `/api/users/me/discord-notifications` | Choose which notifications are posted to Discord |
-| PUT | `/api/users/me/email-notifications` | Choose which notifications you are emailed |
 | GET | `/api/users/me/export` | Download your own data |
 | POST | `/api/users/me/import` | Import a download of your data |
 | PUT | `/api/users/me/language` | Save your language |
-| PUT | `/api/users/me/telegram-notifications` | Choose which notifications are posted to Telegram |
+| PUT | `/api/users/me/notifications/{channel}` | Choose which notifications reach you on a channel |
 | POST | `/api/users/{id}/deactivate` | Deactivate a user |
 | POST | `/api/users/{id}/reactivate` | Reactivate a deactivated user |
 | POST | `/api/users/{id}/reset-password` | Set a new password for another user |

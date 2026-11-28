@@ -11,7 +11,7 @@ namespace JxFinance.Tests.Integration.Email;
 [Collection<NotificationsCollection>]
 public sealed class NotificationEmailTests(NotificationsFixture fixture) : EmailTestBase(fixture)
 {
-    private const string EmailNotificationsUrl = "/api/users/me/email-notifications";
+    private const string EmailNotificationsUrl = "/api/users/me/notifications/email";
 
     private static readonly string[] BillAndMonth = ["billDue", "monthReadyToClose"];
     private static readonly string[] BillTwice = ["billDue", "billDue"];

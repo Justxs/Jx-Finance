@@ -6,6 +6,9 @@ Related: feature page [Notifications](../features/notifications.md); architectur
 
 Newest first. Each entry is a choice between real alternatives: what was chosen, what was rejected, and why.
 
+- **2026-11-28.** A member's kinds for every outside channel are saved through one route, `PUT /api/users/me/notifications/{channel}` with `channel` one of `email`, `discord` and `telegram`, in place of one route per channel
+  - Rejected: Keeping `email-notifications`, `discord-notifications` and `telegram-notifications`; one request that saves every channel and the digest scopes together
+  - Why: The three routes took the same body, had the same rules and differed only in the column they wrote, so a fourth channel would have meant a fourth copy. One request for everything would have made every client, the tests among them, resend lists it did not mean to change
 - **2026-10-02.** `MonthlyDigestJob` runs daily at 08:00 in the installation time zone, and once at startup, instead of hourly; the window of days 1 to 5 and the deduplication per member, scope and month are unchanged
   - Rejected: Keeping the hourly pass
   - Why: The same change as the month-end reminder's: a digest sent at 08:00 on the 1st is read that morning, where the first hourly pass sent it just after midnight

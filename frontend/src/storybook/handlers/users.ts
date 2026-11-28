@@ -9,10 +9,8 @@ import {
   getReactivateUserMockHandler,
   getResetUserPasswordMockHandler,
   getUpdateMyDigestScopesMockHandler,
-  getUpdateMyDiscordNotificationsMockHandler,
-  getUpdateMyTelegramNotificationsMockHandler,
   getUsersMockHandler,
-  getUpdateMyEmailNotificationsMockHandler,
+  getUpdateMyNotificationsMockHandler,
   getUpdateMyLanguageMockHandler,
   getUpdateMyProfileMockHandler,
   getUpdateUserRoleMockHandler,
@@ -83,32 +81,12 @@ export const userHandlers = [
     const body = await readBody(request);
     return mergeProfile(currentUser, { displayName: body.displayName });
   }),
-  getUpdateMyEmailNotificationsMockHandler(async ({ request }) => {
+  getUpdateMyNotificationsMockHandler(async ({ request, params }) => {
     const body = await readBody(request);
     const chosen: unknown[] = Array.isArray(body.types) ? body.types : [];
     return {
       ...currentUser,
-      emailNotificationTypes: Object.values(NotificationType).filter((kind) =>
-        chosen.includes(kind),
-      ),
-    };
-  }),
-  getUpdateMyDiscordNotificationsMockHandler(async ({ request }) => {
-    const body = await readBody(request);
-    const chosen: unknown[] = Array.isArray(body.types) ? body.types : [];
-    return {
-      ...currentUser,
-      discordNotificationTypes: Object.values(NotificationType).filter((kind) =>
-        chosen.includes(kind),
-      ),
-    };
-  }),
-  getUpdateMyTelegramNotificationsMockHandler(async ({ request }) => {
-    const body = await readBody(request);
-    const chosen: unknown[] = Array.isArray(body.types) ? body.types : [];
-    return {
-      ...currentUser,
-      telegramNotificationTypes: Object.values(NotificationType).filter((kind) =>
+      [`${params.channel}NotificationTypes`]: Object.values(NotificationType).filter((kind) =>
         chosen.includes(kind),
       ),
     };
