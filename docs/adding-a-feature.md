@@ -36,7 +36,7 @@ just gen
 
 This exports the OpenAPI document from the backend build into `frontend/openapi.json`, the single committed copy of the contract, and regenerates the React Query hooks, MSW handlers, zod schemas and the route list in [API routes](api-routes.md); notes on a route go under its area in [Route notes](api.md#route-notes). Review the diff of `frontend/openapi.json` first: it is the API change as a client sees it. Commit the contract and the generated folders together with the backend change; CI regenerates both and fails on any difference.
 
-A new mutation must be listed in `src/api/invalidation.ts`, either with the query roots it makes stale or in `mutationsWithoutInvalidation`; `invalidation.test.ts` fails otherwise. A new error code needs an English and a Lithuanian text under `serverErrors` in `src/locales/*/common.json`; `server-error-codes.test.ts` fails otherwise.
+A new mutation refreshes the queries on screen by itself; add it to `mutationsWithoutRefresh` in `src/api/invalidation.ts` only when it writes nothing or must not refetch. A new error code needs an English and a Lithuanian text under `serverErrors` in `src/locales/*/common.json`; `server-error-codes.test.ts` fails otherwise.
 
 ## 3. Fixtures and handlers
 

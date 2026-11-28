@@ -14,7 +14,7 @@ const lintable = frontend.filter((file) => /\.(?:ts|tsx|mjs)$/.test(file));
 const formattable = frontend.filter((file) => /\.(?:ts|tsx|js|cjs|mjs|json|jsonc|css|md)$/.test(file));
 const contractTests = [
   ["src/locales/", ["src/locales/locales.test.ts", "src/lib/server-error-codes.test.ts"]],
-  ["src/api/", ["src/api/invalidation.test.ts", "src/storybook/fixtures.contract.test.ts"]],
+  ["src/api/", ["src/storybook/fixtures.contract.test.ts"]],
   ["src/storybook/", ["src/storybook/fixtures.contract.test.ts"]],
 ];
 
