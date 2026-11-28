@@ -22,5 +22,5 @@ public sealed record ImportPreviewRow(
     UnusualAmountResponse? Unusual = null,
     ImportMatchedTransaction? MatchedTransaction = null,
     ImportMatchedTransaction? RefundCandidate = null,
-    Guid? LearnedCategoryId = null,
+    CategorySuggestionSource? CategorySource = null,
     decimal? LearnedConfidence = null);

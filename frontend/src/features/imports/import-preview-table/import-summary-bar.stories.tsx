@@ -7,7 +7,7 @@ import { chooseOption } from "@/storybook/interactions";
 import { ImportSummaryBar, NO_GROUP } from "./import-summary-bar";
 import { toPreviewRows } from "./preview-rows";
 
-const rows = toPreviewRows(importPreviewRows, [], categories);
+const rows = toPreviewRows(importPreviewRows);
 
 const meta = {
   title: "Features/Imports/ImportSummaryBar",

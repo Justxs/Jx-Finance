@@ -25366,6 +25366,7 @@
       "CategorySuggestionSource": {
         "enum": [
           "rule",
+          "recall",
           "learned"
         ],
         "type": "string"
@@ -29478,12 +29479,15 @@
               }
             ]
           },
-          "learnedCategoryId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
+          "categorySource": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CategorySuggestionSource"
+              }
+            ]
           },
           "learnedConfidence": {
             "type": [

@@ -4,9 +4,7 @@ import type {
   FlowType,
   ImportPreviewRow,
   SpreadDirection,
-  TransactionResponse,
 } from "@/api/generated/model";
-import { recallCategoryId } from "@/lib/category-recall";
 import { toCents } from "@/lib/money";
 
 export interface PreviewRowState extends ImportPreviewRow {
@@ -109,17 +107,10 @@ function normalize(text: string | null | undefined) {
   return text?.trim().toLocaleLowerCase() ?? "";
 }
 
-export function toPreviewRows(
-  rows: ImportPreviewRow[],
-  transactions: TransactionResponse[],
-  categories: CategoryResponse[],
-): PreviewRowState[] {
+export function toPreviewRows(rows: ImportPreviewRow[]): PreviewRowState[] {
   return rows.map((row) => {
     const ruleName = row.isDuplicate ? null : row.matchedRuleName;
-    const ruleCategoryId = ruleName ? (row.suggestedCategoryId ?? "") : "";
-    const learnedCategoryId = (!ruleCategoryId && !row.isDuplicate && row.learnedCategoryId) || "";
-    const categoryId =
-      ruleCategoryId || learnedCategoryId || recallCategoryId(row, transactions, categories);
+    const categoryId = (!row.isDuplicate && row.suggestedCategoryId) || "";
     const matchedId = row.isDuplicate ? "" : (row.matchedTransaction?.id ?? "");
     const refund =
       !row.isDuplicate &&
@@ -156,7 +147,7 @@ export function toPreviewRows(
       existingTransactionId: matchedId,
       categoryId,
       categorySuggested: Boolean(categoryId),
-      learnedConfidence: learnedCategoryId ? (row.learnedConfidence ?? null) : null,
+      learnedConfidence: row.categorySource === "learned" ? (row.learnedConfidence ?? null) : null,
       ruleName,
       tagIds: ruleName ? [...row.suggestedTagIds] : [],
       spreadMonths: null,

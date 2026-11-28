@@ -82,7 +82,7 @@ public sealed class StatementPayeeTests(ImportsFixture fixture) : IntegrationTes
         var row = Assert.Single((await ReadOkAsync<PreviewDto>(await UploadCsvAsync(member, account, csv))).Rows);
 
         Assert.Equal("MAXIMA LT, UAB", row.Payee);
-        Assert.Equal(groceries, row.LearnedCategoryId);
+        Assert.Equal((groceries, "learned"), (row.SuggestedCategoryId, row.CategorySource));
         Assert.NotNull(row.Unusual);
     }
 
@@ -125,7 +125,7 @@ public sealed class StatementPayeeTests(ImportsFixture fixture) : IntegrationTes
 
     private sealed record UnusualDto(string Basis);
 
-    private sealed record PreviewRowDto(string? Payee, Guid? LearnedCategoryId, UnusualDto? Unusual);
+    private sealed record PreviewRowDto(string? Payee, Guid? SuggestedCategoryId, string? CategorySource, UnusualDto? Unusual);
 
     private sealed record PreviewDto(List<PreviewRowDto> Rows);
 }

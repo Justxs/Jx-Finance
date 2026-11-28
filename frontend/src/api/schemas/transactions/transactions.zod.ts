@@ -941,7 +941,7 @@ export const SuggestCategoryBody = zod.object({
 
 export const SuggestCategoryResponse = zod.object({
   categoryId: zod.uuid().nullable(),
-  source: zod.union([zod.null(), zod.enum(["rule", "learned"])]),
+  source: zod.union([zod.null(), zod.enum(["rule", "recall", "learned"])]),
   ruleName: zod.string().nullable(),
   confidence: zod.number().nullable(),
 });
@@ -1169,7 +1169,7 @@ export const UncategorizedSuggestionsResponseItem = zod.object({
     spreadFrom: zod.union([zod.null(), zod.iso.date()]).optional(),
   }),
   categoryId: zod.uuid(),
-  source: zod.enum(["rule", "learned"]),
+  source: zod.enum(["rule", "recall", "learned"]),
   ruleName: zod.string().nullable(),
   confidence: zod.number().nullable(),
 });

@@ -911,7 +911,7 @@ export const ImportPreviewResponse = zod.object({
           }),
         ])
         .optional(),
-      learnedCategoryId: zod.uuid().nullish(),
+      categorySource: zod.union([zod.null(), zod.enum(["rule", "recall", "learned"])]).optional(),
       learnedConfidence: zod.number().nullish(),
     }),
   ),

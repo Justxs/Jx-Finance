@@ -6,7 +6,6 @@ import {
   useDismissImportInboxFile,
   useTagsSuspense,
   useTransactionGroupsSuspense,
-  useTransactionsSuspense,
   useImportConfirm,
   useImportPreview,
   useInspectCsv,
@@ -35,7 +34,6 @@ import {
   toPreviewRows,
 } from "@/features/imports/import-preview-table/preview-rows";
 import { useFileField } from "@/hooks/use-file-field";
-import { recallParams } from "@/lib/category-recall";
 import { silentMutation } from "@/lib/mutations";
 import { optimisticRemoval } from "@/lib/optimistic";
 import { ImportPreviewError, problemDetail } from "./import-preview-error";
@@ -93,7 +91,6 @@ export function ImportSection({
   const categoryList = categories.data;
   const tags = useTagsSuspense();
   const tagList = tags.data;
-  const history = useTransactionsSuspense(recallParams);
   const groups = useTransactionGroupsSuspense();
   const mappings = useListCsvMappingsSuspense();
 
@@ -102,7 +99,7 @@ export function ImportSection({
       ? {
           kind: "review",
           review: {
-            rows: toPreviewRows(inbox.preview.rows, history.data.items, categoryList),
+            rows: toPreviewRows(inbox.preview.rows),
             statement: inbox.preview.statement,
           },
         }
@@ -129,7 +126,7 @@ export function ImportSection({
     mutation: {
       ...silentMutation,
       onSuccess: (data) => {
-        const rows = toPreviewRows(data.rows, history.data.items, categoryList);
+        const rows = toPreviewRows(data.rows);
         setStep((current) => withReview(current, { rows, statement: data.statement }));
         onEditedChange(false);
       },
