@@ -75,7 +75,7 @@ The page offers it in two places, both through `useSkipRecurringBill` on `Recurr
 - On the [calendar](#clicking-a-chip), a paid chip that is not confirmed and sits on the entry's next due date shows **Mark as done**, which sends the chip's date and its row.
 - On the list, an active entry that is overdue or due this week gains **Mark as done** in its row actions, which then fold into the actions menu; it sends the next due date and no row.
 
-The route is not on the [API token](personal-api-tokens.md#writing-with-a-token) write list. Its cache rule is the confirmation's in `invalidation.ts`.
+The route is not on the [API token](personal-api-tokens.md#writing-with-a-token) write list.
 
 ## What the entries cost
 
@@ -93,9 +93,9 @@ The same answer lists `possiblyCancelled`: the active expense entries whose last
 
 The row shows a neutral "Possibly cancelled" tag beside its name, whose tooltip and screen-reader text say "No payment matched its last two due dates. Switch the entry off if you cancelled it." There is nothing to dismiss: the mark clears itself as soon as a row pays one of the last two occurrences, and switching the entry off, which is what a cancelled subscription needs, removes it from the list's active groups. A confirmed occurrence writes a row under the entry's name, which matches, so an entry kept by confirming never lapses. Income entries are not marked: a missing salary is not a cancelled subscription. A possibly cancelled entry still counts in the totals while it is active.
 
-The page reads the totals with the entries, and the route loader warms them. `invalidation.ts` refreshes `getRecurringTotalsQueryKey` after the transaction, import, conversion and broker rules, which can add or remove a paying row, and after an exchange rate sync; the recurring-entry rules already reach it under `/api/recurring-bills`.
+The page reads the totals with the entries, and the route loader warms them.
 
-Tests: `RecurringCostTests` for each cadence and the twelfth of a year; `RecurringLapseTests` for two missed occurrences, a row on either of the last two, only the last two counting, one missed occurrence, an open matching window, a future occurrence and a weekly entry; `RecurringTotalsTests` (integration) for the four cadences with income apart and a transfer left out, a variable estimate, a currency without a rate and entries without an amount, an inactive entry, the mark appearing and clearing when a payment matches while an income and a new entry stay unmarked, a household entry for the partner and under the active household, and `feature.disabled`; the `RecurringTotals`, `RecurringBillRow` (`PossiblyCancelled`) and `RecurringBillsPage` (`TotalsAndPossiblyCancelled`) stories; and the totals rule in `invalidation.test.ts`.
+Tests: `RecurringCostTests` for each cadence and the twelfth of a year; `RecurringLapseTests` for two missed occurrences, a row on either of the last two, only the last two counting, one missed occurrence, an open matching window, a future occurrence and a weekly entry; `RecurringTotalsTests` (integration) for the four cadences with income apart and a transfer left out, a variable estimate, a currency without a rate and entries without an amount, an inactive entry, the mark appearing and clearing when a payment matches while an income and a new entry stay unmarked, a household entry for the partner and under the active household, and `feature.disabled`; the `RecurringTotals`, `RecurringBillRow` (`PossiblyCancelled`) and `RecurringBillsPage` (`TotalsAndPossiblyCancelled`) stories.
 
 ## Schedule advance
 
@@ -174,7 +174,7 @@ The chip finds its entry in the entries the page already loaded, by `billId`.
 
 ### Cache
 
-The query key starts with `/api/recurring-bills/calendar`, under `/api/recurring-bills`. `invalidation.ts` also lists `getBillsCalendarQueryKey` by name in the recurring-entry rules and in the transaction, transfer, conversion, import and broker rules, because a new ledger row can pay an occurrence and those rules did not reach `/api/recurring-bills` before.
+The calendar refetches after any mutation while it is on screen, like every query (see [Cache invalidation](../architecture/api-contract.md#cache-invalidation)), so a new ledger row that pays an occurrence shows at once.
 
 ### No calendar subscription
 
@@ -185,7 +185,7 @@ There is no iCal (`webcal://`) feed. Calendar apps cannot send an `Authorization
 - `RecurringOccurrencesTests`: `After` and `Before` for each cadence with month-end and leap-day anchors, a range across the next due date, no date before creation, and the cap of 64.
 - `RecurringMatchTests`: the 5 and 2 day tolerances, another account or text, the nearest occurrence, a tie between two entries going to the lower id, two rows for one occurrence, and an entry without an account.
 - `BillsCalendarTests` (integration): a monthly entry once and a weekly one every week, a variable estimate, an overdue occurrence paid by a bank row and left unconfirmed, a past occurrence with no row and a confirmed one, nothing before creation, inactive entries left out, a foreign currency without a rate, an entry without an account, transfers outside the totals, a household entry for the partner and under the active household, an account the partner cannot see, `month.invalid`, `range.invalid` 13 months away and `feature.disabled`.
-- `calendar.test.ts` for `monthWeeks`, `invalidation.test.ts` for the calendar key, and the stories of `BillsCalendar`, `BillChip` and the Upcoming bills card.
+- `calendar.test.ts` for `monthWeeks`, and the stories of `BillsCalendar`, `BillChip` and the Upcoming bills card.
 - `SkipRecurringBillTests` (integration): marking done advances without a row, a wrong date, a second concurrent mark and a later confirm answer `conflict.stale`, an inactive entry is refused, the reminders are read, a household member marks a shared entry done, and the matched row pays the entry's debt once. The `BillChip`, `BillsCalendar`, `RecurringBillRow` and `RecurringBillsPage` stories click Mark as done and check the request body.
 
 ## Finding a subscription

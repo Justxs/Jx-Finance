@@ -106,7 +106,7 @@ The schedule, estimate and tolerance constants live in `Common/RecurringBills/`,
 
 ## Cache and invalidation
 
-The query key starts with `/api/accounts/forecast`, which is under `/api/accounts`, so every ledger, transfer, conversion and investment mutation that refreshes the accounts already refreshes the forecast, as does confirming an entry. Creating, editing and deleting a recurring entry now refresh the accounts too, so that editing an entry moves the forecast; `invalidation.test.ts` covers both.
+The forecast refetches after any mutation while it is on screen, like every query (see [Cache invalidation](../architecture/api-contract.md#cache-invalidation)), so a new ledger row, transfer, conversion, investment entry or recurring entry moves it at once.
 
 ## Tests
 
