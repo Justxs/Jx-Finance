@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Accounts.RestoreAccount;
 
 public sealed class RestoreAccountSummary : Summary<RestoreAccountEndpoint>

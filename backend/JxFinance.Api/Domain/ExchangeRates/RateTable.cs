@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.ExchangeRates;
 
 public sealed class RateTable(DateOnly? asOf, IReadOnlyDictionary<Currency, decimal> perEuro)

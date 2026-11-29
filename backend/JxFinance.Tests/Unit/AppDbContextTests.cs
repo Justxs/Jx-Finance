@@ -1,5 +1,4 @@
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 

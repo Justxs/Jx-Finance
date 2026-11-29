@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.RecurringBills.GetRecurringBills;
 
 public sealed class GetRecurringBillsSummary : Summary<GetRecurringBillsEndpoint>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.BulkCategorizeTransactions;
 
 public sealed class BulkCategorizeTransactionsSummary

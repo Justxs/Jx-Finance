@@ -1,10 +1,7 @@
-using System.Net;
-using System.Net.Http.Json;
 using System.Text;
 using JxFinance.Common.Middleware;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Auth;

@@ -1,8 +1,6 @@
-using FastEndpoints;
 using JxFinance.Common.LearnedCategories;
 using JxFinance.Common.References;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 using JxFinance.Endpoints.Transactions.GetUncategorizedSuggestions;

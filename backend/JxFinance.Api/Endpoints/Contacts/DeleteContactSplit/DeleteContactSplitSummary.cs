@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Contacts.DeleteContactSplit;
 
 public sealed class DeleteContactSplitSummary : Summary<DeleteContactSplitEndpoint>

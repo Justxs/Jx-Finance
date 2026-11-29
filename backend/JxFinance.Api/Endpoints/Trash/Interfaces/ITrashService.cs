@@ -1,5 +1,3 @@
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Trash.GetTrash;
 using JxFinance.Endpoints.Trash.RestoreDeleted;
 using JxFinance.Endpoints.Trash.RestoreTransactions;

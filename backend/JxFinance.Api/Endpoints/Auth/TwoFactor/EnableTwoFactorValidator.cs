@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Auth.TwoFactor;
 
 public sealed class EnableTwoFactorValidator : Validator<EnableTwoFactorRequest>

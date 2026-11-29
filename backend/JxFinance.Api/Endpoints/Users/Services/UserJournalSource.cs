@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Common.Amortization;
 using JxFinance.Common.Assets;
 using JxFinance.Common.ExchangeRates;
@@ -6,7 +5,6 @@ using JxFinance.Common.Journal;
 using JxFinance.Common.Payees;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Conversions;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Transactions;

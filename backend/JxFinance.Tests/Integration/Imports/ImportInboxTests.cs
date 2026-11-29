@@ -1,9 +1,6 @@
-using System.Net;
-using System.Net.Http.Json;
 using System.Text;
 using JxFinance.Infrastructure.BackgroundJobs;
 using JxFinance.Infrastructure.Imports;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Imports;

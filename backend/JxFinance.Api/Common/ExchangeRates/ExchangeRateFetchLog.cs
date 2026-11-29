@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using FastEndpoints;
 
 namespace JxFinance.Common.ExchangeRates;
 

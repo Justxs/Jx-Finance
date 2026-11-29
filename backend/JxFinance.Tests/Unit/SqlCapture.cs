@@ -3,7 +3,6 @@ using System.Data.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 

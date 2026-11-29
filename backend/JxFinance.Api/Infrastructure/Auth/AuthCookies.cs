@@ -1,4 +1,3 @@
-using JxFinance.Common;
 using JxFinance.Infrastructure.Configuration;
 
 namespace JxFinance.Infrastructure.Auth;

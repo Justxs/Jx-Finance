@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.MonthCloses.GetMonthReview;
 
 public sealed class GetMonthReviewSummary : Summary<GetMonthReviewEndpoint>

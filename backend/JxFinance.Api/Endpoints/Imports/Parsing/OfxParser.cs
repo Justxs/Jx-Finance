@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Accounts.Shared;
 
 namespace JxFinance.Endpoints.Imports.Parsing;

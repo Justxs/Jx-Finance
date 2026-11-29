@@ -1,5 +1,4 @@
 using FluentValidation;
-using JxFinance.Common.Errors;
 using JxFinance.Infrastructure.Auth;
 
 namespace JxFinance.Common.Validation;

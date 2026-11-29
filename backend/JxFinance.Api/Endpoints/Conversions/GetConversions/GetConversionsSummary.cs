@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Conversions.GetConversions;
 
 public sealed class GetConversionsSummary : Summary<GetConversionsEndpoint, GetConversionsRequest>

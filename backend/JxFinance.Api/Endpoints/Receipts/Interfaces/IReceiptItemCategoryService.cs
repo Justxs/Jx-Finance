@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Receipts.GetReceiptItemCategories;
 
 namespace JxFinance.Endpoints.Receipts.Interfaces;

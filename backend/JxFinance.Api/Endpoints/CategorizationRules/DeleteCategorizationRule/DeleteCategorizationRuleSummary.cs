@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.CategorizationRules.DeleteCategorizationRule;
 
 public sealed class DeleteCategorizationRuleSummary : Summary<DeleteCategorizationRuleEndpoint>

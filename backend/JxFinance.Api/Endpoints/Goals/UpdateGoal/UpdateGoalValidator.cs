@@ -1,5 +1,4 @@
 using FluentValidation;
-using JxFinance.Common.Validation;
 using JxFinance.Domain.Goals;
 using JxFinance.Endpoints.Goals.Shared;
 

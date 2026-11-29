@@ -1,7 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Ping.GetPing;
 
 public sealed class GetPingEndpoint(IClock clock)

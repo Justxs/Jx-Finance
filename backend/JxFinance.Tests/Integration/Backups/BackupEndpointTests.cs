@@ -1,6 +1,4 @@
 using System.IO.Compression;
-using System.Net;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,7 +7,6 @@ using JxFinance.Endpoints.Backups.Services;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Configuration;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;

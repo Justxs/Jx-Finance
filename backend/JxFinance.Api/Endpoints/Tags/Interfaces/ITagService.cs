@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Tags.CreateTag;
 using JxFinance.Endpoints.Tags.Shared;
 using JxFinance.Endpoints.Tags.UpdateTag;

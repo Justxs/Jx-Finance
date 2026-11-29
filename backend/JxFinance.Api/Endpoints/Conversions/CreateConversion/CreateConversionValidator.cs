@@ -1,4 +1,3 @@
-using JxFinance.Common.Validation;
 using JxFinance.Endpoints.Conversions.Shared;
 
 namespace JxFinance.Endpoints.Conversions.CreateConversion;

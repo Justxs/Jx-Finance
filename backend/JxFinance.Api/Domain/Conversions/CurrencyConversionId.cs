@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Conversions;
 
 public readonly record struct CurrencyConversionId(Guid Value) : IStronglyTypedId<CurrencyConversionId>

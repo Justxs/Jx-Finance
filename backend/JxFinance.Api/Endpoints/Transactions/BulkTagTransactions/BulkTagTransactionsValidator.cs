@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
 using JxFinance.Endpoints.Transactions.Shared;
 
 namespace JxFinance.Endpoints.Transactions.BulkTagTransactions;

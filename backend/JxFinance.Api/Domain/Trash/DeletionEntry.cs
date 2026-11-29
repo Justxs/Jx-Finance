@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Trash;
 
 public sealed class DeletionEntry : OwnableEntity

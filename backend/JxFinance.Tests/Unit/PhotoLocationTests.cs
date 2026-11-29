@@ -1,7 +1,6 @@
 using ImageMagick;
 using JxFinance.Common.Attachments;
 using JxFinance.Infrastructure.Receipts;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 

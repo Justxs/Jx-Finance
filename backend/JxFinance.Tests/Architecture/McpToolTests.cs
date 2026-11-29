@@ -1,7 +1,6 @@
 using FastEndpoints;
 using FastEndpoints.Mcp;
 using JxFinance.Common;
-using JxFinance.Tests.Support;
 using Microsoft.AspNetCore.Http;
 
 namespace JxFinance.Tests.Architecture;

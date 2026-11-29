@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Budgets.DeleteBudget;
 
 public sealed class DeleteBudgetSummary : Summary<DeleteBudgetEndpoint>

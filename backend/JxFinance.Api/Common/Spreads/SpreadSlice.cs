@@ -1,5 +1,4 @@
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Tags;
 using JxFinance.Domain.Transactions;
 

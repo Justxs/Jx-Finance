@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.CountOpenBalances;
 
 public sealed class CountOpenBalancesSummary : Summary<CountOpenBalancesEndpoint, CountOpenBalancesRequest>

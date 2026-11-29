@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.GetDiscordSettings;
 
 public sealed class GetDiscordSettingsSummary : Summary<GetDiscordSettingsEndpoint>

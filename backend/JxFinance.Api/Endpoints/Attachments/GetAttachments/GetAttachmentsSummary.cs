@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Attachments.GetAttachments;
 
 public sealed class GetAttachmentsSummary : Summary<GetAttachmentsEndpoint>

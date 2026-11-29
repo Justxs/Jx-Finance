@@ -1,6 +1,4 @@
 using System.Globalization;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Transactions.ExportTransactions;
 
 namespace JxFinance.Endpoints.Transactions.Shared;

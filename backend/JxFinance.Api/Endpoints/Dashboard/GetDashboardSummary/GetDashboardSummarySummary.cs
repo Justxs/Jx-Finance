@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Dashboard.GetDashboardSummary;
 
 public sealed class GetDashboardSummarySummary : Summary<GetDashboardSummaryEndpoint, GetDashboardSummaryRequest>

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.TransactionGroups.Shared;
 
 public sealed record TransactionGroupResponse(

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Common.Telegram;
 
 public sealed record TelegramSendResult(DomainError? Error, TimeSpan? RetryAfter = null, long? MigrateToChatId = null)

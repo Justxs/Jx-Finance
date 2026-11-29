@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.CategorizationRules.DismissSuggestedRule;
 
 public sealed class DismissSuggestedRuleSummary : Summary<DismissSuggestedRuleEndpoint>

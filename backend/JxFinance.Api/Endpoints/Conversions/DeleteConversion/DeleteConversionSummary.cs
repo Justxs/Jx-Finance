@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Conversions.DeleteConversion;
 
 public sealed class DeleteConversionSummary : Summary<DeleteConversionEndpoint>

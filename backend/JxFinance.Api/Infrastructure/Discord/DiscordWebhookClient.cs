@@ -1,10 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using JxFinance.Common;
 using JxFinance.Common.Discord;
 using JxFinance.Common.Email;
-using JxFinance.Common.Errors;
 
 namespace JxFinance.Infrastructure.Discord;
 

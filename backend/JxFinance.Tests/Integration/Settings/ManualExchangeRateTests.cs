@@ -1,6 +1,3 @@
-using System.Net;
-using System.Net.Http.Json;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Settings;

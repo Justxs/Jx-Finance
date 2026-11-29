@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Common.RecurringBills;
 
 namespace JxFinance.Endpoints.RecurringBills.GetBillsCalendar;

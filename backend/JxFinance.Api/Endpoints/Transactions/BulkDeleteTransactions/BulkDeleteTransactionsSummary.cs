@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.BulkDeleteTransactions;
 
 public sealed class BulkDeleteTransactionsSummary

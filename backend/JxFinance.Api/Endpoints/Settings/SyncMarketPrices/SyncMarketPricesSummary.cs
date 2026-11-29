@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.SyncMarketPrices;
 
 public sealed class SyncMarketPricesSummary : Summary<SyncMarketPricesEndpoint>

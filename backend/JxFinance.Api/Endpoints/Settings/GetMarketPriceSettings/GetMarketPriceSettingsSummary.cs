@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.GetMarketPriceSettings;
 
 public sealed class GetMarketPriceSettingsSummary : Summary<GetMarketPriceSettingsEndpoint>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Backups.DeleteBackup;
 
 public sealed class DeleteBackupSummary : Summary<DeleteBackupEndpoint>

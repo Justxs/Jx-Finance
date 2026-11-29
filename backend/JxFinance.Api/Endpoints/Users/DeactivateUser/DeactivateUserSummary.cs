@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Users.DeactivateUser;
 
 public sealed class DeactivateUserSummary : Summary<DeactivateUserEndpoint>

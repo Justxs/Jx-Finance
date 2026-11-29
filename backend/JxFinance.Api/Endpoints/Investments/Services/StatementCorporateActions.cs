@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 

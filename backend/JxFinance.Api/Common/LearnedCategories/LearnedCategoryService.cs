@@ -1,7 +1,5 @@
-using FastEndpoints;
 using JxFinance.Common.Settings;
 using JxFinance.Common.Subscriptions;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

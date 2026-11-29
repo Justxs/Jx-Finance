@@ -1,4 +1,3 @@
-using JxFinance.Common;
 using JxFinance.Domain.Audit;
 
 namespace JxFinance.Endpoints.Households.GetHouseholdAudit;

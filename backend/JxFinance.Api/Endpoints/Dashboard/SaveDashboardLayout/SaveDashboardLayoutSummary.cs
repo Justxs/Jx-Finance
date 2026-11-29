@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Dashboard.SaveDashboardLayout;
 
 public sealed class SaveDashboardLayoutSummary : Summary<SaveDashboardLayoutEndpoint, SaveDashboardLayoutRequest>

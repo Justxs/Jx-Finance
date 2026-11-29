@@ -1,10 +1,8 @@
-using JxFinance.Common;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Transfers;
 using JxFinance.Common.Trash;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Audit;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Investments.Shared;
 using JxFinance.Infrastructure.Brokers.InteractiveBrokers;

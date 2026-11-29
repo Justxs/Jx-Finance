@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 
 namespace JxFinance.Infrastructure.MarketPrices;

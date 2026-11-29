@@ -1,7 +1,5 @@
 using System.Globalization;
-using JxFinance.Common;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Conversions;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Conversions.CreateConversion;

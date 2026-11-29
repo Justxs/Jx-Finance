@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Conversions.CreateConversion;
 
 public sealed class CreateConversionSummary : Summary<CreateConversionEndpoint, CreateConversionRequest>

@@ -1,7 +1,4 @@
-using FastEndpoints;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Configuration;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;

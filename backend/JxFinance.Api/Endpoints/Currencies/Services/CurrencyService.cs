@@ -1,9 +1,6 @@
 using System.Globalization;
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Currencies.GetExchangeRate;
 using JxFinance.Endpoints.Currencies.Interfaces;
 using JxFinance.Endpoints.Currencies.Shared;

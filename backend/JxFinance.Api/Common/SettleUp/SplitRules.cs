@@ -1,5 +1,3 @@
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Contacts;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Transactions;

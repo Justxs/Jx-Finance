@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transfers;
 
 namespace JxFinance.Domain.Households;

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common.Json;
 

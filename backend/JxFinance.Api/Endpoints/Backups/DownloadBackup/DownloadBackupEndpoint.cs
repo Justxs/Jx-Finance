@@ -1,6 +1,4 @@
 using System.Net.Mime;
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Backups.Interfaces;
 
 namespace JxFinance.Endpoints.Backups.DownloadBackup;

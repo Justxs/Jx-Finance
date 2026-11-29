@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.TransactionGroups.UngroupTransactionGroup;
 
 public sealed class UngroupTransactionGroupSummary : Summary<UngroupTransactionGroupEndpoint>

@@ -1,5 +1,4 @@
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.BackgroundJobs;
 

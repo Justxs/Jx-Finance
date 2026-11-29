@@ -1,5 +1,4 @@
 using JxFinance.Common.SettleUp;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Contacts;
 
 namespace JxFinance.Tests.Unit;

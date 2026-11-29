@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.RecurringBills.SkipRecurringBill;
 
 public sealed class SkipRecurringBillSummary : Summary<SkipRecurringBillEndpoint, SkipRecurringBillRequest>

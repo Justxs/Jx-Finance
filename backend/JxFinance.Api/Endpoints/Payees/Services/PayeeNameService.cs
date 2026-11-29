@@ -1,8 +1,4 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Subscriptions;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Payees;
 using JxFinance.Endpoints.Payees.Interfaces;
 using JxFinance.Endpoints.Payees.SetPayeeName;

@@ -1,7 +1,6 @@
 using JxFinance.Common.Sharing;
 using JxFinance.Domain.Budgets;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Tags;
 using JxFinance.Endpoints.Budgets.CreateBudget;
 using JxFinance.Endpoints.Budgets.Shared;

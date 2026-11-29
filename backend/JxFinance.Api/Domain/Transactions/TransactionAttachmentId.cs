@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Transactions;
 
 public readonly record struct TransactionAttachmentId(Guid Value) : IStronglyTypedId<TransactionAttachmentId>

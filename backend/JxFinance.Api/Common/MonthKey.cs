@@ -1,6 +1,4 @@
 using System.Globalization;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common;
 

@@ -1,13 +1,10 @@
-using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FastEndpoints.Testing;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Budgets;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Goals;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.Auth;

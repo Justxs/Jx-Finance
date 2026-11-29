@@ -1,4 +1,3 @@
-using JxFinance.Common;
 using JxFinance.Domain.Tags;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

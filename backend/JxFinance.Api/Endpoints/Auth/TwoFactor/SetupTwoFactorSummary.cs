@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Endpoints.Auth.Shared;
 
 namespace JxFinance.Endpoints.Auth.TwoFactor;

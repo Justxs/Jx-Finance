@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Endpoints.Households.Shared;
 
 namespace JxFinance.Endpoints.Households.DeleteSettlement;

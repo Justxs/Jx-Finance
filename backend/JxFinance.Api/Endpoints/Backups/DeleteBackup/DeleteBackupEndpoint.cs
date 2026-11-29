@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Backups.Interfaces;
 
 namespace JxFinance.Endpoints.Backups.DeleteBackup;

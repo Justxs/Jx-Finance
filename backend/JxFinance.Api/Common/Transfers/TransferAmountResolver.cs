@@ -1,7 +1,4 @@
-using FastEndpoints;
-using JxFinance.Common.Errors;
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

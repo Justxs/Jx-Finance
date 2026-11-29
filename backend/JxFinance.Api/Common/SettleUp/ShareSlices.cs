@@ -1,6 +1,5 @@
 using JxFinance.Common.Spreads;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

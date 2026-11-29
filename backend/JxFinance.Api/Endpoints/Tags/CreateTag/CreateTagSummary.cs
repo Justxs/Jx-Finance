@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Tags.CreateTag;
 
 public sealed class CreateTagSummary : Summary<CreateTagEndpoint, CreateTagRequest>

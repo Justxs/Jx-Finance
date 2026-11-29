@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Auth.Interfaces;
 
 public interface IDemoDataService

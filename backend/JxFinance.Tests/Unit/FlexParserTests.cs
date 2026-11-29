@@ -1,6 +1,5 @@
 using System.Text;
 using JxFinance.Infrastructure.Brokers.InteractiveBrokers;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 

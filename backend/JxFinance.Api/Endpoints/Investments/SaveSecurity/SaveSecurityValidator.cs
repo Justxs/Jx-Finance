@@ -1,8 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common.Errors;
-using JxFinance.Common.Validation;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 
 namespace JxFinance.Endpoints.Investments.SaveSecurity;

@@ -1,5 +1,4 @@
 using JxFinance.Common.Middleware;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Diagnostics;
 

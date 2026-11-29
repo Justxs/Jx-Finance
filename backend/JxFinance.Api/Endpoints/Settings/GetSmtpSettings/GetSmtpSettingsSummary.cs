@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.GetSmtpSettings;
 
 public sealed class GetSmtpSettingsSummary : Summary<GetSmtpSettingsEndpoint>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.SendVerificationEmail;
 
 public sealed class SendVerificationEmailSummary : Summary<SendVerificationEmailEndpoint>

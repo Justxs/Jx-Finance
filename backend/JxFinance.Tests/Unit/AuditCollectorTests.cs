@@ -1,5 +1,4 @@
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Transfers;

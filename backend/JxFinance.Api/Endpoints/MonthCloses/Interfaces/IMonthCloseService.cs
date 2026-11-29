@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.MonthCloses.Shared;
 
 namespace JxFinance.Endpoints.MonthCloses.Interfaces;

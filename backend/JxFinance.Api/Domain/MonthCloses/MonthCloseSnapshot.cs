@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.MonthCloses;
 
 public sealed record MonthCloseSnapshot(

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Categories;
 
 public readonly record struct CategoryId(Guid Value) : IStronglyTypedId<CategoryId>

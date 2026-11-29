@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Investments.Shared;
 using JxFinance.Infrastructure.MarketPrices;
 

@@ -1,8 +1,6 @@
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Receipts;
 using JxFinance.Infrastructure.Receipts;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 

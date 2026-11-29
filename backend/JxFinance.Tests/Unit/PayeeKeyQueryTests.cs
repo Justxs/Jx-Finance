@@ -1,8 +1,6 @@
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.RecurringBills.Services;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.DeleteExchangeRate;
 
 public sealed class DeleteExchangeRateSummary : Summary<DeleteExchangeRateEndpoint, DeleteExchangeRateRequest>

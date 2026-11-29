@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.CategorizationRules;
 
 namespace JxFinance.Endpoints.CategorizationRules.TestCategorizationRule;

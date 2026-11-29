@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Accounts.DeleteReconciliation;
 
 public sealed class DeleteReconciliationSummary : Summary<DeleteReconciliationEndpoint, DeleteReconciliationRequest>

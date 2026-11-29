@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Households.GetHouseholds;
 
 public sealed class GetHouseholdsSummary : Summary<GetHouseholdsEndpoint>

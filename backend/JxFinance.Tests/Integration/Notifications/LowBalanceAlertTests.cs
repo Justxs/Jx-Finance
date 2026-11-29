@@ -1,7 +1,5 @@
-using System.Net.Http.Json;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Notifications;
 

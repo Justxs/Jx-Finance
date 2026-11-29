@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Attachments.DeleteAttachment;
 
 public sealed class DeleteAttachmentSummary : Summary<DeleteAttachmentEndpoint>

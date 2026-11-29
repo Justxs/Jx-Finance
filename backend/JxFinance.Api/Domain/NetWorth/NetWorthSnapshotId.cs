@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.NetWorth;
 
 public readonly record struct NetWorthSnapshotId(Guid Value) : IStronglyTypedId<NetWorthSnapshotId>

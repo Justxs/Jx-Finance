@@ -1,7 +1,5 @@
-using FastEndpoints;
 using FluentValidation;
 using JxFinance.Common.Sharing;
-using JxFinance.Common.Validation;
 using JxFinance.Domain.Goals;
 
 namespace JxFinance.Endpoints.Goals.Shared;

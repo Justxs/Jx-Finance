@@ -1,9 +1,5 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Attachments;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Trash;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Trash;
 using JxFinance.Endpoints.Attachments.Interfaces;

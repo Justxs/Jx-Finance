@@ -1,6 +1,5 @@
 using ImageMagick;
 using JxFinance.Common.Attachments;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.Attachments;
 

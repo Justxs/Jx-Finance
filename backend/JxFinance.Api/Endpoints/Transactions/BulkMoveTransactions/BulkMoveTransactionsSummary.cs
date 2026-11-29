@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.BulkMoveTransactions;
 
 public sealed class BulkMoveTransactionsSummary

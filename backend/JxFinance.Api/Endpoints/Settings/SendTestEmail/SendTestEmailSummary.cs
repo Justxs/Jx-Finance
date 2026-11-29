@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.SendTestEmail;
 
 public sealed class SendTestEmailSummary : Summary<SendTestEmailEndpoint>

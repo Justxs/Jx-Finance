@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Payees.SetPayeeName;
 
 public sealed class SetPayeeNameSummary : Summary<SetPayeeNameEndpoint, SetPayeeNameRequest>

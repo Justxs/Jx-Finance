@@ -1,6 +1,4 @@
 using System.Net.Mime;
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Email;
 using JxFinance.Common.Settings;
 using JxFinance.Endpoints.Transactions.GetTransactions;

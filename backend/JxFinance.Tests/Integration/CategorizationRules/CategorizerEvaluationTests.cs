@@ -3,7 +3,6 @@ using JxFinance.Domain.CategorizationRules;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
 using JxFinance.Infrastructure.LearnedCategories;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using JxFinance.Common.Errors;
 using Microsoft.OpenApi;
 
 namespace JxFinance.Common.OpenApi;

@@ -1,9 +1,7 @@
-using System.Net;
 using System.Text;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.Investments;
 using JxFinance.Infrastructure.MarketPrices;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 

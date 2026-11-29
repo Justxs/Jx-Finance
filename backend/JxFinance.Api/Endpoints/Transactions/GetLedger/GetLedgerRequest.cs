@@ -1,5 +1,3 @@
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Transactions.GetTransactions;
 using JxFinance.Endpoints.Transactions.Shared;
 

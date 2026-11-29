@@ -1,4 +1,3 @@
-using JxFinance.Common;
 using JxFinance.Domain.Investments;
 
 namespace JxFinance.Endpoints.Investments.GetInvestmentTransactions;

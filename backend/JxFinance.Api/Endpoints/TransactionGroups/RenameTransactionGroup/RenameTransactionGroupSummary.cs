@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.TransactionGroups.RenameTransactionGroup;
 
 public sealed class RenameTransactionGroupSummary : Summary<RenameTransactionGroupEndpoint, RenameTransactionGroupRequest>

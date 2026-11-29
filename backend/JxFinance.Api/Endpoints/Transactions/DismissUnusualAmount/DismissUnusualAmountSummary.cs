@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.DismissUnusualAmount;
 
 public sealed class DismissUnusualAmountSummary : Summary<DismissUnusualAmountEndpoint>

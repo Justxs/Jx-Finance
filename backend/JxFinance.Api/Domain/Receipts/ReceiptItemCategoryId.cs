@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Receipts;
 
 public readonly record struct ReceiptItemCategoryId(Guid Value) : IStronglyTypedId<ReceiptItemCategoryId>

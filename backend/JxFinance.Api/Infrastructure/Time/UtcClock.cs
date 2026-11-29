@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Infrastructure.Time;
 
 public sealed class UtcClock : IClock

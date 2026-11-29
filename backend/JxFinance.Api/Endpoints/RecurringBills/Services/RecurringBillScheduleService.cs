@@ -1,11 +1,7 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.RecurringBills;
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.ExchangeRates;
 using JxFinance.Domain.RecurringBills;
 using JxFinance.Endpoints.RecurringBills.GetBillsCalendar;

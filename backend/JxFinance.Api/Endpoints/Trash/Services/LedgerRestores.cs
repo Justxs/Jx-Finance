@@ -1,7 +1,4 @@
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Conversions;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.RecurringBills;

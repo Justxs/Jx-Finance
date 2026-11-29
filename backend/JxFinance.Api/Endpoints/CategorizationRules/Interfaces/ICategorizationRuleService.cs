@@ -1,5 +1,4 @@
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.CategorizationRules.CreateCategorizationRule;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 using JxFinance.Endpoints.CategorizationRules.UpdateCategorizationRule;

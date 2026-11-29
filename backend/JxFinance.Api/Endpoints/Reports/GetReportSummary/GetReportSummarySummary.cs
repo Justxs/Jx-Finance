@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Reports.GetReportSummary;
 
 public sealed class GetReportSummarySummary : Summary<GetReportSummaryEndpoint, GetReportSummaryRequest>

@@ -1,13 +1,9 @@
 using System.Globalization;
-using System.Net;
-using System.Net.Http.Json;
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.BackgroundJobs;
 using JxFinance.Tests.Integration.Email;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

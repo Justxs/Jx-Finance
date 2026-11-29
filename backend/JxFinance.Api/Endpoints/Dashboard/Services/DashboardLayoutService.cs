@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.Dashboard;
 using JxFinance.Endpoints.Dashboard.Interfaces;
 using JxFinance.Endpoints.Dashboard.SaveDashboardLayout;

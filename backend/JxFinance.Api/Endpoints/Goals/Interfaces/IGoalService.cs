@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Goals.CreateGoal;
 using JxFinance.Endpoints.Goals.Shared;
 using JxFinance.Endpoints.Goals.UpdateGoal;

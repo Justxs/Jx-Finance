@@ -1,5 +1,4 @@
 using JxFinance.Common.Amortization;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.NetWorth.CreateDebt;
 using JxFinance.Endpoints.NetWorth.DeleteDebtBalance;
 using JxFinance.Endpoints.NetWorth.GetDebtPaymentCandidates;

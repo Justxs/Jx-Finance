@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Imports.ListCsvMappings;
 
 public sealed class ListCsvMappingsSummary : Summary<ListCsvMappingsEndpoint>

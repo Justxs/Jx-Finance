@@ -1,5 +1,3 @@
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;

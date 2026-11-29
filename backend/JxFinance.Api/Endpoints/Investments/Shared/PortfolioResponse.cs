@@ -1,5 +1,4 @@
 using JxFinance.Common.Json;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Endpoints.Investments.Shared;
 

@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Auth.VerifyEmail;
 
 public sealed class VerifyEmailValidator : Validator<VerifyEmailRequest>

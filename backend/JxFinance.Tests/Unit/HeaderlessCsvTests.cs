@@ -1,5 +1,4 @@
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Imports;
 using JxFinance.Endpoints.Imports.Parsing;
 using static JxFinance.Tests.Support.SampleCsv;

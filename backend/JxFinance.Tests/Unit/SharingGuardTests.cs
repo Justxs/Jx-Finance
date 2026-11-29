@@ -1,11 +1,9 @@
 using JxFinance.Common.Errors;
 using JxFinance.Common.Sharing;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Tags;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Unit;

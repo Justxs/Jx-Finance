@@ -1,6 +1,5 @@
 using JxFinance.Common.Json;
 using JxFinance.Domain.Budgets;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Endpoints.Budgets.Shared;
 

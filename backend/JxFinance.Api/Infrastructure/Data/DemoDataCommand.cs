@@ -3,7 +3,6 @@ using JxFinance.Common.Subscriptions;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Budgets;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Goals;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.NetWorth;

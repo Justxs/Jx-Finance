@@ -1,9 +1,6 @@
-using System.Net;
-using System.Net.Http.Json;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.Email;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Email;

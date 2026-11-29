@@ -1,5 +1,3 @@
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

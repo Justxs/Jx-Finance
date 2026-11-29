@@ -1,7 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Errors;
-using JxFinance.Common.Validation;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.Configuration;

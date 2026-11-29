@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
 
 namespace JxFinance.Endpoints.CategorizationRules.DismissSuggestedRule;

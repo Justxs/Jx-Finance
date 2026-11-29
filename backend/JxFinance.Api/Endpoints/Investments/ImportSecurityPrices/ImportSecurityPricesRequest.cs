@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.ImportSecurityPrices;
 
 public sealed class ImportSecurityPricesRequest

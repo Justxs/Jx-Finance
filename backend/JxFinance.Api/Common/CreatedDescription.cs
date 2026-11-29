@@ -1,5 +1,4 @@
 using System.Net.Mime;
-using FastEndpoints;
 
 namespace JxFinance.Common;
 

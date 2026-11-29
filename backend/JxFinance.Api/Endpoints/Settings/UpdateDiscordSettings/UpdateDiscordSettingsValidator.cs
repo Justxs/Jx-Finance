@@ -1,7 +1,5 @@
-using FastEndpoints;
 using FluentValidation;
 using JxFinance.Common.Discord;
-using JxFinance.Common.Errors;
 
 namespace JxFinance.Endpoints.Settings.UpdateDiscordSettings;
 

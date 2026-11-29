@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Accounts.GetCashFlowForecast;
 
 public sealed class GetCashFlowForecastSummary : Summary<GetCashFlowForecastEndpoint, GetCashFlowForecastRequest>

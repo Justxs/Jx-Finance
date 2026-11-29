@@ -1,7 +1,5 @@
 using System.Text.Unicode;
 using CsvHelper;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Imports;
 using JxFinance.Endpoints.Imports.InspectCsv;
 using JxFinance.Endpoints.Imports.Shared;

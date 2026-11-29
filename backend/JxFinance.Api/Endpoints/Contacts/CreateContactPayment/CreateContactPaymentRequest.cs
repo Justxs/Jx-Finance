@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using JxFinance.Common.Json;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Contacts;
 
 namespace JxFinance.Endpoints.Contacts.CreateContactPayment;

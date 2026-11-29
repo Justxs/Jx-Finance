@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using CsvHelper;
-using JxFinance.Common.Validation;
 using JxFinance.Domain.Imports;
 
 namespace JxFinance.Endpoints.Imports.Parsing;

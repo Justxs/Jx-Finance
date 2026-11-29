@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
 using JxFinance.Domain.Contacts;
 
 namespace JxFinance.Endpoints.Contacts.CreateContactPayment;

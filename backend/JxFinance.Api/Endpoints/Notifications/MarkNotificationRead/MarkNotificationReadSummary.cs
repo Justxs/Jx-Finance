@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Notifications.MarkNotificationRead;
 
 public sealed class MarkNotificationReadSummary : Summary<MarkNotificationReadEndpoint>

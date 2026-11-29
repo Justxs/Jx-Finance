@@ -1,6 +1,4 @@
 using FluentValidation;
-using JxFinance.Common.Errors;
-using JxFinance.Common.Validation;
 
 namespace JxFinance.Endpoints.Transactions.Shared;
 

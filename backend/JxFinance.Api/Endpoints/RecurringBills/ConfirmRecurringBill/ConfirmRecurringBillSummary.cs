@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.RecurringBills.ConfirmRecurringBill;
 
 public sealed class ConfirmRecurringBillSummary : Summary<ConfirmRecurringBillEndpoint, ConfirmRecurringBillRequest>

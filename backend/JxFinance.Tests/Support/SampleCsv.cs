@@ -1,5 +1,4 @@
 using System.Text;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Imports;
 
 namespace JxFinance.Tests.Support;

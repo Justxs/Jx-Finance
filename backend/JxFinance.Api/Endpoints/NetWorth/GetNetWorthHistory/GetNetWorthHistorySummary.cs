@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.GetNetWorthHistory;
 
 public sealed class GetNetWorthHistorySummary : Summary<GetNetWorthHistoryEndpoint>

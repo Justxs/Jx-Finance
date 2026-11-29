@@ -1,6 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common.Errors;
 using JxFinance.Domain.Settings;
 
 namespace JxFinance.Endpoints.Users.UpdateMyLanguage;

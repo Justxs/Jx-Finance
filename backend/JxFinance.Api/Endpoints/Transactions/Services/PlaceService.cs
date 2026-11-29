@@ -1,9 +1,6 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Places;
 using JxFinance.Common.Trash;
 using JxFinance.Domain.Audit;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Transactions.GetPlaces;
 using JxFinance.Endpoints.Transactions.Interfaces;

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.CategorizationRules.Shared;
 
 public sealed record RuleCandidate(string? Description, decimal Amount, FlowType Type);

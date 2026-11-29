@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Backups.GetBackups;
 
 public sealed class GetBackupsSummary : Summary<GetBackupsEndpoint>

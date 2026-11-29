@@ -1,6 +1,4 @@
 using System.Net.Mime;
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Users.Interfaces;
 
 namespace JxFinance.Endpoints.Users.ExportMyData;

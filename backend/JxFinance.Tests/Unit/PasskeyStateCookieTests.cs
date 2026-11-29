@@ -1,5 +1,4 @@
 using JxFinance.Infrastructure.Auth;
-using JxFinance.Tests.Support;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;

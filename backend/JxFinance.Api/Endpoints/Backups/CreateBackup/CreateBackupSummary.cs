@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Backups.CreateBackup;
 
 public sealed class CreateBackupSummary : Summary<CreateBackupEndpoint, CreateBackupRequest>

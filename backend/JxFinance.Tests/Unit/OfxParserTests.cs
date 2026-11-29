@@ -1,6 +1,5 @@
 using System.Text;
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Imports.Parsing;
 
 namespace JxFinance.Tests.Unit;

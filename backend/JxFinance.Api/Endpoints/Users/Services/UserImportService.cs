@@ -1,8 +1,5 @@
 using System.IO.Compression;
 using System.Text.Json;
-using FastEndpoints;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Endpoints.Users.ImportMyData;

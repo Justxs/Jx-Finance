@@ -1,5 +1,3 @@
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Conversions.CreateConversion;
 using JxFinance.Endpoints.Conversions.GetConversions;
 using JxFinance.Endpoints.Conversions.Shared;

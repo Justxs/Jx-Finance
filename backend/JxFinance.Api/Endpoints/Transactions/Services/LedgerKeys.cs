@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Transactions.GetLedger;
 using JxFinance.Endpoints.Transactions.GetTransactions;

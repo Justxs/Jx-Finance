@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.FindPriceSymbol;
 
 public sealed class FindPriceSymbolSummary : Summary<FindPriceSymbolEndpoint>

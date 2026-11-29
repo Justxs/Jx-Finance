@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Payees.SetPayeeName;
 using JxFinance.Endpoints.Payees.Shared;
 

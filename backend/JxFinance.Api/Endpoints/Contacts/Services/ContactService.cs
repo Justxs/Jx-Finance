@@ -1,9 +1,5 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.SettleUp;
 using JxFinance.Common.Trash;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Contacts;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Transactions;

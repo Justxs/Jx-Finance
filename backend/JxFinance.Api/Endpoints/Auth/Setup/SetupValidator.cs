@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Auth.Setup;
 
 public sealed class SetupValidator : Validator<SetupRequest>

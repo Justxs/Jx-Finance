@@ -1,7 +1,4 @@
-using System.Net;
-using System.Net.Http.Json;
 using JxFinance.Infrastructure.Auth;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Goals;
 

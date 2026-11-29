@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Tests.Support;
 
 public sealed class TestClock(DateTimeOffset? now = null) : IClock

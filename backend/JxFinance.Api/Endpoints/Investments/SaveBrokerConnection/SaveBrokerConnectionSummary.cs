@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.SaveBrokerConnection;
 
 public sealed class SaveBrokerConnectionSummary : Summary<SaveBrokerConnectionEndpoint, SaveBrokerConnectionRequest>

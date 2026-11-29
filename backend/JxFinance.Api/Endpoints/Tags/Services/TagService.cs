@@ -1,9 +1,5 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Tags;
 using JxFinance.Domain.Trash;
 using JxFinance.Endpoints.Tags.CreateTag;

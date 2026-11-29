@@ -1,4 +1,3 @@
-using JxFinance.Common;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.CategorizationRules;

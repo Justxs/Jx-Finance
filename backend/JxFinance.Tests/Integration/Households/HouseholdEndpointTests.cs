@@ -1,7 +1,3 @@
-using System.Net;
-using System.Net.Http.Json;
-using JxFinance.Tests.Support;
-
 namespace JxFinance.Tests.Integration.Households;
 
 [Collection<PeopleCollection>]

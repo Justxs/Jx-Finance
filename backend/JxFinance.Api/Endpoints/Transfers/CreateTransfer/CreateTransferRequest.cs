@@ -1,5 +1,4 @@
 using JxFinance.Common.Json;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Transfers.Shared;
 
 namespace JxFinance.Endpoints.Transfers.CreateTransfer;

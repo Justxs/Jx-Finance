@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.SaveSecurity;
 
 public sealed class CreateSecuritySummary : Summary<CreateSecurityEndpoint, SaveSecurityRequest>

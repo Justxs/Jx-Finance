@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.NetWorth;
 
 public sealed class NetWorthSnapshot : OwnableEntity

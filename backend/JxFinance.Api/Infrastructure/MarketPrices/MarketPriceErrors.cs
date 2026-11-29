@@ -1,6 +1,3 @@
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Infrastructure.MarketPrices;
 
 public static class MarketPriceErrors

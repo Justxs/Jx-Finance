@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.TransactionGroups.RemoveFromTransactionGroup;
 
 public sealed class RemoveFromTransactionGroupSummary : Summary<RemoveFromTransactionGroupEndpoint>

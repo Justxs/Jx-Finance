@@ -1,6 +1,5 @@
 using System.Text;
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 using JxFinance.Infrastructure.Brokers.TradeCsv;
 

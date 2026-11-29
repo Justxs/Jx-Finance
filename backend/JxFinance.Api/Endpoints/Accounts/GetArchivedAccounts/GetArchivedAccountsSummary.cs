@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Accounts.GetArchivedAccounts;
 
 public sealed class GetArchivedAccountsSummary : Summary<GetArchivedAccountsEndpoint>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Logout;
 
 public sealed class LogoutSummary : Summary<LogoutEndpoint>

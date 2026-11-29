@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Attachments.UploadAttachment;
 
 public sealed class UploadAttachmentSummary : Summary<UploadAttachmentEndpoint, UploadAttachmentRequest>

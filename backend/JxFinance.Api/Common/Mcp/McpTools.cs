@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using FastEndpoints;
 using FastEndpoints.Mcp;
 using JxFinance.Common.Middleware;
 using JxFinance.Common.Settings;

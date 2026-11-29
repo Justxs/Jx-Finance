@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Email;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

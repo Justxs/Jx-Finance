@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.DeleteInvestmentTransaction;
 
 public sealed class DeleteInvestmentTransactionSummary : Summary<DeleteInvestmentTransactionEndpoint>

@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Attachments.Interfaces;
 
 namespace JxFinance.Endpoints.Attachments.DeleteAttachment;

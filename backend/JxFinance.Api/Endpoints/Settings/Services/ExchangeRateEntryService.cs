@@ -1,8 +1,4 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.ExchangeRates;
 using JxFinance.Endpoints.Settings.DeleteExchangeRate;
 using JxFinance.Endpoints.Settings.GetExchangeRateEntries;

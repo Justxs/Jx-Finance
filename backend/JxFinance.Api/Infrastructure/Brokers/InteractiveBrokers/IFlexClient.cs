@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 
 public interface IFlexClient

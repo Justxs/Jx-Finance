@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.CategorizationRules;
 
 namespace JxFinance.Endpoints.CategorizationRules.CreateCategorizationRule;

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Users.ExportMyData;
 
 public sealed class ExportMyDataSummary : Summary<ExportMyDataEndpoint, ExportMyDataRequest>

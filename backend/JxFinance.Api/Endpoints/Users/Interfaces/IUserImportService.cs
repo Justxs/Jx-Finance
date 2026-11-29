@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Users.ImportMyData;
 
 namespace JxFinance.Endpoints.Users.Interfaces;

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.GetValueHistory;
 
 public sealed class GetValueHistorySummary : Summary<GetValueHistoryEndpoint, GetValueHistoryRequest>

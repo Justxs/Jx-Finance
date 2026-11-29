@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Transactions.Interfaces;

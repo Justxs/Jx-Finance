@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.GetPlaces;
 
 public sealed class GetPlacesSummary : Summary<GetPlacesEndpoint, GetPlacesRequest>

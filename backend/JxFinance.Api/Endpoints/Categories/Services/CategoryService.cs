@@ -1,10 +1,6 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Trash;
 using JxFinance.Endpoints.Categories.CreateCategory;
 using JxFinance.Endpoints.Categories.Interfaces;

@@ -1,7 +1,6 @@
 using FluentValidation;
 using JxFinance.Common.Errors;
 using JxFinance.Common.Sharing;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Tests.Unit;
 

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Budgets;
 
 public readonly record struct BudgetId(Guid Value) : IStronglyTypedId<BudgetId>

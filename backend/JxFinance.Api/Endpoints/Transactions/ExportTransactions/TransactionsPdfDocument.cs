@@ -1,7 +1,6 @@
 using System.Globalization;
 using JxFinance.Common.Email;
 using JxFinance.Common.Formats;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Infrastructure.Pdf;

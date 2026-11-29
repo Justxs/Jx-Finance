@@ -1,7 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common.Validation;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Endpoints.Investments.SetSecurityPrice;
 

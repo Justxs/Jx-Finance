@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Login;
 
 public sealed class LoginSummary : Summary<LoginEndpoint, LoginRequest>

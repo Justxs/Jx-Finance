@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.Notifications;
 
 namespace JxFinance.Endpoints.Users.UpdateMyNotifications;

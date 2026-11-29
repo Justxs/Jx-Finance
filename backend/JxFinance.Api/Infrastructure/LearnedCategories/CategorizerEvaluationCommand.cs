@@ -3,7 +3,6 @@ using JxFinance.Common.CategorizationRules;
 using JxFinance.Common.LearnedCategories;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.CategorizationRules;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;

@@ -3,7 +3,6 @@ using JxFinance.Common.Settings;
 using JxFinance.Domain.Budgets;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.CategorizationRules;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Contacts;
 using JxFinance.Domain.Conversions;
 using JxFinance.Domain.Goals;

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 
 namespace JxFinance.Common.Journal;

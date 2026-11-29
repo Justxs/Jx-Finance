@@ -1,7 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common.Errors;
-using JxFinance.Common.Validation;
 using JxFinance.Domain.Households;
 
 namespace JxFinance.Endpoints.Households.Shared;

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.TwoFactor;
 
 public sealed class EnableTwoFactorSummary : Summary<EnableTwoFactorEndpoint, EnableTwoFactorRequest>

@@ -1,7 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Investments.Interfaces;
 using JxFinance.Endpoints.Investments.SaveAllocationTargets;

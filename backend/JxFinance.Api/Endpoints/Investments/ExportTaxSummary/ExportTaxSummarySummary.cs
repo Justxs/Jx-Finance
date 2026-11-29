@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Endpoints.Investments.GetTaxSummary;
 
 namespace JxFinance.Endpoints.Investments.ExportTaxSummary;

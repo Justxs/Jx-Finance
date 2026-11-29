@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.MonthCloses.UpdateMonthNote;
 
 public sealed class UpdateMonthNoteSummary : Summary<UpdateMonthNoteEndpoint, UpdateMonthNoteRequest>

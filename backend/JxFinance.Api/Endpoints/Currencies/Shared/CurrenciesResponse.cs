@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Currencies.Shared;
 
 public sealed record CurrenciesResponse(

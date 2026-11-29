@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Accounts.GetReconciliations;
 
 public sealed class GetReconciliationsSummary : Summary<GetReconciliationsEndpoint, GetReconciliationsRequest>

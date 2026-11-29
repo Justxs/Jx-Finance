@@ -1,7 +1,5 @@
-using JxFinance.Common;
 using JxFinance.Common.Payees;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Settings;
 using JxFinance.Domain.Tags;
 using JxFinance.Domain.Transactions;

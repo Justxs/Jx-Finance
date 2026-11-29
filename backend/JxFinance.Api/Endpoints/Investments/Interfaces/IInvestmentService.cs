@@ -1,5 +1,3 @@
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Investments.CreateInvestmentTransaction;
 using JxFinance.Endpoints.Investments.GetInvestmentTransactions;
 using JxFinance.Endpoints.Investments.GetPortfolio;

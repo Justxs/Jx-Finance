@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.DeleteAssetValuation;
 
 public sealed class DeleteAssetValuationSummary : Summary<DeleteAssetValuationEndpoint, DeleteAssetValuationRequest>

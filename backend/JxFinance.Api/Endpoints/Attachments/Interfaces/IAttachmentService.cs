@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Attachments.Shared;
 
 namespace JxFinance.Endpoints.Attachments.Interfaces;

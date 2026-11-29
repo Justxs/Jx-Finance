@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Contacts;
 
 public readonly record struct ContactSplitId(Guid Value) : IStronglyTypedId<ContactSplitId>

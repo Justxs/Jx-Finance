@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Endpoints.Users.Interfaces;
 
 namespace JxFinance.Endpoints.Users.ImportMyData;

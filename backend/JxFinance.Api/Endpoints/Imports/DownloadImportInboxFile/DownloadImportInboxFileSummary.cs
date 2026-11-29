@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Imports.DownloadImportInboxFile;
 
 public sealed class DownloadImportInboxFileSummary : Summary<DownloadImportInboxFileEndpoint>

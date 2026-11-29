@@ -1,5 +1,4 @@
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common.LearnedCategories;
 

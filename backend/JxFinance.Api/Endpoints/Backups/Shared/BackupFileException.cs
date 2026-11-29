@@ -1,5 +1,3 @@
-using JxFinance.Common.Errors;
-
 namespace JxFinance.Endpoints.Backups.Shared;
 
 public sealed class BackupFileException : Exception

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Users.ImportMyData;
 
 public sealed class ImportMyDataSummary : Summary<ImportMyDataEndpoint, ImportMyDataRequest>

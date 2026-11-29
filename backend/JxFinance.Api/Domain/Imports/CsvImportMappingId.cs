@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Imports;
 
 public readonly record struct CsvImportMappingId(Guid Value) : IStronglyTypedId<CsvImportMappingId>

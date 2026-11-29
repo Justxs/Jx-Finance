@@ -1,6 +1,5 @@
 using JxFinance.Common.Sharing;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Goals;
 using JxFinance.Endpoints.Goals.CreateGoal;
 using JxFinance.Endpoints.Goals.Shared;

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Transfers;
 
 public readonly record struct TransferId(Guid Value) : IStronglyTypedId<TransferId>

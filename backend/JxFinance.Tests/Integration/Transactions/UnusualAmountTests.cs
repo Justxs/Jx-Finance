@@ -1,9 +1,7 @@
 using System.Globalization;
-using System.Net.Http.Json;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Transactions;

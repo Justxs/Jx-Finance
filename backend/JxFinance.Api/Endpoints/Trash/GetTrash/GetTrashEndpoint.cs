@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Trash.Interfaces;
 using JxFinance.Endpoints.Trash.Shared;
 

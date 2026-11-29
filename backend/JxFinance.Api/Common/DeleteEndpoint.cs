@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Common;
 
 public abstract class DeleteEndpoint : EndpointWithoutRequest

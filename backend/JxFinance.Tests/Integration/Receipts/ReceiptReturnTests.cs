@@ -1,6 +1,5 @@
 using System.Net.Http.Headers;
 using ImageMagick;
-using JxFinance.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.Receipts;

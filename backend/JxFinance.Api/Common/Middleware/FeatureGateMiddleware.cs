@@ -1,6 +1,4 @@
-using JxFinance.Common.Errors;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common.Middleware;
 

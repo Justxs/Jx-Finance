@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 
 namespace JxFinance.Endpoints.CategorizationRules.MoveCategorizationRule;

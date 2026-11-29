@@ -2,8 +2,6 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using Microsoft.AspNetCore.DataProtection;
 
 namespace JxFinance.Infrastructure.Auth;

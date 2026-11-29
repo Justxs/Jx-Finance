@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Tests.Unit;
 
 public sealed class MoneyTests

@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Dashboard.GetMonthlyTrend;
 
 public sealed class GetMonthlyTrendValidator : Validator<GetMonthlyTrendRequest>

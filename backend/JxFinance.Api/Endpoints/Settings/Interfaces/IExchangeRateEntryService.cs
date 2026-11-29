@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Settings.DeleteExchangeRate;
 using JxFinance.Endpoints.Settings.GetExchangeRateEntries;
 using JxFinance.Endpoints.Settings.SetExchangeRate;

@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Currencies.GetExchangeRate;
 using JxFinance.Endpoints.Currencies.Shared;
 

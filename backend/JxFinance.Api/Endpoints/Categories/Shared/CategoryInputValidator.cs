@@ -1,6 +1,4 @@
-using FastEndpoints;
 using JxFinance.Common.Sharing;
-using JxFinance.Common.Validation;
 
 namespace JxFinance.Endpoints.Categories.Shared;
 

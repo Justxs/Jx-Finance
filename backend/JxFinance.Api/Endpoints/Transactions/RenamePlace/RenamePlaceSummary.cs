@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.RenamePlace;
 
 public sealed class RenamePlaceSummary : Summary<RenamePlaceEndpoint, RenamePlaceRequest>

@@ -1,6 +1,5 @@
 using JxFinance.Common.RecurringBills;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.RecurringBills;
 
 namespace JxFinance.Tests.Unit;

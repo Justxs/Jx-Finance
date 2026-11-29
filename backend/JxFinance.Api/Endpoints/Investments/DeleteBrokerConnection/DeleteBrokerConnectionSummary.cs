@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.DeleteBrokerConnection;
 
 public sealed class DeleteBrokerConnectionSummary : Summary<DeleteBrokerConnectionEndpoint>

@@ -1,7 +1,5 @@
 using System.Xml;
 using System.Xml.Linq;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 

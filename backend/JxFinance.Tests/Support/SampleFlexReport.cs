@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 
 namespace JxFinance.Tests.Support;

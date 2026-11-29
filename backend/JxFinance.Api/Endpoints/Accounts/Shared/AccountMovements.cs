@@ -1,6 +1,5 @@
 using JxFinance.Common.Json;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

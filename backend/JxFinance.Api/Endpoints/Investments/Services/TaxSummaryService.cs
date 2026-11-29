@@ -1,8 +1,5 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Investments.GetTaxSummary;
 using JxFinance.Endpoints.Investments.Interfaces;

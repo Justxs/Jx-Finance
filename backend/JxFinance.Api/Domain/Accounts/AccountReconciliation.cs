@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Accounts;
 
 public sealed class AccountReconciliation : OwnableEntity, IAccountScoped

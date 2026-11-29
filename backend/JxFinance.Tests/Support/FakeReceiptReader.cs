@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using JxFinance.Common.Receipts;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Tests.Support;
 

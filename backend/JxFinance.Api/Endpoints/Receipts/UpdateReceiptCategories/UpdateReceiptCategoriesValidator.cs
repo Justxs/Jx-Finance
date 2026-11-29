@@ -1,6 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common.Validation;
 using JxFinance.Domain.Receipts;
 
 namespace JxFinance.Endpoints.Receipts.UpdateReceiptCategories;

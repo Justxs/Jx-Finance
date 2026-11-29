@@ -1,6 +1,5 @@
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Domain.Transactions;
 

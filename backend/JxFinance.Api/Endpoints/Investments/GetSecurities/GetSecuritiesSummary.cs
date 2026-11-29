@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.GetSecurities;
 
 public sealed class GetSecuritiesSummary : Summary<GetSecuritiesEndpoint, GetSecuritiesRequest>

@@ -1,5 +1,4 @@
 using System.Globalization;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 
 namespace JxFinance.Endpoints.MonthCloses.Shared;

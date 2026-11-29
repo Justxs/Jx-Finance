@@ -1,9 +1,5 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Email;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Email;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Infrastructure.Auth;

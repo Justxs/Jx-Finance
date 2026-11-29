@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Investments.Interfaces;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.MarketPrices;

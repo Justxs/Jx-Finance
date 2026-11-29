@@ -1,6 +1,5 @@
 using System.Text;
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.MarketPrices;
 
 namespace JxFinance.Tests.Unit;

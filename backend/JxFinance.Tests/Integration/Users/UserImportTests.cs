@@ -1,14 +1,11 @@
 using System.IO.Compression;
-using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Endpoints.Users.Services;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Users;

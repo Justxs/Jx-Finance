@@ -1,11 +1,8 @@
 using System.Globalization;
-using System.Net;
-using System.Net.Http.Json;
 using JxFinance.Common.Subscriptions;
 using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Trash;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Transactions;

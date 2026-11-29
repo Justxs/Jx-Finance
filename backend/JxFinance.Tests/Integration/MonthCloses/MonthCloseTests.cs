@@ -1,10 +1,6 @@
-using System.Net;
-using System.Net.Http.Json;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.MonthCloses;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.MonthCloses;

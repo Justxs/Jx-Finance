@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Backups.Shared;
 
 public abstract class BackupInputValidator<TRequest> : Validator<TRequest>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Attachments.SetAttachmentWarranty;
 
 public sealed class SetAttachmentWarrantySummary : Summary<SetAttachmentWarrantyEndpoint, SetAttachmentWarrantyRequest>

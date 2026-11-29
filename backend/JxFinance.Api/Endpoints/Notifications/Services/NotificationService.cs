@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Endpoints.Notifications.Interfaces;
 using JxFinance.Endpoints.Notifications.Mappers;

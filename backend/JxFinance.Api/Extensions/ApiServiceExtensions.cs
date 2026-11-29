@@ -1,4 +1,3 @@
-using FastEndpoints;
 using FastEndpoints.Mcp;
 using JxFinance.Api;
 using JxFinance.Common.Discord;

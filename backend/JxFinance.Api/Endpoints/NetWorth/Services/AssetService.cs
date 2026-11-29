@@ -1,11 +1,7 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Assets;
-using JxFinance.Common.Errors;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.Trash;
 using JxFinance.Endpoints.NetWorth.CreateAsset;

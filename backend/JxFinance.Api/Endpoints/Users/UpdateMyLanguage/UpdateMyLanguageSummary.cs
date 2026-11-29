@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.Settings;
 
 namespace JxFinance.Endpoints.Users.UpdateMyLanguage;
