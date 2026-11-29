@@ -78,7 +78,7 @@ public sealed class HouseholdInvitationService(
         }
 
         await db.Database.LockAsync(invitation.HouseholdId.Value, cancellationToken);
-        return await db.HouseholdInvitations.AnyAsync(i => i.Id == id, cancellationToken) ? invitation : null;
+        return await Received().AnyAsync(row => row.Invitation.Id == id, cancellationToken) ? invitation : null;
     }
 
     private IQueryable<ReceivedRow> Received() =>

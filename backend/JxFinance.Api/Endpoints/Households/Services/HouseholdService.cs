@@ -81,13 +81,14 @@ public sealed class HouseholdService(
 
     public async Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.LockAsync(id, cancellationToken);
         var owned = await FindOwnedAsync(id, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
             return owned.Error;
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await RecordDeletionAsync(household, cancellationToken);
         await MakePersonalAsync(household.Id, null, cancellationToken);
         db.Households.Remove(household);
