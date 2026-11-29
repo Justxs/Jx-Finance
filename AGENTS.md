@@ -40,6 +40,7 @@ The development machine is Windows with Windows PowerShell 5.1 (`powershell.exe`
 | `just test-unit`, `just test-class <Name>`, `just test-method <Name>` | Backend unit and architecture tests without Docker; one backend test class; one test method |
 | `just test-fe <path>` | Frontend unit and DOM tests of one file or folder, relative to `frontend` |
 | `just test-stories` | Every story's `play` function plus an axe scan, in jsdom; about three minutes |
+| `just mutate-backend`, `just mutate-frontend` | Mutation testing of the backend domain and parsers (about 15 minutes) or of the calculation modules in `frontend/src/lib`; reports only, run weekly in CI |
 | `just check` | Everything CI runs except end-to-end tests |
 | `just gen` | After an API change: export the contract and regenerate the client, MSW handlers, zod schemas and the route list in `docs/api-routes.md` |
 | `just migrate-add <Name>` | Create an EF migration after a model change, from a clean Release build; refuses an empty one |

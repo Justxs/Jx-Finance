@@ -20,7 +20,7 @@ function topLevelFunctions(file: string): Helper[] {
       return [];
     }
     const shape = JSON.stringify(node, (key, value: unknown) =>
-      key === "start" || key === "end" ? undefined : value,
+      key === "start" || key === "end" || typeof value === "bigint" ? undefined : value,
     );
     return [{ file, name: node.id.name, shape, exported }];
   });

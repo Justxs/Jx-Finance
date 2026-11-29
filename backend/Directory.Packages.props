@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageVersion Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
     <PackageVersion Include="Cronos" Version="0.13.0" />
+    <PackageVersion Include="CsCheck" Version="5.0.2" />
     <PackageVersion Include="CsvHelper" Version="34.1.0" />
     <PackageVersion Include="FastEndpoints" Version="9.0.0" />
     <PackageVersion Include="FastEndpoints.Generator" Version="9.0.0" />

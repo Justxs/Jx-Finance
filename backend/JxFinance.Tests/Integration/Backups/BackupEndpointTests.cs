@@ -2,10 +2,12 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using JxFinance.Common.Settings;
 using JxFinance.Domain.Notifications;
 using JxFinance.Endpoints.Backups.Services;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Configuration;
+using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -56,6 +58,35 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
 
         var afterRestore = await CreateUserAsync();
         Assert.NotEqual(Guid.Empty, afterRestore.Id);
+    }
+
+    [Fact]
+    public async Task Restore_gives_back_every_backed_up_row_of_a_full_ledger_unchanged()
+    {
+        var owner = await CreateUserAsync();
+        await WithDbAsync(owner.Id, db => DemoDataCommand.SeedAsync(
+            db,
+            owner.Id,
+            Services.GetRequiredService<IClock>(),
+            Services.GetRequiredService<IInstanceSettingsStore>().Current.ReportingCurrency,
+            TestContext.Current.CancellationToken));
+        var backup = await CreateBackupAsync();
+        var before = await BackedUpRowsAsync();
+
+        Dictionary<string, string> after;
+        try
+        {
+            (await RestoreAsync(backup.Id, client: Client)).EnsureSuccessStatusCode();
+            after = await BackedUpRowsAsync();
+        }
+        finally
+        {
+            await SignInAgainAsync();
+        }
+
+        Assert.Contains(before, table => table.Key == "Transactions" && table.Value != "[]");
+        var changed = before.Keys.Where(table => before[table] != after[table]).ToList();
+        Assert.True(changed.Count == 0, $"Restore changed the rows of {string.Join(", ", changed)}");
     }
 
     [Fact]
@@ -896,6 +927,22 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         content.Add(fileContent, "File", "backup.json.gz");
         if (note is not null) content.Add(new StringContent(note), "Note");
         return await (client ?? await AdminAsync()).PostAsync("/api/backups/upload", content);
+    }
+
+    private async Task<Dictionary<string, string>> BackedUpRowsAsync()
+    {
+        var tables = await WithDbAsync(db => Task.FromResult(BackupDatabase.ReadShapes(db).Where(table => table.Exported).ToList()));
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        var rows = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var table in tables)
+        {
+            var columns = string.Join(", ", table.Columns.Select(column => BackupDatabase.Quote(column.Name)));
+            await using var command = new NpgsqlCommand($"SELECT coalesce(jsonb_agg(r ORDER BY r::text), '[]')::text FROM (SELECT to_jsonb(x) AS r FROM (SELECT {columns} FROM {table.QuotedName}) x) rows", connection);
+            rows[table.Name] = (string)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
+        }
+
+        return rows;
     }
 
     private async Task SignInAgainAsync()

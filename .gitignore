@@ -74,3 +74,6 @@ docker-compose.override.yml
 .agents
 .codex
 .impeccable
+**/StrykerOutput/
+frontend/reports/
+frontend/.stryker-tmp/
