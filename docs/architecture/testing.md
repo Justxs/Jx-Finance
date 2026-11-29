@@ -21,8 +21,8 @@ xUnit v3 runs test collections in parallel and the classes of one collection one
 | `InvestmentsCollection` | Investments, Settings, Currencies, Conversions, Transfers, Accounts |
 | `LedgerCollection` | Transactions, Tags, Categories, Payees |
 | `NetWorthCollection` | NetWorth, Budgets, Goals, Trash |
-| `NotificationsCollection` | Notifications, Email, Diagnostics |
-| `PeopleCollection` | Households, Users, Auth |
+| `NotificationsCollection` | Notifications, Email, Diagnostics, Auth |
+| `PeopleCollection` | Households, Users |
 | `ReportsCollection` | Reports, MonthCloses, Dashboard, TransactionGroups |
 | `SetupCollection` | `Auth/DemoDataTests` alone, because removing demo data empties the ledger tables of its database |
 

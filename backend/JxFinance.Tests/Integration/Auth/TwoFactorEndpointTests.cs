@@ -1,7 +1,7 @@
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class TwoFactorEndpointTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class TwoFactorEndpointTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]
     public async Task Enabling_with_a_valid_code_issues_ten_recovery_codes()

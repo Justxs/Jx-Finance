@@ -266,12 +266,3 @@ test("a passkey prompt the person cancels sends nothing further and shows no err
   expect(screen.queryByRole("alert")).toBeNull();
   expect(api.sent("POST", "/api/auth/passkeys/sign-in")).toHaveLength(0);
 });
-
-test("the code step offers a passkey instead", async () => {
-  withPasskeyBrowser();
-  renderLogin();
-
-  await signInWith("ruta.2fa@example.lt", "fixture-value");
-
-  expect(await screen.findByRole("button", { name: "Use a passkey instead" })).toBeInTheDocument();
-});

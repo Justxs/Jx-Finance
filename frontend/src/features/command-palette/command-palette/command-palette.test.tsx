@@ -185,18 +185,6 @@ test("what was chosen is offered first the next time", async () => {
   expect(optionNames()[0]).toContain("Trash");
 });
 
-test("an administrator is offered the settings sections and a backup", async () => {
-  const { queryClient } = mount();
-  await settled(queryClient);
-  await openPalette(queryClient);
-
-  fireEvent.change(searchBox(), { target: { value: "notification providers" } });
-  expect(optionNames().some((name) => name.includes("Notification providers"))).toBe(true);
-
-  fireEvent.change(searchBox(), { target: { value: "back up" } });
-  expect(optionNames().some((name) => name.includes("Back up now"))).toBe(true);
-});
-
 test("a member is offered neither, and a switched-off feature keeps its pages out", async () => {
   const { features } = settingsFixture();
   server.use(

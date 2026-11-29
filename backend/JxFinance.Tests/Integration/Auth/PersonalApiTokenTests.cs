@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class PersonalApiTokenTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class PersonalApiTokenTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private const string TemporaryPassword = "Temporary-Password-456!";
 

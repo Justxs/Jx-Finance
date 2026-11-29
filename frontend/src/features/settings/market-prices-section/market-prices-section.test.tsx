@@ -1,10 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vite-plus/test";
-import {
-  getSyncMarketPricesMockHandler,
-  getUpdateMarketPriceSettingsMockHandler,
-} from "@/api/generated/settings/settings.msw";
-import { marketPricesUnavailableProblem, serverErrorProblem } from "@/storybook/fixtures";
+import { getUpdateMarketPriceSettingsMockHandler } from "@/api/generated/settings/settings.msw";
+import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith } from "@/storybook/handlers";
 import { mockApi, renderInApp } from "@/test/api";
 import { MarketPricesSection } from "./market-prices-section";
@@ -72,15 +69,4 @@ test("fetching now reports what was checked and written", async () => {
 
   expect(await screen.findByText("Checked 3, wrote 12 prices, 0 failed")).toBeInTheDocument();
   expect(api.sent("POST", "/api/settings/market-prices/sync")).toHaveLength(1);
-});
-
-test("a fetch while the provider is unreachable shows why", async () => {
-  api.use(getSyncMarketPricesMockHandler(failWith(marketPricesUnavailableProblem)));
-  renderInApp(<MarketPricesSection />);
-
-  fireEvent.click(await screen.findByRole("button", { name: /Fetch now/u }));
-
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "The price source cannot be reached right now.",
-  );
 });

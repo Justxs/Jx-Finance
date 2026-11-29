@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class AuthorizationTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class AuthorizationTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private static readonly HashSet<string> AnonymousRoutes =
     [

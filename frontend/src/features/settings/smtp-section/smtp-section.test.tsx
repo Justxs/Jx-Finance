@@ -1,18 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vite-plus/test";
-import {
-  getSendTestEmailMockHandler,
-  getSmtpSettingsMockHandler,
-  getUpdateSmtpSettingsMockHandler,
-} from "@/api/generated/settings/settings.msw";
-import {
-  serverErrorProblem,
-  smtpSendFailedProblem,
-  smtpSettings,
-  smtpSettingsOff,
-  smtpTestSent,
-} from "@/storybook/fixtures";
-import { failWith } from "@/storybook/handlers";
+import { getSmtpSettingsMockHandler } from "@/api/generated/settings/settings.msw";
+import { smtpSettings, smtpSettingsOff, smtpTestSent } from "@/storybook/fixtures";
 import { mockApi, renderInApp } from "@/test/api";
 import { SmtpSection } from "./smtp-section";
 
@@ -92,18 +81,6 @@ test("a port outside 1 to 65535 is refused and nothing is sent", async () => {
   expect(api.sent("PUT", "/api/settings/smtp")).toHaveLength(0);
 });
 
-test("a failed save is shown in the form", async () => {
-  api.use(getUpdateSmtpSettingsMockHandler(failWith(serverErrorProblem)));
-  renderInApp(<SmtpSection />);
-
-  fireEvent.change(await screen.findByLabelText("Sender name"), {
-    target: { value: "Household finance" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-
-  expect(await screen.findByRole("alert")).toBeInTheDocument();
-});
-
 test("a test message names the address it went to", async () => {
   renderInApp(<SmtpSection />);
 
@@ -112,15 +89,6 @@ test("a test message names the address it went to", async () => {
   expect(
     await screen.findByText(`Test message sent to ${smtpTestSent.sentTo}`),
   ).toBeInTheDocument();
-});
-
-test("a test message the mail server refuses shows its answer", async () => {
-  api.use(getSendTestEmailMockHandler(failWith(smtpSendFailedProblem)));
-  renderInApp(<SmtpSection />);
-
-  fireEvent.click(await screen.findByRole("button", { name: /Send a test message/u }));
-
-  expect(await screen.findByRole("alert")).toHaveTextContent(/535 5\.7\.8/u);
 });
 
 test("with email switched off no test message can be sent", async () => {

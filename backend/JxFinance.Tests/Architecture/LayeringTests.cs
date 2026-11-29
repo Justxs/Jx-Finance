@@ -8,10 +8,12 @@ public class LayeringTests
 {
     private static readonly Assembly ApiAssembly = typeof(Program).Assembly;
 
+    private static readonly Types ApiTypes = Types.InAssembly(ApiAssembly);
+
     [Fact]
     public void Endpoint_classes_do_not_access_data_directly()
     {
-        var result = Types.InAssembly(ApiAssembly)
+        var result = ApiTypes
             .That().ResideInNamespace("JxFinance.Endpoints")
             .And().HaveNameEndingWith("Endpoint")
             .ShouldNot().HaveDependencyOnAny(
@@ -25,7 +27,7 @@ public class LayeringTests
     [Fact]
     public void Domain_depends_on_nothing()
     {
-        var result = Types.InAssembly(ApiAssembly)
+        var result = ApiTypes
             .That().ResideInNamespace("JxFinance.Domain")
             .ShouldNot().HaveDependencyOnAny(
                 "JxFinance.Endpoints",
@@ -43,7 +45,7 @@ public class LayeringTests
     [Fact]
     public void Infrastructure_outside_background_jobs_does_not_depend_on_endpoints()
     {
-        var result = Types.InAssembly(ApiAssembly)
+        var result = ApiTypes
             .That().ResideInNamespace("JxFinance.Infrastructure")
             .And().DoNotResideInNamespace("JxFinance.Infrastructure.BackgroundJobs")
             .ShouldNot().HaveDependencyOnAny("JxFinance.Endpoints")
@@ -55,7 +57,7 @@ public class LayeringTests
     [Fact]
     public void Common_does_not_depend_on_endpoints()
     {
-        var result = Types.InAssembly(ApiAssembly)
+        var result = ApiTypes
             .That().ResideInNamespace("JxFinance.Common")
             .ShouldNot().HaveDependencyOnAny("JxFinance.Endpoints")
             .GetResult();
@@ -70,7 +72,7 @@ public class LayeringTests
         Assert.Contains("Transactions", tags);
 
         var failing = tags
-            .SelectMany(tag => Types.InAssembly(ApiAssembly)
+            .SelectMany(tag => ApiTypes
                 .That().ResideInNamespaceMatching($@"^JxFinance\.Endpoints\.{tag}(\..+)?$")
                 .ShouldNot().HaveDependencyOnAny([.. tags.Where(other => other != tag).Select(other => $"JxFinance.Endpoints.{other}.Services")])
                 .GetResult()
@@ -85,14 +87,7 @@ public class LayeringTests
     public void Tags_do_not_depend_on_each_other_in_a_cycle()
     {
         var tags = EndpointTags();
-        var types = Types.InAssembly(ApiAssembly);
-        var reaches = tags.ToDictionary(tag => tag, tag => tags
-            .Where(other => other != tag && !types
-                .That().ResideInNamespaceMatching($@"^JxFinance\.Endpoints\.{tag}(\..+)?$")
-                .ShouldNot().HaveDependencyOnAny($"JxFinance.Endpoints.{other}")
-                .GetResult()
-                .IsSuccessful)
-            .ToList());
+        var reaches = tags.ToDictionary(tag => tag, tag => TagsReachedFrom(tag, tags));
         Assert.NotEmpty(reaches["Dashboard"]);
 
         var cycles = tags
@@ -107,7 +102,7 @@ public class LayeringTests
     [Fact]
     public void Endpoints_validators_and_services_are_sealed()
     {
-        var result = Types.InAssembly(ApiAssembly)
+        var result = ApiTypes
             .That().ResideInNamespace("JxFinance.Endpoints")
             .And().AreClasses()
             .And().AreNotAbstract()
@@ -132,7 +127,7 @@ public class LayeringTests
     [Fact]
     public void Feature_mappers_are_static_classes()
     {
-        var result = Types.InAssembly(ApiAssembly)
+        var result = ApiTypes
             .That().ResideInNamespaceEndingWith(".Mappers")
             .And().AreNotNested()
             .Should().BeStatic()
@@ -148,6 +143,29 @@ public class LayeringTests
             .Select(parts => parts![2])
             .Distinct()
             .Order(StringComparer.Ordinal)];
+
+    private static List<string> TagsReachedFrom(string tag, List<string> tags)
+    {
+        var others = tags.Where(other => other != tag).ToHashSet();
+        var reached = new List<string>();
+        while (true)
+        {
+            var found = (ApiTypes
+                    .That().ResideInNamespaceMatching($@"^JxFinance\.Endpoints\.{tag}(\..+)?$")
+                    .ShouldNot().HaveDependencyOnAny([.. others.Select(other => $"JxFinance.Endpoints.{other}")])
+                    .GetResult()
+                    .FailingTypes ?? [])
+                .Select(type => type.Explanation.Split("JxFinance.Endpoints.", 2)[1].Split('.')[0])
+                .Where(others.Remove)
+                .ToList();
+            if (found.Count == 0)
+            {
+                return reached;
+            }
+
+            reached.AddRange(found);
+        }
+    }
 
     private static bool Reaches(Dictionary<string, List<string>> reaches, string from, string to)
     {

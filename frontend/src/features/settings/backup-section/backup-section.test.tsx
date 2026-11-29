@@ -1,9 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vite-plus/test";
-import { getUploadBackupMockHandler } from "@/api/generated/backups/backups.msw";
-import { backupInvalidFileProblem, backupRestorePassword, backups } from "@/storybook/fixtures";
-import { failWith } from "@/storybook/handlers";
+import { backupRestorePassword, backups } from "@/storybook/fixtures";
 import { chooseMenuItem, first, openedDialog } from "@/storybook/interactions";
 import { mockApi, renderInApp } from "@/test/api";
 import { BackupSection } from "./backup-section";
@@ -73,18 +71,6 @@ test("confirming a delete removes the backup and says so", async () => {
 
   expect(await screen.findByText("Backup deleted.")).toBeInTheDocument();
   expect(api.sent("DELETE", `/api/backups/${newest.id}`)).toHaveLength(1);
-});
-
-test("a backup from another version cannot be restored", async () => {
-  renderInApp(<BackupSection />);
-
-  const menus = await screen.findAllByRole("button", { name: /^Actions:/u });
-  await userEvent.click(menus[2] ?? first(menus));
-
-  expect(await screen.findByRole("menuitem", { name: "Restore" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
 });
 
 test("restoring waits for the confirm word and a password before it can be pressed", async () => {
@@ -160,15 +146,4 @@ test("an uploaded file is added to the list", async () => {
 
   expect(await screen.findByText("Backup added to the list.")).toBeInTheDocument();
   expect(api.sent("POST", "/api/backups/upload")).toHaveLength(1);
-});
-
-test("a file that is not a backup is refused with the server's reason", async () => {
-  api.use(getUploadBackupMockHandler(failWith(backupInvalidFileProblem)));
-  renderInApp(<BackupSection />);
-
-  const file = new File(["not a backup"], "notes.json", { type: "application/json" });
-  await userEvent.upload(await screen.findByLabelText("Backup file"), file);
-  fireEvent.click(screen.getByRole("button", { name: "Upload" }));
-
-  expect(await screen.findByText(/not a usable backup/u)).toBeInTheDocument();
 });

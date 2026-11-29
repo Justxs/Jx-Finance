@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class IdempotencyKeyTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class IdempotencyKeyTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private const string TransactionsPath = "/api/transactions";
 

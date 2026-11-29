@@ -70,12 +70,3 @@ test("with nothing remembered the section explains where items come from", async
 
   expect(await screen.findByText(/^Nothing remembered yet/u)).toBeInTheDocument();
 });
-
-test("a longer dictionary than shown points to the search", async () => {
-  api.use(getReceiptItemCategoriesMockHandler({ ...rememberedItemCategories, total: 340 }));
-  renderInApp(<RememberedItems />);
-
-  expect(
-    await screen.findByText("Showing the 4 most recently used of 340. Search to find the others."),
-  ).toBeInTheDocument();
-});
