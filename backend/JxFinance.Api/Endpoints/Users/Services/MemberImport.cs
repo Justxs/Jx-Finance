@@ -300,9 +300,9 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
             return "";
         }
 
-        return principal.FindColumn(OwnerColumn) is null
-            ? $" AND principal.{WrittenByThisImport}"
-            : $" AND (principal.{WrittenByThisImport} OR principal.{Q(OwnerColumn)} = $1)";
+        return principal.Name == CategoriesTable
+            ? $" AND (principal.{WrittenByThisImport} OR principal.{Q(OwnerColumn)} = $1)"
+            : $" AND principal.{WrittenByThisImport}";
     }
 
     private static int IndexOf(IReadOnlyList<string> columns, string name)

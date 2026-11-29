@@ -99,9 +99,15 @@ jobs:
       - name: Apply the update
         run: |
           patch="$RUNNER_TEMP/$PATCH_NAME.patch"
-          outside=$(git apply --numstat "$patch" | cut -f3 | grep -Ev '^(backend|frontend)/|^docker-compose\.yml$' || true)
-          if [ -n "$outside" ] || git apply --numstat "$patch" | cut -f3 | grep -q ' => '; then
-            echo "::error::The update touches files outside backend, frontend and docker-compose.yml"
+          allowed='^(backend|frontend)/|^docker-compose\.yml$'
+          headers=$(grep -c '^diff --git ' "$patch" || true)
+          paths=$(sed -nE 's#^diff --git a/([^ ]+) b/([^ ]+)$#\1\n\2#p' "$patch")
+          outside=$({ printf '%s\n' "$paths"; git apply --numstat "$patch" | cut -f3; } | grep -Ev "$allowed" || true)
+          if [ -n "$outside" ] \
+            || [ "$(printf '%s\n' "$paths" | grep -c .)" -ne $((headers * 2)) ] \
+            || grep -qE '^(rename|copy) (from|to) ' "$patch" \
+            || git apply --summary "$patch" | grep -qE '^ (rename|copy) '; then
+            echo "::error::The update renames a file or touches files outside backend, frontend and docker-compose.yml"
             echo "$outside"
             exit 1
           fi
