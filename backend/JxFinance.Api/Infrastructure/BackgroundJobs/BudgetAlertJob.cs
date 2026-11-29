@@ -3,7 +3,6 @@ using JxFinance.Common.Notifications;
 using JxFinance.Common.SettleUp;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Budgets.Interfaces;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +23,6 @@ public sealed class BudgetAlertJob(
 
     protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromHours(1));
 
-    protected override Feature? RequiredFeature => Feature.Budgets;
 
     protected override Task RunAsync(IServiceProvider services, CancellationToken ct) =>
         ForEachActiveUserAsync(services, userId => ScanUserAsync(userId, ct), ct);

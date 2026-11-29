@@ -241,28 +241,6 @@ export const DefaultsToTheLatestMonthLeftOpen: Story = {
   },
 };
 
-export const SwitchedOffFeaturesDropTheirLines: Story = {
-  beforeEach: () => {
-    review = {
-      ...openMonthReview,
-      checklist: { ...openMonthReview.checklist, unusual: null, unconfirmedRecurring: null },
-    };
-  },
-  parameters: monthHandlers(
-    getSettingsMockHandler(
-      settingsWith({ features: { import: false, recurringBills: false, unusualAmounts: false } }),
-    ),
-  ),
-  play: async ({ canvas }) => {
-    await canvas.findByRole("heading", { name: "Statements" });
-    await expect(canvas.queryByRole("button", { name: "Import statement" })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: "Import" })).toBeNull();
-    await expect(canvas.queryByRole("heading", { name: "Recurring entries due" })).toBeNull();
-    await expect(canvas.queryByText(/unusual/)).toBeNull();
-    await expect(canvas.getByText("No possible duplicates")).toBeVisible();
-  },
-};
-
 export const BillsDueButNoneListed: Story = {
   parameters: monthHandlers(getRecurringBillsMockHandler([])),
   play: async ({ canvas }) => {

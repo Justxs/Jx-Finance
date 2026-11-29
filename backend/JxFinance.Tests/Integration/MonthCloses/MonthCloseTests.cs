@@ -319,18 +319,6 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
     }
 
     [Fact]
-    public async Task Switching_the_feature_off_hides_the_endpoints()
-    {
-        using var member = await CreateUserClientAsync();
-
-        await using (await FeatureOffAsync("monthClose"))
-        {
-            var response = await member.GetAsync($"/api/month-close/{March}", TestContext.Current.CancellationToken);
-            await AssertProblemAsync(response, HttpStatusCode.NotFound, "feature.disabled");
-        }
-    }
-
-    [Fact]
     public async Task The_reminder_goes_once_to_users_who_closed_before_and_skipped_last_month()
     {
         var closer = await CreateUserAsync();
@@ -395,13 +383,6 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         Assert.Equal(("differs", new DateOnly(2025, 3, 31), "22.30"), State(accounts, differs));
         Assert.Equal(("imported", new DateOnly(2025, 3, 31), (string?)null), State(accounts, imported));
         Assert.Equal(("behind", new DateOnly(2025, 3, 25), (string?)null), State(accounts, behind));
-
-        await using (await FeatureOffAsync("import"))
-        {
-            var withoutImport = (await ReviewAsync(member, March)).Checklist.Accounts;
-            Assert.Equal(new[] { differs, behind, reconciled }.Order(), withoutImport.Select(a => a.AccountId).Order());
-            Assert.Equal(("behind", new DateOnly(2025, 3, 25), (string?)null), State(withoutImport, behind));
-        }
     }
 
     [Fact]

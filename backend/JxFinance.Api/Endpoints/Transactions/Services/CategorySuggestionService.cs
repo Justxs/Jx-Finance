@@ -1,10 +1,8 @@
 using FastEndpoints;
 using JxFinance.Common.LearnedCategories;
 using JxFinance.Common.References;
-using JxFinance.Common.Settings;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Common;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 using JxFinance.Endpoints.Transactions.GetUncategorizedSuggestions;
@@ -22,8 +20,7 @@ public sealed class CategorySuggestionService(
     ICategorizationRuleService rules,
     ILearnedCategoryService learned,
     ITransactionQueryService transactions,
-    IReferenceGuard references,
-    IInstanceSettingsStore settings) : ICategorySuggestionService
+    IReferenceGuard references) : ICategorySuggestionService
 {
     public const int RecallDepth = 200;
 
@@ -118,11 +115,6 @@ public sealed class CategorySuggestionService(
         CancellationToken cancellationToken)
     {
         var found = candidates.Select(_ => CategorySuggestion.None).ToArray();
-        if (!settings.Current.IsEnabled(Feature.CategorizationRules))
-        {
-            return found;
-        }
-
         foreach (var account in candidates.Select((candidate, index) => (Candidate: candidate, Index: index)).GroupBy(entry => entry.Candidate.AccountId))
         {
             var entries = account.ToList();

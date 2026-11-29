@@ -33,7 +33,7 @@ flowchart TD
     Auth --> Role{"Roles(Admin) required?"}
     Role -->|"caller is Member"| R403["403"]
     Role --> Gate["FeatureGateMiddleware<br/>RequiresFeature on the endpoint group"]
-    Gate -->|"feature off"| R404F["404 problem+json, errors[].code feature.disabled<br/>GET /api/households answers empty list"]
+    Gate -->|"feature off"| R404F["404 problem+json, errors[].code feature.disabled"]
     Gate --> Bind["Binding and FluentValidation"]
     Bind -->|"invalid"| R400["400 problem+json<br/>errors[].name = JSON path, errors[].code"]
     Bind --> Endpoint["Endpoint"]

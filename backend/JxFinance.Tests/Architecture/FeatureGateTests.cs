@@ -12,29 +12,11 @@ public sealed class FeatureGateTests
 {
     private static readonly (string Prefix, Feature Feature)[] GatedPrefixes =
     [
-        (ApiRoutes.BudgetsPath, Feature.Budgets),
-        (ApiRoutes.GoalsPath, Feature.Goals),
-        (ApiRoutes.RecurringBillsPath, Feature.RecurringBills),
-        (ApiRoutes.NetWorthPath, Feature.NetWorth),
-        (ApiRoutes.AssetsPath, Feature.NetWorth),
-        (ApiRoutes.DebtsPath, Feature.NetWorth),
-        (ApiRoutes.ReportsPath, Feature.Reports),
-        (ApiRoutes.ImportPath, Feature.Import),
-        (ApiRoutes.HouseholdsPath, Feature.Households),
-        (ApiRoutes.ContactsPath, Feature.People),
-        (ApiRoutes.ConversionsPath, Feature.MultiCurrency),
         (ApiRoutes.InvestmentsPath, Feature.Investments),
-        (ApiRoutes.CategorizationRulesPath, Feature.CategorizationRules),
-        (ApiRoutes.TransactionsPath + "/{id}/unusual", Feature.UnusualAmounts),
         (ApiRoutes.TransactionsPath + "/places", Feature.Locations),
         (ApiRoutes.TransactionsPath + "/uncategorized-suggestions", Feature.LearnedCategories),
-        (ApiRoutes.MonthClosePath, Feature.MonthClose),
-        (ApiRoutes.AccountsPath + "/forecast", Feature.CashFlowForecast),
         (ApiRoutes.ReceiptsPath, Feature.ReceiptReading),
         (ApiRoutes.AuthPath + "/tokens", Feature.ApiTokens),
-        (ApiRoutes.AttachmentsPath, Feature.Attachments),
-        (ApiRoutes.TransactionsPath + "/{transactionId}/attachments", Feature.Attachments),
-        (ApiRoutes.PayeesPath, Feature.PayeeNames),
     ];
 
     [Fact]

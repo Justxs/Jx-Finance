@@ -4,7 +4,6 @@ using JxFinance.Common.Settings;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Notifications;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.MonthCloses.Interfaces;
 using JxFinance.Endpoints.MonthCloses.Shared;
 using JxFinance.Infrastructure.Auth;
@@ -24,7 +23,6 @@ public sealed class MonthlyDigestJob(
 
     protected override JobSchedule Schedule => JobSchedule.Cron("0 8 * * *");
 
-    protected override Feature? RequiredFeature => Feature.MonthClose;
 
     protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
     {
@@ -55,14 +53,12 @@ public sealed class MonthlyDigestJob(
         var sent = (await Sent(services).Select(n => new { n.UserId, n.RelatedId }).ToListAsync(ct))
             .Select(n => (n.UserId, n.RelatedId))
             .ToHashSet();
-        var households = settings.IsEnabled(Feature.Households);
-
         return users
             .Where(u => u.EmailNotificationTypes.Contains(NotificationType.MonthlyDigest)
                 || (settings.DiscordEnabled && u.DiscordNotificationTypes.Contains(NotificationType.MonthlyDigest))
                 || (settings.TelegramEnabled && u.TelegramNotificationTypes.Contains(NotificationType.MonthlyDigest)))
             .SelectMany(u => (u.MonthlyDigestEverything ? [(Guid?)null] : Array.Empty<Guid?>())
-                .Concat(households ? u.MonthlyDigestHouseholdIds.Select(id => (Guid?)id) : [])
+                .Concat(u.MonthlyDigestHouseholdIds.Select(id => (Guid?)id))
                 .Select(household => (u.Id, household)))
             .Where(scope => !sent.Contains(scope))
             .ToList();

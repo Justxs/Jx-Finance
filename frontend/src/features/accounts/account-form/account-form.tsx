@@ -18,7 +18,6 @@ import { FormGrid } from "@/components/ui/form-grid/form-grid";
 import { accountTypes } from "@/features/accounts/account-types";
 import { useReportingCurrency } from "@/hooks/use-currencies";
 import { useDecimalMark } from "@/hooks/use-formatters";
-import { useFeature } from "@/hooks/use-settings";
 import { silentMutation, upsert } from "@/lib/mutations";
 import { optionsOf } from "@/lib/options";
 import {
@@ -64,7 +63,6 @@ export function AccountForm({ initial, onClose }: Readonly<Props>) {
   const { t } = useTranslation();
   const reportingCurrency = useReportingCurrency();
   const decimalMark = useDecimalMark();
-  const multiCurrency = useFeature("multiCurrency");
   const sharing = useSharingDefaults(useHouseholdsSuspense().data, initial);
 
   const schema = refineSharing(
@@ -142,18 +140,16 @@ export function AccountForm({ initial, onClose }: Readonly<Props>) {
           )}
         </form.Subscribe>
 
-        {multiCurrency ? (
-          <form.Field name="currency">
-            {(field) => (
-              <field.CurrencyField
-                id="account-currency"
-                label={t("accounts.currency")}
-                hint={t("accounts.currencyHint")}
-                preferred={[reportingCurrency]}
-              />
-            )}
-          </form.Field>
-        ) : null}
+        <form.Field name="currency">
+          {(field) => (
+            <field.CurrencyField
+              id="account-currency"
+              label={t("accounts.currency")}
+              hint={t("accounts.currencyHint")}
+              preferred={[reportingCurrency]}
+            />
+          )}
+        </form.Field>
 
         <form.Field name="iban">
           {(field) => (

@@ -3,14 +3,12 @@ using JxFinance.Common;
 using JxFinance.Common.Errors;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.References;
-using JxFinance.Common.Settings;
 using JxFinance.Common.Validation;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.RecurringBills;
-using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.RecurringBills.ConfirmRecurringBill;
 using JxFinance.Endpoints.RecurringBills.Interfaces;
@@ -29,11 +27,10 @@ public sealed class RecurringBillOccurrenceService(
     ITransactionValuation valuations,
     IReferenceGuard references,
     ITransferService transfers,
-    IInstanceSettingsStore settings,
     IClock clock,
     ICurrentUser currentUser) : IRecurringBillOccurrenceService
 {
-    private readonly RecurringBillLookup lookup = new(db, settings, clock, currentUser);
+    private readonly RecurringBillLookup lookup = new(db, clock, currentUser);
 
     private static readonly DomainError CategoryGone =
         new(ErrorCodes.ReferenceNotFound, "The category of this recurring entry is no longer available.");
@@ -129,7 +126,7 @@ public sealed class RecurringBillOccurrenceService(
         AccountId? paidFrom,
         CancellationToken cancellationToken)
     {
-        if (bill.DebtId is { } debtId && settings.Current.IsEnabled(Feature.NetWorth)
+        if (bill.DebtId is { } debtId
             && await db.Debts.AnyAsync(
                 d => d.Id == debtId
                     && d.TracksPayments

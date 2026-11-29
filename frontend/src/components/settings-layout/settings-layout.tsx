@@ -100,22 +100,19 @@ function useSettingsGroups(): SectionNavGroup[] {
     };
   });
 
-  const shared: SectionNavItem[] = features.households
-    ? [
-        {
-          id: "households",
-          labelKey: "nav.households",
-          icon: House,
-          link: linkOptions({ to: "/households" }),
-        },
-      ]
-    : [];
+  const shared: SectionNavItem[] = [
+    {
+      id: "households",
+      labelKey: "nav.households",
+      icon: House,
+      link: linkOptions({ to: "/households" }),
+    },
+  ];
 
   const installation: SectionNavItem[] = isAdmin
     ? [
         ...settingsSections
           .filter((section) => section !== "marketPrices" || features.investments)
-          .filter((section) => section !== "importInbox" || features.import)
           .map((section) => {
             const [labelKey, icon] = settingsItems[section];
             return {

@@ -1,4 +1,3 @@
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Imports.Inbox;
 using JxFinance.Endpoints.Imports.Interfaces;
 using JxFinance.Infrastructure.Imports;
@@ -14,7 +13,6 @@ public sealed class ImportInboxJob(
 
     protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromMinutes(5));
 
-    protected override Feature? RequiredFeature => Feature.Import;
 
     protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
     {

@@ -127,7 +127,6 @@
       "intro": "Pasirinkite, kurias korteles rodyti ir kokia tvarka. Išdėstymas saugomas jūsų paskyroje, todėl bus toks pat visose naršyklėse ir įrenginiuose.",
       "cards": "Suvestinės kortelės",
       "moved": "Kortelė „{{card}}“ perkelta: {{position}} vieta iš {{total}}.",
-      "switchedOff": "Administratoriaus išjungtų funkcijų kortelės nerodomos. Jų vieta išsaugoma, jei funkcija vėl bus įjungta.",
       "reset": "Atkurti numatytąjį išdėstymą",
       "saved": "Suvestinės išdėstymas išsaugotas.",
       "resetDone": "Atkurtas numatytasis suvestinės išdėstymas.",
@@ -1456,74 +1455,14 @@
       "supportLink": "Rodyti nuorodą „Paremti per Ko-fi“",
       "supportLinkHint": "Išjungus nuoroda paslepiama visų naudotojų šoninėje juostoje. Tai paprasta nuoroda, todėl iš Ko-fi nieko neįkeliama bet kuriuo atveju."
     },
-    "featureGroups": {
-      "plan": "Planavimas",
-      "review": "Analizė",
-      "ledger": "Apskaita"
-    },
     "features": {
       "title": "Funkcijos",
       "description": "Išjungta funkcija dingsta iš meniu, o jos puslapiai nebeatsidaro. Duomenys išsaugomi ir vėl matomi funkciją įjungus.",
       "items": {
-        "budgets": {
-          "name": "Biudžetai",
-          "hint": "Savaitės, mėnesio, ketvirčio ar metų limitai kategorijoms.",
-          "example": "Maistui – 400 € per mėnesį, o viršijus parodoma, kiek."
-        },
-        "goals": {
-          "name": "Tikslai",
-          "hint": "Taupymo tikslai ir pažanga.",
-          "example": "15 000 € rezervo fondas ir kiek dar liko sutaupyti."
-        },
-        "recurringBills": {
-          "name": "Periodiniai įrašai",
-          "hint": "Periodinių išlaidų, pajamų ir pervedimų terminai bei priminimai. Išjungus priminimai nebesiunčiami.",
-          "example": "Nuoma antrą mėnesio dieną, susiejama su banko įrašu, kai jis atsiranda."
-        },
-        "netWorth": {
-          "name": "Grynasis turtas",
-          "hint": "Turtas, skolos ir istorija. Išjungus sustabdomas ir kasdienis grynojo turto fiksavimas.",
-          "example": "Viskas, ką turite, atėmus skolas, kiekvieną mėnesį."
-        },
-        "reports": {
-          "name": "Ataskaitos",
-          "hint": "Pajamų ir išlaidų suvestinės bet kuriam laikotarpiui.",
-          "example": "Kur išėjo pinigai šį ketvirtį pagal kategoriją, gavėją ir žymą."
-        },
-        "import": {
-          "name": "Išrašų importas",
-          "hint": "Banko išrašų įkėlimas CSV arba XML formatu.",
-          "example": "Įkelkite banko CSV ir peržiūrėkite kiekvieną eilutę prieš išsaugant."
-        },
-        "households": {
-          "name": "Namų ūkiai",
-          "hint": "Dalijimasis sąskaitomis ir kategorijomis su kitais naudotojais.",
-          "example": "Bendra namų sąskaita, kurią pildote abu su partneriu."
-        },
-        "multiCurrency": {
-          "name": "Kelios valiutos",
-          "hint": "Valiutų pasirinkimas, keitimas ir pervedimai tarp skirtingų valiutų.",
-          "example": "Mokate Švedijos kronomis, o matote eurais pagal tos dienos kursą."
-        },
         "investments": {
           "name": "Investicijos",
           "hint": "Vertybiniai popieriai, sandoriai, dividendai ir „Interactive Brokers“ importas.",
           "example": "Fondai, akcijos ir dividendai bei metinė mokesčių suvestinė."
-        },
-        "categorizationRules": {
-          "name": "Kategorizavimo taisyklės",
-          "hint": "Taisyklės, kurios pagal aprašymą parenka kategoriją ir žymas importo peržiūroje arba paleidus jas rankiniu būdu.",
-          "example": "Kiekviena BOLT.EU kelionė pati patenka į Transportą."
-        },
-        "unusualAmounts": {
-          "name": "Neįprastos sumos",
-          "hint": "Pažymi išlaidas, kurios gerokai viršija įprastą gavėjo ar kategorijos sumą, ir prenumeratas, už kurias nuskaičiuota daugiau nei tikėtasi. Išjungus sustabdomas ir tikrinimas, ir jo pranešimai.",
-          "example": "Sąskaita už elektrą, tris kartus didesnė nei įprastai, pažymima."
-        },
-        "monthClose": {
-          "name": "Mėnesio uždarymas",
-          "hint": "Puslapis, kuriame peržiūrimas kiekvienas pasibaigęs mėnuo, o jį uždarius jo skaičiai užfiksuojami. Vėlesni pakeitimai rodomi kaip nuokrypis. Išjungus nebesiunčiamas ir mėnesinis priminimas.",
-          "example": "Kiekvieno mėnesio pabaigoje kontrolinis sąrašas, po to skaičiai užfiksuojami."
         },
         "receiptReading": {
           "name": "Kvitų skaitymas",
@@ -1544,26 +1483,6 @@
           "name": "Išmoktos kategorijos",
           "hint": "Kai jokia taisyklė netinka, pasiūlo kategoriją pagal jūsų jau suskirstytas operacijas importo peržiūroje, operacijos formoje ir operacijų sąraše. Modelis sudaromas šiame serveryje kiekvienai užklausai, niekur nesaugomas ir nesiunčiamas.",
           "example": "Kategorijos siūlomos pagal tai, ką rinkotės anksčiau."
-        },
-        "attachments": {
-          "name": "Kvitai ir failai",
-          "hint": "Prie operacijos prisegami kvitai, garantijos ir kiti failai, saugomi šiame serveryje. Išjungus nebesiunčiami ir priminimai apie garantijas.",
-          "example": "Sąskaitos faktūros PDF saugomas kartu su mokėjimu, o garantijai nustatomas priminimas."
-        },
-        "payeeNames": {
-          "name": "Gavėjų pavadinimai",
-          "hint": "Aiškus gavėjo pavadinimas, kuris operacijų sąraše, ataskaitose ir prenumeratų pasiūlymuose rodomas vietoj banko teksto.",
-          "example": "CAFFEINE ROASTERS UZUPIO rodoma kaip Caffeine."
-        },
-        "people": {
-          "name": "Žmonės",
-          "hint": "Pinigai, dalijami su žmonėmis už namų ūkio ribų arba jiems paskolinti: padalytos išlaidos, mokėjimai ir likučiai. Veikia, tik kai įjungta funkcija „Namų ūkiai“.",
-          "example": "Matote, kad draugas jums skolingas 42 € už kelionę."
-        },
-        "cashFlowForecast": {
-          "name": "Pinigų srauto prognozė",
-          "hint": "Kiekvienos sąskaitos likutis artimiausioms savaitėms, numatytas pagal jau įrašytas būsimų dienų eilutes ir periodinius įrašus. Išjungus nebesiunčiamas ir įspėjimas apie neigiamą likutį.",
-          "example": "Įspėja, kad pagrindinės sąskaitos likutis prieš algą nukris per žemai."
         }
       }
     },
@@ -1576,7 +1495,6 @@
       "enabledHint_few": "Įvedant duomenis siūlomos {{count}} valiutos. Ataskaitų valiuta įtraukiama visada.",
       "enabledHint_many": "Įvedant duomenis siūloma {{count}} valiutos. Ataskaitų valiuta įtraukiama visada.",
       "enabledHint_other": "Įvedant duomenis siūloma {{count}} valiutų. Ataskaitų valiuta įtraukiama visada.",
-      "enabledOff": "Funkcija „Kelios valiutos“ išjungta, todėl siūloma tik ataskaitų valiuta.",
       "selectAll": "Pažymėti visas",
       "selectNone": "Tik ataskaitų valiuta"
     },
@@ -1760,12 +1678,6 @@
       "features": {
         "title": "Pasirinkite funkcijas",
         "description": "Pradėkite nuo rinkinio, tada pažymėkite ar atžymėkite, ką norite. Vėliau išjungta funkcija savo duomenų nepraranda.",
-        "presets": "Rinkiniai",
-        "preset": {
-          "track": "Išlaidų apskaita",
-          "household": "Namų ūkio tvarkymas",
-          "everything": "Viskas"
-        },
         "needsTesseract": "Reikia Tesseract šiame serveryje, o jis dar neįdiegtas.",
         "needsMapTiles": "Žemėlapiui dar reikia žemėlapio failo serveryje; vietos veikia ir be jo."
       },

@@ -208,10 +208,8 @@ public sealed class MonthCloseService(
             SpendingShare.Full,
             cancellationToken);
         var checklist = await ChecklistAsync(window, cancellationToken);
-        var budgets = IsEnabled(Feature.Budgets)
-            ? await budgetService.GetMonthlyAsync(window.InclusiveEnd, cancellationToken)
-            : null;
-        var history = IsEnabled(Feature.NetWorth) ? (await netWorth.GetHistoryAsync(cancellationToken)).Items : [];
+        var budgets = await budgetService.GetMonthlyAsync(window.InclusiveEnd, cancellationToken);
+        var history = (await netWorth.GetHistoryAsync(cancellationToken)).Items;
 
         var close = await Scoped().AsNoTracking().FirstOrDefaultAsync(c => c.Month == start, cancellationToken);
         var drift = close is null ? null : await DriftAsync(close, window, figures, cancellationToken);
@@ -247,20 +245,11 @@ public sealed class MonthCloseService(
             new GetTransactionsSummaryRequest { DateFrom = window.Start, DateTo = window.InclusiveEnd, Duplicates = true },
             cancellationToken);
 
-        int? unusual = null;
-        if (IsEnabled(Feature.UnusualAmounts))
-        {
-            unusual = (await transactions.GetSummaryAsync(
-                new GetTransactionsSummaryRequest { DateFrom = window.Start, DateTo = window.InclusiveEnd, Unusual = true },
-                cancellationToken)).Count;
-        }
-
-        int? recurring = null;
-        if (IsEnabled(Feature.RecurringBills))
-        {
-            var lastDay = window.InclusiveEnd;
-            recurring = await db.RecurringBills.CountAsync(b => b.IsActive && b.NextDueDate <= lastDay, cancellationToken);
-        }
+        var unusual = (await transactions.GetSummaryAsync(
+            new GetTransactionsSummaryRequest { DateFrom = window.Start, DateTo = window.InclusiveEnd, Unusual = true },
+            cancellationToken)).Count;
+        var lastDay = window.InclusiveEnd;
+        var recurring = await db.RecurringBills.CountAsync(b => b.IsActive && b.NextDueDate <= lastDay, cancellationToken);
 
         return new MonthChecklist(uncategorized.Count, recurring, unusual, duplicates.Count, await AccountCoverageAsync(window.InclusiveEnd, cancellationToken));
     }
@@ -268,14 +257,12 @@ public sealed class MonthCloseService(
     private async Task<IReadOnlyList<MonthAccountCoverage>> AccountCoverageAsync(DateOnly monthEnd, CancellationToken cancellationToken)
     {
         var reconciled = await reconciliations.CoverageAsync(monthEnd, cancellationToken);
-        var imports = IsEnabled(Feature.Import)
-            ? await db.Transactions
-                .Where(t => t.Source == TransactionSource.Imported)
-                .GroupBy(t => t.AccountId)
-                .Select(g => new { AccountId = g.Key, Latest = g.Max(t => t.Date) })
-                .Join(db.Accounts, l => l.AccountId, a => a.Id, (l, a) => new { a.Id, a.Name, a.StartingBalance.Currency, l.Latest })
-                .ToListAsync(cancellationToken)
-            : [];
+        var imports = await db.Transactions
+            .Where(t => t.Source == TransactionSource.Imported)
+            .GroupBy(t => t.AccountId)
+            .Select(g => new { AccountId = g.Key, Latest = g.Max(t => t.Date) })
+            .Join(db.Accounts, l => l.AccountId, a => a.Id, (l, a) => new { a.Id, a.Name, a.StartingBalance.Currency, l.Latest })
+            .ToListAsync(cancellationToken);
         var imported = imports.ToDictionary(i => i.Id.Value, i => i.Latest);
 
         return reconciled

@@ -1,8 +1,6 @@
 using FastEndpoints;
 using JxFinance.Common;
-using JxFinance.Common.Settings;
 using JxFinance.Domain.Common;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Transactions.Interfaces;
 
 namespace JxFinance.Endpoints.Transactions.DismissUnusualAmount;
@@ -15,7 +13,6 @@ public sealed class DismissUnusualAmountEndpoint(ITransactionWriteService transa
     {
         Post(Route);
         Group<TransactionsGroup>();
-        Metadata(new RequiresFeature(Feature.UnusualAmounts));
         Description(d => d.Produces(204).ProducesProblemDetails(404));
     }
 

@@ -26,14 +26,12 @@ import { Rows } from "@/components/ui/rows/rows";
 import { IconButtonSkeleton, Skeleton } from "@/components/ui/skeleton/skeleton";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
 import { useDate, useMoney, useMonthName, useNumberFormat } from "@/hooks/use-formatters";
-import { useSettings } from "@/hooks/use-settings";
 import { unreadParams } from "@/lib/app-shell";
 import { monthKeyOfIso, parseIso } from "@/lib/calendar";
 import { maskDigits } from "@/lib/mask-amount";
 import { pendingId } from "@/lib/mutations";
 import { sidebarRowClass } from "@/lib/navigation";
 import { optimisticRemoval, optimisticUpdate } from "@/lib/optimistic";
-import type { FeatureKey } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { useAmountsHidden } from "@/stores/privacy-store";
 
@@ -103,22 +101,19 @@ function monthLink({ month }: NotificationPayload) {
   });
 }
 
-const producers = {
-  billDue: { feature: "recurringBills", link: () => bills },
-  budgetWarning: { feature: "budgets", link: () => budgets },
-  budgetExceeded: { feature: "budgets", link: () => budgets },
-  unusualAmount: { feature: "unusualAmounts", link: () => unusual },
-  unusualAmounts: { feature: "unusualAmounts", link: () => unusual },
-  recurringPriceRise: { feature: "recurringBills", link: () => bills },
-  monthReadyToClose: { feature: "monthClose", link: monthLink },
-  monthlyDigest: { feature: "monthClose", link: monthLink },
-  lowBalance: { feature: "cashFlowForecast", link: () => accounts },
-  warrantyExpiring: { feature: "attachments", link: () => ledger },
-  importWaiting: { feature: "import", link: () => importSection },
-} as const satisfies Record<
-  NotificationType,
-  { feature: FeatureKey | undefined; link: (payload: NotificationPayload) => unknown }
->;
+const notificationLinks = {
+  billDue: () => bills,
+  budgetWarning: () => budgets,
+  budgetExceeded: () => budgets,
+  unusualAmount: () => unusual,
+  unusualAmounts: () => unusual,
+  recurringPriceRise: () => bills,
+  monthReadyToClose: monthLink,
+  monthlyDigest: monthLink,
+  lowBalance: () => accounts,
+  warrantyExpiring: () => ledger,
+  importWaiting: () => importSection,
+} as const satisfies Record<NotificationType, (payload: NotificationPayload) => unknown>;
 
 const entryClassName =
   "block w-full px-4 py-3 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-ring-inset";
@@ -142,7 +137,6 @@ export function NotificationBell({ sidebar }: Readonly<Props>) {
   const money = useMoney();
   const factorFormat = useNumberFormat({ maximumFractionDigits: 1 });
   const monthName = useMonthName();
-  const features = useSettings().features;
   const amountsHidden = useAmountsHidden();
   const [open, setOpen] = useState(false);
 
@@ -321,35 +315,18 @@ export function NotificationBell({ sidebar }: Readonly<Props>) {
             ) : (
               <Rows>
                 {unreadList.map((notification) => {
-                  const producer = producers[notification.type];
-                  const link =
-                    producer.feature === undefined || features[producer.feature]
-                      ? producer.link(notification.payload)
-                      : null;
-
                   return (
                     <li key={notification.id}>
-                      {link ? (
-                        <Link
-                          {...link}
-                          className={entryState(notification)}
-                          onClick={() => {
-                            setOpen(false);
-                            markRead(notification);
-                          }}
-                        >
-                          {body(notification)}
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          className={entryState(notification)}
-                          disabled={markReadMutation.isPending}
-                          onClick={() => markRead(notification)}
-                        >
-                          {body(notification)}
-                        </button>
-                      )}
+                      <Link
+                        {...notificationLinks[notification.type](notification.payload)}
+                        className={entryState(notification)}
+                        onClick={() => {
+                          setOpen(false);
+                          markRead(notification);
+                        }}
+                      >
+                        {body(notification)}
+                      </Link>
                     </li>
                   );
                 })}

@@ -2,7 +2,7 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/reconciliation.md), [Accounts](accounts.md), [Bank statement import](bank-statement-import.md) and [Month-end close](month-end-close.md).
 
-Backend `Accounts` (`GetReconciliationPreview`, `GetReconciliations`, `RecordReconciliation`, `DeleteReconciliation`, `Services/ReconciliationService.cs`, `Shared/AccountMovements.cs`), the entity `AccountReconciliation` in `Domain/Accounts`, the camt.053 hook in `Imports/Services/ImportConfirmService.cs` and the account lines of `MonthCloses/Services/MonthCloseService.cs`. Frontend `accounts/reconcile-dialog`, the Reconcile row action of `accounts/accounts-table`, the `statement` echo in `imports/import-section` and its result panel, and the account lines of `month-close/close-checklist`. No feature switch: recording from an import needs `Import` on anyway, and nothing runs in the background.
+Backend `Accounts` (`GetReconciliationPreview`, `GetReconciliations`, `RecordReconciliation`, `DeleteReconciliation`, `Services/ReconciliationService.cs`, `Shared/AccountMovements.cs`), the entity `AccountReconciliation` in `Domain/Accounts`, the camt.053 hook in `Imports/Services/ImportConfirmService.cs` and the account lines of `MonthCloses/Services/MonthCloseService.cs`. Frontend `accounts/reconcile-dialog`, the Reconcile row action of `accounts/accounts-table`, the `statement` echo in `imports/import-section` and its result panel, and the account lines of `month-close/close-checklist`. No feature switch, and nothing runs in the background.
 
 Reconciling answers one question: does the ledger agree with what the bank printed? A statement's balance on a date, in one currency the account holds, is stored as an `AccountReconciliation`. It comes from one of two places: the user types it in the Reconcile dialog, or a camt.053 import records its closing balance by itself. Only the bank's number is stored. The ledger balance on that date and the difference are computed on every read, so an edit dated on or before the statement date changes the difference that is shown, the way balances are never stored either.
 
@@ -14,7 +14,7 @@ flowchart TD
     Table --> Read["Every read: ledger balance on the date in that currency<br/>= starting balance (main currency only) + AccountMovements up to it,<br/>difference = statement minus ledger"]
     Read --> Dialog["Dialog: earlier reconciliations with today's difference"]
     Read --> Coverage["ReconciliationService.CoverageAsync(month end)"]
-    Imports["Latest imported row per account,<br/>while Import is on"] --> Checklist
+    Imports["Latest imported row per account"] --> Checklist
     Coverage --> Checklist["Month-close checklist, one line per account:<br/>reconciled, differs, imported or behind in the main currency,<br/>other currencies as notes"]
 ```
 
@@ -45,14 +45,14 @@ The import preview has always compared the camt.053 closing balance with the led
 
 ## In the month-end close
 
-`checklist.accounts` has one line per visible account with a reconciliation in any currency or, while `Import` is on, an imported row, ordered by name. The line's state is the account's main currency: an account counts as reconciled when its main currency is. The state for a month comes from the pure `MonthAccountCoverage.StateOf`:
+`checklist.accounts` has one line per visible account with a reconciliation in any currency or an imported row, ordered by name. The line's state is the account's main currency: an account counts as reconciled when its main currency is. The state for a month comes from the pure `MonthAccountCoverage.StateOf`:
 
 | State | When | Line |
 | --- | --- | --- |
 | `reconciled` | The earliest reconciliation dated on or after the month's last day has no difference | "Swedbank reconciled on Aug 31, 2026" |
 | `differs` | That reconciliation has a difference | "Revolut: the statement differs by €12.30 on Aug 31, 2026", with Reconcile |
 | `imported` | No such reconciliation, and the latest imported row is on or after the month's last day | "Swedbank imported through Aug 31, 2026" |
-| `behind` | Neither | "Swedbank: last statement Aug 20, 2026, before the month ends", with Reconcile, and Import while `Import` is on |
+| `behind` | Neither | "Swedbank: last statement Aug 20, 2026, before the month ends", with Reconcile and Import |
 
 On the [Month page](month-end-close.md#screens) Reconcile opens the Reconcile dialog and Import opens the import dialog with the account chosen, both without leaving the page, and the line takes its new state as soon as the reconciliation or the import is recorded; in the dashboard prompt they stay links to `/accounts?reconcile=<account id>` and to the import section of Settings.
 
@@ -86,5 +86,5 @@ All four answer 404 `resource.notFound` for an account the caller cannot see. Th
 ## Tests
 
 `ReconciliationTests` covers the preview's ledger balance equalling the import preview's `ledgerBalanceAtClose` on the same date, the rows after the previous reconciliation newest first, a later edit dated before the statement date changing the listed difference, each listed reconciliation measured on its own date, saving twice on a date replacing the balance, a future date refused by the preview and the record, a household partner reconciling a shared account that another user cannot see, an archived account hiding its reconciliations until it is restored, delete answering 204 and then 404, rows in the account's other currencies ignored by a main-currency preview, another currency previewed and recorded against its own ledger without the starting balance, one row per currency on the same date, and the import preview comparing a statement in another currency with that currency.
-`ImportEndpointTests` records a `statement` reconciliation from a camt.053 confirm, also in another currency, and none for a Swedbank CSV; `MonthCloseTests` covers the four states, the earliest reconciliation after the month end winning, the lines without `Import`, and the main currency deciding the line with other currencies as notes, including an account with no statement in its main currency; `BackupEndpointTests` restores a reconciliation.
-The unit tests are `MonthAccountCoverageTests` and the `ListAsync` case of `AccountMovementsTests`. On the client, `reconcile-dialog` has stories for a matching and a differing balance, a first reconciliation, more than 100 rows, the future-date error, a pending save, a failed preview, a failed list and deleting, `close-checklist` for the four states with and without `Import`, `import-result` (`ImportResultPanel`) for both results, `accounts-page` for the dialog opened from the link, and `close-checklist.dom.test.ts` checks the attention count against the open-item count. The other currencies of 2026-10-01 also have stories (`reconcile-dialog` OtherCurrency, `close-checklist` AccountStates with a USD note and OtherCurrencyOnly).
+`ImportEndpointTests` records a `statement` reconciliation from a camt.053 confirm, also in another currency, and none for a Swedbank CSV; `MonthCloseTests` covers the four states, the earliest reconciliation after the month end winning, and the main currency deciding the line with other currencies as notes, including an account with no statement in its main currency; `BackupEndpointTests` restores a reconciliation.
+The unit tests are `MonthAccountCoverageTests` and the `ListAsync` case of `AccountMovementsTests`. On the client, `reconcile-dialog` has stories for a matching and a differing balance, a first reconciliation, more than 100 rows, the future-date error, a pending save, a failed preview, a failed list and deleting, `close-checklist` for the four states, `import-result` (`ImportResultPanel`) for both results, `accounts-page` for the dialog opened from the link, and `close-checklist.dom.test.ts` checks the attention count against the open-item count. The other currencies of 2026-10-01 also have stories (`reconcile-dialog` OtherCurrency, `close-checklist` AccountStates with a USD note and OtherCurrencyOnly).

@@ -38,19 +38,19 @@ public static class TrashRestorers
             (db, id) => db.Transfers.Where(t => t.Id == id),
             check: LedgerRestores.CheckTransferAsync),
         [TrashKind.Conversion] = Stored<CurrencyConversion, CurrencyConversionId>(
-            Feature.MultiCurrency,
+            null,
             (db, id) => db.CurrencyConversions.Where(c => c.Id == id),
             check: (r, c) => LedgerRestores.AccountOfAsync(r, c.AccountId),
             restore: LedgerRestores.RestoreConversionAsync),
         [TrashKind.Budget] = Owned<Budget, BudgetId>(
-            Feature.Budgets,
+            null,
             (db, id) => db.Budgets.Where(b => b.Id == id),
             restore: CategoryAndTagRestores.RestoreBudgetAsync),
-        [TrashKind.Goal] = Owned<Goal, GoalId>(Feature.Goals, (db, id) => db.Goals.Where(g => g.Id == id)),
-        [TrashKind.Asset] = Owned<Asset, AssetId>(Feature.NetWorth, (db, id) => db.Assets.Where(a => a.Id == id)),
-        [TrashKind.Debt] = Owned<Debt, DebtId>(Feature.NetWorth, (db, id) => db.Debts.Where(d => d.Id == id)),
+        [TrashKind.Goal] = Owned<Goal, GoalId>(null, (db, id) => db.Goals.Where(g => g.Id == id)),
+        [TrashKind.Asset] = Owned<Asset, AssetId>(null, (db, id) => db.Assets.Where(a => a.Id == id)),
+        [TrashKind.Debt] = Owned<Debt, DebtId>(null, (db, id) => db.Debts.Where(d => d.Id == id)),
         [TrashKind.RecurringBill] = Owned<RecurringBill, RecurringBillId>(
-            Feature.RecurringBills,
+            null,
             (db, id) => db.RecurringBills.Where(b => b.Id == id),
             restore: LedgerRestores.RestoreRecurringBillAsync),
         [TrashKind.InvestmentTransaction] = Stored<InvestmentTransaction, InvestmentTransactionId>(
@@ -69,31 +69,31 @@ public static class TrashRestorers
             restore: CategoryAndTagRestores.RestoreTagAsync,
             usesChanges: true),
         [TrashKind.CategorizationRule] = Owned<CategorizationRule, CategorizationRuleId>(
-            Feature.CategorizationRules,
+            null,
             (db, id) => db.CategorizationRules.Where(r => r.Id == id),
             restore: CategoryAndTagRestores.RestoreRuleAsync,
             usesChanges: true),
         [TrashKind.Household] = Stored<Household, HouseholdId>(
-            Feature.Households,
+            null,
             (db, id) => db.Households.Where(h => h.Id == id),
             check: HouseholdRestores.CheckHouseholdOwnerAsync,
             restore: HouseholdRestores.RestoreHouseholdAsync,
             usesChanges: true),
         [TrashKind.Attachment] = Stored<TransactionAttachment, TransactionAttachmentId>(
-            Feature.Attachments,
+            null,
             (db, id) => db.TransactionAttachments.Where(a => a.Id == id),
             check: LedgerRestores.CheckAttachmentTransactionAsync,
             restore: LedgerRestores.RestoreAttachmentAsync),
         [TrashKind.CsvImportMapping] = Owned<CsvImportMapping, CsvImportMappingId>(
-            Feature.Import,
+            null,
             (db, id) => db.CsvImportMappings.Where(m => m.Id == id)),
         [TrashKind.SharedExpense] = Owned<SharedExpense, SharedExpenseId>(
-            Feature.Households,
+            null,
             (db, id) => db.SharedExpenses.Where(e => e.Id == id),
             check: (r, e) => HouseholdRestores.MemberOfAsync(r, e.HouseholdId),
             restore: (r, e) => HouseholdRestores.RestoreSplitAsync(r, e.TransactionId, e.Id.Value)),
         [TrashKind.Settlement] = Stored<Settlement, SettlementId>(
-            Feature.Households,
+            null,
             (db, id) => db.Settlements.Where(s => s.Id == id),
             check: (r, s) => HouseholdRestores.MemberOfAsync(r, s.HouseholdId),
             restore: HouseholdRestores.RestoreSettlementAsync),
@@ -102,13 +102,13 @@ public static class TrashRestorers
             (db, id) => db.TransactionGroups.Where(g => g.Id == id),
             restore: CategoryAndTagRestores.RestoreTransactionGroupAsync,
             usesChanges: true),
-        [TrashKind.Contact] = Owned<Contact, ContactId>(Feature.People, (db, id) => db.Contacts.Where(c => c.Id == id)),
+        [TrashKind.Contact] = Owned<Contact, ContactId>(null, (db, id) => db.Contacts.Where(c => c.Id == id)),
         [TrashKind.ContactSplit] = Owned<ContactSplit, ContactSplitId>(
-            Feature.People,
+            null,
             (db, id) => db.ContactSplits.Where(s => s.Id == id),
             restore: (r, s) => HouseholdRestores.RestoreSplitAsync(r, s.TransactionId, s.Id.Value)),
         [TrashKind.ContactPayment] = Owned<ContactPayment, ContactPaymentId>(
-            Feature.People,
+            null,
             (db, id) => db.ContactPayments.Where(p => p.Id == id),
             check: HouseholdRestores.CheckContactAsync),
     }.ToFrozenDictionary();

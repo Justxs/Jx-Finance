@@ -1,11 +1,8 @@
-import type { FeatureFlags, SpendingShare } from "@/api/generated/model";
-import { useSettings } from "@/hooks/use-settings";
+import type { SpendingShare } from "@/api/generated/model";
 import { readPreferences, usePreferences } from "./preferences";
 
 export function useMyShare(): boolean {
-  const { myShare } = usePreferences();
-  const { features } = useSettings();
-  return myShare && features.households;
+  return usePreferences().myShare;
 }
 
 export function shareParam(myShare: boolean): SpendingShare | undefined {
@@ -16,8 +13,8 @@ export function useShare(): SpendingShare | undefined {
   return shareParam(useMyShare());
 }
 
-export function readShare(features: FeatureFlags): SpendingShare | undefined {
-  return shareParam(readPreferences().myShare && features.households);
+export function readShare(): SpendingShare | undefined {
+  return shareParam(readPreferences().myShare);
 }
 
 export function withShare<T extends object>(params: T, share: SpendingShare | undefined): T;

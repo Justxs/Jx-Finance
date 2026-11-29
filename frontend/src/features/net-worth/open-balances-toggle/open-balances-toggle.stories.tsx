@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { getNetWorthMockHandler } from "@/api/generated/net-worth/net-worth.msw";
-import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
-import { netWorth, netWorthWithOpenBalances, settingsWith } from "@/storybook/fixtures";
+import { netWorth, netWorthWithOpenBalances } from "@/storybook/fixtures";
 import { errorHandlers, withHandlers } from "@/storybook/handlers";
 import { OpenBalancesToggle } from "./open-balances-toggle";
 
@@ -32,15 +31,6 @@ export const TurnsOn: Story = {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(toggle);
     await waitFor(() => expect(toggle).toBeEnabled());
-  },
-};
-
-export const WithoutHouseholds: Story = {
-  parameters: withHandlers(
-    getSettingsMockHandler(settingsWith({ features: { households: false } })),
-  ),
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.queryByRole("button", { name: "Open balances" })).toBeNull());
   },
 };
 

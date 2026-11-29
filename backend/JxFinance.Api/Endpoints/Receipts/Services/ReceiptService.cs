@@ -196,11 +196,6 @@ public sealed class ReceiptService(
 
     private async Task<Result<ReceiptFile>> LoadAttachmentAsync(Guid attachmentId, CancellationToken cancellationToken)
     {
-        if (!store.Current.IsEnabled(Feature.Attachments))
-        {
-            return new DomainError(ErrorCodes.FeatureDisabled, $"The {Feature.Attachments} feature is turned off for this installation.");
-        }
-
         var typedId = new TransactionAttachmentId(attachmentId);
         var attachment = await db.TransactionAttachments
             .AsNoTracking()
@@ -342,9 +337,7 @@ public sealed class ReceiptService(
             .Where(m => keys.Contains(m.Key)
                 && db.Categories.Any(c => c.Id == m.CategoryId && c.Type == FlowType.Expense))
             .ToDictionaryAsync(m => m.Key, m => m.CategoryId.Value, cancellationToken);
-        IReadOnlyList<RuleSuggestion?> suggestions = store.Current.IsEnabled(Feature.CategorizationRules)
-            ? await rules.SuggestAsync(null, [.. items.Select(item => new RuleCandidate(item.Name, item.Amount, FlowType.Expense))], cancellationToken)
-            : [.. items.Select(_ => (RuleSuggestion?)null)];
+        var suggestions = await rules.SuggestAsync(null, [.. items.Select(item => new RuleCandidate(item.Name, item.Amount, FlowType.Expense))], cancellationToken);
 
         return
         [

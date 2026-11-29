@@ -29,9 +29,7 @@ public sealed record InstanceSettingsSnapshot(
     public bool IsChatEnabled(ChatChannel channel) => channel == ChatChannel.Discord ? DiscordEnabled : TelegramEnabled;
 
     public IReadOnlyList<Currency> UsableCurrencies { get; } =
-        Features.MultiCurrency
-            ? [ReportingCurrency, .. EnabledCurrencies.Where(c => c != ReportingCurrency)]
-            : [ReportingCurrency];
+        [ReportingCurrency, .. EnabledCurrencies.Where(c => c != ReportingCurrency)];
 
     public static InstanceSettingsSnapshot From(InstanceSettings settings)
     {

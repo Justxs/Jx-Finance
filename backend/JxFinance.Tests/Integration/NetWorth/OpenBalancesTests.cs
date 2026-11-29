@@ -85,20 +85,6 @@ public sealed class OpenBalancesTests(NetWorthFixture fixture) : IntegrationTest
     }
 
     [Fact]
-    public async Task With_households_off_the_balances_are_left_out_whatever_the_choice()
-    {
-        using var pair = await CreateHouseholdPairAsync();
-        var account = await CreateAccountAsync("1000.00", client: pair.OwnerClient);
-        await SplitAsync(pair, await ExpenseAsync(pair.OwnerClient, account, "90.00"));
-        await CountAsync(pair.OwnerClient, true);
-
-        await using var off = await FeatureOffAsync("households");
-        var counted = await NetWorthAsync(pair.OwnerClient);
-
-        Assert.Equal(("0.00", "910.00"), (counted.Receivable, counted.NetWorth));
-    }
-
-    [Fact]
     public async Task The_choice_is_required()
     {
         using var member = await CreateUserClientAsync();

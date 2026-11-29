@@ -165,7 +165,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
     }
 
     [Fact]
-    public async Task A_household_the_member_left_or_a_switched_off_households_feature_sends_no_household_digest()
+    public async Task A_household_the_member_left_sends_them_no_household_digest()
     {
         using var pair = await CreateHouseholdPairAsync();
         await ChooseEmailKindsAsync(pair.PartnerClient, "monthlyDigest");
@@ -177,17 +177,12 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
         (await Client.DeleteAsync($"/api/households/{pair.HouseholdId}/members/{pair.Partner.Id}", TestContext.Current.CancellationToken))
             .EnsureSuccessStatusCode();
 
-        await using (await FeatureOffAsync("households"))
-        {
-            await RunAsync(FirstOfOctober);
-        }
-
-        await RunAsync(FirstOfOctober.AddHours(1));
+        await RunAsync(FirstOfOctober);
 
         Assert.Null(Assert.Single(await DigestsAsync(pair.Partner.Id)).RelatedId);
         var ownerDigests = await DigestsAsync(pair.Owner.Id);
         Assert.Equal(2, ownerDigests.Count);
-        Assert.True(ownerDigests.Single(d => d.RelatedId is null).CreatedAt < ownerDigests.Single(d => d.RelatedId == pair.HouseholdId).CreatedAt);
+        Assert.Contains(ownerDigests, d => d.RelatedId == pair.HouseholdId);
     }
 
     [Fact]
@@ -217,7 +212,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
     }
 
     [Fact]
-    public async Task Nothing_is_sent_after_the_fifth_or_while_month_close_is_off_or_for_an_empty_month()
+    public async Task Nothing_is_sent_after_the_fifth_or_for_an_empty_month()
     {
         using var busy = await CreateUserClientAsync();
         var busyUser = await MeAsync(busy);
@@ -228,10 +223,6 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
         await ChooseEmailKindsAsync(idle, "monthlyDigest");
 
         await RunAsync(new DateTimeOffset(2026, 10, 6, 8, 0, 0, TimeSpan.Zero));
-        await using (await FeatureOffAsync("monthClose"))
-        {
-            await RunAsync(FirstOfOctober);
-        }
 
         Assert.Empty(await DigestsAsync(busyUser));
 

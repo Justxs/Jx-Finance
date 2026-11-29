@@ -11,7 +11,6 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover/popover";
-import { useFeature } from "@/hooks/use-settings";
 import { useUnusualSentence } from "./use-unusual-sentence";
 
 interface Props {
@@ -28,13 +27,12 @@ export function UnusualAmountBadge({
   className,
 }: Readonly<Props>) {
   const { t } = useTranslation();
-  const enabled = useFeature("unusualAmounts");
   const sentence = useUnusualSentence();
   const [open, setOpen] = useState(false);
   const dismiss = useDismissUnusualAmount();
   const restore = useRestoreUnusualAmount();
 
-  if (!enabled || !unusual) {
+  if (!unusual) {
     return null;
   }
 

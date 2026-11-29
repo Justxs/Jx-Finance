@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button/button";
 import { Rows } from "@/components/ui/rows/rows";
 import { TextLink } from "@/components/ui/text-link/text-link";
 import { useIsoDate, useMoney } from "@/hooks/use-formatters";
-import { useFeature } from "@/hooks/use-settings";
 import { monthBounds, monthDate } from "@/lib/calendar";
 import { INCOME_TONE } from "@/lib/tone";
 import { cn } from "@/lib/utils";
@@ -118,7 +117,6 @@ export function CloseChecklist({
   const { t } = useTranslation();
   const isoDate = useIsoDate();
   const money = useMoney();
-  const importEnabled = useFeature("import");
   const range = monthBounds(monthDate(month));
   const review = t("monthClose.checklist.review");
 
@@ -194,7 +192,7 @@ export function CloseChecklist({
 
   for (const entry of checklist.accounts) {
     const actions: Action[] = [];
-    if (entry.state === "behind" && importEnabled) {
+    if (entry.state === "behind") {
       actions.push({
         label: t("monthClose.checklist.import"),
         link: linkOptions({ to: "/profile", search: { section: "import" } }),

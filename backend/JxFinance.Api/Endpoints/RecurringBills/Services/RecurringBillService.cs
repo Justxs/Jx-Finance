@@ -2,7 +2,6 @@ using FastEndpoints;
 using JxFinance.Common;
 using JxFinance.Common.Errors;
 using JxFinance.Common.References;
-using JxFinance.Common.Settings;
 using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;
 using JxFinance.Domain.Accounts;
@@ -10,7 +9,6 @@ using JxFinance.Domain.Categories;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.RecurringBills;
-using JxFinance.Domain.Settings;
 using JxFinance.Domain.Trash;
 using JxFinance.Endpoints.RecurringBills.CreateRecurringBill;
 using JxFinance.Endpoints.RecurringBills.Interfaces;
@@ -27,12 +25,11 @@ public sealed class RecurringBillService(
     AppDbContext db,
     IReferenceGuard references,
     IDeletionRecorder deletions,
-    IInstanceSettingsStore settings,
     ISharingGuard sharing,
     ICurrentUser currentUser,
     IClock clock) : IRecurringBillService
 {
-    private readonly RecurringBillLookup lookup = new(db, settings, clock, currentUser);
+    private readonly RecurringBillLookup lookup = new(db, clock, currentUser);
 
     private static readonly DomainError DebtMissing = new(ErrorCodes.ReferenceNotFound, "Debt does not exist.");
     private static readonly DomainError DebtNotTracked = new(ErrorCodes.DebtNotTracked, "Turn on payment tracking for this debt first.");
@@ -117,7 +114,7 @@ public sealed class RecurringBillService(
     {
         if (input.AccountId is { } from && await references.AccountExistsAsync(new AccountId(from), ct) is { } fromError) return fromError;
         if (input.ToAccountId is { } to && await references.AccountExistsAsync(new AccountId(to), ct) is { } toError) return toError;
-        if (input.DebtId is { } debt && settings.Current.IsEnabled(Feature.NetWorth))
+        if (input.DebtId is { } debt)
         {
             var found = await db.Debts
                 .Where(d => d.Id == new DebtId(debt))

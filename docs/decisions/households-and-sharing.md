@@ -18,7 +18,7 @@ Splits and payments are household rows (`IHouseholdScoped`) with their own query
 
 ### People outside the household
 
-Since 2026-10-01 a member keeps people without a login as personal `Contact` rows, splits an expense they paid with them (`ContactSplit` with one `ContactSplitShare` per person, the member's part on the split) and records payments either way (`ContactPayment`); balances are derived on read per person and currency with the settle-up allocation and balance code; payments write nothing to any account; a transaction is split once, with a household or with people; the balances stay out of reports and enter net worth only for a member who turns on Open balances, and My share counts a split with people at the member's own part; nothing of it is shareable or audited; `Households` gates it and it lives on the Households page and the ledger row menu Since 2026-10-03 the routes are behind their own `People` switch, which counts as on only while `Households` is on.
+Since 2026-10-01 a member keeps people without a login as personal `Contact` rows, splits an expense they paid with them (`ContactSplit` with one `ContactSplitShare` per person, the member's part on the split) and records payments either way (`ContactPayment`); balances are derived on read per person and currency with the settle-up allocation and balance code; payments write nothing to any account; a transaction is split once, with a household or with people; the balances stay out of reports and enter net worth only for a member who turns on Open balances, and My share counts a split with people at the member's own part; nothing of it is shareable or audited; it lives on the Households page and the ledger row menu, and has no switch since 2026-11-29.
 
 ## Log
 

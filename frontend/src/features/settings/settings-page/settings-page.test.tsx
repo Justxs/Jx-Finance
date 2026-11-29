@@ -27,16 +27,14 @@ test("syncing rates says how many were added", async () => {
   expect(api.sent("POST", "/api/settings/exchange-rates/sync")).toHaveLength(1);
 });
 
-test("the navigation leaves out market prices and the import inbox while their features are off", async () => {
-  api.use(
-    getSettingsMockHandler(settingsFixture({ features: { investments: false, import: false } })),
-  );
+test("the navigation leaves out market prices while investments are off", async () => {
+  api.use(getSettingsMockHandler(settingsFixture({ features: { investments: false } })));
   renderPage();
 
   expect(await screen.findByLabelText("Installation name", {}, pageLoad)).toBeInTheDocument();
   expect(screen.getAllByRole("link", { name: "Backups" }).length).toBeGreaterThan(0);
   expect(screen.queryAllByRole("link", { name: "Market prices" })).toHaveLength(0);
-  expect(screen.queryAllByRole("link", { name: "Import inbox" })).toHaveLength(0);
+  expect(screen.getAllByRole("link", { name: "Import inbox" }).length).toBeGreaterThan(0);
 });
 
 test("a member who is not an administrator is offered no installation sections", async () => {

@@ -10,7 +10,6 @@ import {
   rowWidth,
 } from "@/components/ui/skeleton/skeleton";
 import { TableSkeleton } from "@/components/ui/table/table";
-import { useSettings } from "@/hooks/use-settings";
 
 const ACCOUNT_ROWS = 5;
 
@@ -42,21 +41,17 @@ function AccountRowsSkeleton() {
 }
 
 export function AccountsPending() {
-  const { features } = useSettings();
-
   return (
     <PagePending actions={1}>
       <Section as="div" aria-hidden="true">
         <AccountRowsSkeleton />
         <TableSkeleton rows={ACCOUNT_ROWS} columns={6} lines={2} className="hidden md:block" />
       </Section>
-      {features.recurringBills ? (
-        <SectionSkeleton>
-          <ChartSkeleton />
-        </SectionSkeleton>
-      ) : null}
+      <SectionSkeleton>
+        <ChartSkeleton />
+      </SectionSkeleton>
       <MovementsSkeleton />
-      {features.multiCurrency ? <MovementsSkeleton /> : null}
+      <MovementsSkeleton />
     </PagePending>
   );
 }

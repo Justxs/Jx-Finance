@@ -8,17 +8,10 @@ public sealed class FeatureGateMiddleware(RequestDelegate next, IInstanceSetting
 {
     public async Task InvokeAsync(HttpContext context)
     {
-        var metadata = context.GetEndpoint()?.Metadata;
-        var feature = metadata?.GetMetadata<RequiresFeature>()?.Feature;
+        var feature = context.GetEndpoint()?.Metadata.GetMetadata<RequiresFeature>()?.Feature;
         if (feature is not { } gated || settings.Current.IsEnabled(gated))
         {
             await next(context);
-            return;
-        }
-
-        if (metadata?.GetMetadata<EmptyWhenFeatureOff>() is not null)
-        {
-            await context.Response.WriteAsJsonAsync(Array.Empty<object>(), context.RequestAborted);
             return;
         }
 

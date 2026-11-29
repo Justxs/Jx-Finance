@@ -185,17 +185,8 @@ function pageEntries({ t, features, isAdmin }: CommandSources): CommandEntry[] {
 }
 
 function actionEntries(sources: CommandSources): CommandEntry[] {
-  const {
-    t,
-    features,
-    isAdmin,
-    theme,
-    locale,
-    amountsHidden,
-    activeHouseholdId,
-    households,
-    lastMonth,
-  } = sources;
+  const { t, isAdmin, theme, locale, amountsHidden, activeHouseholdId, households, lastMonth } =
+    sources;
   const run = t("commandPalette.run");
 
   function action(
@@ -244,20 +235,18 @@ function actionEntries(sources: CommandSources): CommandEntry[] {
     ),
   ];
 
-  if (features.monthClose) {
-    entries.push(
-      action("close-last-month", t("commandPalette.closeLastMonth"), t("nav.monthClose"), {
-        kind: "navigate",
-        link: linkOptions({ to: "/reports/month", search: { month: lastMonth } }),
-      }),
-    );
-  }
+  entries.push(
+    action("close-last-month", t("commandPalette.closeLastMonth"), t("nav.monthClose"), {
+      kind: "navigate",
+      link: linkOptions({ to: "/reports/month", search: { month: lastMonth } }),
+    }),
+  );
 
   if (isAdmin) {
     entries.push(action("backup", t("backup.create"), t("backup.title"), { kind: "backup" }));
   }
 
-  if (features.households && households.length > 0) {
+  if (households.length > 0) {
     const scope = t("households.scope.label");
     if (activeHouseholdId !== undefined) {
       entries.push(

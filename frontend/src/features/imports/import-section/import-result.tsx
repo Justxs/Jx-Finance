@@ -4,7 +4,7 @@ import type { ReconciliationResponse } from "@/api/generated/model";
 import { Button, buttonVariants } from "@/components/ui/button/button";
 import { Section, SectionTitle } from "@/components/ui/section/section";
 import { useIsoDate, useMoney, useMonthName } from "@/hooks/use-formatters";
-import { useFeature, useTodayDate } from "@/hooks/use-settings";
+import { useTodayDate } from "@/hooks/use-settings";
 import { currentMonthKey, monthKeyOfIso } from "@/lib/calendar";
 import { toCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,6 @@ export function ImportResultPanel({ result, onLeave, onImportAnother }: Readonly
   const monthName = useMonthName();
   const countsText = useImportCountsText();
   const reconciliationText = useReconciliationText();
-  const monthCloseOn = useFeature("monthClose");
   const currentMonth = currentMonthKey(useTodayDate());
   const { reconciliation } = result;
   const month = monthKeyOfIso(reconciliation?.date ?? result.dateTo);
@@ -126,7 +125,7 @@ export function ImportResultPanel({ result, onLeave, onImportAnother }: Readonly
             {t("imports.resultLink")}
           </Link>
         ) : null}
-        {monthCloseOn && month < currentMonth ? (
+        {month < currentMonth ? (
           <Link
             to="/reports/month"
             search={{ month }}

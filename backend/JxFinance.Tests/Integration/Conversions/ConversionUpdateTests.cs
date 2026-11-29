@@ -218,7 +218,7 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
     }
 
     [Fact]
-    public async Task Update_respects_the_feature_switch_and_the_enabled_currencies()
+    public async Task Update_respects_the_enabled_currencies()
     {
         var account = await CreateAccountAsync("1000.00", currency: "eur");
         var pounds = await CreateAsync(Client, account, body: Body("100.00", "eur", "80.00", "gbp", "2026-06-05"));
@@ -229,12 +229,6 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
             var introduced = await Client.PutAsJsonAsync($"/api/conversions/{dollars.Id}", Body("100.00", "eur", "80.00", "gbp", "2026-06-05"), TestContext.Current.CancellationToken);
             kept.EnsureSuccessStatusCode();
             await AssertRejectedAsync(introduced, "currency.disabled");
-        }
-
-        await using (await FeatureOffAsync("multiCurrency"))
-        {
-            var gated = await Client.PutAsJsonAsync($"/api/conversions/{dollars.Id}", Body("100.00", "eur", "110.00", "usd", "2026-06-05"), TestContext.Current.CancellationToken);
-            await AssertProblemAsync(gated, HttpStatusCode.NotFound, "feature.disabled");
         }
     }
 

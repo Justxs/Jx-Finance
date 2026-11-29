@@ -96,13 +96,6 @@ test("selecting no currencies keeps only the reporting currency", async () => {
   expect(await sentSettings()).toMatchObject({ enabledCurrencies: ["eur"] });
 });
 
-test("with multiple currencies off the currency choices are locked", async () => {
-  renderForm("currencies", { features: { multiCurrency: false } });
-
-  expect(await screen.findByRole("button", { name: "Select all" })).toBeDisabled();
-  expect(screen.getByRole("checkbox", { name: /^USD/u })).toHaveAttribute("aria-disabled", "true");
-});
-
 test("choosing another reporting currency warns before it is saved", async () => {
   renderForm("currencies");
 

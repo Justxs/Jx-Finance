@@ -2,7 +2,7 @@ import { Eye, EyeOff, Moon, Receipt, Split, Sun } from "lucide-react";
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { TitledSection } from "@/components/ui/section/section";
-import { useFeature, useSettings } from "@/hooks/use-settings";
+import { useSettings } from "@/hooks/use-settings";
 import { cn } from "@/lib/utils";
 import { localeNames, useLocale } from "@/stores/app-store";
 import { useMyShare } from "@/stores/my-share-store";
@@ -131,12 +131,7 @@ const shareStates = ["full", "mine"] as const;
 
 function MyShareChoice() {
   const { t } = useTranslation();
-  const householdsEnabled = useFeature("households");
   const myShare = useMyShare();
-
-  if (!householdsEnabled) {
-    return null;
-  }
 
   return (
     <TitledSection title={t("households.myShare.title")} description={t("households.myShare.hint")}>

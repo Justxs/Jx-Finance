@@ -8,7 +8,6 @@ import { ReportComparisonMode } from "@/api/generated/model";
 import { reportParams } from "@/features/reports/report-queries";
 import { ReportsPage } from "@/features/reports/reports-page/reports-page";
 import { ReportsPending } from "@/features/reports/reports-page/reports-page-pending";
-import { requireFeature } from "@/lib/feature-gate";
 import { todayDateIn, warm, warmWithSettings } from "@/lib/route-prefetch";
 import { optionalParam } from "@/lib/search-schema";
 import { readShare, withShare } from "@/stores/my-share-store";
@@ -20,7 +19,6 @@ export const reportsSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/reports")({
-  beforeLoad: requireFeature("reports"),
   validateSearch: reportsSearchSchema,
   loaderDeps: ({ search }) => ({
     dateFrom: search.dateFrom,
@@ -32,13 +30,11 @@ export const Route = createFileRoute("/reports")({
       warm(
         queryClient,
         getReportSummarySuspenseQueryOptions(
-          withShare(reportParams(deps, todayDateIn(settings)), readShare(settings.features)),
+          withShare(reportParams(deps, todayDateIn(settings)), readShare()),
         ),
       );
-      if (settings.features.netWorth) {
-        warm(queryClient, getNetWorthHistorySuspenseQueryOptions());
-      }
     });
+    warm(queryClient, getNetWorthHistorySuspenseQueryOptions());
   },
   component: ReportsPage,
   pendingComponent: ReportsPending,

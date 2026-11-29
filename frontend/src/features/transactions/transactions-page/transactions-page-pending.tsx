@@ -40,7 +40,7 @@ function TransactionRowsSkeleton({ rows }: Readonly<{ rows: number }>) {
 }
 
 export function TransactionsPending() {
-  const { features, defaultPageSize } = useSettings();
+  const { defaultPageSize } = useSettings();
   const rows = usePreferences().pageSize ?? defaultPageSize;
 
   return (
@@ -53,7 +53,7 @@ export function TransactionsPending() {
             <ButtonSkeleton size="sm" />
             <ButtonSkeleton size="sm" />
           </div>
-          {features.import ? <ButtonSkeleton className="w-50 max-sm:hidden" /> : null}
+          <ButtonSkeleton className="w-50 max-sm:hidden" />
           <ButtonSkeleton className="w-38 max-sm:order-first" />
           <ButtonSkeleton className="sm:hidden" />
         </>

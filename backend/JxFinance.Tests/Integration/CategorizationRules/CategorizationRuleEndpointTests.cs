@@ -385,28 +385,6 @@ public sealed class CategorizationRuleEndpointTests(ImportsFixture fixture) : In
     }
 
     [Fact]
-    public async Task Rules_answer_feature_disabled_while_the_switch_is_off_and_the_import_stops_suggesting()
-    {
-        using var member = await CreateUserClientAsync();
-        var account = await CreateAccountAsync(client: member);
-        var category = await CreateCategoryAsync(client: member);
-        await Seed.RuleAsync(member, "contains", "MAXIMA", categoryId: category);
-        await using (await FeatureOffAsync("categorizationRules"))
-        {
-            var list = await member.GetAsync("/api/categorization-rules", TestContext.Current.CancellationToken);
-            var run = await member.PostAsJsonAsync("/api/categorization-rules/run", new { }, TestContext.Current.CancellationToken);
-            var preview = await ImportPreviewAsync(member, account);
-
-            await AssertProblemAsync(list, HttpStatusCode.NotFound, "feature.disabled");
-            await AssertProblemAsync(run, HttpStatusCode.NotFound, "feature.disabled");
-            Assert.All(preview, row => Assert.Null(row.MatchedRuleName));
-        }
-
-        var rules = await member.GetFromJsonAsync<List<RuleDto>>("/api/categorization-rules", TestContext.Current.CancellationToken);
-        Assert.Single(rules!);
-    }
-
-    [Fact]
     public async Task The_import_preview_carries_the_suggestion_of_the_first_matching_rule()
     {
         using var member = await CreateUserClientAsync();

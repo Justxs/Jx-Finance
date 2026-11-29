@@ -1,16 +1,8 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vite-plus/test";
-import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { getTagsMockHandler } from "@/api/generated/tags/tags.msw";
-import {
-  familyHousehold,
-  ids,
-  payeeNames,
-  settingsWith,
-  sharedByPartner,
-  tags,
-} from "@/storybook/fixtures";
+import { familyHousehold, ids, payeeNames, sharedByPartner, tags } from "@/storybook/fixtures";
 import { mockApi, renderInApp } from "@/test/api";
 import { TagsPage } from "./tags-page";
 
@@ -137,11 +129,4 @@ test("a payee name is deleted after confirmation without an undo offer", async (
   await waitFor(() => expect(api.sent("DELETE", `/api/payees/${maxima.id}`)).toHaveLength(1));
   await waitFor(() => expect(queryClient.isMutating()).toBe(0));
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
-});
-
-test("payee names are left out while their switch is off", async () => {
-  api.use(getSettingsMockHandler(settingsWith({ features: { payeeNames: false } })));
-  await renderPage();
-
-  await waitFor(() => expect(screen.queryByRole("heading", { name: "Payee names" })).toBeNull());
 });

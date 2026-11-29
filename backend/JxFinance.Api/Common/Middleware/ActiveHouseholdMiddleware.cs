@@ -1,15 +1,13 @@
 using JxFinance.Common.Errors;
-using JxFinance.Common.Settings;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
-using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Common.Middleware;
 
-public sealed class ActiveHouseholdMiddleware(RequestDelegate next, IInstanceSettingsStore settings)
+public sealed class ActiveHouseholdMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context, AppDbContext db, ICurrentUser currentUser)
     {
@@ -19,7 +17,7 @@ public sealed class ActiveHouseholdMiddleware(RequestDelegate next, IInstanceSet
             return;
         }
 
-        if (requested is not null && settings.Current.IsEnabled(Feature.Households))
+        if (requested is not null)
         {
             var userId = currentUser.Id;
             var householdId = requested.Value;

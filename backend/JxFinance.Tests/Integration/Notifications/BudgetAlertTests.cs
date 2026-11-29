@@ -87,34 +87,6 @@ public sealed class BudgetAlertTests(NotificationsFixture fixture) : Integration
     }
 
     [Fact]
-    public async Task Budgets_switched_off_raise_nothing_and_leave_the_list_readable()
-    {
-        using var member = await CreateUserClientAsync();
-        var budget = await WeeklyBudgetAsync(member, "100.00");
-        await SpendAsync(member, budget, "100.00");
-        var store = Services.GetRequiredService<IInstanceSettingsStore>();
-
-        try
-        {
-            var disabled = await StoredSettingsAsync();
-            disabled.Features = disabled.Features with { Budgets = false };
-            store.Set(disabled);
-
-            await Job<BudgetAlertJob>().RunOnceAsync(TestContext.Current.CancellationToken);
-
-            Assert.Empty(await AlertsAsync(member));
-        }
-        finally
-        {
-            store.Set(await StoredSettingsAsync());
-        }
-
-        await Job<BudgetAlertJob>().RunOnceAsync(TestContext.Current.CancellationToken);
-
-        Assert.Equal(2, (await AlertsAsync(member)).Count);
-    }
-
-    [Fact]
     public async Task A_carried_remainder_moves_the_threshold_with_the_effective_limit()
     {
         using var member = await CreateUserClientAsync();

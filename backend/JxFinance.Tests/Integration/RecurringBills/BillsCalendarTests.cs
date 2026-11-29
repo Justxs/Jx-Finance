@@ -240,17 +240,6 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         Assert.Equal(HttpStatusCode.OK, edge.StatusCode);
     }
 
-    [Fact]
-    public async Task The_calendar_is_gone_while_recurring_entries_are_off()
-    {
-        using var client = await CreateUserClientAsync();
-        await using var off = await FeatureOffAsync("recurringBills");
-
-        var response = await client.GetAsync($"{Url}?month={Month(Today)}", TestContext.Current.CancellationToken);
-
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "feature.disabled");
-    }
-
     private DateOnly NextMonthStart() => new DateOnly(Today.Year, Today.Month, 1).AddMonths(1);
 
     private static string Month(DateOnly date) => date.ToString("yyyy-MM", CultureInfo.InvariantCulture);

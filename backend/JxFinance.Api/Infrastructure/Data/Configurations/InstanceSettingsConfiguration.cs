@@ -9,17 +9,7 @@ public sealed class InstanceSettingsConfiguration : IEntityTypeConfiguration<Ins
     public void Configure(EntityTypeBuilder<InstanceSettings> builder)
     {
         builder.Property(s => s.Id).ValueGeneratedNever();
-        builder.ComplexProperty(s => s.Features, features =>
-        {
-            features.Property(f => f.CategorizationRules).HasDefaultValue(true);
-            features.Property(f => f.UnusualAmounts).HasDefaultValue(true);
-            features.Property(f => f.MonthClose).HasDefaultValue(true);
-            features.Property(f => f.ReceiptReading).HasDefaultValue(true);
-            features.Property(f => f.Attachments).HasDefaultValue(true);
-            features.Property(f => f.PayeeNames).HasDefaultValue(true);
-            features.Property(f => f.People).HasDefaultValue(true);
-            features.Property(f => f.CashFlowForecast).HasDefaultValue(true);
-        });
+        builder.ComplexProperty(s => s.Features, features => features.Property(f => f.ReceiptReading).HasDefaultValue(true));
         builder.Property(s => s.InstanceName).HasMaxLength(40);
         builder.Property(s => s.EnabledCurrencyCodes).HasMaxLength(200);
         builder.Property(s => s.DefaultLanguage).HasMaxLength(5);

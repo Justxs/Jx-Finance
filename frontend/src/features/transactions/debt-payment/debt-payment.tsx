@@ -10,7 +10,6 @@ import { EditModal } from "@/components/modal";
 import type { RowAction } from "@/components/row-actions/row-actions";
 import { buttonVariants } from "@/components/ui/button/button";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
-import { useFeature } from "@/hooks/use-settings";
 import { isOptimistic, isPurchase } from "@/lib/transaction-row";
 
 interface Props {
@@ -44,8 +43,7 @@ export function DebtPaymentMarker({
 
 export function useDebtPaymentLinks() {
   const { t } = useTranslation();
-  const enabled = useFeature("netWorth");
-  const debts = useQuery({ ...getDebtsSuspenseQueryOptions(), enabled }).data ?? [];
+  const debts = useQuery(getDebtsSuspenseQueryOptions()).data ?? [];
   const unlink = useUnlinkDebtPayment();
   const [linking, setLinking] = useState<TransactionResponse | null>(null);
   const tracking = debts.filter((debt) => debt.tracksPayments);

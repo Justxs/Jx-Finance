@@ -2,7 +2,7 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/multi-currency.md), [architecture: Multi-currency](../architecture/multi-currency.md).
 
-Backend `Conversions`, `Currencies`, `Infrastructure/ExchangeRates`. Feature `MultiCurrency` gates `/api/conversions`; with it off only the reporting currency can be entered.
+Backend `Conversions`, `Currencies`, `Infrastructure/ExchangeRates`.
 
 ## Two kinds of value
 

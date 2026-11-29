@@ -190,22 +190,6 @@ public sealed class ImportInboxTests(ImportsFixture fixture) : IntegrationTestBa
     }
 
     [Fact]
-    public async Task With_import_off_the_job_leaves_the_folder_and_the_routes_are_disabled()
-    {
-        using var member = await CreateUserClientAsync();
-        var (_, iban) = await CreateAccountWithIbanAsync(member);
-        Drop("statement.xml", Camt(iban));
-
-        await using (await FeatureOffAsync("import"))
-        {
-            await RunAsync();
-
-            Assert.True(File.Exists(Path.Combine(_root, "statement.xml")));
-            await AssertProblemAsync(await member.GetAsync("/api/import/inbox", TestContext.Current.CancellationToken), HttpStatusCode.NotFound, "feature.disabled");
-        }
-    }
-
-    [Fact]
     public async Task Retention_deletes_inbox_rows_ninety_days_after_they_arrived()
     {
         using var member = await CreateUserClientAsync();

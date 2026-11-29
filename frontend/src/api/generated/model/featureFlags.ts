@@ -7,24 +7,9 @@
  */
 
 export interface FeatureFlags {
-  budgets: boolean;
-  goals: boolean;
-  recurringBills: boolean;
-  netWorth: boolean;
-  reports: boolean;
-  import: boolean;
-  households: boolean;
-  multiCurrency: boolean;
   investments: boolean;
-  categorizationRules: boolean;
-  unusualAmounts: boolean;
-  monthClose: boolean;
   receiptReading: boolean;
   apiTokens: boolean;
   locations: boolean;
   learnedCategories: boolean;
-  attachments: boolean;
-  payeeNames: boolean;
-  people: boolean;
-  cashFlowForecast: boolean;
 }

@@ -7,11 +7,7 @@ import {
   getRecurringBillsSuspenseQueryOptions,
   getTransactionsSuspenseQueryOptions,
 } from "@/api/generated";
-import type {
-  FeatureFlags,
-  MonthCloseMonthStatus,
-  TransactionsParams,
-} from "@/api/generated/model";
+import type { MonthCloseMonthStatus, TransactionsParams } from "@/api/generated/model";
 import { latestEndedMonth, monthBounds, monthDate, monthKeyOfIso, yearOf } from "@/lib/calendar";
 import { todayDateIn, warm, warmWithSettings } from "@/lib/route-prefetch";
 
@@ -41,20 +37,18 @@ export function defaultMonth(months: readonly MonthCloseMonthStatus[], latest: s
   return waiting.at(-1) ?? latest;
 }
 
-function warmMonth(queryClient: QueryClient, month: string, features: FeatureFlags) {
+function warmMonth(queryClient: QueryClient, month: string) {
   warm(queryClient, getMonthReviewSuspenseQueryOptions(month));
   warm(queryClient, getAccountsSuspenseQueryOptions());
   warm(queryClient, getCategoriesSuspenseQueryOptions());
   warm(queryClient, getTransactionsSuspenseQueryOptions(uncategorizedParams(month)));
-  if (features.recurringBills) {
-    warm(queryClient, getRecurringBillsSuspenseQueryOptions());
-  }
+  warm(queryClient, getRecurringBillsSuspenseQueryOptions());
 }
 
 export function warmMonthPage(queryClient: QueryClient, month: string | undefined) {
   warmWithSettings(queryClient, (settings) => {
     if (month) {
-      warmMonth(queryClient, month, settings.features);
+      warmMonth(queryClient, month);
       return;
     }
     const latest = latestEndedMonth(todayDateIn(settings));
@@ -63,9 +57,6 @@ export function warmMonthPage(queryClient: QueryClient, month: string | undefine
         ...getMonthCloseYearSuspenseQueryOptions(latestYearParams(latest)),
         staleTime: Infinity,
       })
-      .then(
-        (year) => warmMonth(queryClient, defaultMonth(year.months, latest), settings.features),
-        noop,
-      );
+      .then((year) => warmMonth(queryClient, defaultMonth(year.months, latest)), noop);
   });
 }

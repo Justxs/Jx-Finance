@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
-import type { DashboardLayoutResponse, FeatureFlags } from "@/api/generated/model";
+import type { DashboardLayoutResponse } from "@/api/generated/model";
 import { DashboardLayoutResponse as layoutSchema } from "@/api/schemas/dashboard/dashboard.zod";
 import { setAuthenticated } from "@/lib/auth-gate";
 import { memberUser } from "@/storybook/fixtures";
@@ -26,7 +26,6 @@ const everyCard: DashboardLayoutResponse["order"] = [
 const savedShape = layoutSchema.pick({ order: true, hidden: true });
 
 let layout: DashboardLayoutResponse;
-let features: FeatureFlags;
 let requested: string[] = [];
 let saved: unknown[] = [];
 
@@ -36,7 +35,7 @@ function bodyFor(url: URL): unknown {
       return memberUser;
     case "/api/settings":
     case "/api/settings/public":
-      return settingsFixture({ features });
+      return settingsFixture();
     case "/api/users/me/dashboard-layout":
       return layout;
     case "/api/dashboard/summary":
@@ -79,24 +78,23 @@ beforeEach(() => {
   requested = [];
   saved = [];
   layout = { order: everyCard, hidden: [], isDefault: true };
-  features = {
-    ...settingsFixture().features,
-    budgets: true,
-    recurringBills: true,
-    netWorth: true,
-    reports: true,
-  };
   setAuthenticated(true);
   vi.stubGlobal("fetch", vi.fn(respond));
 });
 
-test("hidden cards and cards of switched-off features never ask for their data", async () => {
+test("hidden cards never ask for their data", async () => {
   layout = {
     order: everyCard,
-    hidden: ["budgets", "netWorth", "recentTransactions", "accounts"],
+    hidden: [
+      "budgets",
+      "netWorth",
+      "recentTransactions",
+      "accounts",
+      "upcomingBills",
+      "spendingPace",
+    ],
     isDefault: false,
   };
-  features = { ...features, recurringBills: false, reports: false };
   const { queryClient } = mountApp("/dashboard");
 
   await screen.findByRole("heading", { level: 2, name: "Income vs. expenses" }, appWait);

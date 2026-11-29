@@ -45,7 +45,6 @@ export function useTransactionFilters({ accounts, categories }: Args) {
     void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }) });
   }
   const table = useSearchTable(search, patchSearch);
-  const unusualEnabled = useFeature("unusualAmounts");
   const locationsEnabled = useFeature("locations");
 
   const activeCount = [
@@ -58,7 +57,7 @@ export function useTransactionFilters({ accounts, categories }: Args) {
     search.categoryId || search.uncategorized,
     search.accountId,
     search.tagIds,
-    unusualEnabled && search.unusual,
+    search.unusual,
     search.duplicates,
   ].filter(Boolean).length;
 
@@ -181,7 +180,6 @@ export function useTransactionFilters({ accounts, categories }: Args) {
     },
     unusual: {
       label: t("transactions.unusual.only"),
-      enabled: unusualEnabled,
       value: search.unusual === true,
       set: (next: boolean) => patchSearch({ unusual: next || undefined }),
     },

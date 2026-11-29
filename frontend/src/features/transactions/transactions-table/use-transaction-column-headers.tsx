@@ -137,15 +137,13 @@ export function useTransactionColumnHeaders(filters: TransactionFilters, tags: T
               value={draft.range}
               onChange={(range) => setDraft({ ...draft, range })}
             />
-            {fields.unusual.enabled ? (
-              <label className="flex items-center gap-2.5 text-sm">
-                <Checkbox
-                  checked={draft.unusual}
-                  onCheckedChange={(unusual) => setDraft({ ...draft, unusual })}
-                />
-                {fields.unusual.label}
-              </label>
-            ) : null}
+            <label className="flex items-center gap-2.5 text-sm">
+              <Checkbox
+                checked={draft.unusual}
+                onCheckedChange={(unusual) => setDraft({ ...draft, unusual })}
+              />
+              {fields.unusual.label}
+            </label>
             <label className="flex items-center gap-2.5 text-sm">
               <Checkbox
                 checked={draft.duplicates}

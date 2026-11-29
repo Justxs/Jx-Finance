@@ -91,7 +91,6 @@ export const navPages = [
     icon: ListChecks,
     group: "ledger",
     hub: "categories",
-    feature: "categorizationRules",
     shortcut: "u",
   },
   {
@@ -100,7 +99,6 @@ export const navPages = [
     icon: PiggyBank,
     group: "plan",
     hub: "plan",
-    feature: "budgets",
     shortcut: "b",
   },
   {
@@ -109,7 +107,6 @@ export const navPages = [
     icon: Target,
     group: "plan",
     hub: "plan",
-    feature: "goals",
     shortcut: "o",
   },
   {
@@ -118,7 +115,6 @@ export const navPages = [
     icon: CalendarClock,
     group: "plan",
     hub: "plan",
-    feature: "recurringBills",
     shortcut: "l",
   },
   {
@@ -127,7 +123,6 @@ export const navPages = [
     icon: Scale,
     group: "review",
     hub: "wealth",
-    feature: "netWorth",
     shortcut: "w",
   },
   {
@@ -146,7 +141,6 @@ export const navPages = [
     icon: FileBarChart,
     group: "review",
     hub: "reports",
-    feature: "reports",
     shortcut: "r",
   },
   {
@@ -156,7 +150,6 @@ export const navPages = [
     icon: CalendarCheck,
     group: "review",
     hub: "reports",
-    feature: "monthClose",
     shortcut: "m",
   },
   { to: "/profile", key: "nav.profile", icon: UserRound, group: "manage", hub: "settings" },
@@ -166,7 +159,6 @@ export const navPages = [
     icon: House,
     group: "manage",
     hub: "settings",
-    feature: "households",
     shortcut: "h",
   },
 ] as const satisfies readonly NavPage[];

@@ -1,13 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor } from "storybook/test";
-import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
+import { expect, userEvent } from "storybook/test";
 import { i18n } from "@/lib/i18n";
 import { AMOUNT_MASK } from "@/lib/mask-amount";
 import { locales, pageSizes, readPreferences, savePreferences } from "@/stores/preferences";
 import { fonts, palettes, textSizes, themes } from "@/stores/theme-store";
 import { SAMPLE_AMOUNT, withSampleAmount } from "@/storybook/decorators";
-import { settingsWith } from "@/storybook/fixtures";
-import { withHandlers } from "@/storybook/handlers";
 import { AppearancePicker } from "./appearance-picker";
 
 const meta = {
@@ -137,14 +134,5 @@ export const ChooseMyShare: Story = {
     await expect(readPreferences().myShare).toBe(true);
     await userEvent.click(canvas.getByRole("radio", { name: "Full amount" }));
     await expect(readPreferences().myShare).toBe(false);
-  },
-};
-
-export const WithoutHouseholds: Story = {
-  parameters: withHandlers(
-    getSettingsMockHandler(settingsWith({ features: { households: false } })),
-  ),
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.queryByRole("radiogroup", { name: "Count" })).toBeNull());
   },
 };

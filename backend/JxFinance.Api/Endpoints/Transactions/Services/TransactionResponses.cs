@@ -19,14 +19,9 @@ internal static class TransactionResponses
 {
     public static readonly DomainError NotFound = EntityLookup.NotFound("Transaction not found.");
 
-    public static bool UnusualEnabled(this IInstanceSettingsStore settings) => settings.Current.IsEnabled(Feature.UnusualAmounts);
-
     public static bool LocationsEnabled(this IInstanceSettingsStore settings) => settings.Current.IsEnabled(Feature.Locations);
 
-    public static bool ReceiptItemsEnabled(this IInstanceSettingsStore settings) =>
-        settings.Current.IsEnabled(Feature.ReceiptReading) && settings.Current.IsEnabled(Feature.Attachments);
-
-    public static bool PayeeNamesEnabled(this IInstanceSettingsStore settings) => settings.Current.IsEnabled(Feature.PayeeNames);
+    public static bool ReceiptItemsEnabled(this IInstanceSettingsStore settings) => settings.Current.IsEnabled(Feature.ReceiptReading);
 
     public static TransactionResponse Placed(this IInstanceSettingsStore settings, TransactionResponse response) =>
         settings.LocationsEnabled() ? response : response.WithoutPlace();
@@ -53,18 +48,12 @@ internal static class TransactionResponses
         var ids = transactions.Select(t => t.Id).ToList();
         var linesByTransaction = await LoadLinesAsync(db, transactions.Where(t => t.IsSplit).Select(t => t.Id), cancellationToken);
         var tagsByTransaction = await LoadTagsAsync(db, ids, cancellationToken);
-        var attachmentCounts = settings.Current.IsEnabled(Feature.Attachments)
-            ? await CountAttachmentsAsync(db, ids, cancellationToken)
-            : [];
-        var debtPayments = await DebtPaymentsOfAsync(db, settings, ids, cancellationToken);
+        var attachmentCounts = await CountAttachmentsAsync(db, ids, cancellationToken);
+        var debtPayments = await DebtPaymentsOfAsync(db, ids, cancellationToken);
         var refunds = await RefundMarksAsync(db, transactions, cancellationToken);
-        var splits = await SharedExpensesOfAsync(db, currentUser, settings, transactions, cancellationToken);
-        var contactSplits = settings.Current.IsEnabled(Feature.People)
-            ? await ContactSplitMarks.OfAsync(db, ids, cancellationToken)
-            : [];
-        var payeeNames = settings.PayeeNamesEnabled()
-            ? await db.PayeeNamesForAsync(transactions.Select(t => t.PayeeKey), cancellationToken)
-            : new Dictionary<string, string>();
+        var splits = await SharedExpensesOfAsync(db, currentUser, transactions, cancellationToken);
+        var contactSplits = await ContactSplitMarks.OfAsync(db, ids, cancellationToken);
+        var payeeNames = await db.PayeeNamesForAsync(transactions.Select(t => t.PayeeKey), cancellationToken);
         var groups = await VisibleGroupsAsync(db, transactions, cancellationToken);
         var receiptItems = string.IsNullOrWhiteSpace(search) || !settings.ReceiptItemsEnabled()
             ? []
@@ -111,7 +100,7 @@ internal static class TransactionResponses
             .ToDictionary(group => group.Key, group => group.Select(pair => pair.TagId).ToList());
 
     private static TransactionResponse Shown(IInstanceSettingsStore settings, TransactionResponse response) =>
-        settings.Placed(settings.UnusualEnabled() ? response : response.WithoutUnusual());
+        settings.Placed(response);
 
     private static async Task<HashSet<TransactionGroupId>> VisibleGroupsAsync(
         AppDbContext db,
@@ -165,15 +154,9 @@ internal static class TransactionResponses
 
     private static async Task<Dictionary<TransactionId, TransactionDebtPaymentResponse>> DebtPaymentsOfAsync(
         AppDbContext db,
-        IInstanceSettingsStore settings,
         IEnumerable<TransactionId> transactionIds,
         CancellationToken cancellationToken)
     {
-        if (!settings.Current.IsEnabled(Feature.NetWorth))
-        {
-            return [];
-        }
-
         var ids = transactionIds.ToList();
         return await db.DebtPayments
             .Where(p => ids.Contains(p.TransactionId))
@@ -184,15 +167,9 @@ internal static class TransactionResponses
     private static async Task<Dictionary<TransactionId, TransactionSharedExpenseResponse>> SharedExpensesOfAsync(
         AppDbContext db,
         ICurrentUser currentUser,
-        IInstanceSettingsStore settings,
         IReadOnlyCollection<Transaction> transactions,
         CancellationToken cancellationToken)
     {
-        if (!settings.Current.IsEnabled(Feature.Households))
-        {
-            return [];
-        }
-
         var ids = transactions.Select(t => t.Id).ToList();
         var payerId = currentUser.Id;
         var splits = await db.SharedExpenses

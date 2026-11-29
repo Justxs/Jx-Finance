@@ -21,7 +21,6 @@ import { useTransactionsPageModel } from "./use-transactions-page-model";
 export function TransactionsPage() {
   const { t } = useTranslation();
   const {
-    features,
     accounts,
     categories,
     tags,
@@ -61,19 +60,17 @@ export function TransactionsPage() {
           onUseTemplate={formSection.startFromDraft}
           exportUrl={exportCsvUrl}
           exportPdfUrl={exportPdfUrl}
-          onImport={features.import ? () => importDialog.setOpen(true) : undefined}
+          onImport={() => importDialog.setOpen(true)}
         />
-        {features.import ? (
-          <Button
-            variant="outline"
-            className="max-sm:hidden"
-            onClick={() => importDialog.setOpen(true)}
-            disabled={accounts.length === 0}
-          >
-            <FileUp />
-            {t("imports.open")}
-          </Button>
-        ) : null}
+        <Button
+          variant="outline"
+          className="max-sm:hidden"
+          onClick={() => importDialog.setOpen(true)}
+          disabled={accounts.length === 0}
+        >
+          <FileUp />
+          {t("imports.open")}
+        </Button>
         <Button
           className="max-sm:order-first"
           onClick={formSection.startBlank}
@@ -187,13 +184,11 @@ export function TransactionsPage() {
         onCancel={() => bulkDelete.setIds(null)}
         onConfirm={(transactionIds) => mutations.bulkDelete.mutate({ data: { transactionIds } })}
       />
-      {features.import ? (
-        <ImportDialog
-          open={importDialog.open}
-          onOpenChange={importDialog.setOpen}
-          accounts={accounts}
-        />
-      ) : null}
+      <ImportDialog
+        open={importDialog.open}
+        onOpenChange={importDialog.setOpen}
+        accounts={accounts}
+      />
     </div>
   );
 }

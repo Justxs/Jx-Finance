@@ -1,9 +1,7 @@
 using JxFinance.Common;
-using JxFinance.Common.Settings;
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.RecurringBills;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.RecurringBills.Mappers;
 using JxFinance.Endpoints.RecurringBills.Shared;
 using JxFinance.Infrastructure.Data;
@@ -11,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Endpoints.RecurringBills.Services;
 
-internal sealed class RecurringBillLookup(AppDbContext db, IInstanceSettingsStore settings, IClock clock, ICurrentUser currentUser)
+internal sealed class RecurringBillLookup(AppDbContext db, IClock clock, ICurrentUser currentUser)
 {
     public static readonly DomainError NotFound = EntityLookup.NotFound("Recurring entry not found.");
 
@@ -22,7 +20,7 @@ internal sealed class RecurringBillLookup(AppDbContext db, IInstanceSettingsStor
         var eligible = bills
             .Where(b => b.IsActive && b.Shape == RecurringBillShape.Expense && b.AccountId is not null)
             .ToList();
-        if (!settings.Current.IsEnabled(Feature.UnusualAmounts) || eligible.Count == 0)
+        if (eligible.Count == 0)
         {
             return [];
         }

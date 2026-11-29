@@ -28362,63 +28362,15 @@
       },
       "FeatureFlags": {
         "required": [
-          "budgets",
-          "goals",
-          "recurringBills",
-          "netWorth",
-          "reports",
-          "import",
-          "households",
-          "multiCurrency",
           "investments",
-          "categorizationRules",
-          "unusualAmounts",
-          "monthClose",
           "receiptReading",
           "apiTokens",
           "locations",
-          "learnedCategories",
-          "attachments",
-          "payeeNames",
-          "people",
-          "cashFlowForecast"
+          "learnedCategories"
         ],
         "type": "object",
         "properties": {
-          "budgets": {
-            "type": "boolean"
-          },
-          "goals": {
-            "type": "boolean"
-          },
-          "recurringBills": {
-            "type": "boolean"
-          },
-          "netWorth": {
-            "type": "boolean"
-          },
-          "reports": {
-            "type": "boolean"
-          },
-          "import": {
-            "type": "boolean"
-          },
-          "households": {
-            "type": "boolean"
-          },
-          "multiCurrency": {
-            "type": "boolean"
-          },
           "investments": {
-            "type": "boolean"
-          },
-          "categorizationRules": {
-            "type": "boolean"
-          },
-          "unusualAmounts": {
-            "type": "boolean"
-          },
-          "monthClose": {
             "type": "boolean"
           },
           "receiptReading": {
@@ -28431,18 +28383,6 @@
             "type": "boolean"
           },
           "learnedCategories": {
-            "type": "boolean"
-          },
-          "attachments": {
-            "type": "boolean"
-          },
-          "payeeNames": {
-            "type": "boolean"
-          },
-          "people": {
-            "type": "boolean"
-          },
-          "cashFlowForecast": {
             "type": "boolean"
           }
         }

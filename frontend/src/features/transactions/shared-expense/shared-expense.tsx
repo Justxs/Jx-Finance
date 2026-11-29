@@ -15,17 +15,15 @@ import { Button } from "@/components/ui/button/button";
 import { TextSkeleton } from "@/components/ui/skeleton/skeleton";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
 import { useMoney } from "@/hooks/use-formatters";
-import { useFeature } from "@/hooks/use-settings";
 import { isOptimistic, isPurchase } from "@/lib/transaction-row";
 import { cn } from "@/lib/utils";
 import { SplitExpenseForm } from "./split-expense-dialog";
 
 export function useSharedExpenseSplits() {
   const { t } = useTranslation();
-  const enabled = useFeature("households");
-  const households = useQuery({ ...getHouseholdsSuspenseQueryOptions(), enabled }).data ?? [];
-  const accounts = useQuery({ ...getAccountsSuspenseQueryOptions(), enabled }).data ?? [];
-  const me = useQuery({ ...getMeQueryOptions(), enabled }).data;
+  const households = useQuery(getHouseholdsSuspenseQueryOptions()).data ?? [];
+  const accounts = useQuery(getAccountsSuspenseQueryOptions()).data ?? [];
+  const me = useQuery(getMeQueryOptions()).data;
   const [splitting, setSplitting] = useState<TransactionResponse | null>(null);
 
   function title(transaction: TransactionResponse) {

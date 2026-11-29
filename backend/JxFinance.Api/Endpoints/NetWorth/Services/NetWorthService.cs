@@ -2,11 +2,9 @@ using FastEndpoints;
 using JxFinance.Common;
 using JxFinance.Common.Assets;
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Common.Settings;
 using JxFinance.Common.Validation;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Accounts.Interfaces;
 using JxFinance.Endpoints.Contacts.Interfaces;
 using JxFinance.Endpoints.Households.Interfaces;
@@ -26,8 +24,7 @@ public sealed class NetWorthService(
     ICurrentUser currentUser,
     INetWorthSnapshotter snapshotter,
     ISettleUpService settleUp,
-    IContactService contacts,
-    IInstanceSettingsStore settings) : INetWorthService
+    IContactService contacts) : INetWorthService
 {
     public async Task<NetWorthResponse> GetCurrentAsync(CancellationToken cancellationToken)
     {
@@ -103,8 +100,7 @@ public sealed class NetWorthService(
         var debtBalances = debts.Select(d => tracked.TryGetValue(d.Id, out var t) ? new Money(t.Track.Balance, d.Currency) : d.OutstandingAmount);
         var (debtsTotal, debtsComplete) = await ToReportingAsync(debtBalances, cancellationToken);
 
-        var counted = settings.Current.IsEnabled(Feature.Households)
-            && await db.Users.Where(u => u.Id == currentUser.Id).Select(u => u.CountOpenBalancesInNetWorth).FirstOrDefaultAsync(cancellationToken);
+        var counted = await db.Users.Where(u => u.Id == currentUser.Id).Select(u => u.CountOpenBalancesInNetWorth).FirstOrDefaultAsync(cancellationToken);
         var open = counted ? await OpenBalancesAsync(cancellationToken) : [];
         var (receivable, receivableComplete) = await ToReportingAsync(open.Where(b => b.Amount > 0), cancellationToken);
         var (payable, payableComplete) = await ToReportingAsync(
@@ -136,12 +132,9 @@ public sealed class NetWorthService(
             }
         }
 
-        if (settings.Current.IsEnabled(Feature.People))
-        {
-            balances.AddRange((await contacts.GetAllAsync(cancellationToken))
-                .SelectMany(c => c.Balances)
-                .Select(b => new Money(b.Amount, b.Currency)));
-        }
+        balances.AddRange((await contacts.GetAllAsync(cancellationToken))
+            .SelectMany(c => c.Balances)
+            .Select(b => new Money(b.Amount, b.Currency)));
 
         return balances;
     }

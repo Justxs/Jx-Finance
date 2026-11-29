@@ -39,14 +39,11 @@ export const Basics: Story = {
 export const Features: Story = {
   args: { step: "features" },
   play: async ({ canvas }) => {
-    const track = await canvas.findByRole("radio", {
-      name: /^(track spending|išlaidų apskaita)$/iu,
+    const investments = await canvas.findByRole("checkbox", {
+      name: /^(investments|investicijos)/iu,
     });
-    await userEvent.click(track);
-    await expect(track).toBeChecked();
-    await expect(
-      canvas.getByRole("checkbox", { name: /^(budgets|biudžetai)/iu }),
-    ).not.toBeChecked();
+    await userEvent.click(investments);
+    await expect(investments).not.toBeChecked();
   },
 };
 

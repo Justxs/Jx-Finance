@@ -15,7 +15,7 @@ import {
   TextSkeleton,
 } from "@/components/ui/skeleton/skeleton";
 import { TableSkeleton } from "@/components/ui/table/table";
-import { featureGroups } from "@/features/settings/settings-form/features-fields";
+import { featureKeys } from "@/features/settings/settings-form/features-fields";
 import { ALL_CURRENCIES } from "@/lib/currency";
 
 interface CheckboxFieldSkeletonProps {
@@ -41,20 +41,13 @@ export function CheckboxFieldSkeleton({
 
 function FeaturesSkeleton() {
   return (
-    <div className="grid gap-x-10 gap-y-6 xl:grid-cols-3">
-      {featureGroups.map((group) => (
-        <div key={group.titleKey} className="min-w-0">
-          <TextSkeleton size="sm" width="w-20" />
-          <Rows className="mt-1">
-            {group.features.map((feature) => (
-              <li key={feature} className="py-2.5">
-                <CheckboxFieldSkeleton />
-              </li>
-            ))}
-          </Rows>
-        </div>
+    <Rows className="max-w-prose">
+      {featureKeys.map((feature) => (
+        <li key={feature} className="py-2.5">
+          <CheckboxFieldSkeleton />
+        </li>
       ))}
-    </div>
+    </Rows>
   );
 }
 

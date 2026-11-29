@@ -21,10 +21,8 @@ function json(body: unknown) {
   return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 }
 
-function setup(answer: unknown[] = [suggestion], categorizationRules = true) {
-  const { Wrapper } = createQueryWrapper({
-    settings: settingsFixture({ features: { categorizationRules } }),
-  });
+function setup(answer: unknown[] = [suggestion]) {
+  const { Wrapper } = createQueryWrapper({ settings: settingsFixture() });
   const fetch = vi.fn((_url: string, init?: RequestInit) =>
     Promise.resolve(json(init?.method === "GET" ? answer : {})),
   );
@@ -82,14 +80,5 @@ test("stays quiet when the save completes no suggestion", async () => {
   await act(() => result.current.offerAfterSave("t1"));
 
   expect(fetch).toHaveBeenCalledOnce();
-  expect(screen.queryByText(question)).toBeNull();
-});
-
-test("asks nothing while rules are switched off", async () => {
-  const { result, fetch } = setup([suggestion], false);
-
-  await act(() => result.current.offerAfterSave("t1"));
-
-  expect(fetch).not.toHaveBeenCalled();
   expect(screen.queryByText(question)).toBeNull();
 });

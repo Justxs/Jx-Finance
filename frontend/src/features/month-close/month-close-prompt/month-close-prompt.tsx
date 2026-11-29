@@ -18,7 +18,7 @@ import { useMonthCloser } from "@/features/month-close/close-form/use-month-clos
 import { keptShare } from "@/features/month-close/kept-share";
 import { monthTitleKey, statusMarkers } from "@/features/month-close/status-markers";
 import { useMonthName, usePercent } from "@/hooks/use-formatters";
-import { useFeature, useTodayDate } from "@/hooks/use-settings";
+import { useTodayDate } from "@/hooks/use-settings";
 import { latestEndedMonth } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 import { hideMonthClosePrompt, useMonthClosePromptHidden } from "@/stores/month-close-prompt-store";
@@ -157,11 +157,10 @@ function Prompt({ month }: Readonly<{ month: string }>) {
 }
 
 export function MonthClosePrompt() {
-  const enabled = useFeature("monthClose");
   const month = latestEndedMonth(useTodayDate());
   const hidden = useMonthClosePromptHidden(month);
 
-  if (!enabled || hidden) {
+  if (hidden) {
     return null;
   }
 

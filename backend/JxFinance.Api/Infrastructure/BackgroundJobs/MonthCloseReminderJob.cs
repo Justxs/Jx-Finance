@@ -3,7 +3,6 @@ using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
-using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +18,6 @@ public sealed class MonthCloseReminderJob(
 
     protected override JobSchedule Schedule => JobSchedule.Cron("0 8 * * *");
 
-    protected override Feature? RequiredFeature => Feature.MonthClose;
 
     protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
     {

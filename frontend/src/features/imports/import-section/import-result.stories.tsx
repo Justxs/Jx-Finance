@@ -1,13 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent } from "storybook/test";
-import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
-import {
-  differingReconciliation,
-  ids,
-  matchedReconciliation,
-  settingsWith,
-} from "@/storybook/fixtures";
-import { withHandlers } from "@/storybook/handlers";
+import { differingReconciliation, ids, matchedReconciliation } from "@/storybook/fixtures";
 import { ImportResultPanel } from "./import-result";
 
 const result = {
@@ -113,15 +106,5 @@ export const StatementDiffers: Story = {
     await expect(await canvas.findByText(/^The statement differs by €12.30 on/)).toHaveClass(
       "text-expense",
     );
-  },
-};
-
-export const MonthCloseOff: Story = {
-  parameters: withHandlers(
-    getSettingsMockHandler(settingsWith({ features: { monthClose: false } })),
-  ),
-  play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("link", { name: "View imported rows" })).toBeVisible();
-    await expect(canvas.queryByRole("link", { name: /^Month close/ })).not.toBeInTheDocument();
   },
 };

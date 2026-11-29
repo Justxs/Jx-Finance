@@ -69,7 +69,7 @@ export function ReportsPending() {
       </div>
       {compared ? <TextSkeleton size="sm" width="w-64" /> : null}
       <SummaryStatsSkeleton items={2} />
-      {wholeYear && features.netWorth ? (
+      {wholeYear ? (
         <SectionSkeleton>
           <TextSkeleton size="xs" width="w-56" />
         </SectionSkeleton>
@@ -101,7 +101,7 @@ export function ReportsPending() {
               <ShareRowsSkeleton rows={5} />
             </SectionSkeleton>
           ) : null}
-          {features.receiptReading && features.attachments ? <ReceiptItemsSkeleton /> : null}
+          {features.receiptReading ? <ReceiptItemsSkeleton /> : null}
         </div>
       </SplitColumns>
       <SectionSkeleton className="hidden lg:block">

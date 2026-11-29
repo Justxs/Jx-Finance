@@ -2,7 +2,6 @@ using System.Globalization;
 using JxFinance.Common;
 using JxFinance.Common.Notifications;
 using JxFinance.Domain.Notifications;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Accounts.GetCashFlowForecast;
 using JxFinance.Endpoints.Accounts.Interfaces;
 using JxFinance.Infrastructure.Data;
@@ -20,7 +19,6 @@ public sealed class LowBalanceJob(
 
     protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromHours(6));
 
-    protected override Feature? RequiredFeature => Feature.CashFlowForecast;
 
     protected override Task RunAsync(IServiceProvider services, CancellationToken ct) =>
         ForEachActiveUserAsync(services, userId => ScanUserAsync(userId, ct), ct);

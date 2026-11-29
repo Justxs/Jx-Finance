@@ -106,27 +106,6 @@ public sealed class ConversionEndpointTests(InvestmentsFixture fixture) : Integr
         Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync($"/api/transactions/{onPersonal.FeeTransactionId}", TestContext.Current.CancellationToken)).StatusCode);
     }
 
-    [Fact]
-    public async Task Conversions_answer_feature_disabled_while_multi_currency_is_off()
-    {
-        var account = await CreateAccountAsync("1000.00", currency: "eur");
-        var existing = await CreateAsync(Client, account);
-        await using (await FeatureOffAsync("multiCurrency"))
-        {
-            var list = await Client.GetAsync("/api/conversions", TestContext.Current.CancellationToken);
-            var create = await Client.PostAsJsonAsync("/api/conversions", Body(account, null, null), TestContext.Current.CancellationToken);
-            var delete = await Client.DeleteAsync($"/api/conversions/{existing.Id}", TestContext.Current.CancellationToken);
-
-            foreach (var response in new[] { list, create, delete })
-            {
-                await AssertProblemAsync(response, HttpStatusCode.NotFound, "feature.disabled");
-            }
-        }
-
-        var listed = await Client.GetFromJsonAsync<PageDto<ConversionDto>>($"/api/conversions?accountId={account}", TestContext.Current.CancellationToken);
-        Assert.Equal(existing.Id, Assert.Single(listed!.Items).Id);
-    }
-
     private static Task<ConversionDto> CreateAsync(HttpClient client, Guid accountId, string? feeAmount = null, string? feeCurrency = null) =>
         PostAsync<ConversionDto>(client, "/api/conversions", Body(accountId, feeAmount, feeCurrency));
 

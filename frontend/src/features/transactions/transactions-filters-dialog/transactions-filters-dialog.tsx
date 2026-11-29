@@ -106,12 +106,10 @@ export function TransactionsFiltersDialog({ filters, tags, className }: Readonly
             onBlur={() => fields.amountRange.set(range)}
           />
 
-          {fields.unusual.enabled ? (
-            <label className="flex items-center gap-2.5 text-sm font-medium">
-              <Checkbox checked={fields.unusual.value} onCheckedChange={fields.unusual.set} />
-              {fields.unusual.label}
-            </label>
-          ) : null}
+          <label className="flex items-center gap-2.5 text-sm font-medium">
+            <Checkbox checked={fields.unusual.value} onCheckedChange={fields.unusual.set} />
+            {fields.unusual.label}
+          </label>
 
           <label className="flex items-center gap-2.5 text-sm font-medium">
             <Checkbox checked={fields.duplicates.value} onCheckedChange={fields.duplicates.set} />

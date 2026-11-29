@@ -168,20 +168,6 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
     }
 
     [Fact]
-    public async Task Rules_are_not_used_while_categorization_rules_are_switched_off()
-    {
-        Reader.Reset();
-        using var member = await CreateUserClientAsync();
-        var hygiene = await Seed.CategoryAsync(member, "Hygiene");
-        await Seed.RuleAsync(member, "contains", "šampūnas", hygiene);
-        await using var off = await FeatureOffAsync("categorizationRules");
-
-        var reading = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
-
-        Assert.All(reading.Result.Items, item => Assert.Null(item.CategoryId));
-    }
-
-    [Fact]
     public async Task Lines_that_cannot_be_read_come_back_for_the_review()
     {
         Reader.Reset();

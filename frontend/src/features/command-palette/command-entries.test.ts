@@ -114,8 +114,6 @@ describe("buildCommandEntries", () => {
           features: {
             ...allFeatures,
             investments: false,
-            categorizationRules: false,
-            import: false,
           },
         }),
       ),
@@ -123,17 +121,11 @@ describe("buildCommandEntries", () => {
 
     expect(entries).not.toContain("page-investments");
     expect(entries).not.toContain("page-tax-summary");
-    expect(entries).not.toContain("page-categorization-rules");
-    expect(entries).toContain("page-import");
+    expect(entries).toContain("page-categorization-rules");
     expect(entries).toContain("page-transactions");
   });
 
-  test("household switching is offered only while the feature is on and memberships exist", () => {
-    const off = ids(
-      buildCommandEntries(sources({ features: { ...allFeatures, households: false } })),
-    );
-    expect(off).not.toContain(familyEntry);
-
+  test("household switching is offered only while memberships exist", () => {
     const none = ids(buildCommandEntries(sources({ households: [] })));
     expect(none).not.toContain("action-household-everything");
 

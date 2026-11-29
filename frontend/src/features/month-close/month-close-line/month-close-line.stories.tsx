@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { getMonthReviewMockHandler } from "@/api/generated/month-close/month-close.msw";
-import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { withWidth } from "@/storybook/decorators";
-import { serverErrorProblem, settingsWith } from "@/storybook/fixtures";
+import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { MonthCloseLine } from "./month-close-line";
 
@@ -40,15 +39,6 @@ export const ChangedAfterClosing: Story = {
   args: { month: "2026-07" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("July 2026 changed after closing")).toBeVisible();
-  },
-};
-
-export const FeatureOff: Story = {
-  parameters: withHandlers(
-    getSettingsMockHandler(settingsWith({ features: { monthClose: false } })),
-  ),
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("link", { name: "Review month" })).toBeNull();
   },
 };
 

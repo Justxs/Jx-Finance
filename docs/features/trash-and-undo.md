@@ -161,7 +161,7 @@ A restore never brings back a broken row. Each refusal has a code, a sentence in
 
 | Code | Status | When |
 | --- | --- | --- |
-| `resource.notFound` | 404 | nothing the caller deleted matches that kind and id, or the feature it belongs to is switched off |
+| `resource.notFound` | 404 | nothing the caller deleted matches that kind and id |
 | `restore.expired` | 400 | the deletion is older than the 30-day window and `RetentionJob` has not swept the entry yet; once it has, the same request answers `resource.notFound` |
 | `restore.referenceMissing` | 400 | the account it belongs to is archived or no longer visible, both accounts of a transfer are not visible, the category it points at was deleted, the security of an investment entry is no longer stored, the transaction of an attachment is deleted or no longer visible, or the transaction of a split is deleted or purged |
 | `restore.companionDeleted` | 400 | a conversion's fee transaction was deleted on its own before the conversion was, so restoring the conversion would leave it pointing at a deleted transaction |
@@ -199,7 +199,7 @@ Restoring has to load a deleted row, which means `IgnoreQueryFilters()`, which d
 
 The trash list itself is owner-filtered, so it shows what *you* deleted. On a shared account two members each see their own deletions and neither can restore the other's; the entry belongs to the person who pressed Delete, which is the person the undo is for. A member who left the household afterwards keeps their entries and is refused on restore, because the account is no longer visible to them.
 
-`TrashGroup` deliberately declares no feature, for the reason notifications do not: it belongs to no single feature and gating a cross-cutting prefix on one of them is meaningless. Instead the `TrashRestorers` table maps each kind to the feature it belongs to — conversions to `MultiCurrency`, budgets to `Budgets`, goals to `Goals`, assets and debts to `NetWorth`, recurring entries to `RecurringBills`, investment entries to `Investments`, categorization rules to `CategorizationRules`, CSV import mappings (since 2026-09-29) to `Import`, households, split expenses and settle-up payments to `Households`, transactions, transfers, categories and tags to nothing — leaves the switched-off kinds out of the list, and answers a restore of one with 404 `feature.disabled`. An administrator who switches a feature off hides its trash rows with it, and switching it back on brings them back.
+`TrashGroup` deliberately declares no feature, for the reason notifications do not: it belongs to no single feature and gating a cross-cutting prefix on one of them is meaningless. Instead the `TrashRestorers` table maps each kind to the feature it belongs to. Since 2026-11-29 only investment entries belong to a switch, `Investments`; every other kind belongs to an always-on feature. While `Investments` is off its trash rows are left out of the list and a restore of one answers 404 `feature.disabled`, and switching it back on brings them back.
 
 ## The retention window, and what purges past it
 

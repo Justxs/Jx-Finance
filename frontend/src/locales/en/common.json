@@ -123,7 +123,6 @@
       "intro": "Choose which cards to show and in what order. The layout is saved to your account, so it follows you to every browser and device.",
       "cards": "Dashboard cards",
       "moved": "{{card}} moved to position {{position}} of {{total}}.",
-      "switchedOff": "Cards of features an administrator switched off are not listed. They keep their place for when the feature comes back.",
       "reset": "Reset to default",
       "saved": "Dashboard layout saved.",
       "resetDone": "Dashboard layout reset to the default.",
@@ -1397,74 +1396,14 @@
       "supportLink": "Show the Support on Ko-fi link",
       "supportLinkHint": "Off hides the link in everyone's sidebar. It is a plain link, so nothing is loaded from Ko-fi either way."
     },
-    "featureGroups": {
-      "plan": "Plan",
-      "review": "Review",
-      "ledger": "Ledger"
-    },
     "features": {
       "title": "Features",
       "description": "A feature that is off disappears from the navigation and its pages stop loading. Its data is kept and returns when you turn it back on.",
       "items": {
-        "budgets": {
-          "name": "Budgets",
-          "hint": "Weekly, monthly, quarterly or yearly limits per category.",
-          "example": "Groceries capped at €400 a month, with a line when the month runs over."
-        },
-        "goals": {
-          "name": "Goals",
-          "hint": "Savings targets and progress.",
-          "example": "An emergency fund of €15,000 with how much is left to save."
-        },
-        "recurringBills": {
-          "name": "Recurring entries",
-          "hint": "Due dates and reminders for recurring expenses, income and transfers. Off also stops the reminders.",
-          "example": "Rent on the 2nd, matched to the bank row when it arrives."
-        },
-        "netWorth": {
-          "name": "Net worth",
-          "hint": "Assets, debts and history. Off also stops the daily snapshot.",
-          "example": "Everything you own minus what you owe, month by month."
-        },
-        "reports": {
-          "name": "Reports",
-          "hint": "Income and expense summaries over any period.",
-          "example": "Where the money went this quarter, by category, payee and tag."
-        },
-        "import": {
-          "name": "Statement import",
-          "hint": "Bank statement upload, CSV or XML.",
-          "example": "Upload a bank CSV and review every row before it is saved."
-        },
-        "households": {
-          "name": "Households",
-          "hint": "Sharing accounts and categories with other users.",
-          "example": "A shared Home account you and your partner both fill in."
-        },
-        "multiCurrency": {
-          "name": "Multiple currencies",
-          "hint": "Currency pickers, conversions and cross-currency transfers.",
-          "example": "Pay in Swedish kronor and see it in euros at that day's rate."
-        },
         "investments": {
           "name": "Investments",
           "hint": "Securities, trades, dividends and Interactive Brokers import.",
           "example": "Funds, shares and dividends, plus a yearly tax summary."
-        },
-        "categorizationRules": {
-          "name": "Categorization rules",
-          "hint": "Rules that fill a category and tags from a description, in the import preview and on demand.",
-          "example": "Every BOLT.EU ride lands in Transport without a click."
-        },
-        "unusualAmounts": {
-          "name": "Unusual amounts",
-          "hint": "Flags expenses far above what their payee or category usually costs, and subscriptions charged more than expected. Off also stops the check and its notifications.",
-          "example": "An electricity bill three times the usual gets a mark."
-        },
-        "monthClose": {
-          "name": "Month-end close",
-          "hint": "A page that walks through each finished month and freezes its figures when you close it. Later changes show as drift. Off also stops the monthly reminder.",
-          "example": "A checklist at the end of each month, then the numbers are kept."
         },
         "receiptReading": {
           "name": "Receipt reading",
@@ -1485,26 +1424,6 @@
           "name": "Learned categories",
           "hint": "Suggests a category from your own categorized history where no rule fills one, in the import review, the transaction form and the ledger. The model is built on this server for each request and never stored or sent anywhere.",
           "example": "Categories suggested from what you chose before."
-        },
-        "attachments": {
-          "name": "Receipts and files",
-          "hint": "Receipts, warranties and other files attached to a transaction, kept on this server. Off also stops the warranty reminders.",
-          "example": "The invoice PDF kept with its payment, with a warranty reminder."
-        },
-        "payeeNames": {
-          "name": "Payee names",
-          "hint": "A readable name for a payee that replaces the bank's text in the ledger, the reports and the subscription suggestions.",
-          "example": "CAFFEINE ROASTERS UZUPIO shows as Caffeine."
-        },
-        "people": {
-          "name": "People",
-          "hint": "Money shared with or lent to people outside the household: split expenses, payments and balances. Works only while Households is on.",
-          "example": "A friend owes you €42 for the trip, and you see it."
-        },
-        "cashFlowForecast": {
-          "name": "Cash-flow forecast",
-          "hint": "Each account's balance for the coming weeks, projected from the rows dated ahead and the recurring entries. Off also stops the below-zero warning.",
-          "example": "Warns that the main account dips low before payday."
         }
       }
     },
@@ -1515,7 +1434,6 @@
       "enabled": "Currencies you use",
       "enabledHint_one": "{{count}} currency is offered when entering data. The reporting currency is always included.",
       "enabledHint_other": "{{count}} currencies are offered when entering data. The reporting currency is always included.",
-      "enabledOff": "Multiple currencies is off, so only the reporting currency is offered.",
       "selectAll": "Select all",
       "selectNone": "Only reporting currency"
     },
@@ -1697,12 +1615,6 @@
       "features": {
         "title": "Choose features",
         "description": "Start from a preset, then tick or untick anything. A feature turned off later keeps its data.",
-        "presets": "Presets",
-        "preset": {
-          "track": "Track spending",
-          "household": "Run the household",
-          "everything": "Everything"
-        },
         "needsTesseract": "Needs Tesseract on this server, which is not installed yet.",
         "needsMapTiles": "The map also needs the tile file on the server; places work without it."
       },
