@@ -4,7 +4,7 @@ public readonly record struct SecurityId(Guid Value) : IStronglyTypedId<Security
 {
     public static SecurityId From(Guid value) => new(value);
 
-    public static SecurityId New() => new(Guid.NewGuid());
+    public static SecurityId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

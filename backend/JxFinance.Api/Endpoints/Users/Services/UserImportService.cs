@@ -78,7 +78,7 @@ public sealed class UserImportService(
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            logger.LogWarning(ex, "Data import for user {UserId} was rolled back because its records already exist.", userId);
+            logger.UserImportRecordsExist(ex, userId);
             return new DomainError(
                 ErrorCodes.ImportAlreadyPresent,
                 "Some of these records already exist in this installation. Nothing was changed.");
@@ -86,14 +86,14 @@ public sealed class UserImportService(
         catch (PostgresException ex) when (ex.SqlState.StartsWith("22", StringComparison.Ordinal)
             || ex.SqlState.StartsWith("23", StringComparison.Ordinal))
         {
-            logger.LogWarning(ex, "Data import for user {UserId} was rolled back because the file holds data the database rejects.", userId);
+            logger.UserImportRejectedData(ex, userId);
             return new DomainError(ErrorCodes.ImportInvalidFile, "The export holds data the database rejects. Nothing was changed.");
         }
         catch (PostgresException ex) when (ex.SqlState is PostgresErrorCodes.LockNotAvailable
             or PostgresErrorCodes.DeadlockDetected
             or PostgresErrorCodes.SerializationFailure)
         {
-            logger.LogWarning(ex, "Data import for user {UserId} was rolled back because the database was busy.", userId);
+            logger.UserImportDatabaseBusy(ex, userId);
             return new DomainError(
                 ErrorCodes.ConflictBusy,
                 "The database was busy with other work. Nothing was changed; try again in a moment.");
@@ -101,13 +101,7 @@ public sealed class UserImportService(
 
         var attachments = staging.Publish();
         db.ChangeTracker.Clear();
-        logger.LogInformation(
-            "User {UserId} imported their data: {Tables} tables, {Rows} rows, {Attachments} files, {Removed} records dropped.",
-            userId,
-            import.Tables,
-            import.Rows,
-            attachments,
-            removed);
+        logger.UserDataImported(userId, import.Tables, import.Rows, attachments, removed);
         return new ImportMyDataResponse(import.Tables, import.Rows, attachments, removed);
     }
 

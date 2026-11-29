@@ -322,12 +322,12 @@ public sealed class UserExportTests(PeopleFixture fixture) : IntegrationTestBase
     private sealed record Export(ZipArchive Archive, BackupHeader Header, Guid UserId, int MissingAttachments, Dictionary<string, ExportedTable> Tables) : IDisposable
     {
         public List<Guid> Ids(string table) =>
-            Tables.TryGetValue(table, out var found) ? found.Rows.Select(r => Guid.Parse(r["Id"]!)).ToList() : [];
+            Tables.TryGetValue(table, out var found) ? [.. found.Rows.Select(r => Guid.Parse(r["Id"]!))] : [];
 
         public List<string> Csv(string entry)
         {
             using var reader = new StreamReader(Archive.GetEntry(entry)!.Open(), Encoding.UTF8);
-            return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')).ToList();
+            return [.. reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r'))];
         }
 
         public string AllText()
@@ -351,7 +351,7 @@ public sealed class UserExportTests(PeopleFixture fixture) : IntegrationTestBase
 
         public BackupHeader? Header { get; private set; }
 
-        public Dictionary<string, ExportedTable> Tables { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, ExportedTable> Tables { get; } = [with(StringComparer.Ordinal)];
 
         public Task BeginAsync(BackupHeader header, CancellationToken cancellationToken)
         {

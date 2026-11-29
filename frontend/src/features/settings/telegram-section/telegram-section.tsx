@@ -40,18 +40,18 @@ function TelegramForm({ settings }: Readonly<{ settings: TelegramSettingsRespons
       botToken: z
         .string()
         .refine((value) => value.trim() === "" || tokenPattern.test(value.trim()), {
-          message: t("serverErrors.telegram.invalidToken"),
+          error: t("serverErrors.telegram.invalidToken"),
         }),
       chatId: z.string().refine((value) => value.trim() === "" || isChatId(value.trim()), {
-        message: t("serverErrors.telegram.invalidChat"),
+        error: t("serverErrors.telegram.invalidChat"),
       }),
     })
     .refine((value) => !value.enabled || settings.hasToken || value.botToken.trim() !== "", {
-      message: t("validation.required"),
+      error: t("validation.required"),
       path: ["botToken"],
     })
     .refine((value) => !value.enabled || value.chatId.trim() !== "", {
-      message: t("validation.required"),
+      error: t("validation.required"),
       path: ["chatId"],
     });
 

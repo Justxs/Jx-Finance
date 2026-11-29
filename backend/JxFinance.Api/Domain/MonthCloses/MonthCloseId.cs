@@ -4,7 +4,7 @@ public readonly record struct MonthCloseId(Guid Value) : IStronglyTypedId<MonthC
 {
     public static MonthCloseId From(Guid value) => new(value);
 
-    public static MonthCloseId New() => new(Guid.NewGuid());
+    public static MonthCloseId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

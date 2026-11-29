@@ -148,17 +148,16 @@ public sealed class InvestmentService(
             years.Values.Sum(y => y.WithholdingTax),
             years.Values.Sum(y => y.Fees),
             isComplete,
-            holdings
+            [.. holdings
                 .OrderByDescending(h => h.MarketValueReporting ?? 0m)
-                .ThenBy(h => h.Security.Symbol, StringComparer.Ordinal)
-                .ToList(),
-            years.Select(y => new PortfolioYear(
+                .ThenBy(h => h.Security.Symbol, StringComparer.Ordinal)],
+            [.. years.Select(y => new PortfolioYear(
                 y.Key,
                 y.Value.Dividends,
                 y.Value.WithholdingTax,
                 y.Value.Interest,
                 y.Value.Fees,
-                y.Value.RealizedGain)).ToList())
+                y.Value.RealizedGain))])
         {
             AnnualizedReturn = isComplete ? MoneyWeightedReturn.Annualized(flows) : null,
             ByType = Slices(open, h => AllocationBucket.Of(h.Security.Type)),
@@ -167,11 +166,10 @@ public sealed class InvestmentService(
     }
 
     private static List<PortfolioSlice> Slices(IEnumerable<HoldingResponse> holdings, Func<HoldingResponse, string> key) =>
-        holdings
+        [.. holdings
             .GroupBy(key)
             .Select(group => new PortfolioSlice(group.Key, group.Sum(h => h.MarketValueReporting ?? 0m)))
-            .OrderByDescending(slice => slice.MarketValue)
-            .ToList();
+            .OrderByDescending(slice => slice.MarketValue)];
 
     public async Task<PagedResponse<InvestmentTransactionResponse>> GetTransactionsAsync(
         GetInvestmentTransactionsRequest request,
@@ -423,7 +421,7 @@ public sealed class InvestmentService(
         }
 
         var securities = await query.OrderBy(s => s.Symbol).ThenBy(s => s.Currency).ToListAsync(cancellationToken);
-        return securities.Select(s => s.ToResponse()).ToList();
+        return [.. securities.Select(s => s.ToResponse())];
     }
 
     public async Task<Result<SecurityResponse>> CreateSecurityAsync(
@@ -520,7 +518,7 @@ public sealed class InvestmentService(
     }
 
     private static DomainError Duplicate(string symbol, Currency currency) =>
-        new DomainError(ErrorCodes.ConflictDuplicate, $"{symbol} in {currency.ToCode()} already exists.");
+        new(ErrorCodes.ConflictDuplicate, $"{symbol} in {currency.Code} already exists.");
 
     private async Task<bool> IsOversoldAsync(
         AccountId accountId,

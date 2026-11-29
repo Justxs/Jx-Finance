@@ -30,7 +30,7 @@ public sealed class ReconciliationService(AppDbContext db) : IReconciliationServ
         var shown = currency ?? account.Currency;
         var previous = await db.AccountReconciliations
             .AsNoTracking()
-            .Where(r => r.AccountId == account.Id && r.Currency == shown && r.Date < date)
+            .Where(r => r.AccountId == account.Id && r.Balance.Currency == shown && r.Date < date)
             .OrderByDescending(r => r.Date)
             .FirstOrDefaultAsync(cancellationToken);
         var (rows, count) = await AccountMovements.ListAsync(
@@ -76,9 +76,9 @@ public sealed class ReconciliationService(AppDbContext db) : IReconciliationServ
         var daily = await AccountMovements.SumByDateAsync(db, [account.Id], earliest, saved[0].Date, cancellationToken);
         return saved
             .Select(r => r.ToResponse(
-                AccountMovements.BalanceOf(AccountMovements.StartingIn(account.StartingBalance, r.Currency), opening)
+                AccountMovements.BalanceOf(AccountMovements.StartingIn(account.StartingBalance, r.Balance.Currency), opening)
                 + daily
-                    .Where(m => m.Currency == r.Currency && m.Date <= r.Date)
+                    .Where(m => m.Currency == r.Balance.Currency && m.Date <= r.Date)
                     .Sum(m => m.Amount)))
             .ToList();
     }
@@ -103,15 +103,15 @@ public sealed class ReconciliationService(AppDbContext db) : IReconciliationServ
         var recorded = currency ?? account.Currency;
         var saved = await db.AccountReconciliations
             .FirstOrDefaultAsync(
-                r => r.AccountId == account.Id && r.Currency == recorded && r.Date == date,
+                r => r.AccountId == account.Id && r.Balance.Currency == recorded && r.Date == date,
                 cancellationToken);
         if (saved is null)
         {
-            saved = new AccountReconciliation { AccountId = account.Id, Currency = recorded, Date = date };
+            saved = new AccountReconciliation { AccountId = account.Id, Date = date };
             db.AccountReconciliations.Add(saved);
         }
 
-        saved.Balance = balance;
+        saved.Balance = new Money(balance, recorded);
         saved.Source = source;
         await db.SaveChangesAsync(cancellationToken);
         if (owned is not null)
@@ -143,7 +143,7 @@ public sealed class ReconciliationService(AppDbContext db) : IReconciliationServ
     {
         var saved = await db.AccountReconciliations
             .AsNoTracking()
-            .Select(r => new { r.AccountId, r.Currency, r.Date, r.Balance })
+            .Select(r => new { r.AccountId, r.Balance.Currency, r.Date, Balance = r.Balance.Amount })
             .ToListAsync(cancellationToken);
         var ids = saved.Select(r => r.AccountId).Distinct().ToList();
         var accounts = await db.Accounts
@@ -164,7 +164,7 @@ public sealed class ReconciliationService(AppDbContext db) : IReconciliationServ
                 firsts.Values.Max(r => r.Date),
                 cancellationToken);
 
-        return saved
+        return [.. saved
             .Where(r => accounts.ContainsKey(r.AccountId))
             .GroupBy(r => (r.AccountId, r.Currency))
             .Select(group =>
@@ -188,8 +188,7 @@ public sealed class ReconciliationService(AppDbContext db) : IReconciliationServ
                         currency,
                         group.Max(r => r.Date),
                         null);
-            })
-            .ToList();
+            })];
     }
 
     private Task<Account?> FindAccountAsync(Guid accountId, CancellationToken cancellationToken)

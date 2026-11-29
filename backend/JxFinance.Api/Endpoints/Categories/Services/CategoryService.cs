@@ -28,7 +28,7 @@ public sealed class CategoryService(
             .OrderBy(c => c.Type)
             .ThenBy(c => c.Name)
             .ToListAsync(cancellationToken);
-        return categories.Select(c => c.ToResponse(currentUser.Id)).ToList();
+        return [.. categories.Select(c => c.ToResponse(currentUser.Id))];
     }
 
     public async Task<Result<CategoryResponse>> CreateAsync(

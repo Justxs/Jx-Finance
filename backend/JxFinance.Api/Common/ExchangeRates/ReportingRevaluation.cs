@@ -55,7 +55,7 @@ public sealed class ReportingRevaluation(
         {
             return new DomainError(
                 ErrorCodes.ExchangeRateUnavailable,
-                $"No exchange rate is available for {from.ToCode()} to {to.ToCode()} on {today:yyyy-MM-dd}. Sync exchange rates and try again.");
+                $"No exchange rate is available for {from.Code} to {to.Code} on {today:yyyy-MM-dd}. Sync exchange rates and try again.");
         }
 
         var largest = budgets.Select(b => b.LimitAmount.Amount)
@@ -65,7 +65,7 @@ public sealed class ReportingRevaluation(
         {
             return new DomainError(
                 ErrorCodes.ExchangeRateAmountTooLarge,
-                $"A budget limit or goal amount would exceed the largest amount allowed in {to.ToCode()}. Lower it first.");
+                $"A budget limit or goal amount would exceed the largest amount allowed in {to.Code}. Lower it first.");
         }
 
         foreach (var budget in budgets)

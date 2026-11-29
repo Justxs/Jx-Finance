@@ -152,7 +152,7 @@ export function refineSharing<TSchema extends z.ZodType<SharingValues>>(
   t: Translate,
 ) {
   return schema.refine((value) => value.scope !== "shared" || value.householdId !== "", {
-    message: t("validation.required"),
+    error: t("validation.required"),
     path: ["householdId"],
   });
 }

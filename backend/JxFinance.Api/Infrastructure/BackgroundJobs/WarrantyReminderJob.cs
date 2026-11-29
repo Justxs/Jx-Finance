@@ -48,7 +48,7 @@ public sealed class WarrantyReminderJob(
             .ToListAsync(ct);
         var fresh = due.Where(d => !sent.Any(n => n.RelatedId == d.Id.Value && n.Payload?.DueDate == d.WarrantyUntil)).ToList();
 
-        await publisher.PreloadAsync(fresh.Select(d => d.UserId).Distinct().ToList(), ct);
+        await publisher.PreloadAsync([.. fresh.Select(d => d.UserId).Distinct()], ct);
         foreach (var attachment in fresh)
         {
             publisher.Publish(new Notification

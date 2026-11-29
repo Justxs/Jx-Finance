@@ -15,7 +15,7 @@ namespace JxFinance.Tests.Integration.Users;
 [Collection<PeopleCollection>]
 public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
 {
-    private static readonly HashSet<string> CurrencyCodes = Enum.GetValues<Currency>().Select(c => c.ToCode()).ToHashSet(StringComparer.Ordinal);
+    private static readonly HashSet<string> CurrencyCodes = Enum.GetValues<Currency>().Select(c => c.Code).ToHashSet(StringComparer.Ordinal);
 
     [Fact]
     public async Task The_seeded_ledger_exports_a_journal_whose_assertions_are_the_balances_the_accounts_page_shows()

@@ -33,7 +33,7 @@ public sealed class BrokerSyncJob(IServiceScopeFactory scopes, ILogger<BrokerSyn
                 var result = await scoped.GetRequiredService<IBrokerImportService>().SyncAsync(connection.AccountId.Value, ct);
                 if (result.IsFailure)
                 {
-                    Logger.LogWarning("Broker sync for account {AccountId} failed: {Error}", connection.AccountId, result.ErrorMessage);
+                    Logger.BrokerSyncFailed(connection.AccountId, result.ErrorMessage);
                 }
             });
         }

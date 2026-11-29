@@ -4,7 +4,7 @@ public readonly record struct DeletionEntryId(Guid Value) : IStronglyTypedId<Del
 {
     public static DeletionEntryId From(Guid value) => new(value);
 
-    public static DeletionEntryId New() => new(Guid.NewGuid());
+    public static DeletionEntryId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

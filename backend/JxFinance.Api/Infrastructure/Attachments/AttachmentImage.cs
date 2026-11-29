@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using ImageMagick;
 using JxFinance.Common.Attachments;
 
@@ -8,13 +9,13 @@ public static class AttachmentImage
     public const int MaxPixelEdge = 16000;
     public const uint ConvertedHeicQuality = 85;
 
-    public static readonly IReadOnlyDictionary<string, MagickFormat> Formats = new Dictionary<string, MagickFormat>(StringComparer.Ordinal)
+    public static readonly FrozenDictionary<string, MagickFormat> Formats = new Dictionary<string, MagickFormat>
     {
         [AttachmentContent.Jpeg] = MagickFormat.Jpeg,
         [AttachmentContent.Png] = MagickFormat.Png,
         [AttachmentContent.Webp] = MagickFormat.WebP,
         [AttachmentContent.Heic] = MagickFormat.Heic,
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     static AttachmentImage()
     {

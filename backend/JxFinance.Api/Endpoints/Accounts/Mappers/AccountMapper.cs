@@ -29,9 +29,7 @@ public static class AccountMapper
         account.HouseholdId?.Value,
         account.UserId == callerId,
         account.Currency,
-        balance.ByCurrency
-            .Select(entry => new CurrencyBalance(entry.Currency, entry.Amount))
-            .ToList(),
+        [.. balance.ByCurrency.Select(entry => new CurrencyBalance(entry.Currency, entry.Amount))],
         balance.Reporting.Amount,
         balance.Holdings.Amount,
         account.UserId,

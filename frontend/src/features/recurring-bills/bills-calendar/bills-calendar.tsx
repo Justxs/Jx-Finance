@@ -138,10 +138,7 @@ function Agenda({ byDate, actions }: Readonly<Omit<GridProps, "month">>) {
 function CalendarBody({ month, ...actions }: Readonly<ChipActions & { month: string }>) {
   const { t } = useTranslation();
   const calendar = useBillsCalendarSuspense({ month }).data;
-  const byDate = new Map<string, BillOccurrence[]>();
-  for (const occurrence of calendar.occurrences) {
-    byDate.set(occurrence.date, [...(byDate.get(occurrence.date) ?? []), occurrence]);
-  }
+  const byDate = Map.groupBy(calendar.occurrences, (occurrence) => occurrence.date);
 
   return (
     <>

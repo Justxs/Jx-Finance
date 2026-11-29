@@ -23,7 +23,7 @@ public static class GoalMapper
         goal.Funding = input.Funding;
         goal.FundingSharePercent = input.FundingSharePercent ?? 100;
         goal.ApplySharing(input);
-        goal.FundingAccountId = input.FundingAccount();
+        goal.FundingAccountId = input.FundingAccount;
 
         if (input.Funding != GoalFunding.Account)
         {
@@ -31,8 +31,11 @@ public static class GoalMapper
         }
     }
 
-    public static AccountId? FundingAccount(this IGoalInput input) =>
-        input.Funding == GoalFunding.Account ? new AccountId(input.FundingAccountId!.Value) : null;
+    extension(IGoalInput input)
+    {
+        public AccountId? FundingAccount =>
+            input.Funding == GoalFunding.Account ? new AccountId(input.FundingAccountId!.Value) : null;
+    }
 
     public static GoalResponse ToResponse(this Goal goal, decimal? progressAmount, Guid callerId) => new(
         goal.Id.Value,

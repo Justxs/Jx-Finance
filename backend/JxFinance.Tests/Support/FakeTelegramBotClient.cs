@@ -23,7 +23,7 @@ public sealed class FakeTelegramBotClient : ITelegramBotClient
         scripted.GetOrAdd(chatId, _ => new ConcurrentQueue<TelegramSendResult>()).Enqueue(result);
 
     public IReadOnlyList<SentTelegramMessage> To(long chatId) =>
-        sent.Where(message => message.Target.ChatId == chatId).ToList();
+        [.. sent.Where(message => message.Target.ChatId == chatId)];
 }
 
 public sealed record SentTelegramMessage(TelegramTarget Target, string Html);

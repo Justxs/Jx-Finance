@@ -80,7 +80,7 @@ public sealed class MailKitEmailTransportTests
 
         public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
 
-        public IReadOnlyList<string> Commands => commands.ToList();
+        public IReadOnlyList<string> Commands => [.. commands];
 
         public static PlaintextSmtpServer Start() => new();
 

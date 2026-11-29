@@ -4,7 +4,7 @@ public readonly record struct TransactionId(Guid Value) : IStronglyTypedId<Trans
 {
     public static TransactionId From(Guid value) => new(value);
 
-    public static TransactionId New() => new(Guid.NewGuid());
+    public static TransactionId New() => new(Guid.CreateVersion7());
 
     public static bool operator >(TransactionId left, TransactionId right) => GuidOrder.Compare(left.Value, right.Value) > 0;
 

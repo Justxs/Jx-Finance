@@ -4,7 +4,7 @@ public readonly record struct HouseholdId(Guid Value) : IStronglyTypedId<Househo
 {
     public static HouseholdId From(Guid value) => new(value);
 
-    public static HouseholdId New() => new(Guid.NewGuid());
+    public static HouseholdId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

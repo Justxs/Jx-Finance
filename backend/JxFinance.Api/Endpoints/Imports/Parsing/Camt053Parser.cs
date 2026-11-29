@@ -23,7 +23,7 @@ public static class Camt053Parser
 
         var statements = Children(Find(root, "BkToCstmrStmt"), "Stmt").ToList();
         var wanted = Iban.Normalize(accountIban);
-        var matching = statements.Count == 1 ? statements : statements.Where(s => IbanOf(s) == wanted).ToList();
+        var matching = statements.Count == 1 ? statements : [.. statements.Where(s => IbanOf(s) == wanted)];
         if (matching.Count == 0)
         {
             return statements.Count == 0
@@ -94,9 +94,7 @@ public static class Camt053Parser
             ? details.Select((detail, index) => (Detail: (XElement?)detail, Amount: amounts[index]!.Value))
             : [(details.Count == 1 ? details[0] : null, amount.Value)];
 
-        return parts
-            .Select((part, index) => Row(entry, part.Detail, split ? $"/{index}" : "", part.Amount, type, currency.Value, date.Value))
-            .ToList();
+        return [.. parts.Select((part, index) => Row(entry, part.Detail, split ? $"/{index}" : "", part.Amount, type, currency.Value, date.Value))];
     }
 
     private static ParsedRow Row(
@@ -170,7 +168,7 @@ public static class Camt053Parser
             : null;
     }
 
-    private static XElement? Find(XElement? element, params string[] path)
+    private static XElement? Find(XElement? element, params ReadOnlySpan<string> path)
     {
         foreach (var name in path)
         {
@@ -183,7 +181,7 @@ public static class Camt053Parser
     private static IEnumerable<XElement> Children(XElement? element, string name) =>
         element?.Elements(element.Name.Namespace + name) ?? [];
 
-    private static string? Text(XElement? element, params string[] path) =>
+    private static string? Text(XElement? element, params ReadOnlySpan<string> path) =>
         Find(element, path)?.Value.Trim() is { Length: > 0 } value ? value : null;
 
     private static DomainError Invalid() => new(

@@ -134,7 +134,7 @@ public sealed class SkipRecurringBillTests(ImportsFixture fixture) : Integration
     private async Task<List<NotificationDto>> UnreadRemindersAsync(Guid billId)
     {
         var unread = await Client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true", TestContext.Current.CancellationToken);
-        return unread!.Where(n => n.RelatedId == billId).ToList();
+        return [.. unread!.Where(n => n.RelatedId == billId)];
     }
 
     private sealed record BillDto(Guid Id, string Name, DateOnly NextDueDate);

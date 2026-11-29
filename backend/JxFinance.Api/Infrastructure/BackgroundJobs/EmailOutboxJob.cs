@@ -77,17 +77,12 @@ public sealed class EmailOutboxJob(
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             message.LastError = TextLimit.Cut(ex.Message, OutboxMessage.ErrorMaxLength);
-            logger.LogError(ex, "Sending the {Kind} email {MessageId} failed.", message.Kind, message.Id);
+            logger.EmailSendFailed(ex, message.Kind, message.Id);
         }
 
         if (message.IsGivenUp)
         {
-            logger.LogWarning(
-                "The {Kind} email {MessageId} was given up after {Attempts} attempts: {Error}",
-                message.Kind,
-                message.Id,
-                message.Attempts,
-                message.LastError);
+            logger.EmailGivenUp(message.Kind, message.Id, message.Attempts, message.LastError);
         }
     }
 

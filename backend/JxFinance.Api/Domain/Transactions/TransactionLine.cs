@@ -4,7 +4,7 @@ namespace JxFinance.Domain.Transactions;
 
 public sealed class TransactionLine
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public Guid UserId { get; set; }
     public TransactionId TransactionId { get; set; }
     public CategoryId? CategoryId { get; set; }

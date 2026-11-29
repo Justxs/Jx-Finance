@@ -63,7 +63,7 @@ public static class PriceSyncRules
 
     public static Result<IReadOnlyList<MarketClose>> InSecurityCurrency(Security security, IReadOnlyList<MarketClose> closes)
     {
-        var expected = security.Currency.ToCode();
+        var expected = security.Currency.Code;
         var converted = new List<MarketClose>(closes.Count);
         foreach (var close in closes)
         {

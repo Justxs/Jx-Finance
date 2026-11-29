@@ -28,10 +28,9 @@ public static class CategorizationRuleMapper
     }
 
     public static List<CategorizationRuleTag> ToRuleTags(this IReadOnlyList<Guid>? tagIds, CategorizationRuleId ruleId) =>
-        (tagIds ?? [])
+        [.. (tagIds ?? [])
             .Distinct()
-            .Select(tagId => new CategorizationRuleTag { RuleId = ruleId, TagId = new TagId(tagId) })
-            .ToList();
+            .Select(tagId => new CategorizationRuleTag { RuleId = ruleId, TagId = new TagId(tagId) })];
 
     public static CategorizationRuleResponse ToResponse(this CategorizationRuleWithTags item) => new(
         item.Rule.Id.Value,

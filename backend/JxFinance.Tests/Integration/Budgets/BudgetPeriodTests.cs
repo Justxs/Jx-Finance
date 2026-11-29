@@ -182,9 +182,7 @@ public sealed class BudgetPeriodTests(NetWorthFixture fixture) : IntegrationTest
         (await Client.GetFromJsonAsync<List<BudgetDto>>("/api/budgets"))!.Single(b => b.Id == id);
 
     private async Task<List<BudgetDto>> BudgetsOfAsync(Guid category, string query) =>
-        (await Client.GetFromJsonAsync<List<BudgetDto>>($"/api/budgets{query}", TestContext.Current.CancellationToken))!
-            .Where(b => b.CategoryId == category)
-            .ToList();
+        [.. (await Client.GetFromJsonAsync<List<BudgetDto>>($"/api/budgets{query}", TestContext.Current.CancellationToken))!.Where(b => b.CategoryId == category)];
 
     private Task SpendAsync(Guid account, Guid category, string amount, DateOnly date) =>
         PostAsync<IdDto>(

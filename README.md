@@ -4,11 +4,11 @@
 
 A private household ledger you run yourself. Record income, expenses, transfers, investments, assets and debts in any of 30 currencies, and see balances, budgets, goals, net worth and reports in one reporting currency. Bank statements come in as files you review before they are saved: Swedbank CSV, camt.053, OFX or QFX, MT940, or any bank's CSV through a column mapping saved once. Nothing connects to a bank or moves money, and the data stays in your own database. Shared accounts and categories let a household keep one set of books without giving up personal ones. English and Lithuanian.
 
-React/TypeScript frontend, ASP.NET Core 11 API and PostgreSQL 16, shipped with Docker Compose. MIT licence.
+React/TypeScript frontend, ASP.NET Core 11 API and PostgreSQL 18, shipped with Docker Compose. MIT licence.
 
 ## Local development (Windows)
 
-Install .NET 11 SDK (11.0.100 or newer), Node.js 24+, [Vite+](https://viteplus.dev/guide) (the `vp` CLI), Docker Desktop with Linux containers, and [just](https://just.systems).
+Install .NET 11 SDK (11.0.100 or newer), Node.js 26+, [Vite+](https://viteplus.dev/guide) (the `vp` CLI), Docker Desktop with Linux containers, and [just](https://just.systems).
 
 ```powershell
 irm https://vite.plus/ps1 | iex
@@ -33,7 +33,7 @@ just e2e
 
 `check-fast` needs no Docker: backend format, build, unit and architecture tests, frontend types, lint, format, unit and DOM tests; `check-changed` runs only the checks for what changed against HEAD. `check` is what CI runs apart from the end-to-end tests: it adds the backend tests, API contract drift, the story tests and the app and Storybook builds. `test-stories` runs every Storybook story's `play` function and an accessibility scan in jsdom, without a browser; Storybook itself (`just storybook`) is for reviewing the interface by eye, colour contrast included. `e2e` runs Playwright smoke tests against a throwaway Docker stack on port 8089 that never touches the dev database and needs `just e2e-install` once. [Adding a feature end to end](docs/adding-a-feature.md) shows where each check fits.
 
-Backend integration tests start one isolated PostgreSQL 16 container through Testcontainers and give each test collection its own database in it. To use a separate disposable PostgreSQL instance, set `JX_TEST_POSTGRES` to its connection string; its database name must begin with `jx_test_`, and the login needs the right to create databases, because the tests create and drop `<name>_template` and one `<name>_<collection>` database beside it. Never point it at application data. Unset the variable to return to Testcontainers.
+Backend integration tests start one isolated PostgreSQL 18 container through Testcontainers and give each test collection its own database in it. To use a separate disposable PostgreSQL instance, set `JX_TEST_POSTGRES` to its connection string; its database name must begin with `jx_test_`, and the login needs the right to create databases, because the tests create and drop `<name>_template` and one `<name>_<collection>` database beside it. Never point it at application data. Unset the variable to return to Testcontainers.
 
 Backend coverage uses the Microsoft Testing Platform extension; the report lands in `backend/TestResults` (ignored by Git):
 

@@ -7,7 +7,7 @@ public sealed class BeancountNames
 {
     private const string Fallback = "X";
 
-    private readonly HashSet<string> taken = new(StringComparer.Ordinal);
+    private readonly HashSet<string> taken = [with(StringComparer.Ordinal)];
 
     public string Reserve(string account)
     {

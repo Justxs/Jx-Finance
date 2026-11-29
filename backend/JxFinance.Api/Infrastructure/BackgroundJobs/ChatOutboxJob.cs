@@ -143,7 +143,7 @@ public abstract class ChatOutboxJob(
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Sending the {Channel} message {MessageId} failed.", Channel, message.Id);
+                Logger.ChatMessageSendFailed(ex, Channel, message.Id);
                 message.LastError = TextLimit.Cut(ex.Message, OutboxMessage.ErrorMaxLength);
                 channel.Chat(Channel).RecordSend(clock.UtcNow, message.LastError);
                 LogIfGivenUp(message);
@@ -186,12 +186,7 @@ public abstract class ChatOutboxJob(
     {
         if (message.IsGivenUp)
         {
-            Logger.LogWarning(
-                "The {Channel} message {MessageId} was given up after {Attempts} attempts: {Error}",
-                Channel,
-                message.Id,
-                message.Attempts,
-                message.LastError);
+            Logger.ChatMessageGivenUp(Channel, message.Id, message.Attempts, message.LastError);
         }
     }
 

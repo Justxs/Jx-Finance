@@ -46,9 +46,9 @@ public sealed class CategorySuggestionService(
     {
         var rows = await transactions.ListUncategorizedAsync(request, BulkRules.MaxTransactions, cancellationToken);
         var suggestions = await SuggestManyAsync(
-            rows.Select(row => new CategoryCandidate(new AccountId(row.AccountId), row.Type, row.Amount, row.Description, row.Payee)).ToList(),
+            [.. rows.Select(row => new CategoryCandidate(new AccountId(row.AccountId), row.Type, row.Amount, row.Description, row.Payee))],
             cancellationToken);
-        return rows
+        return [.. rows
             .Zip(suggestions)
             .Where(pair => pair.Second is { CategoryId: not null, Source: not null })
             .Select(pair => new UncategorizedSuggestionResponse(
@@ -56,8 +56,7 @@ public sealed class CategorySuggestionService(
                 pair.Second.CategoryId!.Value,
                 pair.Second.Source!.Value,
                 RuleNameOf(pair.Second),
-                pair.Second.Confidence))
-            .ToList();
+                pair.Second.Confidence))];
     }
 
     public async Task<IReadOnlyList<CategorySuggestion>> SuggestManyAsync(
@@ -67,7 +66,7 @@ public sealed class CategorySuggestionService(
         var found = await RuleSuggestionsAsync(candidates, cancellationToken);
 
         var open = Unfilled(found);
-        var recalled = await RecallAsync(open.Select(index => candidates[index]).ToList(), cancellationToken);
+        var recalled = await RecallAsync([.. open.Select(index => candidates[index])], cancellationToken);
         for (var position = 0; position < open.Count; position++)
         {
             if (recalled[position] is { } categoryId)
@@ -82,9 +81,7 @@ public sealed class CategorySuggestionService(
 
         open = Unfilled(found);
         var guesses = await learned.SuggestAsync(
-            open.Select(index => candidates[index])
-                .Select(c => new LearnedCandidate(c.AccountId, c.Type, c.Amount, c.Description, c.Payee))
-                .ToList(),
+            [.. open.Select(index => candidates[index]).Select(c => new LearnedCandidate(c.AccountId, c.Type, c.Amount, c.Description, c.Payee))],
             cancellationToken);
         for (var position = 0; position < open.Count; position++)
         {
@@ -106,7 +103,7 @@ public sealed class CategorySuggestionService(
         suggestion.Source == CategorySuggestionSource.Rule ? suggestion.RuleName : null;
 
     private static List<int> Unfilled(CategorySuggestion[] found) =>
-        Enumerable.Range(0, found.Length).Where(index => found[index].CategoryId is null).ToList();
+        [.. Enumerable.Range(0, found.Length).Where(index => found[index].CategoryId is null)];
 
     private async Task<CategorySuggestion[]> RuleSuggestionsAsync(
         IReadOnlyList<CategoryCandidate> candidates,
@@ -118,7 +115,7 @@ public sealed class CategorySuggestionService(
             var entries = account.ToList();
             var suggestions = await rules.SuggestAsync(
                 account.Key,
-                entries.Select(entry => new RuleCandidate(entry.Candidate.Description, entry.Candidate.Amount, entry.Candidate.Type)).ToList(),
+                [.. entries.Select(entry => new RuleCandidate(entry.Candidate.Description, entry.Candidate.Amount, entry.Candidate.Type))],
                 cancellationToken);
             for (var position = 0; position < entries.Count; position++)
             {

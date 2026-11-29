@@ -188,7 +188,7 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
     {
         using var member = await CreateUserClientAsync();
         var account = await CreateAccountAsync(client: member);
-        var name = "Refundable " + new string(Guid.NewGuid().ToString("N")[..12].Select(c => (char)('a' + Convert.ToInt32(c.ToString(), 16))).ToArray());
+        var name = "Refundable " + new string([.. Guid.NewGuid().ToString("N")[..12].Select(c => (char)('a' + Convert.ToInt32(c.ToString(), 16)))]);
         var first = Today.AddMonths(-3);
         for (var month = 0; month < 3; month++)
         {

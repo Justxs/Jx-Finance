@@ -1,14 +1,5 @@
 import { useId } from "react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 import { useAxisDateTick, useAxisMoney, useIsoDate } from "@/hooks/use-formatters";
 import { parseIso } from "@/lib/calendar";
 import { ChartDataTable } from "./chart-data-table";
@@ -88,64 +79,65 @@ export function TimeSeriesLineChart({
   const chart = (
     <>
       <div role="img" aria-label={ariaLabel} aria-describedby={tableId}>
-        <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-          <LineChart
-            accessibilityLayer={false}
-            data={data}
-            margin={{ top: 8, right: axis.marginRight, bottom: 0, left: 0 }}
-          >
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis
-              {...axisProps}
-              dataKey={axis.dataKey}
-              tickFormatter={xAxis === "date" ? (value) => formatTick(String(value)) : undefined}
-              minTickGap={axis.minTickGap}
-              interval={axis.interval}
-              tickMargin={8}
-            />
-            <YAxis
-              {...axisProps}
-              domain={yDomain}
-              tickFormatter={(value) => axisMoney.format(Number(value), currency)}
-              tickCount={5}
-              width="auto"
-            />
-            <Tooltip
-              cursor={chartCursor}
-              content={
-                <ChartTooltip
-                  series={swatchSeries}
-                  formatLabel={formatLabel ?? formatDate}
-                  currency={currency}
-                />
-              }
-              isAnimationActive={false}
-              offset={12}
-            />
-            {zeroLine ? <ReferenceLine y={0} stroke="var(--rule)" /> : null}
-            {lines.map((item) => (
-              <Line
-                key={item.key}
-                isAnimationActive={false}
-                type={curve}
-                dataKey={item.key}
-                stroke={item.markers ? "none" : item.color}
-                strokeWidth={item === series[0] ? 2 : 1.5}
-                strokeDasharray={strokePattern(item)}
-                dot={
-                  item.markers
-                    ? { r: 4, fill: item.color, stroke: "var(--background)", strokeWidth: 2 }
-                    : false
-                }
-                activeDot={
-                  item.comparison
-                    ? false
-                    : { r: 4, fill: item.color, stroke: "var(--background)", strokeWidth: 2 }
-                }
+        <LineChart
+          responsive
+          width="100%"
+          height={CHART_HEIGHT}
+          accessibilityLayer={false}
+          data={data}
+          margin={{ top: 8, right: axis.marginRight, bottom: 0, left: 0 }}
+        >
+          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <XAxis
+            {...axisProps}
+            dataKey={axis.dataKey}
+            tickFormatter={xAxis === "date" ? (value) => formatTick(String(value)) : undefined}
+            minTickGap={axis.minTickGap}
+            interval={axis.interval}
+            tickMargin={8}
+          />
+          <YAxis
+            {...axisProps}
+            domain={yDomain}
+            tickFormatter={(value) => axisMoney.format(Number(value), currency)}
+            tickCount={5}
+            width="auto"
+          />
+          <Tooltip
+            cursor={chartCursor}
+            content={
+              <ChartTooltip
+                series={swatchSeries}
+                formatLabel={formatLabel ?? formatDate}
+                currency={currency}
               />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
+            }
+            isAnimationActive={false}
+            offset={12}
+          />
+          {zeroLine ? <ReferenceLine y={0} stroke="var(--rule)" /> : null}
+          {lines.map((item) => (
+            <Line
+              key={item.key}
+              isAnimationActive={false}
+              type={curve}
+              dataKey={item.key}
+              stroke={item.markers ? "none" : item.color}
+              strokeWidth={item === series[0] ? 2 : 1.5}
+              strokeDasharray={strokePattern(item)}
+              dot={
+                item.markers
+                  ? { r: 4, fill: item.color, stroke: "var(--background)", strokeWidth: 2 }
+                  : false
+              }
+              activeDot={
+                item.comparison
+                  ? false
+                  : { r: 4, fill: item.color, stroke: "var(--background)", strokeWidth: 2 }
+              }
+            />
+          ))}
+        </LineChart>
       </div>
       <ChartDataTable
         id={tableId}

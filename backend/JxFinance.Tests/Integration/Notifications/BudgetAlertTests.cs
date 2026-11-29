@@ -121,9 +121,7 @@ public sealed class BudgetAlertTests(NotificationsFixture fixture) : Integration
             new { accountId = budget.Account, categoryId = budget.Category, type = "expense", amount, date = Today });
 
     private static async Task<List<AlertDto>> AlertsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<AlertDto>>("/api/notifications"))!
-            .Where(n => n.RelatedType == NotificationRelated.Budget)
-            .ToList();
+        [.. (await client.GetFromJsonAsync<List<AlertDto>>("/api/notifications"))!.Where(n => n.RelatedType == NotificationRelated.Budget)];
 
     private Task<InstanceSettings> StoredSettingsAsync() =>
         WithDbAsync(async db =>

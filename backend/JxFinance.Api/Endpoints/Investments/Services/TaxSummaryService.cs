@@ -80,9 +80,7 @@ public sealed class TaxSummaryService(AppDbContext db, IExchangeRateService rate
                         sale.ReportingProceeds,
                         sale.ReportingCost,
                         sale.ReportingGain,
-                        sale.Lots
-                            .Select(lot => new TaxLotResponse(lot.AcquiredOn, lot.Quantity, lot.Cost, lot.ReportingCost))
-                            .ToList()));
+                        [.. sale.Lots.Select(lot => new TaxLotResponse(lot.AcquiredOn, lot.Quantity, lot.Cost, lot.ReportingCost))]));
                 }
             }
         }
@@ -110,10 +108,9 @@ public sealed class TaxSummaryService(AppDbContext db, IExchangeRateService rate
             availableYears,
             accounts,
             Totals(disposals, cashEntries),
-            disposals
+            [.. disposals
                 .OrderBy(d => d.Date)
-                .ThenBy(d => d.Symbol, StringComparer.Ordinal)
-                .ToList(),
+                .ThenBy(d => d.Symbol, StringComparer.Ordinal)],
             cashEntries,
             isComplete);
     }

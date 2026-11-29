@@ -31,7 +31,7 @@ public sealed class FakeReceiptReader : IReceiptReader
 
     public TaskCompletionSource? Hold { get; set; }
 
-    public IReadOnlyList<byte[]> Calls => calls.ToList();
+    public IReadOnlyList<byte[]> Calls => [.. calls];
 
     public static string Fixture(string name) =>
         File.ReadAllText(RepoPath.Of($"JxFinance.Tests/Support/Receipts/{name}.txt"));

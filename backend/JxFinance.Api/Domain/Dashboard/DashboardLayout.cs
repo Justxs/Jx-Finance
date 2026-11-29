@@ -15,18 +15,18 @@ public sealed record DashboardLayout(IReadOnlyList<string> Order, IReadOnlyList<
         CardsById.TryGetValue(id ?? string.Empty, out card);
 
     public static DashboardLayout From(IEnumerable<DashboardCard> order, IEnumerable<DashboardCard> hidden) =>
-        new(order.Select(IdOf).ToList(), hidden.Select(IdOf).ToList());
+        new([.. order.Select(IdOf)], [.. hidden.Select(IdOf)]);
 
     public IReadOnlyList<DashboardCard> ResolvedOrder()
     {
         var known = Known(Order).Distinct().ToList();
-        return known.Concat(DefaultOrder.Except(known)).ToList();
+        return [.. known, .. DefaultOrder.Except(known)];
     }
 
     public IReadOnlyList<DashboardCard> ResolvedHidden()
     {
         var hidden = Known(Hidden).ToHashSet();
-        return ResolvedOrder().Where(hidden.Contains).ToList();
+        return [.. ResolvedOrder().Where(hidden.Contains)];
     }
 
     private static IEnumerable<DashboardCard> Known(IEnumerable<string> ids)

@@ -73,6 +73,6 @@ public sealed class BudgetSuggestionService(
     private List<BudgetWindow> WindowsSince(BudgetPeriod period, DateOnly earliest)
     {
         var current = BudgetWindow.For(clock.Today, period, settings.Current.FirstDayOfWeek);
-        return current.Preceding(BudgetHistory.Windows).Where(w => w.LastDay >= earliest).ToList();
+        return [.. current.Preceding(BudgetHistory.Windows).Where(w => w.LastDay >= earliest)];
     }
 }

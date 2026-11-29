@@ -7,7 +7,7 @@ flowchart LR
     Browser["Browser<br/>React 19, TanStack Router, Query, Form"]
     Caddy["Caddy<br/>static site, security headers, /api proxy"]
     Api["ASP.NET Core API<br/>FastEndpoints"]
-    Db[("PostgreSQL 16")]
+    Db[("PostgreSQL 18")]
     Keys[["auth_keys volume<br/>JWT signing key, Data Protection keys"]]
     Backups[["backups volume<br/>id.json.gz + id.info.json"]]
     Ecb["Frankfurter<br/>ECB reference rates"]

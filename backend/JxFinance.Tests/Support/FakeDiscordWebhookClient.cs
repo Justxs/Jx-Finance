@@ -23,7 +23,7 @@ public sealed class FakeDiscordWebhookClient : IDiscordWebhookClient
         scripted.GetOrAdd(webhookId, _ => new ConcurrentQueue<DiscordSendResult>()).Enqueue(result);
 
     public IReadOnlyList<SentDiscordPost> To(string webhookId) =>
-        sent.Where(post => post.Target.Id == webhookId).ToList();
+        [.. sent.Where(post => post.Target.Id == webhookId)];
 }
 
 public sealed record SentDiscordPost(DiscordTarget Target, DiscordPost Post);

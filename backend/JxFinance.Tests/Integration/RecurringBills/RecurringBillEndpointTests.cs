@@ -181,7 +181,7 @@ public sealed class RecurringBillEndpointTests(ImportsFixture fixture) : Integra
     private async Task<List<NotificationDto>> UnreadRemindersAsync(Guid billId)
     {
         var unread = await Client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true");
-        return unread!.Where(n => n.RelatedId == billId).ToList();
+        return [.. unread!.Where(n => n.RelatedId == billId)];
     }
 
     private async Task<RecurringBillDto> CreateFixedBillAsync(

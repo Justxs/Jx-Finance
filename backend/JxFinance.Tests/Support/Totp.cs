@@ -56,6 +56,6 @@ public static class Totp
             }
         }
 
-        return output.ToArray();
+        return [.. output];
     }
 }

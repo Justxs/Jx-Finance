@@ -58,7 +58,7 @@ public sealed class TransactionQueryService(
         var responses = transactions.ToDictionary(t => t.Id.Value, respond);
         var groups = await GroupSummariesAsync(
             filtered,
-            page.Items.Where(k => k.Kind == LedgerItemKind.Group).Select(k => new TransactionGroupId(k.Id)).ToList(),
+            [.. page.Items.Where(k => k.Kind == LedgerItemKind.Group).Select(k => new TransactionGroupId(k.Id))],
             cancellationToken);
 
         return page.Map(k => k.Kind == LedgerItemKind.Group
@@ -81,7 +81,7 @@ public sealed class TransactionQueryService(
             .ToListAsync(cancellationToken);
         var respond = await ResponderAsync(members, filter.Search, cancellationToken);
 
-        return members.Select(respond).ToList();
+        return [.. members.Select(respond)];
     }
 
     public async Task<IReadOnlyList<TransactionResponse>> ListUncategorizedAsync(
@@ -98,7 +98,7 @@ public sealed class TransactionQueryService(
             .ToListAsync(cancellationToken);
         var respond = await ResponderAsync(rows, filter.Search, cancellationToken);
 
-        return rows.Select(respond).ToList();
+        return [.. rows.Select(respond)];
     }
 
     private async Task<Dictionary<Guid, TransactionGroupSummary>> GroupSummariesAsync(

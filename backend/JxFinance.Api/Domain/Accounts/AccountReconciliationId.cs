@@ -4,7 +4,7 @@ public readonly record struct AccountReconciliationId(Guid Value) : IStronglyTyp
 {
     public static AccountReconciliationId From(Guid value) => new(value);
 
-    public static AccountReconciliationId New() => new(Guid.NewGuid());
+    public static AccountReconciliationId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

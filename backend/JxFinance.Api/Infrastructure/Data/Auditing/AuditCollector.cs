@@ -668,8 +668,8 @@ internal sealed class AuditCollector(AppDbContext db, Guid actorId, string? viaT
         var userIds = entries
             .SelectMany(e => e.Entity switch
             {
-                HouseholdMembership membership => new[] { membership.UserId },
-                Settlement settlement => new[] { settlement.FromUserId, settlement.ToUserId },
+                HouseholdMembership membership => [membership.UserId],
+                Settlement settlement => [settlement.FromUserId, settlement.ToUserId],
                 SharedExpense expense => shareEntries[expense.Id].Select(s => ((SharedExpenseShare)s.Entity).UserId),
                 _ => [],
             })
@@ -809,7 +809,7 @@ internal sealed class AuditCollector(AppDbContext db, Guid actorId, string? viaT
         var removed = changed.Where(e => e.State == EntityState.Deleted).Select(e => keyOf(itemOf(e))).ToHashSet();
         var added = changed.Where(e => e.State == EntityState.Added).Select(itemOf);
         var from = summarise(stored);
-        var to = summarise(stored.Where(item => !removed.Contains(keyOf(item))).Concat(added).ToList());
+        var to = summarise([.. stored.Where(item => !removed.Contains(keyOf(item))), .. added]);
         return from == to ? null : new AuditChange(field, from, to);
     }
 

@@ -88,7 +88,7 @@ export function SecurityForm({ initial, onClose, onSaved }: Readonly<Props>) {
       priceSymbol: optionalText(t, createSecurityBodyPriceSymbolMax),
     })
     .refine((value) => value.priceSource === "none" || value.priceSymbol.trim() !== "", {
-      message: t("validation.required"),
+      error: t("validation.required"),
       path: ["priceSymbol"],
     });
 

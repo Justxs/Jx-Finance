@@ -47,7 +47,7 @@ public abstract class PeriodicJob(IServiceScopeFactory scopes, ILogger logger) :
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogError(ex, "{Job} for user {UserId} failed.", Name, userId);
+                logger.JobFailedForUser(ex, Name, userId);
             }
         }
     }
@@ -66,7 +66,7 @@ public abstract class PeriodicJob(IServiceScopeFactory scopes, ILogger logger) :
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogError(ex, "{Job} for user {UserId} failed.", Name, userId);
+            logger.JobFailedForUser(ex, Name, userId);
         }
     }
 
@@ -74,6 +74,7 @@ public abstract class PeriodicJob(IServiceScopeFactory scopes, ILogger logger) :
     {
         await using var scope = scopes.CreateAsyncScope();
         var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+        var time = scope.ServiceProvider.GetRequiredService<TimeProvider>();
         var due = clock.UtcNow;
         while (true)
         {
@@ -87,12 +88,12 @@ public abstract class PeriodicJob(IServiceScopeFactory scopes, ILogger logger) :
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "{Job} failed.", Name);
+                logger.JobFailed(ex, Name);
             }
 
             var now = clock.UtcNow;
             due = Schedule.Next(due, now, clock.TimeZone);
-            await Task.Delay(due - now, stoppingToken);
+            await Task.Delay(due - now, time, stoppingToken);
         }
     }
 }

@@ -41,11 +41,10 @@ public sealed class TransactionGroupService(
     public async Task<IReadOnlyList<TransactionGroupResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         var groups = await SummariesAsync(db.TransactionGroups, cancellationToken);
-        return groups
+        return [.. groups
             .Where(g => g.MemberCount > 0)
             .OrderByDescending(g => g.LastDate)
-            .ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
-            .ToList();
+            .ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
 
     public async Task<Result<TransactionGroupResponse>> CreateAsync(
@@ -320,7 +319,7 @@ public sealed class TransactionGroupService(
             })
             .ToListAsync(cancellationToken);
 
-        return rows
+        return [.. rows
             .Select(g => new TransactionGroupResponse(
                 g.Id.Value,
                 g.Name,
@@ -329,7 +328,6 @@ public sealed class TransactionGroupService(
                 g.Last ?? default,
                 g.Scope,
                 g.HouseholdId?.Value,
-                g.UserId == currentUser.Id))
-            .ToList();
+                g.UserId == currentUser.Id))];
     }
 }

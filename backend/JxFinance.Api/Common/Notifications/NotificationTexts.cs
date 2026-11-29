@@ -206,7 +206,7 @@ public static class NotificationTexts
     }
 
     private static string Money(string amount, Currency? currency) =>
-        currency is { } code ? $"{amount} {code.ToCode()}" : amount;
+        currency is { } code ? $"{amount} {code.Code}" : amount;
 
     private static string LowBalance(bool lithuanian, DateOnly belowZeroOn, string lowest)
     {

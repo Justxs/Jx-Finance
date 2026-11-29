@@ -157,12 +157,7 @@ public sealed class AttachmentService(
                 throw;
             }
 
-            logger.LogInformation(
-                "Attachment {AttachmentId} added to transaction {TransactionId}: {Size} bytes of {ContentType}.",
-                attachment.Id,
-                transactionId,
-                attachment.SizeBytes,
-                attachment.ContentType);
+            logger.AttachmentAdded(attachment.Id, transactionId, attachment.SizeBytes, attachment.ContentType);
 
             return (await ToResponsesAsync([attachment], cancellationToken))[0];
         }
@@ -186,7 +181,7 @@ public sealed class AttachmentService(
 
         if (files.TryOpenRead(id) is not { } content)
         {
-            logger.LogWarning("Attachment {AttachmentId} has no file in the attachment directory.", id);
+            logger.AttachmentFileMissing(id);
             return FileMissing;
         }
 

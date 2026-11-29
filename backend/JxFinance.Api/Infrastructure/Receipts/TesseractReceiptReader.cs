@@ -56,7 +56,7 @@ public sealed class TesseractReceiptReader(ILogger<TesseractReceiptReader> logge
         }
         catch (Win32Exception ex)
         {
-            logger.LogWarning("Tesseract could not be started: {Error}.", ex.Message);
+            logger.TesseractNotStarted(ex.Message);
             return ReceiptErrors.EngineUnavailable;
         }
 
@@ -74,20 +74,20 @@ public sealed class TesseractReceiptReader(ILogger<TesseractReceiptReader> logge
                 return await output;
             }
 
-            logger.LogWarning("Tesseract exited with {ExitCode}: {Error}", process.ExitCode, (await errors).Trim());
+            logger.TesseractExited(process.ExitCode, (await errors).Trim());
             return ReceiptErrors.EngineUnavailable;
         }
         catch (IOException ex)
         {
             process.Kill(entireProcessTree: true);
-            logger.LogWarning("Tesseract stopped reading the image: {Error}.", ex.Message);
+            logger.TesseractStoppedReading(ex.Message);
             return ReceiptErrors.EngineUnavailable;
         }
         catch (OperationCanceledException)
         {
             process.Kill(entireProcessTree: true);
             cancellationToken.ThrowIfCancellationRequested();
-            logger.LogWarning("Tesseract did not finish reading a receipt within {Timeout}.", Timeout);
+            logger.TesseractTimedOut(Timeout);
             return ReceiptErrors.Unreadable;
         }
     }

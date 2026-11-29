@@ -27,7 +27,7 @@ public sealed class CurrencyService(IExchangeRateService rates, IInstanceSetting
         if (table.Rate(request.From, request.To) is not { } rate || table.AsOf is not { } asOf)
         {
             return EntityLookup.NotFound(
-                $"No exchange rate is available for {request.From.ToCode()} to {request.To.ToCode()}.");
+                $"No exchange rate is available for {request.From.Code} to {request.To.Code}.");
         }
 
         return new ExchangeRateResponse(

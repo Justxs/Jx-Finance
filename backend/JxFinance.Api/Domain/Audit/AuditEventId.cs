@@ -4,7 +4,7 @@ public readonly record struct AuditEventId(Guid Value) : IStronglyTypedId<AuditE
 {
     public static AuditEventId From(Guid value) => new(value);
 
-    public static AuditEventId New() => new(Guid.NewGuid());
+    public static AuditEventId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

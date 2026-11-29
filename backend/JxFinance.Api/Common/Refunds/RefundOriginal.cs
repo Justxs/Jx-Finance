@@ -17,11 +17,10 @@ public static class RefundOriginal
         CancellationToken cancellationToken) =>
         ids.Count == 0
             ? []
-            : (await transactions
+            : [.. (await transactions
                 .Where(t => ids.Contains(t.Id) && t.Type == FlowType.Expense && t.Amount.Amount > 0)
                 .Select(t => t.Id)
-                .ToListAsync(cancellationToken))
-            .ToHashSet();
+                .ToListAsync(cancellationToken))];
 
     public static async Task<DomainError?> CheckAsync(
         IQueryable<Transaction> transactions,

@@ -173,7 +173,7 @@ public sealed class PriceSyncService(
             {
                 failed++;
                 MarkSynced(security, closes.ErrorMessage);
-                logger.LogWarning("Price sync for {Symbol} failed: {Error}", fetch.Symbol, closes.ErrorMessage);
+                logger.PriceSyncFailed(fetch.Symbol, closes.ErrorMessage);
             }
             else
             {

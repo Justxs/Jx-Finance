@@ -62,11 +62,11 @@ export function SmtpForm({ settings }: Readonly<{ settings: SmtpSettingsResponse
       fromName: optionalText(t, updateSmtpSettingsBodyFromNameMax),
     })
     .refine((value) => !value.enabled || value.host.trim() !== "", {
-      message: t("validation.required"),
+      error: t("validation.required"),
       path: ["host"],
     })
     .refine((value) => !value.enabled || value.fromAddress.trim() !== "", {
-      message: t("validation.required"),
+      error: t("validation.required"),
       path: ["fromAddress"],
     });
 

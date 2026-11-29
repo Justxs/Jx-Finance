@@ -69,7 +69,7 @@ public sealed class MailKitEmailTransport(IOptions<AppOptions> options, ILogger<
             or NotSupportedException
             or InvalidOperationException)
         {
-            logger.LogWarning(ex, "Sending mail through {Host}:{Port} failed.", delivery.Host, delivery.Port);
+            logger.MailSendFailed(ex, delivery.Host, delivery.Port);
             return new DomainError(ErrorCodes.EmailSendFailed, Describe(ex));
         }
     }

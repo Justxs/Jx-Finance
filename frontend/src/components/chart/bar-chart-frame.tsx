@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from "react";
-import { CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, ComposedChart, Tooltip, XAxis, YAxis } from "recharts";
 import { useAxisMoney } from "@/hooks/use-formatters";
 import { ChartDataTable } from "./chart-data-table";
 import { ChartLegend } from "./chart-legend";
@@ -36,39 +36,40 @@ export function BarChartFrame({
     <div className="space-y-3">
       <ChartLegend series={series} />
       <div role="img" aria-label={ariaLabel} aria-describedby={tableId}>
-        <ResponsiveContainer width="100%" height={height}>
-          <ComposedChart
-            accessibilityLayer={false}
-            data={data}
-            margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
-            barCategoryGap={barCategoryGap}
-            barGap={barGap}
-          >
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis
-              dataKey="label"
-              {...axisProps}
-              tickMargin={8}
-              minTickGap={16}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tickFormatter={(value) => axisMoney.format(Number(value))}
-              {...axisProps}
-              tickCount={5}
-              width="auto"
-            />
-            <Tooltip
-              cursor={chartCursor}
-              content={
-                <ChartTooltip series={series} summaryKey={summaryKey} formatLabel={formatLabel} />
-              }
-              isAnimationActive={false}
-              offset={12}
-            />
-            {children}
-          </ComposedChart>
-        </ResponsiveContainer>
+        <ComposedChart
+          responsive
+          width="100%"
+          height={height}
+          accessibilityLayer={false}
+          data={data}
+          margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+          barCategoryGap={barCategoryGap}
+          barGap={barGap}
+        >
+          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <XAxis
+            dataKey="label"
+            {...axisProps}
+            tickMargin={8}
+            minTickGap={16}
+            interval="preserveStartEnd"
+          />
+          <YAxis
+            tickFormatter={(value) => axisMoney.format(Number(value))}
+            {...axisProps}
+            tickCount={5}
+            width="auto"
+          />
+          <Tooltip
+            cursor={chartCursor}
+            content={
+              <ChartTooltip series={series} summaryKey={summaryKey} formatLabel={formatLabel} />
+            }
+            isAnimationActive={false}
+            offset={12}
+          />
+          {children}
+        </ComposedChart>
       </div>
       <ChartDataTable
         id={tableId}

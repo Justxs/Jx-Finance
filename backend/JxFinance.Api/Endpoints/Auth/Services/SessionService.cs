@@ -148,9 +148,7 @@ public sealed class SessionService(
             .ThenByDescending(s => s.CreatedAt)
             .ToListAsync(cancellationToken);
 
-        return sessions
-            .Select(s => new SessionResponse(s.Id, s.CreatedAt, s.LastSeenAt, s.ExpiresAt, s.IsPersistent, s.UserAgent, s.Id == currentId))
-            .ToList();
+        return [.. sessions.Select(s => new SessionResponse(s.Id, s.CreatedAt, s.LastSeenAt, s.ExpiresAt, s.IsPersistent, s.UserAgent, s.Id == currentId))];
     }
 
     public async Task<Result<Guid>> RevokeAsync(Guid id, CancellationToken cancellationToken)

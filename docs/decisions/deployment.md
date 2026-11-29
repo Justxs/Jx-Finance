@@ -14,6 +14,9 @@ Deployment choices still belong to the operator: host/private address, hostname/
 
 Newest first. Each entry is a choice between real alternatives: what was chosen, what was rejected, and why.
 
+- **2026-11-29.** PostgreSQL 18 replaces 16 before the first release, with the data volume mounted at `/var/lib/postgresql`; the Testcontainers image is pinned by digest like the others and refreshed by `scripts/update-images.mjs`, and the frontend build image moves to Node 26
+  - Rejected: Staying on PostgreSQL 16, which is supported until November 2028; waiting for a release and offering a dump-and-restore upgrade then; keeping the old mount point through `PGDATA`
+  - Why: Once self-hosters run the application, every major upgrade is a dump and restore on each installation, while before the first release it costs one development database. 18 adds a native `uuidv7()`, asynchronous I/O and planner statistics that survive `pg_upgrade`. The 18 image keeps its cluster in a versioned folder so a later `pg_upgrade --link` can run inside one volume, which needs the volume one level up; overriding `PGDATA` would give that up. Node 26 is the current LTS line and matches `@types/node`.
 - **2026-09-19.** Signing key, Data Protection keys and backups stay unencrypted on their volumes; the risk and the operator's mitigations (host disk encryption, volume permissions, download-and-delete for backups) are documented in Quality requirements
   - Rejected: Encrypting them in the application with a key from `.env` or a passphrase
   - Why: A key stored on the same host protects against nothing that disk encryption does not, and a passphrase typed at start breaks unattended restarts; where a real key lives is the operator's key-management decision, not something the application should invent

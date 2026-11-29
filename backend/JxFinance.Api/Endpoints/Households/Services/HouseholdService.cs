@@ -282,15 +282,14 @@ public sealed class HouseholdService(
             .GroupBy(row => row.Membership.HouseholdId)
             .ToDictionary(group => group.Key, group => group.ToList());
 
-        return households
+        return [.. households
             .Select(household =>
             {
                 var members = byHousehold.GetValueOrDefault(household.Id, []);
                 var myRole = members
                     .Find(row => row.Membership.UserId == currentUser.Id)?
                     .Membership.Role ?? HouseholdRole.Member;
-                return household.ToResponse(myRole, members.Select(row => row.Membership.ToResponse(row.Email, row.DisplayName)).ToList());
-            })
-            .ToList();
+                return household.ToResponse(myRole, [.. members.Select(row => row.Membership.ToResponse(row.Email, row.DisplayName))]);
+            })];
     }
 }

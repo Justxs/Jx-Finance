@@ -159,7 +159,7 @@ public sealed class ActiveHouseholdExportScopeTests(PeopleFixture fixture) : Int
         [.. Lines(csv).Skip(1).Select(line => line.Split(',')[1]).Order(StringComparer.Ordinal)];
 
     private static async Task<List<string>> SectionsAsync(HttpClient client, string query) =>
-        Lines(await client.GetStringAsync($"/api/investments/tax-summary/export?year=2026{query}")).Skip(1).ToList();
+        [.. Lines(await client.GetStringAsync($"/api/investments/tax-summary/export?year=2026{query}")).Skip(1)];
 
     private static string[] Lines(string csv) =>
         csv.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

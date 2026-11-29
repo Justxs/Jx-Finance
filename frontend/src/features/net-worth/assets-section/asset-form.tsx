@@ -144,13 +144,13 @@ export function AssetForm({ editing, onClose }: Readonly<BalanceItemFormProps<As
       .refine(
         (value) => !value.depreciates || (value.startDate !== "" && notFuture(value.startDate)),
         {
-          message: t("netWorth.depreciation.startDateInvalid"),
+          error: t("netWorth.depreciation.startDateInvalid"),
           path: ["startDate"],
         },
       )
       .refine(
         (value) => !value.depreciates || (lifeOf(value) >= 1 && lifeOf(value) <= MAX_LIFE_MONTHS),
-        { message: t("netWorth.depreciation.lifeRange"), path: ["lifeYears"] },
+        { error: t("netWorth.depreciation.lifeRange"), path: ["lifeYears"] },
       )
       .refine(
         (value) => {
@@ -162,7 +162,7 @@ export function AssetForm({ editing, onClose }: Readonly<BalanceItemFormProps<As
             toCents(terms.residualValue) < toCents(terms.startValue)
           );
         },
-        { message: t("netWorth.depreciation.residualTooHigh"), path: ["residualValue"] },
+        { error: t("netWorth.depreciation.residualTooHigh"), path: ["residualValue"] },
       ),
     t,
   );

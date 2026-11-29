@@ -16,7 +16,7 @@ public sealed class CategoryModel
     public const int MaxTrainingRows = 10000;
 
     private readonly Dictionary<CategoryId, CategoryCounts> categories = [];
-    private readonly HashSet<string> vocabulary = new(StringComparer.Ordinal);
+    private readonly HashSet<string> vocabulary = [with(StringComparer.Ordinal)];
 
     private CategoryModel()
     {
@@ -60,11 +60,10 @@ public sealed class CategoryModel
         var best = scores.Max(score => score.Score);
         var total = scores.Sum(score => Math.Exp(score.Score - best));
 
-        return scores
+        return [.. scores
             .Select(score => new CategoryPosterior(score.Key, Math.Exp(score.Score - best) / total))
             .OrderByDescending(posterior => posterior.Probability)
-            .ThenBy(posterior => posterior.CategoryId.Value)
-            .ToList();
+            .ThenBy(posterior => posterior.CategoryId.Value)];
     }
 
     public LearnedGuess? Predict(
@@ -105,6 +104,6 @@ public sealed class CategoryModel
 
         public int TokenTotal { get; set; }
 
-        public Dictionary<string, int> Tokens { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, int> Tokens { get; } = [with(StringComparer.Ordinal)];
     }
 }

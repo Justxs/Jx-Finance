@@ -18,7 +18,7 @@ public static class WebApplicationExtensions
         var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
         if (pending.Count > 0)
         {
-            logger.LogInformation("Applying {Count} migration(s): {Migrations}", pending.Count, string.Join(", ", pending));
+            logger.ApplyingMigrations(pending.Count, string.Join(", ", pending));
             await db.Database.MigrateAsync();
         }
 

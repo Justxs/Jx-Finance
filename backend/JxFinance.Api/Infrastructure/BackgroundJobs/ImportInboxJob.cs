@@ -32,13 +32,13 @@ public sealed class ImportInboxJob(
                 }
                 else
                 {
-                    Logger.LogWarning("Import inbox file {File} was not used: {Reason}", entry.File.Name, reason);
+                    Logger.InboxFileNotUsed(entry.File.Name, reason);
                     folder.Fail(entry, reason);
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                Logger.LogError(ex, "Import inbox file {File} could not be handled; it stays for the next pass.", entry.File.Name);
+                Logger.InboxFileNotHandled(ex, entry.File.Name);
             }
         }
     }

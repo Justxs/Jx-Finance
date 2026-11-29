@@ -85,7 +85,7 @@ public sealed class UserService(
 
         return request.Direction == SortDirection.Desc
             ? profiles.OrderByDescending(key).ToList()
-            : profiles.OrderBy(key).ToList();
+            : [.. profiles.OrderBy(key)];
     }
 
     public async Task<Result<UserProfileResponse>> CreateAsync(

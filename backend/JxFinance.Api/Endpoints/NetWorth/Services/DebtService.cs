@@ -44,7 +44,7 @@ public sealed class DebtService(
     {
         var debts = await db.Debts.AsNoTracking().OrderBy(d => d.CreatedAt).ToListAsync(cancellationToken);
         var tracked = await DebtTracker.TrackAsync(db, rates, debts, cancellationToken);
-        return debts.Select(d => d.ToResponse(tracked.GetValueOrDefault(d.Id), currentUser.Id)).ToList();
+        return [.. debts.Select(d => d.ToResponse(tracked.GetValueOrDefault(d.Id), currentUser.Id))];
     }
 
     public async Task<Result<DebtResponse>> CreateDebtAsync(
@@ -364,9 +364,7 @@ public sealed class DebtService(
         schedule.TotalPaid,
         schedule.TotalInterest,
         schedule.TotalExtra,
-        schedule.Rows
-            .Select(row => new DebtScheduleRow(row.Number, row.Date, row.Payment, row.Interest, row.Principal, row.Extra, row.Balance))
-            .ToList());
+        [.. schedule.Rows.Select(row => new DebtScheduleRow(row.Number, row.Date, row.Payment, row.Interest, row.Principal, row.Extra, row.Balance))]);
 
     private static DebtLowerPayment ToLowerPayment(AmortizationSchedule plan, AmortizationSchedule keepingTerm)
     {

@@ -4,7 +4,7 @@ public readonly record struct ReceiptReadingId(Guid Value) : IStronglyTypedId<Re
 {
     public static ReceiptReadingId From(Guid value) => new(value);
 
-    public static ReceiptReadingId New() => new(Guid.NewGuid());
+    public static ReceiptReadingId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

@@ -176,12 +176,11 @@ public static class ErrorCodes
     public const string ReceiptUnreadable = "receipt.unreadable";
     public const string ReceiptEngineUnavailable = "receipt.engineUnavailable";
 
-    public static IReadOnlyList<string> All { get; } = typeof(ErrorCodes)
+    public static IReadOnlyList<string> All { get; } = [.. typeof(ErrorCodes)
         .GetFields(BindingFlags.Public | BindingFlags.Static)
         .Where(field => field is { IsLiteral: true, IsInitOnly: false } && field.FieldType == typeof(string))
         .Select(field => (string)field.GetRawConstantValue()!)
-        .Order(StringComparer.Ordinal)
-        .ToList();
+        .Order(StringComparer.Ordinal)];
 
     private static readonly FrozenSet<string> Known = All.ToFrozenSet(StringComparer.Ordinal);
 

@@ -6,7 +6,7 @@ public abstract class OutboxMessage
     public const int DedupeKeyMaxLength = 200;
     public const int ErrorMaxLength = 500;
 
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string? DedupeKey { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset NextAttemptAt { get; set; }

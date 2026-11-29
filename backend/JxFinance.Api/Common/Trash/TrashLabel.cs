@@ -12,7 +12,7 @@ public static class TrashLabel
     public static string Exchanged(Money from, Money to, DateOnly date) =>
         $"{Amount(from)} → {Amount(to)}, {DateFormats.Iso(date)}";
 
-    public static string Amount(Money amount) => $"{amount} {amount.Currency.ToCode()}";
+    public static string Amount(Money amount) => $"{amount} {amount.Currency.Code}";
 
     public static string Counted(string name, params (int Count, string One, string Many)[] parts) =>
         string.Join(

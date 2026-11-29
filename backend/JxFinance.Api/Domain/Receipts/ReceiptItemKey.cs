@@ -5,10 +5,10 @@ namespace JxFinance.Domain.Receipts;
 
 public static class ReceiptItemKey
 {
-    private static readonly HashSet<string> Units = new(StringComparer.Ordinal)
-    {
-        "g", "kg", "mg", "l", "ml", "cl", "dl", "vnt", "pcs", "x",
-    };
+    private static readonly HashSet<string> Units =
+    [
+with(StringComparer.Ordinal),         "g", "kg", "mg", "l", "ml", "cl", "dl", "vnt", "pcs", "x",
+    ];
 
     public static string Fold(string text)
     {

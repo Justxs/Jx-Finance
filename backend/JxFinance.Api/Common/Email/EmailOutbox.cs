@@ -53,7 +53,7 @@ public sealed class EmailOutbox(
         catch (DbUpdateException ex) when (IsDuplicate(ex))
         {
             db.ChangeTracker.Clear();
-            logger.LogDebug("A {Kind} email with the same deduplication key was already queued.", kind);
+            logger.EmailAlreadyQueued(kind);
             return false;
         }
     }

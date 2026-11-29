@@ -30,15 +30,14 @@ public static class BackupDatabase
             db.Model.FindEntityType(typeof(ImportInboxFile))!.GetTableName(),
         ];
 
-        return db.Model.GetRelationalModel().Tables
+        return [.. db.Model.GetRelationalModel().Tables
             .OrderBy(t => t.Name, StringComparer.Ordinal)
             .Select(t => new TableShape(
                 t.Name,
                 t.Schema is null ? Quote(t.Name) : $"{Quote(t.Schema)}.{Quote(t.Name)}",
-                t.Columns.Where(c => !IsRowVersion(c)).Select(c => new ColumnShape(c.Name, c.StoreType)).ToList(),
-                t.ForeignKeyConstraints.Select(f => f.Name).ToList(),
-                !transient.Contains(t.Name, StringComparer.Ordinal)))
-            .ToList();
+                [.. t.Columns.Where(c => !IsRowVersion(c)).Select(c => new ColumnShape(c.Name, c.StoreType))],
+                [.. t.ForeignKeyConstraints.Select(f => f.Name)],
+                !transient.Contains(t.Name, StringComparer.Ordinal)))];
     }
 
     private static bool IsRowVersion(IColumn column) =>

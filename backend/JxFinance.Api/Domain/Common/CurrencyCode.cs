@@ -2,7 +2,12 @@ namespace JxFinance.Domain.Common;
 
 public static class CurrencyCode
 {
-    public static string ToCode(this Currency currency) => currency.ToString().ToUpperInvariant();
+    extension(Currency currency)
+    {
+        public string Code => Of(currency);
+    }
+
+    public static string Of(Currency currency) => currency.ToString().ToUpperInvariant();
 
     public static bool TryParse(string? code, out Currency currency)
     {

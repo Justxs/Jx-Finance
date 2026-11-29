@@ -18,12 +18,14 @@ public static class TelemetryExtensions
     public const string ServiceName = "jxfinance-api";
     private const string OtlpEndpointKey = "OTEL_EXPORTER_OTLP_ENDPOINT";
 
-    public static bool IsTelemetryEnabled(this IConfiguration configuration) =>
-        !string.IsNullOrWhiteSpace(configuration[OtlpEndpointKey]);
+    extension(IConfiguration configuration)
+    {
+        public bool IsTelemetryEnabled => !string.IsNullOrWhiteSpace(configuration[OtlpEndpointKey]);
+    }
 
     public static WebApplicationBuilder AddTelemetry(this WebApplicationBuilder builder)
     {
-        if (!builder.Configuration.IsTelemetryEnabled())
+        if (!builder.Configuration.IsTelemetryEnabled)
         {
             return builder;
         }
@@ -89,7 +91,7 @@ public static class TelemetryExtensions
 
     public static LoggerConfiguration WriteToTelemetry(this LoggerConfiguration logger, IConfiguration configuration)
     {
-        if (!configuration.IsTelemetryEnabled())
+        if (!configuration.IsTelemetryEnabled)
         {
             return logger;
         }

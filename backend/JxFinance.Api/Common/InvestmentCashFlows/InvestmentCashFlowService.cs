@@ -40,11 +40,10 @@ public sealed class InvestmentCashFlowService(AppDbContext db, IInstanceSettings
             .Select(g => new { g.Key.Date, g.Key.Type, Total = g.Sum(t => t.ReportingAmount) })
             .ToListAsync(cancellationToken);
 
-        return rows
+        return [.. rows
             .GroupBy(r => new { r.Date, IsIncome = IncomeTypes.Contains(r.Type) })
             .Select(g => g.Key.IsIncome
                 ? new DatedFlow(g.Key.Date, FlowType.Income, g.Sum(r => r.Total))
-                : new DatedFlow(g.Key.Date, FlowType.Expense, -g.Sum(r => r.Total)))
-            .ToList();
+                : new DatedFlow(g.Key.Date, FlowType.Expense, -g.Sum(r => r.Total)))];
     }
 }

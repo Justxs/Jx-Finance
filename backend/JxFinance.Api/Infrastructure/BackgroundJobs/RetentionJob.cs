@@ -27,10 +27,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var events = await Retention.PruneAuditEventsAsync(db, now, ct);
             if (events > 0)
             {
-                Logger.LogInformation(
-                    "Pruned {Count} audit events older than {Days} days.",
-                    events,
-                    AuditEvent.RetentionDays);
+                Logger.AuditEventsPruned(events, AuditEvent.RetentionDays);
             }
         });
 
@@ -39,10 +36,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var notifications = await Retention.PruneReadNotificationsAsync(db, now, ct);
             if (notifications > 0)
             {
-                Logger.LogInformation(
-                    "Pruned {Count} read notifications older than {Days} days.",
-                    notifications,
-                    Notification.ReadRetentionDays);
+                Logger.ReadNotificationsPruned(notifications, Notification.ReadRetentionDays);
             }
         });
 
@@ -51,7 +45,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var sessions = await Retention.PruneSessionsAsync(db, now, ct);
             if (sessions > 0)
             {
-                Logger.LogInformation("Deleted {Count} expired or revoked sessions.", sessions);
+                Logger.SessionsDeleted(sessions);
             }
         });
 
@@ -60,7 +54,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var tokens = await Retention.PruneApiTokensAsync(db, now, ct);
             if (tokens > 0)
             {
-                Logger.LogInformation("Deleted {Count} personal API tokens that expired more than 30 days ago.", tokens);
+                Logger.ApiTokensDeleted(tokens);
             }
         });
 
@@ -69,7 +63,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var keys = await Retention.PruneIdempotencyKeysAsync(db, now, ct);
             if (keys > 0)
             {
-                Logger.LogInformation("Deleted {Count} API retry keys older than a day.", keys);
+                Logger.RetryKeysDeleted(keys);
             }
         });
 
@@ -78,10 +72,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var inbox = await Retention.PruneImportInboxAsync(db, now, ct);
             if (inbox > 0)
             {
-                Logger.LogInformation(
-                    "Removed {Count} import inbox files received more than {Days} days ago.",
-                    inbox,
-                    ImportInboxFile.KeptDays);
+                Logger.InboxFilesRemoved(inbox, ImportInboxFile.KeptDays);
             }
         });
 
@@ -90,10 +81,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var records = await Retention.PurgeDeletedAsync(db, files, now, ct);
             if (records > 0)
             {
-                Logger.LogInformation(
-                    "Purged {Count} records deleted more than {Days} days ago.",
-                    records,
-                    DeletionEntry.RetentionDays);
+                Logger.DeletedRecordsPurged(records, DeletionEntry.RetentionDays);
             }
         });
 
@@ -111,10 +99,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
                 ct);
             if (expired > 0)
             {
-                Logger.LogInformation(
-                    "Purged {Count} attachments deleted more than {Days} days ago.",
-                    expired,
-                    DeletionEntry.RetentionDays);
+                Logger.DeletedAttachmentsPurged(expired, DeletionEntry.RetentionDays);
             }
         });
 
@@ -129,7 +114,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var orphans = files.RemoveOrphans(known);
             if (orphans > 0)
             {
-                Logger.LogInformation("Removed {Count} attachment files that no row refers to.", orphans);
+                Logger.OrphanAttachmentFilesRemoved(orphans);
             }
         });
 
@@ -145,7 +130,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
                 ct);
             if (readings > 0)
             {
-                Logger.LogInformation("Removed {Count} receipt readings whose file is gone or whose read failed.", readings);
+                Logger.ReceiptReadingsRemoved(readings);
             }
         });
 
@@ -154,10 +139,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
             var entries = await Retention.PruneDeletionEntriesAsync(db, now, ct);
             if (entries > 0)
             {
-                Logger.LogInformation(
-                    "Pruned {Count} trash entries older than {Days} days.",
-                    entries,
-                    DeletionEntry.RetentionDays);
+                Logger.TrashEntriesPruned(entries, DeletionEntry.RetentionDays);
             }
         });
     }
@@ -170,7 +152,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Logger.LogError(ex, "{Job} step {Step} failed; the remaining steps still run.", Name, step);
+            Logger.JobStepFailed(ex, Name, step);
         }
     }
 }

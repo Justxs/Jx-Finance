@@ -66,8 +66,7 @@ public sealed class RateCoverageTests
     }
 
     private static List<DateOnly> BusinessDays(DateOnly from, DateOnly to) =>
-        Enumerable.Range(0, to.DayNumber - from.DayNumber + 1)
+        [.. Enumerable.Range(0, to.DayNumber - from.DayNumber + 1)
             .Select(from.AddDays)
-            .Where(date => date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
-            .ToList();
+            .Where(date => date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))];
 }

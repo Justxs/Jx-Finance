@@ -23,7 +23,7 @@ public sealed class NotificationService(AppDbContext db) : INotificationService
         var notifications = await query
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync(cancellationToken);
-        return notifications.Select(n => n.ToResponse()).ToList();
+        return [.. notifications.Select(n => n.ToResponse())];
     }
 
     public async Task<Result<Guid>> MarkReadAsync(Guid id, CancellationToken cancellationToken)

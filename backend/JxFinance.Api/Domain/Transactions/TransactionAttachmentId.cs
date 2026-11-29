@@ -4,7 +4,7 @@ public readonly record struct TransactionAttachmentId(Guid Value) : IStronglyTyp
 {
     public static TransactionAttachmentId From(Guid value) => new(value);
 
-    public static TransactionAttachmentId New() => new(Guid.NewGuid());
+    public static TransactionAttachmentId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

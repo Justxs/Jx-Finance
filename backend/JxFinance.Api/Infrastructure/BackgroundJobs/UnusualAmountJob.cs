@@ -59,7 +59,7 @@ public sealed class UnusualAmountJob(
                         row.PayeeKey))
                     .ToList();
                 var verdicts = await ownerScope.ServiceProvider.GetRequiredService<IUnusualAmountService>().EvaluateAsync(candidates, ct);
-                await pass.StoreAsync(owner.ToList(), verdicts, ct);
+                await pass.StoreAsync([.. owner], verdicts, ct);
             }
 
             await pass.ComparePricesAsync(rows, ct);
@@ -277,8 +277,8 @@ public sealed class UnusualAmountJob(
 
             var history = await PriceRiseMatcher.LoadChargesAsync(
                 db.Transactions.IgnoreQueryFilters(QueryFilters.OwnerOnly),
-                matched.Select(m => m.charge.AccountId).Distinct().ToList(),
-                matched.SelectMany(m => m.Target.Keys).Distinct().ToList(),
+                [.. matched.Select(m => m.charge.AccountId).Distinct()],
+                [.. matched.SelectMany(m => m.Target.Keys).Distinct()],
                 matched.Min(m => m.charge.Date),
                 FlowType.Expense,
                 ct);

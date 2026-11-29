@@ -114,13 +114,13 @@ export function DebtForm({ editing, onClose }: Readonly<BalanceItemFormProps<Deb
         ...sharingShape(),
       })
       .refine((value) => !(value.termMonths.trim() && value.monthlyPayment.trim()), {
-        message: t("netWorth.repayment.termOrPayment"),
+        error: t("netWorth.repayment.termOrPayment"),
         path: ["monthlyPayment"],
       })
       .refine(
         (value) =>
           value.amortizationType !== AmortizationType.linear || !value.monthlyPayment.trim(),
-        { message: t("netWorth.repayment.linearNeedsTerm"), path: ["monthlyPayment"] },
+        { error: t("netWorth.repayment.linearNeedsTerm"), path: ["monthlyPayment"] },
       ),
     t,
   );

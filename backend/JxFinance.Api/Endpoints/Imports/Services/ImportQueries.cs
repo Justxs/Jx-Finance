@@ -28,6 +28,6 @@ public static class ImportQueries
             .Where(r => r.AccountId == accountId && importRefs.Contains(r.ImportRef))
             .Select(r => r.ImportRef)
             .ToListAsync(cancellationToken);
-        return transactionRefs.Concat(transferRefs).ToHashSet();
+        return [.. transactionRefs, .. transferRefs];
     }
 }

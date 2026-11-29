@@ -37,12 +37,12 @@ export function ProfileForm({ profile }: Readonly<Props>) {
       (value) =>
         value.newPassword === "" || value.newPassword.length >= updateMyProfileBodyNewPasswordMin,
       {
-        message: t("validation.minLength", { min: updateMyProfileBodyNewPasswordMin }),
+        error: t("validation.minLength", { min: updateMyProfileBodyNewPasswordMin }),
         path: ["newPassword"],
       },
     )
     .refine((value) => value.newPassword === "" || value.currentPassword !== "", {
-      message: t("validation.required"),
+      error: t("validation.required"),
       path: ["currentPassword"],
     });
 
