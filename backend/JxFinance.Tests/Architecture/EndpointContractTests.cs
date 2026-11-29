@@ -15,7 +15,7 @@ public sealed partial class EndpointContractTests
 
     private static readonly string[] BareErrorFiles =
     [
-        Path.Combine("Endpoints", "Auth", "Refresh", "RefreshEndpoint.cs"),
+        Path.Combine("Endpoints", "Auth", "Refresh.cs"),
     ];
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed partial class EndpointContractTests
     {
         var endpoints = RepoPath.Of(Path.Combine("JxFinance.Api", "Endpoints"));
         var offenders = Directory
-            .EnumerateFiles(endpoints, "*Endpoint.cs", SearchOption.AllDirectories)
+            .EnumerateFiles(endpoints, "*.cs", SearchOption.AllDirectories)
             .Where(file => !BareErrorFiles.Any(allowed => file.EndsWith(allowed, StringComparison.OrdinalIgnoreCase)))
             .Where(file => BareError().IsMatch(File.ReadAllText(file)))
             .Select(file => Path.GetRelativePath(endpoints, file))

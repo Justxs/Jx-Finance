@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fail, root, scaffold } from "./run.mjs";
+import { fail, root } from "./run.mjs";
 
 const args = process.argv.slice(2);
 const [tag, name, verbInput, route] = args.filter((arg) => !arg.startsWith("--"));
@@ -69,6 +69,20 @@ function withUsing(text, using) {
   if (at >= 0 || last >= 0) lines.splice(at < 0 ? last + 1 : at, 0, `using ${using};`);
   else lines.unshift(`using ${using};`, "");
   return lines.join("\n");
+}
+
+function oneFile(parts) {
+  const order = ["Request", "Response", "Validator", "Summary", "Endpoint"];
+  const usings = new Set();
+  const bodies = Object.entries(parts)
+    .sort(([a], [b]) => order.findIndex((kind) => a.endsWith(`${kind}.cs`)) - order.findIndex((kind) => b.endsWith(`${kind}.cs`)))
+    .map(([, text]) => {
+      const [head, body] = text.split(`namespace ${namespace};\n\n`);
+      for (const line of head.split("\n").filter(Boolean)) usings.add(line);
+      return body.trimEnd();
+    });
+  const header = usings.size > 0 ? `${[...usings].sort((a, b) => (a < b ? -1 : 1)).join("\n")}\n\n` : "";
+  return `${header}namespace ${namespace};\n\n${bodies.join("\n\n")}\n`;
 }
 
 function append(file, member, usings) {
@@ -172,7 +186,10 @@ public sealed class ${name}Summary : Summary<${name}Endpoint, ${name}Request>
 `,
 };
 
-scaffold(join(tagFolder, name), verb === "Delete" ? deleteFiles : requestFiles);
+const operationFile = join(tagFolder, `${name}.cs`);
+if (existsSync(operationFile)) fail(`${operationFile} already exists.`);
+writeFileSync(operationFile, oneFile(verb === "Delete" ? deleteFiles : requestFiles));
+console.log(`Created Endpoints/${tag}/${name}.cs.`);
 
 if (target) {
   const signature = verb === "Delete" ? `Task<Result<Guid>> ${name}Async(Guid id, CancellationToken cancellationToken)` : `Task<Result<${name}Response>> ${name}Async(${name}Request request, CancellationToken cancellationToken)`;

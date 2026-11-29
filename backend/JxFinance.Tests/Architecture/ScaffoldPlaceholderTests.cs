@@ -18,7 +18,7 @@ public sealed partial class ScaffoldPlaceholderTests
             .Distinct()
             .SelectMany(definition => Placeholders(definition)
                 .Select(placeholder =>
-                    $"{SummaryFile(definition)} still has the 'just new-endpoint' placeholder {placeholder}. Write what the endpoint does, its parameters and its answers; the text is the OpenAPI description and the MCP tool title."))
+                    $"{SummaryName(definition)} still has the 'just new-endpoint' placeholder {placeholder}. Write what the endpoint does, its parameters and its answers; the text is the OpenAPI description and the MCP tool title."))
             .Order(StringComparer.Ordinal)
             .ToList();
 
@@ -74,8 +74,8 @@ public sealed partial class ScaffoldPlaceholderTests
     private static string ShortName(EndpointDefinition definition) =>
         definition.EndpointType.Name.Replace("Endpoint", string.Empty, StringComparison.Ordinal);
 
-    private static string SummaryFile(EndpointDefinition definition) =>
-        $"{definition.EndpointType.Namespace!.Replace("JxFinance.", string.Empty, StringComparison.Ordinal).Replace('.', '/')}/{ShortName(definition)}Summary.cs";
+    private static string SummaryName(EndpointDefinition definition) =>
+        $"{definition.EndpointType.Namespace}.{ShortName(definition)}Summary";
 
     [GeneratedRegex(@"Task\.FromResult<Result<Guid>>\(id\)|Task\.FromResult<Result<\w+Response>>\(new \w+Response\(request\.Id\)\)|Result<\w+Response> result = new \w+Response\(req\.Id\);")]
     private static partial Regex ScaffoldHandler();
