@@ -275,28 +275,24 @@ public sealed class ImportConfirmService(
                 return RefundOriginal.Invalid;
             }
 
-            var value = await valuations.ValueAsync(accountId, row.AsRefund ? -row.Amount : row.Amount, currency, row.Date, [], cancellationToken);
-            if (!value.TryGetValue(out var valued))
+            var built = await valuations.BuildAsync(
+                new TransactionDraft(accountId, type, row.AsRefund ? -row.Amount : row.Amount, row.Date, TransactionSource.Imported)
+                {
+                    Currency = currency,
+                    CategoryId = categoryId,
+                    RefundOfTransactionId = refundOf,
+                    Description = OptionalText.Normalize(row.Description),
+                    Payee = TransactionPayee.Clip(row.Payee),
+                    ImportRef = row.ImportRef,
+                    SpreadMonths = (short?)row.SpreadMonths,
+                    SpreadDirection = row.SpreadMonths is null ? SpreadDirection.Forward : row.SpreadDirection ?? SpreadDirection.Forward,
+                },
+                cancellationToken);
+            if (!built.TryGetValue(out var created))
             {
-                return value.Error;
+                return built.Error;
             }
 
-            var created = new Transaction
-            {
-                AccountId = accountId,
-                CategoryId = categoryId,
-                Type = type,
-                RefundOfTransactionId = refundOf,
-                Amount = valued.Amount,
-                ReportingAmount = valued.ReportingAmount,
-                Date = row.Date,
-                Description = OptionalText.Normalize(row.Description),
-                Payee = TransactionPayee.Clip(row.Payee),
-                Source = TransactionSource.Imported,
-                ImportRef = row.ImportRef,
-                SpreadMonths = (short?)row.SpreadMonths,
-                SpreadDirection = row.SpreadMonths is null ? SpreadDirection.Forward : row.SpreadDirection ?? SpreadDirection.Forward,
-            };
             db.Transactions.Add(created);
             db.TransactionTags.AddRange(row.TagIds.ToTransactionTags(created.Id));
             imported++;

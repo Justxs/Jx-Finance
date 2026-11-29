@@ -18,6 +18,7 @@ namespace JxFinance.Endpoints.Investments.Services;
 public sealed class BrokerImportService(
     AppDbContext db,
     IExchangeRateService rates,
+    ITransactionValuation valuations,
     IFlexClient flex,
     IDataProtectionProvider protection,
     IClock clock,
@@ -106,7 +107,7 @@ public sealed class BrokerImportService(
         {
             try
             {
-                return await new StatementImport(db, rates, transfers, statement, account, funding is { } fundingAccount ? (fundingAccount, fundingCurrency!.Value) : null, source).RunAsync(cancellationToken);
+                return await new StatementImport(db, rates, valuations, transfers, statement, account, funding is { } fundingAccount ? (fundingAccount, fundingCurrency!.Value) : null, source).RunAsync(cancellationToken);
             }
             catch (DbUpdateException ex) when (IsSecurityCollision(ex))
             {

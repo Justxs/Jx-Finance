@@ -1,5 +1,6 @@
 using JxFinance.Common.References;
 using JxFinance.Domain.Accounts;
+using JxFinance.Domain.Transactions;
 
 namespace JxFinance.Common.ExchangeRates;
 
@@ -31,4 +32,8 @@ public sealed class TransactionValuation(IReferenceGuard references, IExchangeRa
             ? new TransactionValue(money, reporting.Value)
             : reporting.Error;
     }
+
+    public async Task<Result<Transaction>> BuildAsync(TransactionDraft draft, CancellationToken cancellationToken) =>
+        (await ValueAsync(draft.AccountId, draft.Amount, draft.Currency, draft.Date, draft.CurrenciesInUse, cancellationToken))
+            .Map(draft.ToEntity);
 }

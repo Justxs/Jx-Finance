@@ -1,4 +1,5 @@
 using JxFinance.Domain.Accounts;
+using JxFinance.Domain.Transactions;
 
 namespace JxFinance.Common.ExchangeRates;
 
@@ -11,4 +12,6 @@ public interface ITransactionValuation
         DateOnly date,
         IReadOnlyCollection<Currency> currenciesInUse,
         CancellationToken cancellationToken);
+
+    Task<Result<Transaction>> BuildAsync(TransactionDraft draft, CancellationToken cancellationToken);
 }
