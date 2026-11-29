@@ -28,6 +28,7 @@ import { useUsableCurrencies } from "@/hooks/use-currencies";
 import { EMPTY_VALUE, useMoney, usePercent } from "@/hooks/use-formatters";
 import { useSearchTable } from "@/hooks/use-search-table";
 import { AccountTypeIcon } from "@/lib/account-icons";
+import { sumMoney } from "@/lib/money";
 import { nameById, optionsOf } from "@/lib/options";
 import { EXPENSE_TONE } from "@/lib/tone";
 import { cn, metaLine } from "@/lib/utils";
@@ -174,7 +175,7 @@ export function AccountsTable({
     );
   }
 
-  const listedTotal = accounts.reduce((sum, account) => sum + Number(account.reportingBalance), 0);
+  const listedTotal = sumMoney(accounts.map((account) => account.reportingBalance));
 
   let body: ReactNode;
   if (accounts.length === 0) {

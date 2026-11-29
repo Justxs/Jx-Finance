@@ -1,5 +1,6 @@
 import type { CategoryBreakdownItem } from "@/api/generated/model";
 import { breakdownWeight } from "@/lib/comparison";
+import { fromCents, toCents } from "@/lib/money";
 
 const MAX_ROWS = 5;
 
@@ -7,7 +8,7 @@ function sum(a: string | null | undefined, b: string | null | undefined) {
   if (a == null && b == null) {
     return null;
   }
-  return (Number(a ?? 0) + Number(b ?? 0)).toFixed(2);
+  return fromCents(toCents(a ?? "0") + toCents(b ?? "0"));
 }
 
 export function rollUpToGroups(items: readonly CategoryBreakdownItem[]): CategoryBreakdownItem[] {

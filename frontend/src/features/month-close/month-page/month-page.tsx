@@ -1,5 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, FileUp, Printer } from "lucide-react";
+import { FileUp, Printer } from "lucide-react";
 import { useId, useRef, useState, ViewTransition } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,6 +8,7 @@ import {
   useMonthReviewSuspense,
 } from "@/api/generated";
 import type { MonthReviewResponse } from "@/api/generated/model";
+import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { PageHeader } from "@/components/page-header/page-header";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Button } from "@/components/ui/button/button";
@@ -26,7 +27,7 @@ import { useDebouncedDraft } from "@/hooks/use-debounced-draft";
 import { useDeferredParams } from "@/hooks/use-deferred-params";
 import { useMonthName } from "@/hooks/use-formatters";
 import { useTodayDate } from "@/hooks/use-settings";
-import { currentMonthKey, latestEndedMonth, shiftMonth } from "@/lib/calendar";
+import { currentMonthKey, latestEndedMonth } from "@/lib/calendar";
 import { isClosedStatus } from "@/lib/month-close";
 import { EXPENSE_TONE } from "@/lib/tone";
 import { cn } from "@/lib/utils";
@@ -47,35 +48,23 @@ interface StepperProps {
 function MonthStepper({ month, current, onChange }: Readonly<StepperProps>) {
   const { t } = useTranslation();
   const monthName = useMonthName();
-  const next = shiftMonth(month, 1);
 
   return (
     <nav aria-label={t("dashboard.month.label")} className="flex items-center gap-1 print:hidden">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={t("dashboard.month.previous")}
-        onClick={() => onChange(shiftMonth(month, -1))}
+      <MonthStepButtons
+        month={month}
+        latest={current}
+        previousLabel={t("dashboard.month.previous")}
+        nextLabel={t("dashboard.month.next")}
+        onChange={onChange}
       >
-        <ChevronLeft />
-      </Button>
-      <span
-        aria-live="polite"
-        className="inline-block min-w-32 text-center text-sm font-medium tabular-nums first-letter:uppercase"
-      >
-        {monthName(month)}
-      </span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={t("dashboard.month.next")}
-        disabled={next > current}
-        onClick={() => onChange(next)}
-      >
-        <ChevronRight />
-      </Button>
+        <span
+          aria-live="polite"
+          className="inline-block min-w-32 text-center text-sm font-medium tabular-nums first-letter:uppercase"
+        >
+          {monthName(month)}
+        </span>
+      </MonthStepButtons>
     </nav>
   );
 }

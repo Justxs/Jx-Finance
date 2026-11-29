@@ -1,8 +1,8 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBillsCalendarSuspense } from "@/api/generated";
 import type { BillOccurrence, RecurringBillResponse } from "@/api/generated/model";
+import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { SummaryStats, SummaryStatsSkeleton } from "@/components/summary-stats/summary-stats";
 import { Button } from "@/components/ui/button/button";
@@ -212,26 +212,14 @@ export function BillsCalendar(actions: Readonly<ChipActions>) {
           >
             {t("recurringBills.calendar.today")}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t("recurringBills.calendar.previous")}
-            disabled={month <= shiftMonth(current, -MONTHS_AWAY)}
-            onClick={() => choose(shiftMonth(month, -1))}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t("recurringBills.calendar.next")}
-            disabled={month >= shiftMonth(current, MONTHS_AWAY)}
-            onClick={() => choose(shiftMonth(month, 1))}
-          >
-            <ChevronRight />
-          </Button>
+          <MonthStepButtons
+            month={month}
+            earliest={shiftMonth(current, -MONTHS_AWAY)}
+            latest={shiftMonth(current, MONTHS_AWAY)}
+            previousLabel={t("recurringBills.calendar.previous")}
+            nextLabel={t("recurringBills.calendar.next")}
+            onChange={choose}
+          />
         </nav>
       </div>
       <QueryBoundary
