@@ -70,7 +70,7 @@ public abstract class ChatOutboxJob(
             .Where(u => userIds.Contains(u.Id))
             .Select(Chosen)
             .ToDictionaryAsync(c => c.UserId, c => c.Types, ct);
-        var channel = await db.InstanceSettings.FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, ct);
+        var channel = await StoredSettings.FindAsync(db, ct);
 
         try
         {

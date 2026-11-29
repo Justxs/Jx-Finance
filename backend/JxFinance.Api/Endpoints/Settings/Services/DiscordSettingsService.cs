@@ -2,14 +2,12 @@ using JxFinance.Common.Discord;
 using JxFinance.Common.Email;
 using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Endpoints.Settings.Shared;
 using JxFinance.Endpoints.Settings.UpdateDiscordSettings;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Endpoints.Settings.Services;
 
@@ -67,7 +65,7 @@ public sealed class DiscordSettingsService(
 
     public async Task<Result> SendTestDiscordAsync(CancellationToken cancellationToken)
     {
-        var stored = await db.InstanceSettings.FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, cancellationToken);
+        var stored = await StoredSettings.FindAsync(db, cancellationToken);
         if (stored is not { Discord.HasSecret: true })
         {
             return EntityLookup.NotFound("No Discord webhook is saved.");

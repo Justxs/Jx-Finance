@@ -9,7 +9,6 @@ using JxFinance.Endpoints.Settings.Shared;
 using JxFinance.Endpoints.Settings.UpdateTelegramSettings;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Endpoints.Settings.Services;
 
@@ -51,7 +50,7 @@ public sealed class TelegramSettingsService(
 
     public async Task<Result> SendTestTelegramAsync(CancellationToken cancellationToken)
     {
-        var stored = await db.InstanceSettings.FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, cancellationToken);
+        var stored = await StoredSettings.FindAsync(db, cancellationToken);
         if (stored is not { Telegram.HasSecret: true, TelegramChatId: not null })
         {
             return EntityLookup.NotFound("No Telegram bot token and group are saved.");
