@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   getReconciliationPreviewMockHandler,
   getReconciliationsMockHandler,
@@ -114,7 +114,7 @@ export const SavePending: Story = {
     const dialog = await typeBalance("4598.17");
     const save = dialog.getByRole("button", { name: "Save reconciliation" });
     await userEvent.click(save);
-    await expect(save).toBeDisabled();
+    await waitFor(() => expect(save).toHaveAttribute("aria-busy", "true"));
   },
 };
 

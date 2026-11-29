@@ -10,7 +10,7 @@ import { openedDialog } from "@/storybook/interactions";
 import { ShortcutsHelp } from "./shortcuts-help";
 
 const storyRouter = {
-  state: { location: { pathname: "/" } },
+  state: { location: { pathname: "/dashboard" } },
   navigate: () => undefined,
 };
 

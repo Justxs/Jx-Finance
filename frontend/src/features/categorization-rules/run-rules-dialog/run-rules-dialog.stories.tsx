@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import {
   getPreviewCategorizationRunMockHandler,
   getRunCategorizationRulesMockHandler,
@@ -26,9 +26,9 @@ export const WithoutRules: Story = { args: { hasRules: false } };
 export const PreviewShowsWhatEachRuleWouldTouch: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
-    await expect(
-      await canvas.findByText(/27 transactions in total|iš viso 27/i),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent(/27 transactions in total|iš viso 27/i),
+    );
     await expect(canvas.getByRole("button", { name: /apply to|pritaikyti/i })).toBeEnabled();
   },
 };
@@ -37,9 +37,11 @@ export const PreviewFindsNothing: Story = {
   parameters: withHandlers(getPreviewCategorizationRunMockHandler(rulesRunNothing)),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
-    await expect(
-      await canvas.findByText(/no transaction matches|nė viena operacija nesutampa/i),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent(
+        /no transaction matches|nė viena operacija nesutampa/i,
+      ),
+    );
   },
 };
 
@@ -56,9 +58,9 @@ export const RecategorizeChangesThePreview: Story = {
       name: /also replace categories|taip pat pakeisti/i,
     });
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
-    await expect(
-      await canvas.findByText(/27 transactions in total|iš viso 27/i),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent(/27 transactions in total|iš viso 27/i),
+    );
     await userEvent.click(toggle);
     await expect(canvas.queryByText(/in total|iš viso/i)).toBeNull();
   },
