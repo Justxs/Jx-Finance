@@ -69,4 +69,20 @@ public static class SplitRules
                 .IgnoreQueryFilters(QueryFilters.OwnerOnly)
                 .AnyAsync(s => s.TransactionId == transactionId && s.Id != contactSplit, cancellationToken);
     }
+
+    public static async Task<HashSet<TransactionId>> CountedAsync(
+        AppDbContext db,
+        IEnumerable<TransactionId> transactionIds,
+        CancellationToken cancellationToken)
+    {
+        var ids = transactionIds.ToList();
+        return
+        [
+            .. await db.Transactions
+                .IgnoreQueryFilters(QueryFilters.OwnerOnly)
+                .Where(t => ids.Contains(t.Id))
+                .Select(t => t.Id)
+                .ToListAsync(cancellationToken),
+        ];
+    }
 }

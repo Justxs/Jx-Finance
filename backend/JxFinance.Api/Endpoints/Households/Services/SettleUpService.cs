@@ -480,12 +480,7 @@ public sealed class SettleUpService(
             .Where(e => e.HouseholdId == householdId)
             .Select(e => new { e.Id, e.UserId, e.TransactionId, e.Amount.Currency })
             .ToListAsync(cancellationToken);
-        var transactionIds = expenses.Select(e => e.TransactionId).ToList();
-        var counted = await db.Transactions
-            .IgnoreQueryFilters(QueryFilters.OwnerOnly)
-            .Where(t => transactionIds.Contains(t.Id))
-            .Select(t => t.Id)
-            .ToListAsync(cancellationToken);
+        var counted = await SplitRules.CountedAsync(db, expenses.Select(e => e.TransactionId), cancellationToken);
         var countedExpenses = expenses.Where(e => counted.Contains(e.TransactionId)).ToDictionary(e => e.Id);
         var expenseIds = countedExpenses.Keys.ToList();
         var shares = await db.SharedExpenseShares
@@ -528,12 +523,7 @@ public sealed class SettleUpService(
                 .Where(s => ids.Contains(s.SharedExpenseId))
                 .ToListAsync(cancellationToken))
             .ToLookup(s => s.SharedExpenseId);
-        var transactionIds = expenses.Select(e => e.TransactionId).ToList();
-        var counted = await db.Transactions
-            .IgnoreQueryFilters(QueryFilters.OwnerOnly)
-            .Where(t => transactionIds.Contains(t.Id))
-            .Select(t => t.Id)
-            .ToListAsync(cancellationToken);
+        var counted = await SplitRules.CountedAsync(db, expenses.Select(e => e.TransactionId), cancellationToken);
         var paidByMe = expenses.Where(e => e.UserId == Me).Select(e => e.TransactionId).ToList();
         var current = await db.Transactions
             .Where(t => paidByMe.Contains(t.Id))
