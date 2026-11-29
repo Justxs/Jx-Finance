@@ -58,7 +58,7 @@ public sealed class MailKitEmailTransport(IOptions<AppOptions> options, ILogger<
                 await client.AuthenticateAsync(delivery.UserName, delivery.Password ?? string.Empty, cancellationToken);
             }
 
-            await client.SendAsync(message, cancellationToken);
+            await client.SendAsync(new SmtpSendRequest(message), cancellationToken);
             await client.DisconnectAsync(quit: true, cancellationToken);
             return Result.Success();
         }
