@@ -105,9 +105,9 @@ jobs:
           outside=$({ printf '%s\n' "$paths"; git apply --numstat "$patch" | cut -f3; } | grep -Ev "$allowed" || true)
           if [ -n "$outside" ] \
             || [ "$(printf '%s\n' "$paths" | grep -c .)" -ne $((headers * 2)) ] \
-            || grep -qE '^(rename|copy) (from|to) ' "$patch" \
-            || git apply --summary "$patch" | grep -qE '^ (rename|copy) '; then
-            echo "::error::The update renames a file or touches files outside backend, frontend and docker-compose.yml"
+            || grep -qE '^((rename|copy) (from|to)|deleted file mode) ' "$patch" \
+            || git apply --summary "$patch" | grep -qE '^ (rename|copy|delete) '; then
+            echo "::error::The update renames or deletes a file, or touches files outside backend, frontend and docker-compose.yml"
             echo "$outside"
             exit 1
           fi
