@@ -1,7 +1,24 @@
 using FluentValidation;
+using JxFinance.Common.Json;
 using JxFinance.Domain.Investments;
 
-namespace JxFinance.Endpoints.Investments.SaveSecurity;
+namespace JxFinance.Endpoints.Investments.Shared;
+
+public sealed record SaveSecurityRequest(
+    string Symbol,
+    string Name,
+    SecurityType Type,
+    Currency Currency,
+    string? Isin = null,
+    string? Exchange = null,
+    [property: Quantity] decimal? LastPrice = null,
+    DateOnly? LastPriceDate = null,
+    PriceSource PriceSource = PriceSource.None,
+    string? PriceSymbol = null)
+{
+    [RouteParam, HideFromDocs]
+    public Guid Id { get; init; }
+}
 
 public sealed class SaveSecurityValidator : Validator<SaveSecurityRequest>
 {
@@ -29,4 +46,15 @@ public sealed class SaveSecurityValidator : Validator<SaveSecurityRequest>
             .WithErrorCode(ErrorCodes.RangeInvalid)
             .WithMessage("Kraken prices only crypto priced in EUR.");
     }
+}
+
+public static class SecurityPriceSourceText
+{
+    public const string Source =
+        "Where the server fetches daily closing prices: none, eodhd (needs an API key under the market price settings) or "
+        + "kraken (crypto priced in EUR only). Administrators only.";
+
+    public const string Symbol =
+        "The symbol the price source knows the security by, such as VWCE.XETRA on EODHD or XBTEUR on Kraken. Required "
+        + "with a price source.";
 }

@@ -1,6 +1,5 @@
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Investments;
-using JxFinance.Endpoints.Investments.SaveSecurity;
 using JxFinance.Endpoints.Investments.Shared;
 
 namespace JxFinance.Endpoints.Investments.Mappers;

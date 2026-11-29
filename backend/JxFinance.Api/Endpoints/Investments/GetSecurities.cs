@@ -19,7 +19,7 @@ public sealed class GetSecuritiesSummary : Summary<GetSecuritiesEndpoint, GetSec
     }
 }
 
-public sealed class GetSecuritiesEndpoint(IInvestmentService investmentService)
+public sealed class GetSecuritiesEndpoint(ISecurityService securityService)
     : Endpoint<GetSecuritiesRequest, IReadOnlyList<SecurityResponse>>
 {
     public override void Configure()
@@ -29,5 +29,5 @@ public sealed class GetSecuritiesEndpoint(IInvestmentService investmentService)
     }
 
     public override async Task HandleAsync(GetSecuritiesRequest req, CancellationToken ct) =>
-        await Send.OkAsync(await investmentService.GetSecuritiesAsync(req, ct), ct);
+        await Send.OkAsync(await securityService.GetSecuritiesAsync(req, ct), ct);
 }

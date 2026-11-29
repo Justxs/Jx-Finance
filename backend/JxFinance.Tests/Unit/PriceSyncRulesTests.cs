@@ -1,7 +1,6 @@
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Investments.Mappers;
-using JxFinance.Endpoints.Investments.SaveSecurity;
 using JxFinance.Endpoints.Investments.Shared;
 using JxFinance.Infrastructure.MarketPrices;
 
