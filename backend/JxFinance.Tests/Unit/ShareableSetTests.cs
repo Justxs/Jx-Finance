@@ -15,7 +15,7 @@ public sealed class ShareableSetTests
             .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(IShareable).IsAssignableFrom(type))
             .ToHashSet();
 
-        Assert.Equal(expected, ShareableSet.All.Select(set => set.EntityType).ToHashSet());
+        Assert.Equal(expected, [.. ShareableSet.All.Select(set => set.EntityType)]);
     }
 
     [Fact]

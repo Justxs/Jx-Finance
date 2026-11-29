@@ -214,7 +214,7 @@ public sealed class ConversionService(
     private static ConversionFee? FeeFor(CurrencyConversion conversion, Dictionary<TransactionId, ConversionFee> fees) =>
         conversion.FeeTransactionId is { } feeId ? fees.GetValueOrDefault(feeId) : null;
 
-    private static string FeeDescription(Currency from, Currency to) => $"Conversion fee {from.ToCode()} to {to.ToCode()}";
+    private static string FeeDescription(Currency from, Currency to) => $"Conversion fee {from.Code} to {to.Code}";
 
     private static Transaction NewFee(AccountId accountId, FeeTerms terms, DateOnly date, string description) => new()
     {

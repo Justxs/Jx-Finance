@@ -40,7 +40,7 @@ public static class CategorizerEvaluationCommand
         var rules = await db.CategorizationRules.AsNoTracking().OrderBy(r => r.Position).ToListAsync(cancellationToken);
 
         var (model, trainingTime) = Timed(() => CategoryModel.Train(
-            training.Select(row => new TrainingRow(Features(row), row.CategoryId, row.Entry.Type)).ToList()));
+            [.. training.Select(row => new TrainingRow(Features(row), row.CategoryId, row.Entry.Type))]));
         var (guesses, predictionTime) = Timed(() => heldOut.Select(row => model.Predict(Features(row), row.Entry.Type, 0m)).ToList());
 
         var cases = heldOut
@@ -97,14 +97,13 @@ public static class CategorizerEvaluationCommand
             .Select(t => new { t.Id, t.AccountId, t.Type, t.Amount.Amount, t.Description, t.PayeeKey, CategoryId = t.CategoryId!.Value, t.Date })
             .ToListAsync(cancellationToken);
 
-        return rows
+        return [.. rows
             .Where(t => categoryTypes.TryGetValue(t.CategoryId, out var type) && type == t.Type)
             .Select(t => new EvaluationRow(
                 new LedgerEntry(t.Id, t.AccountId, t.Type, t.Amount, t.Description),
                 t.PayeeKey ?? string.Empty,
                 t.CategoryId,
-                t.Date))
-            .ToList();
+                t.Date))];
     }
 
     private static CategoryId? RuleCategory(

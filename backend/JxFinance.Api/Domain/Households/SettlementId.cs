@@ -4,7 +4,7 @@ public readonly record struct SettlementId(Guid Value) : IStronglyTypedId<Settle
 {
     public static SettlementId From(Guid value) => new(value);
 
-    public static SettlementId New() => new(Guid.NewGuid());
+    public static SettlementId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

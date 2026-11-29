@@ -45,7 +45,7 @@ public static class TransactionMapper
         TransactionId transactionId,
         Guid userId,
         Currency currency) =>
-        lines.Select((line, position) => new TransactionLine
+        [.. lines.Select((line, position) => new TransactionLine
         {
             UserId = userId,
             TransactionId = transactionId,
@@ -53,13 +53,12 @@ public static class TransactionMapper
             Amount = new Money(line.Amount, currency),
             Description = OptionalText.Normalize(line.Description),
             Position = position,
-        }).ToList();
+        })];
 
     public static List<TransactionTag> ToTransactionTags(this IReadOnlyList<Guid>? tagIds, TransactionId transactionId) =>
-        (tagIds ?? [])
+        [.. (tagIds ?? [])
             .Distinct()
-            .Select(tagId => new TransactionTag { TransactionId = transactionId, TagId = new TagId(tagId) })
-            .ToList();
+            .Select(tagId => new TransactionTag { TransactionId = transactionId, TagId = new TagId(tagId) })];
 
     public static TransactionResponse ToResponse(
         this Transaction transaction,
@@ -85,7 +84,7 @@ public static class TransactionMapper
             : null,
         transaction.Amount.Currency,
         Money.Round(transaction.ReportingAmount),
-        (tagIds ?? []).Select(tagId => tagId.Value).ToList(),
+        [.. (tagIds ?? []).Select(tagId => tagId.Value)],
         attachmentCount,
         transaction.Unusual.ToResponse(),
         transaction.Unusual is not null && transaction.UnusualDismissedAt is not null,

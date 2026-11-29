@@ -33,23 +33,25 @@ public static partial class JournalChecker
     private const string None = "NONE";
     private const string ToleranceOption = "inferred_tolerance_default";
 
-    private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> KnownOptions =
+    [
+        with(StringComparer.Ordinal),
         "title",
         "operating_currency",
         "booking_method",
         ToleranceOption,
-    };
+    ];
 
-    private static readonly HashSet<string> BookingMethods = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> BookingMethods =
+    [
+        with(StringComparer.Ordinal),
         "STRICT",
         "STRICT_WITH_SIZE",
         Fifo,
         "LIFO",
         "HIFO",
         None,
-    };
+    ];
 
     public static CheckedJournal Accepted(string text)
     {
@@ -127,7 +129,7 @@ public static partial class JournalChecker
 
     private abstract record Directive(DateOnly Date, int Line, int SortOrder)
     {
-        public Dictionary<string, string> Meta { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, string> Meta { get; } = [with(StringComparer.Ordinal)];
     }
 
     private sealed record OpenDirective(DateOnly Date, int Line, string Account, string? Booking) : Directive(Date, Line, -2);
@@ -163,7 +165,7 @@ public static partial class JournalChecker
     {
         public List<string> Errors { get; } = [];
 
-        public Dictionary<string, string> Options { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, string> Options { get; } = [with(StringComparer.Ordinal)];
 
         public List<Directive> Directives { get; } = [];
 
@@ -472,7 +474,7 @@ public static partial class JournalChecker
 
     private sealed class Ledger
     {
-        private readonly Dictionary<string, OpenDirective> open = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, OpenDirective> open = [with(StringComparer.Ordinal)];
         private readonly Dictionary<(string Account, string Commodity), decimal> units = [];
         private readonly Dictionary<(string Account, string Commodity), List<Lot>> lots = [];
         private readonly decimal defaultTolerance;

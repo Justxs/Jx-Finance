@@ -21,8 +21,8 @@ public sealed class BackupRestorer(
     private readonly HashSet<string> transient =
         shapes.Where(t => !t.Exported).Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
 
-    private readonly HashSet<string> restored = new(StringComparer.Ordinal);
-    private readonly List<IReadOnlyList<string?>> pending = new(InsertBatchSize);
+    private readonly HashSet<string> restored = [with(StringComparer.Ordinal)];
+    private readonly List<IReadOnlyList<string?>> pending = [with(InsertBatchSize)];
     private IDbContextTransaction? transaction;
     private string insertSql = "";
     private int columnCount;

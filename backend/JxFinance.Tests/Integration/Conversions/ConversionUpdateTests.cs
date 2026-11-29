@@ -271,7 +271,7 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
         };
 
     private static async Task<List<BalanceDto>> BalancesAsync(HttpClient client, Guid account) =>
-        (await client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account}"))!.Balances.OrderBy(b => b.Currency).ToList();
+        [.. (await client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account}"))!.Balances.OrderBy(b => b.Currency)];
 
     private sealed record ConversionDto(
         Guid Id,

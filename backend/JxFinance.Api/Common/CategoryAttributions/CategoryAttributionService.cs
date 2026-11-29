@@ -71,8 +71,8 @@ public sealed class CategoryAttributionService(AppDbContext db) : ICategoryAttri
         return
         [
             .. nonSplit,
-            .. splits.SelectMany(t => Divide(linesOf[t.Id].ToList(), new CategoryAttribution(t.Date, null, t.ReportingAmount))),
-            .. spread.SelectMany(slice => Divide(linesOf[slice.Id].ToList(), new CategoryAttribution(slice.Date, slice.CategoryId, slice.Amount))),
+            .. splits.SelectMany(t => Divide([.. linesOf[t.Id]], new CategoryAttribution(t.Date, null, t.ReportingAmount))),
+            .. spread.SelectMany(slice => Divide([.. linesOf[slice.Id]], new CategoryAttribution(slice.Date, slice.CategoryId, slice.Amount))),
         ];
     }
 

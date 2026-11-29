@@ -169,7 +169,7 @@ public sealed class BudgetService(
         var usage = await usageCalculator.CalculateAsync(budgets, asOf, share, cancellationToken);
         var names = await NamesAsync(budgets, cancellationToken);
 
-        return budgets.Select(b => b.ToResponse(NameOf(b, names), usage[b.Id], currentUser.Id)).ToList();
+        return [.. budgets.Select(b => b.ToResponse(NameOf(b, names), usage[b.Id], currentUser.Id))];
     }
 
     private async Task<BudgetTargetNames> NamesAsync(IReadOnlyList<Budget> budgets, CancellationToken cancellationToken)

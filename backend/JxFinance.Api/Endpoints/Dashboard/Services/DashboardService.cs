@@ -109,14 +109,13 @@ public sealed class DashboardService(
             .Concat(await investmentCashFlows.GetFlowsAsync(window, null, cancellationToken))
             .ToLookup(f => DateWindow.MonthOf(f.Date).Start);
 
-        return new MonthlyTrendResponse(Enumerable.Range(0, clamped)
+        return new MonthlyTrendResponse([.. Enumerable.Range(0, clamped)
             .Select(i =>
             {
                 var monthStart = earliestStart.AddMonths(i);
                 var (income, expense) = byMonth[monthStart].Totals();
                 return new MonthlyTrendItem(monthStart.Year, monthStart.Month, income, expense);
-            })
-            .ToList());
+            })]);
     }
 
     private static DateWindow ResolveMonth(string? month, DateOnly fallbackToday) =>

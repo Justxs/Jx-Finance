@@ -36,7 +36,7 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         var call = Assert.Single(Eodhd.Calls, c => c.Symbol == symbol);
         Assert.Equal((held.FirstTrade, Today.AddDays(-1)), (call.From, call.To));
         var prices = await PricesAsync(held.SecurityId);
-        Assert.Equal(Weekdays(held.FirstTrade, Today.AddDays(-1)), prices.Select(p => p.Date).Order().ToList());
+        Assert.Equal(Weekdays(held.FirstTrade, Today.AddDays(-1)), [.. prices.Select(p => p.Date).Order()]);
         Assert.All(prices, p => Assert.Equal("feed", p.Source));
 
         await Job<PriceSyncJob>().RunOnceAsync(TestContext.Current.CancellationToken);

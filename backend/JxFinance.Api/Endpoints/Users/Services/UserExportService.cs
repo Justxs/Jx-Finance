@@ -85,11 +85,7 @@ public sealed class UserExportService(
 
         await output.FlushAsync(cancellationToken);
 
-        logger.LogInformation(
-            "User {UserId} downloaded their data with {Attachments} attached files ({Missing} missing).",
-            userId,
-            present.Count,
-            missing);
+        logger.UserDataDownloaded(userId, present.Count, missing);
         return Result.Success();
     }
 
@@ -119,7 +115,7 @@ public sealed class UserExportService(
             }
 
             var rule = UserExportTables.Rules[table.Name];
-            var exported = table with { Columns = table.Columns.Where(c => rule.Exports(c.Name)).ToList() };
+            var exported = table with { Columns = [.. table.Columns.Where(c => rule.Exports(c.Name))] };
             await BackupDatabase.WriteTableAsync(connection, exported, json, condition, [UserParameter(userId)], cancellationToken);
         }
 
@@ -205,7 +201,7 @@ public sealed class UserExportService(
             yield return CsvCell.Row(
                 CsvCell.Text(account.Name),
                 CsvCell.Value(account.Type.ToString()),
-                CsvCell.Value(account.Currency.ToCode()),
+                CsvCell.Value(account.Currency.Code),
                 CsvCell.Money(account.StartingBalance.Amount),
                 CsvCell.Value(account.Scope.ToString()),
                 CsvCell.Value(account.IsDeleted ? "true" : "false"));
@@ -253,9 +249,9 @@ public sealed class UserExportService(
                 CsvCell.Text(names.Accounts.GetValueOrDefault(transfer.FromAccountId.Value)),
                 CsvCell.Text(names.Accounts.GetValueOrDefault(transfer.ToAccountId.Value)),
                 CsvCell.Money(transfer.Amount.Amount),
-                CsvCell.Value(transfer.Amount.Currency.ToCode()),
+                CsvCell.Value(transfer.Amount.Currency.Code),
                 CsvCell.Money(transfer.ReceivedAmount.Amount),
-                CsvCell.Value(transfer.ReceivedAmount.Currency.ToCode()));
+                CsvCell.Value(transfer.ReceivedAmount.Currency.Code));
         }
     }
 

@@ -29,9 +29,7 @@ public static class CashFlowProjection
             ? RecurringBill.Advance(bill.NextDueDate, bill.Cadence, bill.AnchorDay)
             : bill.NextDueDate;
 
-        return RecurringOccurrences.After(bill, start, end)
-            .Select(date => date < today ? new ForecastOccurrence(today, true) : new ForecastOccurrence(date, false))
-            .ToList();
+        return [.. RecurringOccurrences.After(bill, start, end).Select(date => date < today ? new ForecastOccurrence(today, true) : new ForecastOccurrence(date, false))];
     }
 
     public static decimal? Estimate(IEnumerable<(DateOnly Date, decimal Amount)> matches) =>

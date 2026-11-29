@@ -32,11 +32,11 @@ function DiscordForm({ settings }: Readonly<{ settings: DiscordSettingsResponse 
       webhookUrl: z
         .string()
         .refine((value) => value.trim() === "" || webhookPattern.test(value.trim()), {
-          message: t("serverErrors.discord.invalidWebhook"),
+          error: t("serverErrors.discord.invalidWebhook"),
         }),
     })
     .refine((value) => !value.enabled || settings.hasWebhook || value.webhookUrl.trim() !== "", {
-      message: t("validation.required"),
+      error: t("validation.required"),
       path: ["webhookUrl"],
     });
 

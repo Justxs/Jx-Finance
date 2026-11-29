@@ -33,7 +33,7 @@ public sealed class BackupStore(IConfiguration configuration, IHostEnvironment e
             }
         }
 
-        return backups.OrderByDescending(b => b.CreatedAt).ToList();
+        return [.. backups.OrderByDescending(b => b.CreatedAt)];
     }
 
     public async Task<StoredBackup?> FindAsync(Guid id, CancellationToken cancellationToken)

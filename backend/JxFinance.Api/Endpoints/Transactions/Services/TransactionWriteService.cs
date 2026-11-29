@@ -177,7 +177,7 @@ public sealed class TransactionWriteService(
         }
 
         CategoryId? categoryId = request.CategoryId is { } value ? new CategoryId(value) : null;
-        var changing = request.OnlyUncategorized ? transactions.Where(t => t.CategoryId == null).ToList() : transactions;
+        var changing = request.OnlyUncategorized ? [.. transactions.Where(t => t.CategoryId == null)] : transactions;
         if (changing.Count == 0)
         {
             return 0;

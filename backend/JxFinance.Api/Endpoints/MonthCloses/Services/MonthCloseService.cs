@@ -75,7 +75,7 @@ public sealed class MonthCloseService(
             .ToListAsync(cancellationToken);
         var changes = closes.Count == 0
             ? []
-            : await Changes(closes.Min(c => c.ClosedAt), start, end, closes.SelectMany(c => c.Snapshot.RowIds).ToList())
+            : await Changes(closes.Min(c => c.ClosedAt), start, end, [.. closes.SelectMany(c => c.Snapshot.RowIds)])
                 .Select(r => new { r.Id, r.CountsFrom, r.CountsUntil, r.UpdatedAt })
                 .ToListAsync(cancellationToken);
         var reporting = settings.Current.ReportingCurrency;
@@ -261,7 +261,7 @@ public sealed class MonthCloseService(
             .ToListAsync(cancellationToken);
         var imported = imports.ToDictionary(i => i.Id.Value, i => i.Latest);
 
-        return reconciled
+        return [.. reconciled
             .Select(r => (r.AccountId, r.AccountName, Currency: r.AccountCurrency))
             .Concat(imports.Select(i => (AccountId: i.Id.Value, AccountName: i.Name, i.Currency)))
             .DistinctBy(a => a.AccountId)
@@ -283,8 +283,7 @@ public sealed class MonthCloseService(
                     .Select(r => new MonthCurrencyCoverage(r.Currency, MonthAccountCoverage.StateOf(monthEnd, r.Difference, null), r.Date, r.Difference))
                     .ToList();
                 return new MonthAccountCoverage(a.AccountId, a.AccountName, state, date, check?.Difference, a.Currency, others);
-            })
-            .ToList();
+            })];
     }
 
     private async Task<MonthCloseSnapshot> SnapshotAsync(DateOnly start, CancellationToken cancellationToken)
@@ -315,8 +314,8 @@ public sealed class MonthCloseService(
             summary.TotalExpense,
             summary.Net,
             transactionIds.Count,
-            summary.IncomeByCategory.Select(Figure).ToList(),
-            summary.ExpenseByCategory.Select(Figure).ToList(),
+            [.. summary.IncomeByCategory.Select(Figure)],
+            [.. summary.ExpenseByCategory.Select(Figure)],
             [.. transactionIds, .. spreadIds, .. entryIds]);
     }
 
@@ -355,7 +354,7 @@ public sealed class MonthCloseService(
             snapshot.ReportingCurrency,
             totals,
             CategoryDrift(snapshot, current),
-            rows.Select(row => new MonthDriftRow(
+            [.. rows.Select(row => new MonthDriftRow(
                 row.Id,
                 row.Kind,
                 row.Type,
@@ -367,7 +366,7 @@ public sealed class MonthCloseService(
                 row.Description,
                 row.Amount,
                 row.Currency,
-                row.UpdatedAt)).ToList(),
+                row.UpdatedAt))],
             rowCount);
     }
 
@@ -422,7 +421,7 @@ public sealed class MonthCloseService(
         var closed = ByKey(snapshot.Income, snapshot.Expense);
         var latest = ByKey(current.IncomeByCategory.Select(Figure), current.ExpenseByCategory.Select(Figure));
 
-        return closed.Keys.Union(latest.Keys)
+        return [.. closed.Keys.Union(latest.Keys)
             .Select(key =>
             {
                 var before = closed.GetValueOrDefault(key);
@@ -436,8 +435,7 @@ public sealed class MonthCloseService(
                     Money.Round(after?.Amount ?? 0m));
             })
             .Where(entry => entry.ClosedAmount != entry.CurrentAmount)
-            .OrderByDescending(entry => Math.Abs(entry.CurrentAmount - entry.ClosedAmount))
-            .ToList();
+            .OrderByDescending(entry => Math.Abs(entry.CurrentAmount - entry.ClosedAmount))];
     }
 
     private static Dictionary<FigureKey, MonthCloseFigure> ByKey(

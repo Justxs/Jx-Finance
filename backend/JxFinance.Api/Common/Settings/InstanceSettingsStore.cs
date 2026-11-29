@@ -40,7 +40,7 @@ public sealed class InstanceSettingsStore(
         }
         catch (Exception ex) when (ex is InvalidOperationException or Npgsql.NpgsqlException or System.Net.Sockets.SocketException)
         {
-            logger.LogWarning(ex, "Instance settings could not be loaded; using defaults for this request.");
+            logger.InstanceSettingsNotLoaded(ex);
             return InstanceSettingsSnapshot.From(Defaults());
         }
     }

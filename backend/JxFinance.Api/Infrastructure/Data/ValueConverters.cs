@@ -8,6 +8,6 @@ public sealed class StronglyTypedIdConverter<TId>() : ValueConverter<TId, Guid>(
     private static TId Create(Guid value) => TId.From(value);
 }
 
-public sealed class CurrencyConverter() : ValueConverter<Currency, string>(currency => currency.ToCode(), code => CurrencyCode.Parse(code));
+public sealed class CurrencyConverter() : ValueConverter<Currency, string>(currency => CurrencyCode.Of(currency), code => CurrencyCode.Parse(code));
 
 public sealed class MoneyConverter() : ValueConverter<Money, decimal>(money => money.Amount, value => new Money(value, Currency.Eur));

@@ -2,7 +2,7 @@
 
 How Jx Finance is verified, what each layer covers, and the dated results recorded so far. How the suites are built and run is in [Tests and Storybook](architecture/testing.md); the recipes, hooks and CI jobs are in [Developer tooling](architecture/developer-tooling.md). What is still open before a release is in the [release checklist](release-checklist.md).
 
-All automated checks use synthetic data in throwaway PostgreSQL 16 databases. No production records are used.
+All automated checks use synthetic data in throwaway PostgreSQL 18 databases. No production records are used.
 
 ## Layers
 

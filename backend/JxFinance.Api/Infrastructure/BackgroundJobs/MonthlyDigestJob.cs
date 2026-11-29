@@ -51,15 +51,14 @@ public sealed class MonthlyDigestJob(
         var sent = (await Sent(services).Select(n => new { n.UserId, n.RelatedId }).ToListAsync(ct))
             .Select(n => (n.UserId, n.RelatedId))
             .ToHashSet();
-        return users
+        return [.. users
             .Where(u => u.EmailNotificationTypes.Contains(NotificationType.MonthlyDigest)
                 || (settings.DiscordEnabled && u.DiscordNotificationTypes.Contains(NotificationType.MonthlyDigest))
                 || (settings.TelegramEnabled && u.TelegramNotificationTypes.Contains(NotificationType.MonthlyDigest)))
             .SelectMany(u => (u.MonthlyDigestEverything ? [(Guid?)null] : Array.Empty<Guid?>())
                 .Concat(u.MonthlyDigestHouseholdIds.Select(id => (Guid?)id))
                 .Select(household => (u.Id, household)))
-            .Where(scope => !sent.Contains(scope))
-            .ToList();
+            .Where(scope => !sent.Contains(scope))];
     }
 
     private static async Task SendAsync(

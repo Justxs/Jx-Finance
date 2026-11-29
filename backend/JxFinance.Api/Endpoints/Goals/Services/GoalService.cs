@@ -46,7 +46,7 @@ public sealed class GoalService(
         var goals = await db.Goals.OrderBy(g => g.CreatedAt).ToListAsync(cancellationToken);
         var balances = await BalancesAsync(goals, cancellationToken);
 
-        return goals.Select(g => g.ToResponse(Progress(g, balances), currentUser.Id)).ToList();
+        return [.. goals.Select(g => g.ToResponse(Progress(g, balances), currentUser.Id))];
     }
 
     public async Task<Result<GoalResponse>> CreateAsync(
@@ -146,7 +146,7 @@ public sealed class GoalService(
 
     private async Task<DomainError?> FundingAccountErrorAsync(IGoalInput input, CancellationToken cancellationToken)
     {
-        AccountId[] funding = input.FundingAccount() is { } accountId ? [accountId] : [];
+        AccountId[] funding = input.FundingAccount is { } accountId ? [accountId] : [];
         return (funding.Length > 0 ? await references.AccountExistsAsync(funding[0], cancellationToken) : null)
             ?? await sharing.CheckReferencesAsync(input, new SharedReferences(funding, [], []), cancellationToken);
     }
@@ -158,10 +158,9 @@ public sealed class GoalService(
         IReadOnlyList<Goal> goals,
         CancellationToken cancellationToken) =>
         accounts.GetReportingBalancesAsync(
-            goals.Where(g => g.Funding == GoalFunding.Account && g.FundingAccountId is not null)
+            [.. goals.Where(g => g.Funding == GoalFunding.Account && g.FundingAccountId is not null)
                 .Select(g => g.FundingAccountId!.Value)
-                .Distinct()
-                .ToList(),
+                .Distinct()],
             cancellationToken);
 
     private static decimal? Progress(Goal goal, IReadOnlyDictionary<AccountId, decimal> balances) =>

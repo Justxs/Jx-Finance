@@ -39,7 +39,7 @@ public sealed class UnusualAmountService(AppDbContext db) : IUnusualAmountServic
             .Where(row => row.CategoryId is not null)
             .ToLookup(row => row.CategoryId!.Value);
 
-        return candidates.Select(candidate => Evaluate(candidate, byPayee, byCategory)).ToList();
+        return [.. candidates.Select(candidate => Evaluate(candidate, byPayee, byCategory))];
     }
 
     private static UnusualVerdict? Evaluate(
@@ -72,10 +72,9 @@ public sealed class UnusualAmountService(AppDbContext db) : IUnusualAmountServic
     private static List<decimal> History(IEnumerable<HistoryRow> rows, UnusualCandidate candidate)
     {
         var from = candidate.Date.AddMonths(-UnusualAmountRule.LookBackMonths);
-        return rows
+        return [.. rows
             .Where(row => row.Date >= from && row.Date < candidate.Date)
-            .Select(row => row.ReportingAmount)
-            .ToList();
+            .Select(row => row.ReportingAmount)];
     }
 
     private sealed record HistoryRow(

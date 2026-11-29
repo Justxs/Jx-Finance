@@ -12,7 +12,7 @@ public sealed class FakeEmailTransport : IEmailTransport
 
     public Exception? ThrowOnSend { get; set; }
 
-    public IReadOnlyList<SentEmail> Sent => sent.ToList();
+    public IReadOnlyList<SentEmail> Sent => [.. sent];
 
     public Task<Result> SendAsync(SmtpDelivery delivery, OutgoingEmail email, CancellationToken cancellationToken)
     {
@@ -38,7 +38,7 @@ public sealed class FakeEmailTransport : IEmailTransport
     }
 
     public IReadOnlyList<SentEmail> To(string address) =>
-        Sent.Where(m => string.Equals(m.Email.ToAddress, address, StringComparison.OrdinalIgnoreCase)).ToList();
+        [.. Sent.Where(m => string.Equals(m.Email.ToAddress, address, StringComparison.OrdinalIgnoreCase))];
 }
 
 public sealed record SentEmail(SmtpDelivery Delivery, OutgoingEmail Email);

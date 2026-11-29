@@ -4,7 +4,7 @@ public readonly record struct CategoryId(Guid Value) : IStronglyTypedId<Category
 {
     public static CategoryId From(Guid value) => new(value);
 
-    public static CategoryId New() => new(Guid.NewGuid());
+    public static CategoryId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

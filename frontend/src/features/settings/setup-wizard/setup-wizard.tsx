@@ -194,7 +194,7 @@ export function SetupWizard({ step }: Readonly<Props>) {
           key={step}
           ref={(node) => node?.focus()}
           tabIndex={-1}
-          className="mt-6 text-lg font-semibold outline-none"
+          className="mt-6 text-lg font-semibold outline-hidden"
         >
           {t(`settings.setupWizard.${step}.title`)}
         </h1>

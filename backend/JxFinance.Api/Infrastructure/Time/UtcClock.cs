@@ -2,7 +2,7 @@ namespace JxFinance.Infrastructure.Time;
 
 public sealed class UtcClock : IClock
 {
-    public DateTimeOffset UtcNow => DateTimeOffset.UtcNow;
+    public DateTimeOffset UtcNow => TimeProvider.System.GetUtcNow();
 
     public TimeZoneInfo TimeZone => TimeZoneInfo.Utc;
 

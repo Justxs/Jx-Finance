@@ -4,7 +4,7 @@ public readonly record struct RecurringBillId(Guid Value) : IStronglyTypedId<Rec
 {
     public static RecurringBillId From(Guid value) => new(value);
 
-    public static RecurringBillId New() => new(Guid.NewGuid());
+    public static RecurringBillId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

@@ -63,12 +63,13 @@ public static partial class ReceiptTextParser
 
     private static readonly string[] DepositWords = Loose("uzstat", "deposit", "depozit", "pfand");
 
-    private static readonly HashSet<string> Cities = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> Cities =
+    [
+        with(StringComparer.Ordinal),
         "vilnius", "kaunas", "klaipeda", "siauliai", "panevezys", "alytus", "marijampole", "mazeikiai", "jonava", "utena",
         "kedainiai", "telsiai", "taurage", "ukmerge", "visaginas", "palanga", "plunge", "kretinga", "silute", "radviliskis",
         "druskininkai", "gargzdai", "rokiskis", "birzai", "elektrenai", "trakai", "neringa", "riga", "tallinn", "warszawa",
-    };
+    ];
 
     public static Result<ReceiptResult> Parse(string text)
     {

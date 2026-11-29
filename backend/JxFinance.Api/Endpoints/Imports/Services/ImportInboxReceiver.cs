@@ -127,10 +127,9 @@ public sealed class ImportInboxReceiver(
             .Where(m => m.UserId == account.UserId && !m.IsDeleted)
             .OrderBy(m => m.Name)
             .ToListAsync(cancellationToken);
-        return mappings
+        return [.. mappings
             .Where(m => GenericCsvParser.Parse(Open(content), m, account.Currency).IsSuccess)
-            .Select(m => new InboxReader(StatementFormat.GenericCsv, m.Id.Value, m.Name))
-            .ToList();
+            .Select(m => new InboxReader(StatementFormat.GenericCsv, m.Id.Value, m.Name))];
     }
 
     private async Task<List<InboxAccount>> ActiveAccountsAsync(CancellationToken cancellationToken)
@@ -142,7 +141,7 @@ public sealed class ImportInboxReceiver(
             .Where(a => !a.IsDeleted && a.Iban != null && activeUsers.Any(u => u.Id == a.UserId))
             .Select(a => new { a.Id, a.UserId, a.Iban, a.StartingBalance.Currency })
             .ToListAsync(cancellationToken);
-        return accounts.Select(a => new InboxAccount(a.Id.Value, a.UserId, a.Iban, a.Currency)).ToList();
+        return [.. accounts.Select(a => new InboxAccount(a.Id.Value, a.UserId, a.Iban, a.Currency))];
     }
 
     private async Task<Result<ParsedStatement>> ReadAsync(

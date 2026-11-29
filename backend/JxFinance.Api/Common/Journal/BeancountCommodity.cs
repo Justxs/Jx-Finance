@@ -8,7 +8,7 @@ public static partial class BeancountCommodity
     private const int LongId = 23;
 
     private static readonly HashSet<string> CurrencyCodes =
-        Enum.GetValues<Currency>().Select(currency => currency.ToCode()).ToHashSet(StringComparer.Ordinal);
+        Enum.GetValues<Currency>().Select(currency => currency.Code).ToHashSet(StringComparer.Ordinal);
 
     public static IReadOnlyDictionary<Guid, string> Names(IEnumerable<(Guid Id, string Symbol)> securities)
     {

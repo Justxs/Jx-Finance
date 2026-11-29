@@ -17,7 +17,7 @@ public sealed class ExchangeRateSyncJob(IServiceScopeFactory scopes, ILogger<Exc
         var added = await rates.SyncAsync(force: false, ct);
         if (added > 0)
         {
-            Logger.LogInformation("Stored {Count} exchange rates.", added);
+            Logger.ExchangeRatesStored(added);
         }
     }
 }

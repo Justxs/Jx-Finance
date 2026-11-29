@@ -201,7 +201,7 @@ function CommandPaletteContent({ onClose }: Readonly<ContentProps>) {
             spellCheck={false}
             aria-label={t("commandPalette.searchLabel")}
             placeholder={t("commandPalette.placeholder")}
-            className="h-12 w-full min-w-0 bg-transparent py-1 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+            className="h-12 w-full min-w-0 bg-transparent py-1 text-base outline-hidden placeholder:text-muted-foreground md:text-sm"
           />
         </div>
 

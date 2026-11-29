@@ -48,7 +48,7 @@ public static partial class CsvText
         var last = text.AsSpan().LastIndexOfAny(Digits);
         var negative = text.AsSpan(0, first).ContainsAny(Minus) || text[(last + 1)..].Contains('-');
         var mark = separator == CsvDecimalSeparator.Comma ? ',' : '.';
-        var plain = new string(text.Where(c => char.IsAsciiDigit(c) || c == mark).ToArray()).Replace(mark, '.');
+        var plain = new string([.. text.Where(c => char.IsAsciiDigit(c) || c == mark)]).Replace(mark, '.');
         if (DecimalRules.ParseMoneyText(plain) is not { } parsed)
         {
             return false;

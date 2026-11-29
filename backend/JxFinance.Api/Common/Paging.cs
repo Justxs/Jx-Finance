@@ -39,5 +39,5 @@ public static class Paging
     }
 
     public static PagedResponse<TResult> Map<T, TResult>(this PagedResponse<T> page, Func<T, TResult> map) =>
-        new(page.Items.Select(map).ToList(), page.Page, page.PageSize, page.Total);
+        new([.. page.Items.Select(map)], page.Page, page.PageSize, page.Total);
 }

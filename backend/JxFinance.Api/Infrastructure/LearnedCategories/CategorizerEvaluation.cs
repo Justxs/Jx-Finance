@@ -40,9 +40,9 @@ public sealed record CategorizerEvaluation(
 
     public static IReadOnlyList<decimal> Thresholds { get; } = [0.60m, 0.65m, 0.70m, 0.75m, 0.80m, 0.85m, 0.90m, 0.95m];
 
-    public IReadOnlyList<EvaluationCase> Tail => Cases.Where(c => c.IsTail).ToList();
+    public IReadOnlyList<EvaluationCase> Tail => [.. Cases.Where(c => c.IsTail)];
 
-    public IReadOnlyList<EvaluationCase> Recalled => Cases.Where(c => c.Recall is not null).ToList();
+    public IReadOnlyList<EvaluationCase> Recalled => [.. Cases.Where(c => c.Recall is not null)];
 
     public bool HasEnoughHistory => Months >= GateMonths && TrainingRows + Cases.Count >= GateRows;
 

@@ -110,7 +110,7 @@ public sealed class SecurityPriceService(AppDbContext db, IExchangeRateService r
         }
 
         var points = await query.OrderByDescending(p => p.Date).ToListAsync(cancellationToken);
-        return Result<IReadOnlyList<SecurityPriceResponse>>.Success(points.Select(p => p.ToResponse()).ToList());
+        return Result<IReadOnlyList<SecurityPriceResponse>>.Success([.. points.Select(p => p.ToResponse())]);
     }
 
     public async Task<Result> DeletePriceAsync(

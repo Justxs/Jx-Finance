@@ -165,5 +165,5 @@ public sealed class CashFlowProjectionTests
         new(date, ForecastEntrySource.Recurring, Guid.NewGuid(), "Rent", RecurringBillShape.Expense, amount, false, false, 0m);
 
     private static List<DateOnly> Dates(IEnumerable<ForecastOccurrence> occurrences) =>
-        occurrences.Select(occurrence => occurrence.Date).ToList();
+        [.. occurrences.Select(occurrence => occurrence.Date)];
 }

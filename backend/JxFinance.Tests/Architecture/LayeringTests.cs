@@ -119,13 +119,12 @@ public class LayeringTests
     }
 
     private static List<string> EndpointTags() =>
-        ApiAssembly.GetTypes()
+        [.. ApiAssembly.GetTypes()
             .Select(type => type.Namespace?.Split('.'))
             .Where(parts => parts is ["JxFinance", "Endpoints", _, ..])
             .Select(parts => parts![2])
             .Distinct()
-            .Order(StringComparer.Ordinal)
-            .ToList();
+            .Order(StringComparer.Ordinal)];
 
     private static IEnumerable<Type> BaseTypes(Type type)
     {

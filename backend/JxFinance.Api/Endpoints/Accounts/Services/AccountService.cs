@@ -55,7 +55,7 @@ public sealed class AccountService(
 
         var balances = await BalancesAsync(accounts, request.AsOf, cancellationToken);
 
-        return Sort(accounts, balances, request).Select(a => a.ToResponse(balances[a.Id], currentUser.Id)).ToList();
+        return [.. Sort(accounts, balances, request).Select(a => a.ToResponse(balances[a.Id], currentUser.Id))];
     }
 
     public async Task<(decimal Total, bool IsComplete)> GetReportingTotalAsync(
@@ -178,7 +178,7 @@ public sealed class AccountService(
             .ThenBy(a => a.CreatedAt)
             .ToListAsync(cancellationToken);
 
-        return accounts.Select(a => new ArchivedAccountResponse(
+        return [.. accounts.Select(a => new ArchivedAccountResponse(
             a.Id.Value,
             a.Name,
             a.Description,
@@ -189,7 +189,7 @@ public sealed class AccountService(
             a.Scope,
             a.HouseholdId?.Value,
             a.UpdatedAt,
-            a.UserId == currentUser.Id)).ToList();
+            a.UserId == currentUser.Id))];
     }
 
     public async Task<Result<AccountResponse>> RestoreAsync(Guid id, CancellationToken cancellationToken)
@@ -287,7 +287,7 @@ public sealed class AccountService(
                     .Where(m => m.Key.Account == account.Id && (m.Value != 0m || m.Key.Currency == account.Currency))
                     .Select(m => new Money(m.Value, m.Key.Currency))
                     .OrderBy(m => m.Currency == account.Currency ? 0 : 1)
-                    .ThenBy(m => m.Currency.ToCode(), StringComparer.Ordinal)
+                    .ThenBy(m => m.Currency.Code, StringComparer.Ordinal)
                     .ToList();
 
                 (decimal Value, bool IsComplete) holdingValue = holdingValues.GetValueOrDefault(account.Id, (0m, true));

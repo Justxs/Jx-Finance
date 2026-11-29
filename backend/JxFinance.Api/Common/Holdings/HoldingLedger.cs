@@ -19,10 +19,9 @@ public sealed class HoldingLedger(AppDbContext db) : IHoldingLedger
             .ToListAsync(cancellationToken);
         var before = Portfolio.Positions(history);
 
-        return Portfolio.Positions(change(history)).Values
+        return [.. Portfolio.Positions(change(history)).Values
             .Where(position => before.GetValueOrDefault(position.SecurityId)?.IsOversold != true)
             .Select(position => position.FirstOversoldSale)
-            .OfType<InvestmentTransactionId>()
-            .ToList();
+            .OfType<InvestmentTransactionId>()];
     }
 }

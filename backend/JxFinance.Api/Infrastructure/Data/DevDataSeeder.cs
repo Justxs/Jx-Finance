@@ -31,13 +31,13 @@ public static class DevDataSeeder
                     $"Failed to seed the dev user: {string.Join("; ", created.Errors.Select(e => e.Description))}");
             }
 
-            logger.LogInformation("Seeded the dev user {UserId}.", devUser.Id);
+            logger.DevUserSeeded(devUser.Id);
         }
 
         if (!await db.Categories.IgnoreQueryFilters().AnyAsync(cancellationToken))
         {
             await StarterCategories.AddAsync(db, DevUserId, cancellationToken);
-            logger.LogInformation("Seeded {Count} starter categories.", StarterCategories.Count);
+            logger.StarterCategoriesSeeded(StarterCategories.Count);
         }
     }
 }

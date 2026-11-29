@@ -45,7 +45,7 @@ public sealed class ExportTaxSummaryEndpoint(ITaxSummaryService taxSummaryServic
     {
         var summary = await taxSummaryService.GetAsync(req, ct);
         var accounts = summary.Accounts.ToDictionary(a => a.Id, a => a.Name);
-        var reporting = summary.ReportingCurrency.ToCode();
+        var reporting = summary.ReportingCurrency.Code;
 
         await using var writer = HttpContext.StartCsv($"jx-finance-investment-tax-summary-{summary.Year}.csv");
         await writer.WriteLineAsync(Header.AsMemory(), ct);
@@ -75,7 +75,7 @@ public sealed class ExportTaxSummaryEndpoint(ITaxSummaryService taxSummaryServic
             CsvCell.Date(disposal.Date),
             CsvCell.Text(accounts.GetValueOrDefault(disposal.AccountId)),
             CsvCell.Text(disposal.Symbol),
-            CsvCell.Value(disposal.Currency.ToCode()),
+            CsvCell.Value(disposal.Currency.Code),
             CsvCell.Value(Quantity(disposal.Quantity)),
             Amount(disposal.Proceeds),
             Amount(disposal.CostBasis),
@@ -97,7 +97,7 @@ public sealed class ExportTaxSummaryEndpoint(ITaxSummaryService taxSummaryServic
             CsvCell.Date(disposal.Date),
             CsvCell.Text(accounts.GetValueOrDefault(disposal.AccountId)),
             CsvCell.Text(disposal.Symbol),
-            CsvCell.Value(disposal.Currency.ToCode()),
+            CsvCell.Value(disposal.Currency.Code),
             CsvCell.Value(Quantity(lot.Quantity)),
             CsvCell.Value(string.Empty),
             Amount(lot.Cost),
@@ -118,7 +118,7 @@ public sealed class ExportTaxSummaryEndpoint(ITaxSummaryService taxSummaryServic
             CsvCell.Date(entry.Date),
             CsvCell.Text(accounts.GetValueOrDefault(entry.AccountId)),
             CsvCell.Text(entry.Symbol),
-            CsvCell.Value(entry.Currency.ToCode()),
+            CsvCell.Value(entry.Currency.Code),
             CsvCell.Value(string.Empty),
             Amount(entry.Amount),
             CsvCell.Value(string.Empty),

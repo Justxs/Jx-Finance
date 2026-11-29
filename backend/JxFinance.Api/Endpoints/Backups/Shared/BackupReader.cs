@@ -148,7 +148,7 @@ public sealed class BackupReader(IBackupVisitor visitor)
                 position = Position.Table;
                 break;
             case Position.Rows when token == JsonTokenType.StartArray:
-                row = new List<string?>(columns!.Count);
+                row = [with(columns!.Count)];
                 position = Position.Row;
                 break;
             case Position.Row when token == JsonTokenType.EndArray:

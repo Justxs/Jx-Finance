@@ -27,7 +27,7 @@ public sealed class ExchangeRateService(
 
     public string? UnusableReason(params Currency[] currencies) =>
         currencies.Except(settings.Current.UsableCurrencies).Select(c => (Currency?)c).FirstOrDefault() is { } unusable
-            ? $"{unusable.ToCode()} is not enabled for this installation."
+            ? $"{unusable.Code} is not enabled for this installation."
             : null;
 
     private DateOnly Today => clock.Today;
@@ -88,7 +88,7 @@ public sealed class ExchangeRateService(
             ? converted
             : new DomainError(
                 ErrorCodes.ExchangeRateUnavailable,
-                $"No exchange rate is available for {amount.Currency.ToCode()} to {to.ToCode()} on {date:yyyy-MM-dd}. Sync exchange rates and try again.");
+                $"No exchange rate is available for {amount.Currency.Code} to {to.Code} on {date:yyyy-MM-dd}. Sync exchange rates and try again.");
     }
 
     public async Task<int> SyncAsync(bool force, CancellationToken cancellationToken)
@@ -179,7 +179,7 @@ public sealed class ExchangeRateService(
             ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException
             && !cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "Exchange rates for {From}..{To} could not be fetched.", from, to);
+            logger.ExchangeRatesNotFetched(ex, from, to);
             return 0;
         }
 
@@ -189,7 +189,7 @@ public sealed class ExchangeRateService(
         }
 
         var dates = fetched.Select(r => r.Date).ToArray();
-        var codes = fetched.Select(r => r.Currency.ToCode()).ToArray();
+        var codes = fetched.Select(r => r.Currency.Code).ToArray();
         var values = fetched.Select(r => r.Rate).ToArray();
         var added = await db.Database.ExecuteSqlAsync(
             $"""

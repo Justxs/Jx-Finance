@@ -38,7 +38,7 @@ public sealed class BackupService(
     public async Task<IReadOnlyList<BackupResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         var migration = BackupDatabase.CurrentMigration(db);
-        return (await backups.ListAsync(cancellationToken)).Select(b => ToResponse(b, migration)).ToList();
+        return [.. (await backups.ListAsync(cancellationToken)).Select(b => ToResponse(b, migration))];
     }
 
     public async Task<BackupResponse> CreateAsync(string? note, CancellationToken cancellationToken)
@@ -59,12 +59,7 @@ public sealed class BackupService(
             },
             cancellationToken);
 
-        logger.LogInformation(
-            "Backup {BackupId} created: {Rows} rows, {Attachments} attachments, {Size} bytes.",
-            id,
-            stored.Rows,
-            stored.Attachments,
-            stored.SizeBytes);
+        logger.BackupCreated(id, stored.Rows, stored.Attachments, stored.SizeBytes);
         return ToResponse(stored, migration);
     }
 
@@ -141,7 +136,7 @@ public sealed class BackupService(
         }
 
         backups.Delete(id);
-        logger.LogInformation("Backup {BackupId} deleted.", id);
+        logger.BackupDeleted(id);
         return Result.Success();
     }
 
@@ -210,7 +205,7 @@ public sealed class BackupService(
             await using var source = files.TryOpenRead(attachmentId);
             if (source is null)
             {
-                logger.LogWarning("Attachment {AttachmentId} has no file and is left out of the backup.", attachmentId);
+                logger.BackupAttachmentFileMissing(attachmentId);
                 continue;
             }
 
@@ -291,7 +286,7 @@ public sealed class BackupService(
         catch (PostgresException ex) when (ex.SqlState.StartsWith("22", StringComparison.Ordinal)
             || ex.SqlState.StartsWith("23", StringComparison.Ordinal))
         {
-            logger.LogWarning(ex, "Backup restore was rolled back because the file holds data the database rejects.");
+            logger.RestoreRejectedData(ex);
             return new DomainError(
                 ErrorCodes.BackupInvalidFile,
                 "The backup holds data the database rejects. Nothing was changed.");
@@ -300,7 +295,7 @@ public sealed class BackupService(
             or PostgresErrorCodes.DeadlockDetected
             or PostgresErrorCodes.SerializationFailure)
         {
-            logger.LogWarning(ex, "Backup restore was rolled back because the database was busy.");
+            logger.RestoreDatabaseBusy(ex);
             return new DomainError(
                 ErrorCodes.ConflictBusy,
                 "The database was busy with other work. Nothing was changed; try again in a moment.");
@@ -313,22 +308,17 @@ public sealed class BackupService(
         }
         catch (IOException ex)
         {
-            logger.LogError(ex, "The database was restored, but moving the restored attachment files into place failed part-way.");
+            logger.RestoreAttachmentMoveFailed(ex);
             throw;
         }
 
         var header = restorer.Header!;
         db.ChangeTracker.Clear();
         store.Set(await db.InstanceSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, cancellationToken) ?? store.Defaults());
-        logger.LogWarning(
-            "Installation restored from a backup taken at {CreatedAt}: {Tables} tables, {Rows} rows, {Attachments} attachment files.",
-            header.CreatedAt,
-            restorer.Tables,
-            restorer.Rows,
-            attachments);
+        logger.InstallationRestored(header.CreatedAt, restorer.Tables, restorer.Rows, attachments);
         if (missing > 0)
         {
-            logger.LogWarning("{Missing} attachments of the restored backup have no file in it.", missing);
+            logger.RestoredAttachmentsMissing(missing);
         }
 
         return new RestoreBackupResponse(header.CreatedAt, restorer.Tables, restorer.Rows, attachments);

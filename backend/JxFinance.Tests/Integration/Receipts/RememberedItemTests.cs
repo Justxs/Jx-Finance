@@ -33,7 +33,7 @@ public sealed class RememberedItemTests(DataFixture fixture) : IntegrationTestBa
     {
         var member = await CreateUserAsync();
         using var client = await LoginAsync(member);
-        await RememberAsync(member.Id, await FoodAsync(client), Enumerable.Range(0, 105).Select(i => $"item {i:000}").ToArray());
+        await RememberAsync(member.Id, await FoodAsync(client), [.. Enumerable.Range(0, 105).Select(i => $"item {i:000}")]);
         await SqlAsync($"""
             UPDATE "ReceiptItemCategories"
             SET "UpdatedAt" = timestamptz '2026-09-01 00:00:00+00' + substring("Key" from 6)::int * interval '1 minute'

@@ -48,7 +48,7 @@ public static class BeancountWriter
     private static string Quantity(decimal quantity) => quantity.ToString("0.############################", CultureInfo.InvariantCulture);
 
     private static string TotalCost(decimal cost, Currency currency, DateOnly? acquired = null) =>
-        acquired is { } date ? $"{{{{{Money(cost)} {currency.ToCode()}, {Date(date)}}}}}" : $"{{{{{Money(cost)} {currency.ToCode()}}}}}";
+        acquired is { } date ? $"{{{{{Money(cost)} {currency.Code}, {Date(date)}}}}}" : $"{{{{{Money(cost)} {currency.Code}}}}}";
 
     private sealed record Entry(DateOnly Date, int Order, string Text, string Key = "");
 
@@ -65,9 +65,9 @@ public static class BeancountWriter
         private readonly Dictionary<Guid, string> categories = [];
         private readonly Dictionary<Guid, JournalCategory> categoryRecords;
         private readonly IReadOnlyDictionary<Guid, string> commodities;
-        private readonly Dictionary<string, string> originalNames = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, DateOnly> openedOn = new(StringComparer.Ordinal);
-        private readonly HashSet<string> used = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> originalNames = [with(StringComparer.Ordinal)];
+        private readonly Dictionary<string, DateOnly> openedOn = [with(StringComparer.Ordinal)];
+        private readonly HashSet<string> used = [with(StringComparer.Ordinal)];
         private readonly HashSet<Guid> noneBooked;
         private readonly List<Entry> entries = [];
 
@@ -81,7 +81,7 @@ public static class BeancountWriter
 
             categoryRecords = book.Categories.ToDictionary(c => c.Id);
             commodities = BeancountCommodity.Names(book.Securities.Select(s => (s.Id, s.Symbol)));
-            noneBooked = book.Accounts.Where(a => a.OversoldSale is not null).Select(a => a.Id).ToHashSet();
+            noneBooked = [.. book.Accounts.Where(a => a.OversoldSale is not null).Select(a => a.Id)];
             foreach (var account in book.Accounts.OrderBy(a => a.Name, StringComparer.Ordinal).ThenBy(a => a.Id))
             {
                 accounts[account.Id] = Named(AccountRoot(account.Type), account.Name);
@@ -130,14 +130,14 @@ public static class BeancountWriter
 
             foreach (var ((date, currency), rate) in currencyPrices)
             {
-                entries.Add(new Entry(date, RowOrder, $"{Date(date)} price {currency.ToCode()} {Quantity(rate)} {book.OperatingCurrency.ToCode()}\n"));
+                entries.Add(new Entry(date, RowOrder, $"{Date(date)} price {currency.Code} {Quantity(rate)} {book.OperatingCurrency.Code}\n"));
             }
 
             foreach (var security in book.Securities.Where(s => s.Held))
             {
                 if (security is { LastPrice: { } price, LastPriceDate: { } priced })
                 {
-                    entries.Add(new Entry(priced, RowOrder, $"{Date(priced)} price {commodities[security.Id]} {Quantity(price)} {security.Currency.ToCode()}\n"));
+                    entries.Add(new Entry(priced, RowOrder, $"{Date(priced)} price {commodities[security.Id]} {Quantity(price)} {security.Currency.Code}\n"));
                 }
             }
 
@@ -146,7 +146,7 @@ public static class BeancountWriter
             {
                 var (number, commodity) = balance.SecurityId is { } security
                     ? (Quantity(balance.Amount), commodities[security])
-                    : (Money(balance.Amount), balance.Currency!.Value.ToCode());
+                    : (Money(balance.Amount), balance.Currency!.Value.Code);
                 entries.Add(new Entry(assertedOn, BalanceOrder, $"{Date(assertedOn)} balance {accounts[balance.Of]}  {number} {commodity}\n"));
             }
 
@@ -154,7 +154,7 @@ public static class BeancountWriter
 
             var text = new StringBuilder();
             text.Append(CultureInfo.InvariantCulture, $"option \"title\" \"Jx Finance – {Text(book.Member)}\"\n");
-            text.Append(CultureInfo.InvariantCulture, $"option \"operating_currency\" \"{book.OperatingCurrency.ToCode()}\"\n");
+            text.Append(CultureInfo.InvariantCulture, $"option \"operating_currency\" \"{book.OperatingCurrency.Code}\"\n");
             text.Append("option \"booking_method\" \"FIFO\"\n");
             text.Append("option \"inferred_tolerance_default\" \"*:0.005\"\n");
             foreach (var entry in entries.OrderBy(e => e.Date).ThenBy(e => e.Order).ThenBy(e => e.Key, StringComparer.Ordinal))
@@ -205,15 +205,15 @@ public static class BeancountWriter
             var paid = 0m;
             if (transaction.DebtPayment is { } payment)
             {
-                row.Meta("jx-category-amount", $"{Money(transaction.Amount.Amount)} {currency.ToCode()}");
+                row.Meta("jx-category-amount", $"{Money(transaction.Amount.Amount)} {currency.Code}");
                 paid = payment.Paid;
             }
 
-            row.Post(accounts[transaction.AccountId], Money(sign * transaction.Amount.Amount), currency.ToCode());
+            row.Post(accounts[transaction.AccountId], Money(sign * transaction.Amount.Amount), currency.Code);
             if (transaction.DebtPayment is { } debt)
             {
-                var price = debt.Principal.Currency == currency ? null : $"@@ {Money(debt.Paid)} {currency.ToCode()}";
-                row.Post(accounts[debt.DebtId], Money(debt.Principal.Amount), debt.Principal.Currency.ToCode(), price);
+                var price = debt.Principal.Currency == currency ? null : $"@@ {Money(debt.Paid)} {currency.Code}";
+                row.Post(accounts[debt.DebtId], Money(debt.Principal.Amount), debt.Principal.Currency.Code, price);
             }
 
             foreach (var line in transaction.Lines)
@@ -222,7 +222,7 @@ public static class BeancountWriter
                 paid = 0m;
                 if (amount != 0)
                 {
-                    row.Post(LineAccount(line.CategoryId, transaction.Type), Money(-sign * amount), currency.ToCode());
+                    row.Post(LineAccount(line.CategoryId, transaction.Type), Money(-sign * amount), currency.Code);
                 }
             }
 
@@ -233,9 +233,9 @@ public static class BeancountWriter
         {
             var row = new Row(this, transfer.Date, transfer.Description);
             row.Meta("jx-id", Quoted(transfer.Id.ToString()));
-            row.Post(accounts[transfer.FromAccountId], Money(-transfer.Sent.Amount), transfer.Sent.Currency.ToCode());
-            var price = transfer.Sent.Currency == transfer.Received.Currency ? null : $"@@ {Money(transfer.Sent.Amount)} {transfer.Sent.Currency.ToCode()}";
-            row.Post(accounts[transfer.ToAccountId], Money(transfer.Received.Amount), transfer.Received.Currency.ToCode(), price);
+            row.Post(accounts[transfer.FromAccountId], Money(-transfer.Sent.Amount), transfer.Sent.Currency.Code);
+            var price = transfer.Sent.Currency == transfer.Received.Currency ? null : $"@@ {Money(transfer.Sent.Amount)} {transfer.Sent.Currency.Code}";
+            row.Post(accounts[transfer.ToAccountId], Money(transfer.Received.Amount), transfer.Received.Currency.Code, price);
             row.Add();
         }
 
@@ -244,8 +244,8 @@ public static class BeancountWriter
             var account = accounts[conversion.AccountId];
             var row = new Row(this, conversion.Date, conversion.Description);
             row.Meta("jx-id", Quoted(conversion.Id.ToString()));
-            row.Post(account, Money(-conversion.From.Amount), conversion.From.Currency.ToCode());
-            row.Post(account, Money(conversion.To.Amount), conversion.To.Currency.ToCode(), $"@@ {Money(conversion.From.Amount)} {conversion.From.Currency.ToCode()}");
+            row.Post(account, Money(-conversion.From.Amount), conversion.From.Currency.Code);
+            row.Post(account, Money(conversion.To.Amount), conversion.To.Currency.Code, $"@@ {Money(conversion.From.Amount)} {conversion.From.Currency.Code}");
             row.Add();
         }
 
@@ -273,7 +273,7 @@ public static class BeancountWriter
                     if (entry.SoldQuantity > 0)
                     {
                         var cost = booksNone ? TotalCost(entry.SoldCost, costCurrency) : "{}";
-                        var price = entry.Price > 0 ? $" @ {Quantity(entry.Price)} {cash.Currency.ToCode()}" : string.Empty;
+                        var price = entry.Price > 0 ? $" @ {Quantity(entry.Price)} {cash.Currency.Code}" : string.Empty;
                         row.Post(account, Quantity(-entry.SoldQuantity), symbol, cost + price);
                     }
 
@@ -339,7 +339,7 @@ public static class BeancountWriter
                     }
 
                     PostCash(row, account, cash);
-                    row.Post(CounterAccount(entry.Type), Money(-cash.Amount), cash.Currency.ToCode());
+                    row.Post(CounterAccount(entry.Type), Money(-cash.Amount), cash.Currency.Code);
                     break;
             }
 
@@ -359,14 +359,14 @@ public static class BeancountWriter
         {
             if (cash.Amount != 0)
             {
-                row.Post(account, Money(cash.Amount), cash.Currency.ToCode());
+                row.Post(account, Money(cash.Amount), cash.Currency.Code);
             }
         }
 
         private void AddAsset(JournalAsset asset)
         {
             var account = accounts[asset.Id];
-            var currency = asset.Currency.ToCode();
+            var currency = asset.Currency.Code;
             List<JournalValuation> valuations = asset.Valuations.Count == 0
                 ? [new JournalValuation(book.Today, asset.ValueToday, null)]
                 : [.. asset.Valuations.OrderBy(v => v.Date)];
@@ -387,7 +387,7 @@ public static class BeancountWriter
         private void AddDebt(JournalDebt debt)
         {
             var account = accounts[debt.Id];
-            var currency = debt.Currency.ToCode();
+            var currency = debt.Currency.Code;
             var balances = debt.Balances.OrderBy(b => b.Date).ToList();
             openedOn[account] = balances[0].Date;
             Move(balances[0].Date, "Opening balance", account, -balances[0].Value, currency, OpeningBalances, balances[0].Note);
@@ -411,7 +411,7 @@ public static class BeancountWriter
                 var name = accounts[account.Id];
                 var opened = firstRows.TryGetValue(account.Id, out var first) && first < account.CreatedOn ? first : account.CreatedOn;
                 openedOn[name] = opened;
-                Move(opened, "Opening balance", name, account.StartingBalance.Amount, account.StartingBalance.Currency.ToCode(), OpeningBalances);
+                Move(opened, "Opening balance", name, account.StartingBalance.Amount, account.StartingBalance.Currency.Code, OpeningBalances);
             }
         }
 

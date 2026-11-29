@@ -31,7 +31,7 @@ public sealed class AssetService(
     public async Task<IReadOnlyList<AssetResponse>> GetAssetsAsync(CancellationToken cancellationToken)
     {
         var assets = await db.Assets.AsNoTracking().OrderBy(a => a.CreatedAt).ToListAsync(cancellationToken);
-        return assets.Select(ToResponse).ToList();
+        return [.. assets.Select(ToResponse)];
     }
 
     public async Task<Result<AssetResponse>> CreateAssetAsync(

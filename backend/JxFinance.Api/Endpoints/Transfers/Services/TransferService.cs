@@ -40,7 +40,7 @@ public sealed class TransferService(
                 .ToListAsync(cancellationToken))
             .ToLookup(r => r.TransferId, r => r.AccountId);
 
-        return page.Map(t => t.ToResponse(receipts[t.Id].ToList()));
+        return page.Map(t => t.ToResponse([.. receipts[t.Id]]));
     }
 
     public async Task<Result<TransferResponse>> CreateAsync(

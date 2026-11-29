@@ -186,7 +186,7 @@ public sealed class ImportConfirmService(
 
         var refundOriginals = await RefundOriginal.ValidAsync(
             db.Transactions,
-            rows.Select(r => r.RefundOfTransactionId).OfType<Guid>().Distinct().Select(id => new TransactionId(id)).ToList(),
+            [.. rows.Select(r => r.RefundOfTransactionId).OfType<Guid>().Distinct().Select(id => new TransactionId(id))],
             cancellationToken);
 
         await PreloadRatesAsync(accountCurrency, rows, cancellationToken);

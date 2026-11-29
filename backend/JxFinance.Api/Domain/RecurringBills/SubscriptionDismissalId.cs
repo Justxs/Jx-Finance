@@ -4,7 +4,7 @@ public readonly record struct SubscriptionDismissalId(Guid Value) : IStronglyTyp
 {
     public static SubscriptionDismissalId From(Guid value) => new(value);
 
-    public static SubscriptionDismissalId New() => new(Guid.NewGuid());
+    public static SubscriptionDismissalId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

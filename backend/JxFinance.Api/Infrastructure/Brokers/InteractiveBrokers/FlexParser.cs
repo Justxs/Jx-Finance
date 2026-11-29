@@ -55,7 +55,7 @@ public static partial class FlexParser
         }
 
         return new FlexStatement(
-            statements.Select(s => Text(s, "accountId")).OfType<string>().Distinct().ToList(),
+            [.. statements.Select(s => Text(s, "accountId")).OfType<string>().Distinct()],
             Read("Trades", "Trade", SummaryTradeRows, Trade),
             Read("CashTransactions", "CashTransaction", SummaryCashRows, CashTransaction),
             Read("OpenPositions", "OpenPosition", SummaryPositionRows, OpenPosition),
@@ -195,7 +195,7 @@ public static partial class FlexParser
     private static decimal? Number(XElement node, string attribute) =>
         decimal.TryParse(Text(node, attribute), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
 
-    private static DateOnly? Date(XElement node, params string[] attributes)
+    private static DateOnly? Date(XElement node, params ReadOnlySpan<string> attributes)
     {
         foreach (var attribute in attributes)
         {

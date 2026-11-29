@@ -10,7 +10,7 @@ public sealed class FlexParserTests
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(SampleFlexReport.Xml));
 
-        var statement = (await FlexParser.ParseAsync(stream, CancellationToken.None)).Value!;
+        var statement = (await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).Value!;
 
         Assert.Equal(5, statement.Trades.Count);
         Assert.Equal(4, statement.CashTransactions.Count);
@@ -24,7 +24,7 @@ public sealed class FlexParserTests
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(SampleFlexReport.Xml));
 
-        var statement = (await FlexParser.ParseAsync(stream, CancellationToken.None)).Value!;
+        var statement = (await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).Value!;
 
         Assert.Empty(statement.CorporateActions);
         Assert.Equal([6m, 2m], statement.OpenPositions.Select(p => p.Quantity));
@@ -36,7 +36,7 @@ public sealed class FlexParserTests
         var report = new CorporateActionFlexReport("UNIT", 5000000);
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(report.Xml));
 
-        var statement = (await FlexParser.ParseAsync(stream, CancellationToken.None)).Value!;
+        var statement = (await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).Value!;
 
         var splits = statement.CorporateActions.Where(a => a.IsSplit).ToList();
         Assert.Equal(
@@ -57,7 +57,7 @@ public sealed class FlexParserTests
         var report = new CorporateActionFlexReport("UNIT", 5000000);
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(report.Xml));
 
-        var statement = (await FlexParser.ParseAsync(stream, CancellationToken.None)).Value!;
+        var statement = (await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).Value!;
 
         var others = statement.CorporateActions.Where(a => !a.IsSplit).ToList();
         Assert.Equal([("TC", (decimal?)null), ("SD", null)], others.Select(a => (a.Type, a.Ratio)));
@@ -82,7 +82,7 @@ public sealed class FlexParserTests
             """;
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
 
-        var action = Assert.Single((await FlexParser.ParseAsync(stream, CancellationToken.None)).Value!.CorporateActions);
+        var action = Assert.Single((await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).Value!.CorporateActions);
 
         Assert.Equal(("77", "FS", new DateOnly(2026, 3, 2)), (action.Id, action.Type, action.Date));
         Assert.Equal(ratio is null ? null : decimal.Parse(ratio, System.Globalization.CultureInfo.InvariantCulture), action.Ratio);
@@ -104,7 +104,7 @@ public sealed class FlexParserTests
             """;
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
 
-        var action = Assert.Single((await FlexParser.ParseAsync(stream, CancellationToken.None)).Value!.CorporateActions);
+        var action = Assert.Single((await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).Value!.CorporateActions);
 
         Assert.Equal(("SO", 3m, 45m, parent), (action.Type, action.Quantity, action.Value, action.SourceIsin));
     }
@@ -119,7 +119,7 @@ public sealed class FlexParserTests
             """;
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
 
-        Assert.True((await FlexParser.ParseAsync(stream, CancellationToken.None)).IsFailure);
+        Assert.True((await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).IsFailure);
     }
 
     [Fact]
@@ -127,6 +127,6 @@ public sealed class FlexParserTests
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes("Statement,Header,Field Name"));
 
-        Assert.True((await FlexParser.ParseAsync(stream, CancellationToken.None)).IsFailure);
+        Assert.True((await FlexParser.ParseAsync(stream, TestContext.Current.CancellationToken)).IsFailure);
     }
 }

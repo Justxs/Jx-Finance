@@ -53,7 +53,7 @@ public sealed class SuggestedRuleService(
                 var items = evidence.ToList();
                 if (items.Count >= SuggestedRules.Threshold
                     && !dismissed.Contains((group.Key, evidence.Key))
-                    && Suggest(group.Key, evidence.Key, categoryTypes[evidence.Key], items, group.ToList(), rows)
+                    && Suggest(group.Key, evidence.Key, categoryTypes[evidence.Key], items, [.. group], rows)
                         is { } suggestion)
                 {
                     found.Add(new Found(suggestion, items));
@@ -65,13 +65,12 @@ public sealed class SuggestedRuleService(
             ? found.Where(f => f.Items.Count == SuggestedRules.Threshold && f.Items.Any(row => row.Entry.Id.Value == id))
             : found;
 
-        return chosen
+        return [.. chosen
             .Select(f => f.Suggestion)
             .OrderByDescending(s => s.Evidence)
             .ThenByDescending(s => s.LastSeen)
             .ThenBy(s => s.Key, StringComparer.Ordinal)
-            .Take(SuggestedRules.MaxSuggestions)
-            .ToList();
+            .Take(SuggestedRules.MaxSuggestions)];
     }
 
     public async Task<Result<Guid>> DismissAsync(
@@ -145,13 +144,12 @@ public sealed class SuggestedRuleService(
             .Select(t => new { t.Id, t.AccountId, t.Type, t.Amount.Amount, t.Description, t.PayeeKey, t.CategoryId, t.Date })
             .ToListAsync(cancellationToken);
 
-        return rows
+        return [.. rows
             .Select(t => new HistoryRow(
                 new LedgerEntry(t.Id, t.AccountId, t.Type, t.Amount, t.Description),
                 t.PayeeKey ?? string.Empty,
                 t.CategoryId,
-                t.Date))
-            .ToList();
+                t.Date))];
     }
 
     private async Task<HashSet<(string Key, CategoryId CategoryId)>> DismissedAsync(CancellationToken cancellationToken)
@@ -160,7 +158,7 @@ public sealed class SuggestedRuleService(
             .Select(d => new { d.Key, d.CategoryId })
             .ToListAsync(cancellationToken);
 
-        return rows.Select(d => (d.Key, d.CategoryId)).ToHashSet();
+        return [.. rows.Select(d => (d.Key, d.CategoryId))];
     }
 
     private sealed record HistoryRow(LedgerEntry Entry, string Key, CategoryId? CategoryId, DateOnly Date);

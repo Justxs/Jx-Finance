@@ -91,7 +91,7 @@ public sealed class PasskeyService(
         });
         if (!attestation.Succeeded || attestation.UserEntity.Id != user.Id.ToString())
         {
-            logger.LogInformation("A passkey registration was refused: {Reason}", attestation.Failure?.Message);
+            logger.PasskeyRegistrationRefused(attestation.Failure?.Message);
             return Invalid;
         }
 
@@ -157,7 +157,7 @@ public sealed class PasskeyService(
         });
         if (!assertion.Succeeded)
         {
-            logger.LogInformation("A passkey sign-in was refused: {Reason}", assertion.Failure?.Message);
+            logger.PasskeySignInRefused(assertion.Failure?.Message);
             return Invalid;
         }
 

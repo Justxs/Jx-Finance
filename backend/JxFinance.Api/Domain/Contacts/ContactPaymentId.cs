@@ -4,7 +4,7 @@ public readonly record struct ContactPaymentId(Guid Value) : IStronglyTypedId<Co
 {
     public static ContactPaymentId From(Guid value) => new(value);
 
-    public static ContactPaymentId New() => new(Guid.NewGuid());
+    public static ContactPaymentId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

@@ -89,15 +89,15 @@ export function GroupForm({ target, onClose, onGrouped }: Readonly<FormProps>) {
         })
         .refine((value) => value.choice === "existing" || value.name.trim().length > 0, {
           path: ["name"],
-          message: t("validation.required"),
+          error: t("validation.required"),
         })
         .refine((value) => value.name.trim().length <= max, {
           path: ["name"],
-          message: t("validation.maxLength", { max }),
+          error: t("validation.maxLength", { max }),
         })
         .refine((value) => value.choice === "new" || value.groupId !== "", {
           path: ["groupId"],
-          message: t("validation.required"),
+          error: t("validation.required"),
         }),
       t,
     ),

@@ -34,7 +34,7 @@ public sealed class AccountEmailService(
         var user = await userManager.FindByEmailAsync(email);
         if (user is not { CanSignIn: true })
         {
-            logger.LogInformation("A password reset was asked for an address that cannot receive one.");
+            logger.PasswordResetForUnreachableAddress();
             return;
         }
 
@@ -42,7 +42,7 @@ public sealed class AccountEmailService(
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         if (links.PasswordReset(user.Email!, token) is not { } link)
         {
-            logger.LogWarning("A password reset link was not sent because App:SiteUrl is not set.");
+            logger.PasswordResetLinkNotSent();
             return;
         }
 
@@ -109,7 +109,7 @@ public sealed class AccountEmailService(
         var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
         if (links.EmailVerification(user.Email, token) is not { } link)
         {
-            logger.LogWarning("An email verification link was not sent because App:SiteUrl is not set.");
+            logger.VerificationLinkNotSent();
             return new DomainError(
                 ErrorCodes.EmailNotConfigured,
                 "This installation has no site address for the link yet. Ask an administrator to set App:SiteUrl.");

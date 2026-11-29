@@ -83,10 +83,9 @@ public sealed class StatementImport(
             counts.PricesUpdated,
             counts.Splits,
             counts.CorporateActions,
-            counts.SkippedActions
+            [.. counts.SkippedActions
                 .OrderBy(a => a.Key, StringComparer.Ordinal)
-                .Select(a => new SkippedCorporateActionResponse(a.Key, a.Value))
-                .ToList(),
+                .Select(a => new SkippedCorporateActionResponse(a.Key, a.Value))],
             mismatches)
         {
             CostSharesMissing = counts.CostSharesMissing,
@@ -123,18 +122,18 @@ public sealed class StatementImport(
 
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        entryRefs = (await db.InvestmentTransactions.IgnoreQueryFilters()
+        entryRefs = [.. (await db.InvestmentTransactions.IgnoreQueryFilters()
             .Where(t => t.AccountId == account && t.ExternalId != null)
             .Select(t => t.ExternalId!)
-            .ToListAsync(cancellationToken)).ToHashSet();
-        conversionRefs = (await db.CurrencyConversions.IgnoreQueryFilters()
+            .ToListAsync(cancellationToken))];
+        conversionRefs = [.. (await db.CurrencyConversions.IgnoreQueryFilters()
             .Where(c => c.AccountId == account && c.ImportRef != null)
             .Select(c => c.ImportRef!)
-            .ToListAsync(cancellationToken)).ToHashSet();
-        transferRefs = (await db.TransferImports
+            .ToListAsync(cancellationToken))];
+        transferRefs = [.. (await db.TransferImports
             .Where(r => r.AccountId == account)
             .Select(r => r.ImportRef)
-            .ToListAsync(cancellationToken)).ToHashSet();
+            .ToListAsync(cancellationToken))];
         await securities.LoadAsync(cancellationToken);
     }
 
@@ -342,11 +341,10 @@ public sealed class StatementImport(
             quantities.TryAdd((security.Symbol, security.Currency), (0m, quantity));
         }
 
-        return quantities
+        return [.. quantities
             .Where(q => Math.Abs(q.Value.Broker - q.Value.Replayed) > QuantityTolerance)
             .OrderBy(q => q.Key.Symbol, StringComparer.Ordinal)
-            .Select(q => new PositionMismatchResponse(q.Key.Symbol, q.Value.Broker, decimal.Round(q.Value.Replayed, 8)))
-            .ToList();
+            .Select(q => new PositionMismatchResponse(q.Key.Symbol, q.Value.Broker, decimal.Round(q.Value.Replayed, 8)))];
     }
 }
 

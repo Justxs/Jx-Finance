@@ -25,7 +25,7 @@ public sealed class TagService(
     public async Task<IReadOnlyList<TagResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         var tags = await db.Tags.OrderBy(t => t.Name).ToListAsync(cancellationToken);
-        return tags.Select(t => t.ToResponse(currentUser.Id)).ToList();
+        return [.. tags.Select(t => t.ToResponse(currentUser.Id))];
     }
 
     public async Task<Result<TagResponse>> CreateAsync(CreateTagRequest request, CancellationToken cancellationToken)

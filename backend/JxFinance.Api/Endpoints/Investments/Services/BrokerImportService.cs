@@ -131,7 +131,7 @@ public sealed class BrokerImportService(
     public async Task<IReadOnlyList<BrokerConnectionResponse>> GetConnectionsAsync(CancellationToken cancellationToken)
     {
         var connections = await db.BrokerConnections.OrderBy(c => c.CreatedAt).ToListAsync(cancellationToken);
-        return connections.Select(ToResponse).ToList();
+        return [.. connections.Select(ToResponse)];
     }
 
     public async Task<Result<BrokerConnectionResponse>> SaveConnectionAsync(

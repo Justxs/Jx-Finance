@@ -66,7 +66,7 @@ export function ConversionForm({
       feeCategoryId: z.string(),
     })
     .refine((value) => value.fromCurrency !== value.toCurrency, {
-      message: t("conversions.sameCurrencyError"),
+      error: t("conversions.sameCurrencyError"),
       path: ["toCurrency"],
     });
 

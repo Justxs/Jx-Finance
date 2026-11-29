@@ -30,7 +30,7 @@ public sealed class CategorizationRuleService(
     public async Task<IReadOnlyList<CategorizationRuleResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         var rules = await LoadAllAsync(cancellationToken);
-        return rules.Select(r => r.ToResponse()).ToList();
+        return [.. rules.Select(r => r.ToResponse())];
     }
 
     public async Task<Result<CategorizationRuleResponse>> CreateAsync(
@@ -147,7 +147,7 @@ public sealed class CategorizationRuleService(
         await db.SaveChangesAsync(cancellationToken);
 
         var moved = await WithTagsAsync(rules, cancellationToken);
-        return Result<IReadOnlyList<CategorizationRuleResponse>>.Success(moved.Select(r => r.ToResponse()).ToList());
+        return Result<IReadOnlyList<CategorizationRuleResponse>>.Success([.. moved.Select(r => r.ToResponse())]);
     }
 
     public async Task<Result<RunRulesResponse>> PreviewRunAsync(
@@ -192,7 +192,7 @@ public sealed class CategorizationRuleService(
                 AuditEntityKind.Transaction,
                 TrashLabel.Counted("Categorization rules run", (touched.Count, "transaction", "transactions")),
                 touched.Count,
-                accounts: touched.Select(row => row.AccountId).Distinct().ToList());
+                accounts: [.. touched.Select(row => row.AccountId).Distinct()]);
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -210,20 +210,19 @@ public sealed class CategorizationRuleService(
         var applicable = rules.Where(r => r.Rule.AccountId is null || r.Rule.AccountId == accountId).ToList();
         if (applicable.Count == 0)
         {
-            return candidates.Select(_ => (RuleSuggestion?)null).ToList();
+            return [.. candidates.Select(_ => (RuleSuggestion?)null)];
         }
 
         var categoryTypes = await references.CategoryTypesAsync(applicable.Select(r => r.Rule.CategoryId), cancellationToken);
 
-        return candidates
+        return [.. candidates
             .Select(candidate =>
             {
                 var entry = new LedgerEntry(default, accountId ?? default, candidate.Type, candidate.Amount, candidate.Description);
                 return applicable.FirstOrDefault(item => RuleMatcher.Applies(item.Rule, categoryTypes, entry)) is { } item
                     ? new RuleSuggestion(item.Rule.Name, item.Rule.CategoryId?.Value, item.TagIds)
                     : null;
-            })
-            .ToList();
+            })];
     }
 
     private async Task<Result<List<LedgerMatch>>> MatchLedgerAsync(
@@ -245,7 +244,7 @@ public sealed class CategorizationRuleService(
             .Where(pair => pair.Rule is not null)
             .ToLookup(pair => pair.Rule!.Rule.Id, pair => pair.Row);
 
-        return rules.Select(item => new LedgerMatch(item, byRule[item.Rule.Id].ToList())).ToList();
+        return rules.Select(item => new LedgerMatch(item, [.. byRule[item.Rule.Id]])).ToList();
     }
 
     private async Task<List<LedgerEntry>> CandidatesAsync(RunRulesRequest request, CancellationToken cancellationToken)
@@ -293,11 +292,11 @@ public sealed class CategorizationRuleService(
     }
 
     private static RunRulesResponse Summarize(IReadOnlyList<LedgerMatch> matches, bool recategorize) => new(
-        matches.Select(m => new RunRulesRow(m.Item.Rule.Id.Value, m.Item.Rule.Name, m.Rows.Count)).ToList(),
+        [.. matches.Select(m => new RunRulesRow(m.Item.Rule.Id.Value, m.Item.Rule.Name, m.Rows.Count))],
         matches.Sum(m => m.Rows.Count),
         recategorize);
 
-    private static List<Guid> Distinct(IReadOnlyList<Guid> tagIds) => tagIds.Distinct().ToList();
+    private static List<Guid> Distinct(IReadOnlyList<Guid> tagIds) => [.. tagIds.Distinct()];
 
     private async Task<IReadOnlyList<CategorizationRuleWithTags>> WithTagsAsync(
         List<CategorizationRule> rules,
@@ -315,11 +314,9 @@ public sealed class CategorizationRuleService(
             .ToListAsync(cancellationToken);
         var byRule = links
             .GroupBy(t => t.RuleId)
-            .ToDictionary(group => group.Key, group => (IReadOnlyList<Guid>)group.Select(t => t.TagId.Value).ToList());
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<Guid>)[.. group.Select(t => t.TagId.Value)]);
 
-        return rules
-            .Select(rule => new CategorizationRuleWithTags(rule, byRule.GetValueOrDefault(rule.Id, [])))
-            .ToList();
+        return [.. rules.Select(rule => new CategorizationRuleWithTags(rule, byRule.GetValueOrDefault(rule.Id, [])))];
     }
 
     private async Task<IReadOnlyList<CategorizationRuleWithTags>> LoadAllAsync(CancellationToken cancellationToken)

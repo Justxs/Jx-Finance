@@ -22,7 +22,7 @@ public sealed class PriceSyncJob(IServiceScopeFactory scopes, ILogger<PriceSyncJ
         var result = await services.GetRequiredService<IPriceSyncService>().SyncAsync(force: false, ct);
         if (result.Value is { Written: > 0 } synced)
         {
-            Logger.LogInformation("Stored {Count} security prices.", synced.Written);
+            Logger.SecurityPricesStored(synced.Written);
         }
     }
 }

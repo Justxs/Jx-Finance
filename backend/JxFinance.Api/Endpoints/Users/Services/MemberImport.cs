@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Backups.Interfaces;
 using JxFinance.Endpoints.Backups.Shared;
@@ -11,8 +12,9 @@ namespace JxFinance.Endpoints.Users.Services;
 
 public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSeconds) : IBackupVisitor, IAsyncDisposable
 {
-    public static readonly IReadOnlySet<string> Imported = new HashSet<string>(StringComparer.Ordinal)
-    {
+    public static readonly FrozenSet<string> Imported = FrozenSet.Create(
+        StringComparer.Ordinal,
+    [
         "Accounts", "AccountReconciliations", "AllocationTargets", "Assets", "AssetValuations", "Budgets", "Categories",
         "CategorizationRules", "CategorizationRuleTags", "ContactPayments", "Contacts", "ContactSplits", "ContactSplitShares",
         "CsvImportMappings", "CurrencyConversions", "DebtBalanceEntries", "DebtPayments",
@@ -20,7 +22,7 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
         "ReceiptItemCategories", "ReceiptReadings", "RecurringBills", "Securities", "SubscriptionDismissals",
         "SuggestedRuleDismissals", "Tags", "Transactions", "TransactionAttachments", "TransactionGroups", "TransactionLines",
         "TransactionTags", "TransferImports", "Transfers",
-    };
+    ]);
 
     private const string SecuritiesTable = "Securities";
     private const string AttachmentsTable = "TransactionAttachments";
@@ -37,7 +39,7 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
     ];
 
     private readonly List<TableShape> shapes = BackupDatabase.ReadShapes(db);
-    private readonly List<IReadOnlyList<string?>> pending = new(InsertBatchSize);
+    private readonly List<IReadOnlyList<string?>> pending = [with(InsertBatchSize)];
     private readonly List<(string Id, string Symbol, string Currency)> securities = [];
     private IDbContextTransaction? transaction;
     private string insertSql = "";
@@ -101,7 +103,7 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
         var principals = db.Model.GetRelationalModel().FindTable(name, null)!.ForeignKeyConstraints
             .Where(f => f.Columns.Count == 1)
             .ToDictionary(f => f.Columns[0].Name, f => f.PrincipalTable.Name, StringComparer.Ordinal);
-        rewrites = columns.Select(column => (principals.GetValueOrDefault(column), column) switch
+        rewrites = [.. columns.Select(column => (principals.GetValueOrDefault(column), column) switch
         {
             (UsersTable, _) => Rewrite.CurrentUser,
             (HouseholdsTable, _) => Rewrite.Null,
@@ -109,7 +111,7 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
             (_, "PriceSource") when name == SecuritiesTable => Rewrite.NoPriceSource,
             (_, "PriceSymbol") when name == SecuritiesTable => Rewrite.Null,
             _ => Rewrite.Keep,
-        }).ToArray();
+        })];
         idColumn = IndexOf(columns, "Id");
         symbolColumn = name == SecuritiesTable ? IndexOf(columns, "Symbol") : -1;
         currencyColumn = name == SecuritiesTable ? IndexOf(columns, "Currency") : -1;

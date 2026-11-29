@@ -12,5 +12,5 @@ public static class Statistics
     }
 
     public static decimal Spread(IReadOnlyList<decimal> values, decimal median) =>
-        Median(values.Select(value => Math.Abs(value - median)).ToList()) * MadScale;
+        Median([.. values.Select(value => Math.Abs(value - median))]) * MadScale;
 }

@@ -152,5 +152,5 @@ public sealed class ImportInboxFolderTests : IDisposable
         File.SetLastWriteTimeUtc(path, (writtenAt ?? Now.AddMinutes(-5)).UtcDateTime);
     }
 
-    private static List<string> Names(IEnumerable<InboxEntry> entries) => entries.Select(entry => entry.File.Name).ToList();
+    private static List<string> Names(IEnumerable<InboxEntry> entries) => [.. entries.Select(entry => entry.File.Name)];
 }

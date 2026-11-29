@@ -18,7 +18,7 @@ public static class TransactionCsvWriter
             CsvCell.Text(names.TagLabel(transaction.TagIds)),
             CsvCell.Value(transaction.Type.ToString()),
             CsvCell.Money(transaction.Amount),
-            CsvCell.Value(transaction.Currency.ToCode()),
+            CsvCell.Value(transaction.Currency.Code),
             CsvCell.Text(transaction.Note),
             CsvCell.Value(transaction.SpreadMonths?.ToString(CultureInfo.InvariantCulture)),
             CsvCell.Text(transaction.Place),

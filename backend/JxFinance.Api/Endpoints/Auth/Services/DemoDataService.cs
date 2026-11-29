@@ -14,8 +14,9 @@ public sealed class DemoDataService(
     ISettingsService settings,
     IClock clock) : IDemoDataService
 {
-    private static readonly HashSet<string> KeptTables = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> KeptTables =
+    [
+        with(StringComparer.Ordinal),
         "UserSessions",
         "PersonalApiTokens",
         "ApiIdempotencyKeys",
@@ -24,7 +25,7 @@ public sealed class DemoDataService(
         "InstanceSettings",
         "ExchangeRates",
         "ManualExchangeRates",
-    };
+    ];
 
     private static readonly DomainError NotRemovable = new(
         ErrorCodes.SetupDemoNotRemovable,

@@ -4,7 +4,7 @@ public readonly record struct CurrencyConversionId(Guid Value) : IStronglyTypedI
 {
     public static CurrencyConversionId From(Guid value) => new(value);
 
-    public static CurrencyConversionId New() => new(Guid.NewGuid());
+    public static CurrencyConversionId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

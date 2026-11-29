@@ -58,10 +58,9 @@ public sealed class ImportPreviewService(
             .ToListAsync(cancellationToken);
         return inspection with
         {
-            MatchingMappingIds = mappings
+            MatchingMappingIds = [.. mappings
                 .Where(m => m.NoHeaderRow == inspection.NoHeaderRow && m.Columns.Named().All(headers.Contains))
-                .Select(m => m.Id.Value)
-                .ToList(),
+                .Select(m => m.Id.Value)],
         };
     }
 
@@ -170,7 +169,7 @@ public sealed class ImportPreviewService(
         var dates = lines.OfType<StatementLine>().Select(line => line.Date).ToList();
         if (dates.Count == 0)
         {
-            return lines.Select(_ => (ImportMatchedTransaction?)null).ToList();
+            return [.. lines.Select(_ => (ImportMatchedTransaction?)null)];
         }
 
         var from = dates.Min().AddDays(-ManualEntryMatcher.MaxDays);
@@ -185,13 +184,12 @@ public sealed class ImportPreviewService(
             .ToListAsync(cancellationToken);
         var byId = candidates.ToDictionary(c => c.Id);
 
-        return ManualEntryMatcher
-            .Match(lines, candidates.Select(c => new ManualEntry(c.Id, c.Date, c.Type, new Money(c.Amount, c.Currency))).ToList())
+        return [.. ManualEntryMatcher
+            .Match(lines, [.. candidates.Select(c => new ManualEntry(c.Id, c.Date, c.Type, new Money(c.Amount, c.Currency)))])
             .Select(entry => entry is null ? null : byId[entry.Id])
             .Select(found => found is null
                 ? null
-                : new ImportMatchedTransaction(found.Id.Value, found.Date, found.Description, found.CategoryId?.Value))
-            .ToList();
+                : new ImportMatchedTransaction(found.Id.Value, found.Date, found.Description, found.CategoryId?.Value))];
     }
 
     private async Task<IReadOnlyList<ImportMatchedTransaction?>> RefundCandidatesAsync(
@@ -256,7 +254,7 @@ public sealed class ImportPreviewService(
     {
         var open = Enumerable.Range(0, parsedRows.Count).Where(index => !duplicates[index]).ToList();
         var suggested = await categories.SuggestManyAsync(
-            open.Select(index => new CategoryCandidate(accountId, parsedRows[index].Type, parsedRows[index].Amount, parsedRows[index].Description, parsedRows[index].Payee)).ToList(),
+            [.. open.Select(index => new CategoryCandidate(accountId, parsedRows[index].Type, parsedRows[index].Amount, parsedRows[index].Description, parsedRows[index].Payee))],
             cancellationToken);
         var found = parsedRows.Select(_ => CategorySuggestion.None).ToArray();
         for (var position = 0; position < open.Count; position++)
@@ -304,7 +302,7 @@ public sealed class ImportPreviewService(
             candidates.Add((index, new UnusualCandidate(accountId, categoryId, row.Date, valued.ReportingAmount, SubscriptionDescription.KeyOf(row.Payee, row.Description))));
         }
 
-        var evaluated = await unusualAmounts.EvaluateAsync(candidates.Select(c => c.Candidate).ToList(), cancellationToken);
+        var evaluated = await unusualAmounts.EvaluateAsync([.. candidates.Select(c => c.Candidate)], cancellationToken);
         for (var position = 0; position < candidates.Count; position++)
         {
             verdicts[candidates[position].Index] = evaluated[position];

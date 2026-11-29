@@ -254,5 +254,5 @@ public sealed class TransactionsPdfDocument(
     }
 
     private static string FormatAmount(decimal amount, Currency currency) =>
-        amount.ToString("0.00", CultureInfo.InvariantCulture) + " " + currency.ToCode();
+        amount.ToString("0.00", CultureInfo.InvariantCulture) + " " + currency.Code;
 }

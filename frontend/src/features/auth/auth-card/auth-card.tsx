@@ -47,7 +47,7 @@ export function AuthNotice({ icon: Icon, className, children }: Readonly<AuthNot
       ref={(node) => node?.focus()}
       tabIndex={-1}
       className={cn(
-        "flex gap-3 rounded-md bg-background px-4 py-3 text-sm outline-none",
+        "flex gap-3 rounded-md bg-background px-4 py-3 text-sm outline-hidden",
         className,
       )}
       role="status"

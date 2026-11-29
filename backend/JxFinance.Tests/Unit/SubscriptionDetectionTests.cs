@@ -36,13 +36,11 @@ public sealed class SubscriptionDetectionTests
         Assert.Equal(expected is null ? null : decimal.Parse(expected, CultureInfo.InvariantCulture), typical);
     }
 
-    private static List<DateOnly> Dates(string dates) => dates
+    private static List<DateOnly> Dates(string dates) => [.. dates
         .Split(' ')
-        .Select(date => DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture))
-        .ToList();
+        .Select(date => DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture))];
 
-    private static List<decimal> Amounts(string amounts) => amounts
+    private static List<decimal> Amounts(string amounts) => [.. amounts
         .Split(' ')
-        .Select(amount => decimal.Parse(amount, CultureInfo.InvariantCulture))
-        .ToList();
+        .Select(amount => decimal.Parse(amount, CultureInfo.InvariantCulture))];
 }

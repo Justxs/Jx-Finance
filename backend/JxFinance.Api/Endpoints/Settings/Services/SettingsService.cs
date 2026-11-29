@@ -70,12 +70,12 @@ public sealed class SettingsService(
                 var currencies = request.EnabledCurrencies
                     .Append(request.ReportingCurrency)
                     .Distinct()
-                    .OrderBy(c => c.ToCode(), StringComparer.Ordinal);
+                    .OrderBy(c => c.Code, StringComparer.Ordinal);
 
                 settings.InstanceName = OptionalText.Normalize(request.InstanceName);
                 settings.Features = request.Features;
                 settings.ReportingCurrency = request.ReportingCurrency;
-                settings.EnabledCurrencyCodes = string.Join(',', currencies.Select(c => c.ToCode()));
+                settings.EnabledCurrencyCodes = string.Join(',', currencies.Select(c => c.Code));
                 settings.ExchangeRateSyncEnabled = request.ExchangeRateSyncEnabled;
                 settings.DefaultLanguage = request.DefaultLanguage;
                 settings.TimeZone = request.TimeZone;

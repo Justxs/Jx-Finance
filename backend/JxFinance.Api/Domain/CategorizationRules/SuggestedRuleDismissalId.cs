@@ -4,7 +4,7 @@ public readonly record struct SuggestedRuleDismissalId(Guid Value) : IStronglyTy
 {
     public static SuggestedRuleDismissalId From(Guid value) => new(value);
 
-    public static SuggestedRuleDismissalId New() => new(Guid.NewGuid());
+    public static SuggestedRuleDismissalId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

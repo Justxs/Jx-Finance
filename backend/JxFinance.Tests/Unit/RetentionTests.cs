@@ -44,7 +44,7 @@ public sealed class RetentionTests
         var decided = Retention.PurgedKinds.Concat(Retention.KeptKinds).ToList();
 
         Assert.Equal(decided.Count, decided.Distinct().Count());
-        Assert.Equal(Enum.GetValues<TrashKind>().ToHashSet(), decided.ToHashSet());
+        Assert.Equal(Enum.GetValues<TrashKind>().ToHashSet(), [.. decided]);
     }
 
     [Fact]

@@ -7,7 +7,7 @@ namespace JxFinance.Tests.Unit;
 public sealed class SystemClockTests
 {
     private static IClock CreateClock(string timeZone) =>
-        new SystemClock(new FixedSettings(new InstanceSettings { TimeZone = timeZone }));
+        new SystemClock(new FixedSettings(new InstanceSettings { TimeZone = timeZone }), TimeProvider.System);
 
     private sealed class FixedSettings(InstanceSettings settings) : IInstanceSettingsStore
     {

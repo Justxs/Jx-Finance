@@ -4,7 +4,7 @@ public readonly record struct TransferId(Guid Value) : IStronglyTypedId<Transfer
 {
     public static TransferId From(Guid value) => new(value);
 
-    public static TransferId New() => new(Guid.NewGuid());
+    public static TransferId New() => new(Guid.CreateVersion7());
 
     public override string ToString() => Value.ToString();
 }

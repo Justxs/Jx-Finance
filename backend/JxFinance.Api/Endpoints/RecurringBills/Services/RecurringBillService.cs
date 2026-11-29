@@ -44,7 +44,7 @@ public sealed class RecurringBillService(
     {
         var bills = await db.RecurringBills.AsNoTracking().OrderBy(b => b.NextDueDate).ToListAsync(cancellationToken);
         var matches = await lookup.LatestMatchesAsync(bills, cancellationToken);
-        return bills.Select(b => b.ToResponse(matches.GetValueOrDefault(b.Id), currentUser.Id)).ToList();
+        return [.. bills.Select(b => b.ToResponse(matches.GetValueOrDefault(b.Id), currentUser.Id))];
     }
 
     public async Task<Result<RecurringBillResponse>> GetByIdAsync(Guid id, CancellationToken cancellationToken)

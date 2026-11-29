@@ -59,7 +59,7 @@ public sealed class SubscriptionDetectionService(
         var names = shown.Count > 0
             ? await db.PayeeNamesForAsync(shown.Select(c => c.Description), cancellationToken)
             : new Dictionary<string, string>();
-        return shown.Select(c => c with { Name = names.GetValueOrDefault(c.Description) }).ToList();
+        return [.. shown.Select(c => c with { Name = names.GetValueOrDefault(c.Description) })];
     }
 
     public async Task<Result<Guid>> DismissAsync(
@@ -100,7 +100,7 @@ public sealed class SubscriptionDetectionService(
             return null;
         }
 
-        if (SubscriptionDetection.TypicalAmount(members.Select(m => m.Amount).ToList()) is not { } typical)
+        if (SubscriptionDetection.TypicalAmount([.. members.Select(m => m.Amount)]) is not { } typical)
         {
             return null;
         }
@@ -129,10 +129,9 @@ public sealed class SubscriptionDetectionService(
             .Select(b => new { b.Name, b.MatchKey, b.AccountId })
             .ToListAsync(cancellationToken);
 
-        return active
+        return [.. active
             .Select(b => new Coverage(PriceRiseMatcher.KeyOf(b.MatchKey, b.Name), b.AccountId))
-            .Where(c => c.Description.Length > 0)
-            .ToList();
+            .Where(c => c.Description.Length > 0)];
     }
 
     private async Task<HashSet<GroupKey>> DismissedAsync(CancellationToken cancellationToken)
@@ -141,7 +140,7 @@ public sealed class SubscriptionDetectionService(
             .Select(d => new { d.AccountId, d.Description })
             .ToListAsync(cancellationToken);
 
-        return rows.Select(d => new GroupKey(d.AccountId, d.Description)).ToHashSet();
+        return [.. rows.Select(d => new GroupKey(d.AccountId, d.Description))];
     }
 
     private sealed record Occurrence(

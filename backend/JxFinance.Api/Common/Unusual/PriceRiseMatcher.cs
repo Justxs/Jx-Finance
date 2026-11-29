@@ -36,10 +36,9 @@ public static class PriceRiseMatcher
         SubscriptionDescription.Normalize(string.IsNullOrWhiteSpace(matchKey) ? name : matchKey);
 
     public static IReadOnlyList<string> KeysOf(RecurringBill bill) =>
-        new[] { KeyOf(bill.MatchKey, bill.Name), SubscriptionDescription.Normalize(bill.Name) }
+        [.. new[] { KeyOf(bill.MatchKey, bill.Name), SubscriptionDescription.Normalize(bill.Name) }
             .Where(key => key.Length > 0)
-            .Distinct()
-            .ToArray();
+            .Distinct()];
 
     public static Task<List<BankCharge>> LoadChargesAsync(
         IQueryable<Transaction> transactions,

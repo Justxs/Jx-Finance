@@ -111,7 +111,7 @@ public sealed class PayeeBreakdownTests(ReportsFixture fixture) : IntegrationTes
         return (payee.PayeeKey, payee.Amount);
     }
 
-    private static string Word(int number) => new(number.ToString("00", System.Globalization.CultureInfo.InvariantCulture).Select(digit => (char)('a' + digit - '0')).ToArray());
+    private static string Word(int number) => new([.. number.ToString("00", System.Globalization.CultureInfo.InvariantCulture).Select(digit => (char)('a' + digit - '0'))]);
 
     private static Task<TransactionDto> ExpenseAsync(HttpClient client, Guid accountId, string date, string amount, string? description) =>
         RecordTransactionAsync(client, new { accountId, type = "expense", amount, date, description });

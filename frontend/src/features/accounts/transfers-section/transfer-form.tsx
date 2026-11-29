@@ -71,12 +71,12 @@ export function TransferForm({ accounts, transfer, onClose }: Readonly<Props>) {
       description: optionalText(t, createTransferBodyDescriptionMax),
     })
     .refine((value) => value.fromAccountId !== value.toAccountId, {
-      message: t("transfers.sameAccountError"),
+      error: t("transfers.sameAccountError"),
       path: ["toAccountId"],
     })
     .refine(
       (value) => value.currency === value.receivedCurrency || isPositiveMoney(value.receivedAmount),
-      { message: t("validation.positiveMoney"), path: ["receivedAmount"] },
+      { error: t("validation.positiveMoney"), path: ["receivedAmount"] },
     );
 
   function currencyOf(accountId: string): Currency {

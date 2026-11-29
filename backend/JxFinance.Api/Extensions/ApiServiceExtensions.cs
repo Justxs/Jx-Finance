@@ -15,6 +15,7 @@ using JxFinance.Infrastructure.ExchangeRates;
 using JxFinance.Infrastructure.MarketPrices;
 using JxFinance.Infrastructure.Receipts;
 using JxFinance.Infrastructure.Telegram;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 namespace JxFinance.Extensions;
@@ -23,12 +24,10 @@ public static class ApiServiceExtensions
 {
     public static WebApplicationBuilder AddApiServices(this WebApplicationBuilder builder)
     {
-        Log.Logger = new LoggerConfiguration()
+        builder.Services.AddSerilog((services, logger) => logger
             .ReadFrom.Configuration(builder.Configuration)
-            .WriteToTelemetry(builder.Configuration)
-            .CreateLogger();
-
-        builder.Host.UseSerilog();
+            .ReadFrom.Services(services)
+            .WriteToTelemetry(builder.Configuration));
         builder.AddTelemetry();
 
         builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(
@@ -44,27 +43,23 @@ public static class ApiServiceExtensions
         builder.Services.AddHealthChecks()
             .AddNpgSql(builder.Configuration.DefaultConnectionString());
 
-        var rateOptions = builder.Configuration.GetSection($"{AppOptions.SectionName}:ExchangeRates").Get<ExchangeRateOptions>() ?? new ExchangeRateOptions();
-        builder.Services.AddHttpClient<IExchangeRateProvider, FrankfurterRateProvider>(client =>
+        builder.Services.AddHttpClient<IExchangeRateProvider, FrankfurterRateProvider>((services, client) =>
         {
-            client.BaseAddress = new Uri(rateOptions.BaseUrl);
+            client.BaseAddress = new Uri(AppSettings(services).ExchangeRates.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(10);
         });
 
-        var flexUrl = builder.Configuration[$"{AppOptions.SectionName}:{nameof(AppOptions.InteractiveBrokersFlexUrl)}"]
-            ?? new AppOptions().InteractiveBrokersFlexUrl;
-        builder.Services.AddHttpClient<IFlexClient, FlexClient>(client =>
+        builder.Services.AddHttpClient<IFlexClient, FlexClient>((services, client) =>
         {
-            client.BaseAddress = new Uri(flexUrl);
+            client.BaseAddress = new Uri(AppSettings(services).InteractiveBrokersFlexUrl);
             client.Timeout = TimeSpan.FromSeconds(30);
             client.MaxResponseContentBufferSize = 50 * 1024 * 1024;
             client.DefaultRequestHeaders.UserAgent.ParseAdd("JxFinance/1.0");
         }).RemoveAllLoggers();
 
-        var priceOptions = builder.Configuration.GetSection($"{AppOptions.SectionName}:MarketPrices").Get<MarketPriceOptions>() ?? new MarketPriceOptions();
         builder.Services.AddSingleton<EodhdQuoteCurrencies>();
-        builder.Services.AddHttpClient<EodhdPriceProvider>(client => ConfigurePriceClient(client, priceOptions.EodhdBaseUrl)).RemoveAllLoggers();
-        builder.Services.AddHttpClient<KrakenPriceProvider>(client => ConfigurePriceClient(client, priceOptions.KrakenBaseUrl)).RemoveAllLoggers();
+        builder.Services.AddHttpClient<EodhdPriceProvider>((services, client) => ConfigurePriceClient(client, AppSettings(services).MarketPrices.EodhdBaseUrl)).RemoveAllLoggers();
+        builder.Services.AddHttpClient<KrakenPriceProvider>((services, client) => ConfigurePriceClient(client, AppSettings(services).MarketPrices.KrakenBaseUrl)).RemoveAllLoggers();
         builder.Services.AddTransient<IMarketPriceProvider>(sp => sp.GetRequiredService<EodhdPriceProvider>());
         builder.Services.AddTransient<IMarketPriceProvider>(sp => sp.GetRequiredService<KrakenPriceProvider>());
 
@@ -108,6 +103,9 @@ public static class ApiServiceExtensions
 
         return builder;
     }
+
+    private static AppOptions AppSettings(IServiceProvider services) =>
+        services.GetRequiredService<IOptions<AppOptions>>().Value;
 
     private static void ConfigurePriceClient(HttpClient client, string baseUrl)
     {

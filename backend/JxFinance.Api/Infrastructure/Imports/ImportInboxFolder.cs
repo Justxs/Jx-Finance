@@ -22,11 +22,10 @@ public sealed class ImportInboxFolder(string? directory, IClock clock)
         var root = new DirectoryInfo(Directory);
         var folders = root.EnumerateDirectories()
             .Where(folder => !IsSkipped(folder.Name) && folder.Name is not (DoneFolder or FailedFolder));
-        return Entries(root, null)
+        return [.. Entries(root, null)
             .Concat(folders.SelectMany(folder => Entries(folder, folder.Name)))
             .Where(entry => entry.File.LastWriteTimeUtc <= settled)
-            .OrderBy(entry => entry.File.LastWriteTimeUtc)
-            .ToList();
+            .OrderBy(entry => entry.File.LastWriteTimeUtc)];
     }
 
     public void Done(InboxEntry entry) => MoveTo(entry, DoneFolder);
@@ -42,14 +41,13 @@ public sealed class ImportInboxFolder(string? directory, IClock clock)
             return [];
         }
 
-        return failed.EnumerateFiles($"*{ReasonSuffix}", SearchOption.AllDirectories)
+        return [.. failed.EnumerateFiles($"*{ReasonSuffix}", SearchOption.AllDirectories)
             .OrderByDescending(reason => reason.LastWriteTimeUtc)
             .Take(ListedFailures)
             .Select(reason => new InboxFailure(
                 Path.GetRelativePath(failed.FullName, reason.FullName)[..^ReasonSuffix.Length].Replace(Path.DirectorySeparatorChar, '/'),
                 File.ReadAllText(reason.FullName).Trim(),
-                new DateTimeOffset(reason.LastWriteTimeUtc, TimeSpan.Zero)))
-            .ToList();
+                new DateTimeOffset(reason.LastWriteTimeUtc, TimeSpan.Zero)))];
     }
 
     private string MoveTo(InboxEntry entry, string outcome)

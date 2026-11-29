@@ -7,7 +7,7 @@ public static class CsvCell
 {
     private const string FormulaTriggers = "=+-@\t\r";
 
-    public static string Row(params string[] cells) => string.Join(',', cells);
+    public static string Row(params ReadOnlySpan<string> cells) => string.Join(',', cells);
 
     public static string Text(string? value) => Escape(Neutralize(value ?? string.Empty));
 

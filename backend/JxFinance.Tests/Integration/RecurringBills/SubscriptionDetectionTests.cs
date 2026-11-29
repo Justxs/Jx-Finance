@@ -31,7 +31,7 @@ public sealed class SubscriptionDetectionTests(ImportsFixture fixture) : Integra
         Assert.Equal(category, candidate.CategoryId);
         Assert.Equal("monthly", candidate.Cadence);
         Assert.Equal("9.99", candidate.TypicalAmount);
-        Assert.Equal(dates, candidate.OccurrenceDates.Select(Iso).ToList());
+        Assert.Equal(dates, [.. candidate.OccurrenceDates.Select(Iso)]);
         Assert.Equal(Iso(NextMonthAfter(dates[^1])), Iso(candidate.NextExpectedDate));
     }
 
@@ -252,9 +252,7 @@ public sealed class SubscriptionDetectionTests(ImportsFixture fixture) : Integra
     }
 
     private static string UniqueName() => "Subscription " + new string(
-        Guid.NewGuid().ToString("N")[..12]
-            .Select(character => (char)('a' + Convert.ToInt32(character.ToString(), 16)))
-            .ToArray());
+        [.. Guid.NewGuid().ToString("N")[..12].Select(character => (char)('a' + Convert.ToInt32(character.ToString(), 16)))]);
 
     private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -268,7 +266,7 @@ public sealed class SubscriptionDetectionTests(ImportsFixture fixture) : Integra
         Enumerable.Range(0, count).Select(step => first.AddMonths(step));
 
     private List<string> MonthlyDates(int count) =>
-        Monthly(Today.AddMonths(-count), count).Select(Iso).ToList();
+        [.. Monthly(Today.AddMonths(-count), count).Select(Iso)];
 
     private static Task SpendAsync(
         HttpClient client,

@@ -24,7 +24,7 @@ public sealed class NotificationPublisher(
     private readonly Dictionary<Guid, Member> members = [];
     private readonly Dictionary<Guid, EmailRecipient> emailRecipients = [];
     private readonly HashSet<ChatKey> queuedChatKeys = [];
-    private readonly HashSet<string> queuedEmailKeys = new(StringComparer.Ordinal);
+    private readonly HashSet<string> queuedEmailKeys = [with(StringComparer.Ordinal)];
 
     public async Task PreloadAsync(IEnumerable<Guid> userIds, CancellationToken cancellationToken)
     {

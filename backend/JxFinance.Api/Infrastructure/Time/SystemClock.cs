@@ -2,11 +2,11 @@ using JxFinance.Common.Settings;
 
 namespace JxFinance.Infrastructure.Time;
 
-public sealed class SystemClock(IInstanceSettingsStore settings) : IClock
+public sealed class SystemClock(IInstanceSettingsStore settings, TimeProvider time) : IClock
 {
     public TimeZoneInfo TimeZone => settings.Current.TimeZone;
 
-    public DateTimeOffset UtcNow => DateTimeOffset.UtcNow;
+    public DateTimeOffset UtcNow => time.GetUtcNow();
 
     public DateTimeOffset StartOfDay(DateOnly date)
     {

@@ -23,7 +23,7 @@ public sealed class CsvMappingService(AppDbContext db, IDeletionRecorder deletio
             .OrderBy(m => m.Name)
             .ThenBy(m => m.CreatedAt)
             .ToListAsync(cancellationToken);
-        return mappings.Select(m => m.ToResponse()).ToList();
+        return [.. mappings.Select(m => m.ToResponse())];
     }
 
     public async Task<Result<CsvMappingResponse>> CreateAsync(

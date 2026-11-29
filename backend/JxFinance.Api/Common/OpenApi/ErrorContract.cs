@@ -20,7 +20,7 @@ public static class ErrorContract
         {
             Type = JsonSchemaType.String,
             Description = "Stable machine-readable reason for a failure. Translate it on the client; the reason text is an English fallback.",
-            Enum = ErrorCodes.All.Select(code => (JsonNode)JsonValue.Create(code)).ToList(),
+            Enum = [.. ErrorCodes.All.Select(code => (JsonNode)JsonValue.Create(code))],
         };
 
         if (problem.Properties is not null

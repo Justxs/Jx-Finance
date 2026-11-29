@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using JxFinance.Endpoints.Backups.Shared;
 
 namespace JxFinance.Endpoints.Users.Services;
@@ -11,7 +12,7 @@ public static class UserExportTables
     private const string TransactionId = "TransactionId";
     private const string AccountId = "AccountId";
 
-    public static IReadOnlyDictionary<string, UserExportRule> Rules { get; } = new Dictionary<string, UserExportRule>(StringComparer.Ordinal)
+    public static FrozenDictionary<string, UserExportRule> Rules { get; } = new Dictionary<string, UserExportRule>
     {
         [Accounts] = new Owned(),
         ["AllocationTargets"] = new Owned(),
@@ -79,7 +80,7 @@ public static class UserExportTables
         ["SharedExpenses"] = new Owned(),
         ["SharedExpenseShares"] = new ChildOf("SharedExpenses", "SharedExpenseId"),
         ["Settlements"] = new Owned(),
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     public static string? Condition(string table) =>
         Rules[table].Condition(Condition) is { } condition ? $"({condition})" : null;

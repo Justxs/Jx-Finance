@@ -90,7 +90,7 @@ export function ComboboxField<T extends string>({
                 <Combobox.Input
                   placeholder={t("common.search")}
                   aria-label={t("common.search")}
-                  className="h-9 w-full bg-transparent pr-2 pl-8 text-base focus-ring-inset outline-none placeholder:text-muted-foreground md:text-sm"
+                  className="h-9 w-full bg-transparent pr-2 pl-8 text-base focus-ring-inset outline-hidden placeholder:text-muted-foreground md:text-sm"
                 />
               </div>
               <Combobox.Empty className="px-3 py-2 text-sm text-muted-foreground empty:hidden">

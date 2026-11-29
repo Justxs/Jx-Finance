@@ -38,9 +38,7 @@ public sealed class LowBalanceAlertTests(NotificationsFixture fixture) : Integra
     }
 
     private static async Task<List<AlertDto>> AlertsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<AlertDto>>("/api/notifications", TestContext.Current.CancellationToken))!
-            .Where(n => n.RelatedType == NotificationRelated.Account)
-            .ToList();
+        [.. (await client.GetFromJsonAsync<List<AlertDto>>("/api/notifications", TestContext.Current.CancellationToken))!.Where(n => n.RelatedType == NotificationRelated.Account)];
 
     private sealed record AlertPayloadDto(DateOnly? DueDate, string? Amount, string? Currency);
 

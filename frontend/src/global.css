@@ -358,13 +358,13 @@
 
 @utility focus-ring {
   &:focus-visible {
-    @apply ring-3 ring-ring/60 outline-none;
+    @apply ring-3 ring-ring/60 outline-hidden;
   }
 }
 
 @utility focus-ring-inset {
   &:focus-visible {
-    @apply ring-3 ring-ring/60 outline-none ring-inset;
+    @apply ring-3 ring-ring/60 outline-hidden ring-inset;
   }
 }
 

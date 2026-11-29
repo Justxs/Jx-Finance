@@ -50,11 +50,10 @@ public sealed class AllocationTargetService(AppDbContext db, ICurrentUser curren
         var symbols = await SymbolsAsync(targets, cancellationToken);
         return new AllocationTargetsResponse(
             targets.Count == 0 ? null : targets[0].Dimension,
-            targets
+            [.. targets
                 .OrderByDescending(t => t.Share)
                 .ThenBy(t => t.Key, StringComparer.Ordinal)
-                .Select(t => new AllocationTargetResponse(t.Key, t.Share, symbols.GetValueOrDefault(t.Key)))
-                .ToList());
+                .Select(t => new AllocationTargetResponse(t.Key, t.Share, symbols.GetValueOrDefault(t.Key)))]);
     }
 
     private async Task<Dictionary<string, string>> SymbolsAsync(

@@ -62,7 +62,7 @@ export function RuleForm({ accounts, categories, tags, initial, draft, onClose }
       tagIds: z.array(z.string()),
     })
     .refine((value) => value.categoryId !== "" || value.tagIds.length > 0, {
-      message: t("categorizationRules.actionHint"),
+      error: t("categorizationRules.actionHint"),
       path: ["categoryId"],
     })
     .refine(
@@ -70,7 +70,7 @@ export function RuleForm({ accounts, categories, tags, initial, draft, onClose }
         value.minAmount.trim() === "" ||
         value.maxAmount.trim() === "" ||
         Number(normalizeMoney(value.maxAmount)) >= Number(normalizeMoney(value.minAmount)),
-      { message: t("categorizationRules.amountRangeInvalid"), path: ["maxAmount"] },
+      { error: t("categorizationRules.amountRangeInvalid"), path: ["maxAmount"] },
     );
 
   const { create, update, pending, error } = upsert(

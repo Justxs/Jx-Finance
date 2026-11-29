@@ -187,7 +187,7 @@ public sealed class Camt053ParserTests
     {
         var xml = Document(Statement(Entry(Detail()), OtherIban) + Statement(Entry(Detail()), "LT000000000000000001"));
 
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, CancellationToken.None);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorCodes.ImportNoStatementForAccount, result.ErrorCode);
         Assert.Contains(OtherIban, result.ErrorMessage, StringComparison.Ordinal);
@@ -200,7 +200,7 @@ public sealed class Camt053ParserTests
     [InlineData("Sąskaitos Nr.,,Data")]
     public async Task Other_documents_are_refused(string xml)
     {
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, CancellationToken.None);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorCodes.ImportInvalidFile, result.ErrorCode);
     }
@@ -214,14 +214,14 @@ public sealed class Camt053ParserTests
             <Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt><Ntry><AddtlNtryInf>&secret;</AddtlNtryInf></Ntry></Stmt></BkToCstmrStmt></Document>
             """;
 
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, CancellationToken.None);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorCodes.ImportInvalidFile, result.ErrorCode);
     }
 
     private static async Task<ParsedStatement> ParseAsync(string xml)
     {
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, CancellationToken.None);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
         Assert.True(result.IsSuccess, result.ErrorMessage);
         return result.Value!;
     }

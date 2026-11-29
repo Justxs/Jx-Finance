@@ -19,9 +19,7 @@ public sealed class ImportInboxService(AppDbContext db, ImportInboxFolder folder
             .OrderByDescending(f => f.CreatedAt)
             .Select(f => new { f.Id, f.FileName, f.Format, f.AccountId, f.MappingId, f.CreatedAt })
             .ToListAsync(cancellationToken);
-        return files
-            .Select(f => new ImportInboxFileResponse(f.Id.Value, f.FileName, f.Format, f.AccountId.Value, f.MappingId?.Value, f.CreatedAt))
-            .ToList();
+        return [.. files.Select(f => new ImportInboxFileResponse(f.Id.Value, f.FileName, f.Format, f.AccountId.Value, f.MappingId?.Value, f.CreatedAt))];
     }
 
     public async Task<Result<ImportInboxDownload>> OpenAsync(Guid id, CancellationToken cancellationToken)

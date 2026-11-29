@@ -68,7 +68,7 @@ public static class TestDatabases
         var external = Environment.GetEnvironmentVariable("JX_TEST_POSTGRES");
         if (string.IsNullOrWhiteSpace(external))
         {
-            container = new PostgreSqlBuilder("postgres:16").Build();
+            container = new PostgreSqlBuilder("postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328").Build();
             await container.StartAsync();
             server = container.GetConnectionString();
             prefix = "jx_test";

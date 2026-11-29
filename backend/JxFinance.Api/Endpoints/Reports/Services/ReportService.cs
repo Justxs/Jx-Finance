@@ -208,14 +208,13 @@ public sealed class ReportService(
             .ToDictionaryAsync(entry => entry.Key, entry => entry.Label, cancellationToken);
         var names = await db.PayeeNamesForAsync(keys, cancellationToken);
 
-        return totals
+        return [.. totals
             .Select(item => item.Key.Length == 0
                 ? new PayeeBreakdownItem(null, null, item.Amount, item.Earlier, item.Count)
                 : new PayeeBreakdownItem(item.Key, labels.GetValueOrDefault(item.Key), item.Amount, item.Earlier, item.Count)
                 {
                     Name = names.GetValueOrDefault(item.Key),
-                })
-            .ToList();
+                })];
     }
 
     private async Task<IReadOnlyList<PlaceBreakdownItem>> BuildPlaceBreakdownAsync(
@@ -245,11 +244,10 @@ public sealed class ReportService(
                 .SpellingsAsync(cancellationToken))
             .ToDictionary(place => place.Key);
 
-        return totals
+        return [.. totals
             .Select(item => places.GetValueOrDefault(item.Key) is { } place
                 ? new PlaceBreakdownItem(place.Name, item.Amount, item.Earlier, item.Count, place.Latitude, place.Longitude)
-                : new PlaceBreakdownItem(null, item.Amount, item.Earlier, item.Count, null, null))
-            .ToList();
+                : new PlaceBreakdownItem(null, item.Amount, item.Earlier, item.Count, null, null))];
     }
 
     private IQueryable<Transaction> ExpensesWithin(DateWindow period, DateWindow? comparison) =>
@@ -285,7 +283,7 @@ public sealed class ReportService(
                 .Select(group => (group.Key.Key, group.Key.Current, Amount: group.Sum(slice => slice.Amount), Count: group.Select(slice => slice.Id).Distinct().Count())))
             .Concat(shares.Select(slice => (Key: sliceKey(slice), Current: period.Contains(slice.Date), slice.Amount, Count: 0)));
 
-        return grouped
+        return [.. grouped
             .GroupBy(entry => fold(entry.Key))
             .Select(group => new KeyTotal(
                 group.Key,
@@ -296,8 +294,7 @@ public sealed class ReportService(
                 group.Where(entry => entry.Current).Sum(entry => entry.Count)))
             .OrderByDescending(item => item.Earlier is { } earlier ? Math.Max(item.Amount, earlier) : item.Amount)
             .ThenBy(item => item.Key, StringComparer.Ordinal)
-            .Take(max)
-            .ToList();
+            .Take(max)];
     }
 
     private static Expression<Func<Transaction, KeyedAmount>> Keyed(

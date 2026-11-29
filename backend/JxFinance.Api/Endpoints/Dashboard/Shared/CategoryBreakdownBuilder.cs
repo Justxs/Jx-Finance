@@ -50,14 +50,13 @@ public static class CategoryBreakdownBuilder
                 : new CategoryBreakdownItem(null, "Investment taxes and fees", "banknote", investmentTotal, SyntheticCategoryGroup.InvestmentTaxesAndFees, earlierInvestmentTotal));
         }
 
-        return items.OrderByDescending(Weight).ToList();
+        return [.. items.OrderByDescending(Weight)];
     }
 
     private static List<(CategoryId? Key, decimal Amount)> Totals(IEnumerable<CategoryAttribution> attributions) =>
-        attributions
+        [.. attributions
             .GroupBy(a => a.CategoryId)
-            .Select(g => (g.Key, g.Sum(a => a.Amount)))
-            .ToList();
+            .Select(g => (g.Key, g.Sum(a => a.Amount)))];
 
     private static decimal AmountOf(List<(CategoryId? Key, decimal Amount)> totals, CategoryId? key) =>
         totals.FirstOrDefault(entry => entry.Key == key).Amount;
