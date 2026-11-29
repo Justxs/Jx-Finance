@@ -1,6 +1,9 @@
 using JxFinance.Common.Notifications;
 using JxFinance.Common.SettleUp;
+using JxFinance.Domain.Budgets;
+using JxFinance.Domain.Categories;
 using JxFinance.Domain.Notifications;
+using JxFinance.Domain.Tags;
 using JxFinance.Endpoints.Budgets.Interfaces;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -41,50 +44,48 @@ public sealed class BudgetAlertJob(
         var usage = await services.GetRequiredService<IBudgetUsageCalculator>().CalculateAsync(budgets, clock.Today, SpendingShare.Full, ct);
         var categories = await db.Categories.ToDictionaryAsync(c => c.Id, c => c.Name, ct);
         var tags = await db.Tags.ToDictionaryAsync(t => t.Id, t => t.Name, ct);
-        var publisher = services.GetRequiredService<INotificationPublisher>();
-
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.LockAsync(AppLock.BudgetAlerts, ct);
-
-        var since = clock.StartOfDay(usage.Values.Min(u => u.Window.Start));
-        var sent = await db.Notifications
-            .Where(n => n.RelatedType == NotificationRelated.Budget && n.CreatedAt >= since)
-            .Select(n => new { n.Type, n.RelatedId, n.CreatedAt })
-            .ToListAsync(ct);
-        await publisher.PreloadAsync([userId], ct);
-
-        foreach (var budget in budgets)
-        {
-            var window = usage[budget.Id];
-            var windowStart = clock.StartOfDay(window.Window.Start);
-            var effectiveLimit = budget.LimitAmount.Amount + window.Carried;
-
-            foreach (var (percent, type) in Thresholds)
+        await NotificationScan.RunAsync(
+            services,
+            AppLock.BudgetAlerts,
+            async () =>
             {
-                if (!Reached(window.Spent, effectiveLimit, percent)
-                    || sent.Any(n => n.Type == type && n.RelatedId == budget.Id.Value && n.CreatedAt >= windowStart))
+                var since = clock.StartOfDay(usage.Values.Min(u => u.Window.Start));
+                var sent = await db.Notifications
+                    .Where(n => n.RelatedType == NotificationRelated.Budget && n.CreatedAt >= since)
+                    .Select(n => new { n.Type, n.RelatedId, n.CreatedAt })
+                    .ToListAsync(ct);
+                return [.. budgets.SelectMany(budget =>
                 {
-                    continue;
-                }
-
-                publisher.Publish(new Notification
-                {
-                    UserId = userId,
-                    Type = type,
-                    Title = (budget.TagId is { } tagId
-                        ? tags.GetValueOrDefault(tagId)
-                        : categories.GetValueOrDefault(budget.CategoryId!.Value)) ?? "Unknown",
-                    Payload = new NotificationPayload { ThresholdPercent = percent, Period = budget.Period },
-                    RelatedType = NotificationRelated.Budget,
-                    RelatedId = budget.Id.Value,
-                    Channel = NotificationChannel.InApp,
-                });
-            }
-        }
-
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+                    var window = usage[budget.Id];
+                    var windowStart = clock.StartOfDay(window.Window.Start);
+                    var effectiveLimit = budget.LimitAmount.Amount + window.Carried;
+                    return Thresholds
+                        .Where(threshold => Reached(window.Spent, effectiveLimit, threshold.Percent)
+                            && !sent.Any(n => n.Type == threshold.Type && n.RelatedId == budget.Id.Value && n.CreatedAt >= windowStart))
+                        .Select(threshold => Alert(userId, budget, threshold.Percent, threshold.Type, categories, tags));
+                })];
+            },
+            ct);
     }
+
+    private static Notification Alert(
+        Guid userId,
+        Budget budget,
+        int percent,
+        NotificationType type,
+        IReadOnlyDictionary<CategoryId, string> categories,
+        IReadOnlyDictionary<TagId, string> tags) => new()
+        {
+            UserId = userId,
+            Type = type,
+            Title = (budget.TagId is { } tagId
+            ? tags.GetValueOrDefault(tagId)
+            : categories.GetValueOrDefault(budget.CategoryId!.Value)) ?? "Unknown",
+            Payload = new NotificationPayload { ThresholdPercent = percent, Period = budget.Period },
+            RelatedType = NotificationRelated.Budget,
+            RelatedId = budget.Id.Value,
+            Channel = NotificationChannel.InApp,
+        };
 
     private static bool Reached(decimal spent, decimal effectiveLimit, int percent) =>
         effectiveLimit > 0m ? spent * 100m >= effectiveLimit * percent : spent > 0m;

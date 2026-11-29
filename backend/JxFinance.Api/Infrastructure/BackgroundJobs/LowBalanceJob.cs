@@ -35,25 +35,21 @@ public sealed class LowBalanceJob(
             return;
         }
 
-        var db = services.GetRequiredService<AppDbContext>();
-        var publisher = services.GetRequiredService<INotificationPublisher>();
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.LockAsync(AppLock.LowBalanceAlerts, ct);
-
-        var accountIds = atRisk.Select(account => (Guid?)account.AccountId).ToList();
-        var sent = await db.Notifications
-            .Where(n => n.Type == NotificationType.LowBalance && accountIds.Contains(n.RelatedId))
-            .Select(n => new { n.RelatedId, n.Payload })
-            .ToListAsync(ct);
-        await publisher.PreloadAsync([userId], ct);
-
-        foreach (var account in atRisk.Where(a => !sent.Any(n => n.RelatedId == a.AccountId && n.Payload?.DueDate == a.BelowZeroOn)))
-        {
-            publisher.Publish(Alert(userId, account));
-        }
-
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+        await NotificationScan.RunAsync(
+            services,
+            AppLock.LowBalanceAlerts,
+            async () =>
+            {
+                var accountIds = atRisk.Select(account => (Guid?)account.AccountId).ToList();
+                var sent = await services.GetRequiredService<AppDbContext>().Notifications
+                    .Where(n => n.Type == NotificationType.LowBalance && accountIds.Contains(n.RelatedId))
+                    .Select(n => new { n.RelatedId, n.Payload })
+                    .ToListAsync(ct);
+                return [.. atRisk
+                    .Where(a => !sent.Any(n => n.RelatedId == a.AccountId && n.Payload?.DueDate == a.BelowZeroOn))
+                    .Select(account => Alert(userId, account))];
+            },
+            ct);
     }
 
     private static Notification Alert(Guid userId, AccountForecastResponse account) => new()

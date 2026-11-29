@@ -16,15 +16,14 @@ public sealed class WarrantyReminderJob(
     protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromHours(6));
 
 
-    protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
+    protected override Task RunAsync(IServiceProvider services, CancellationToken ct) =>
+        NotificationScan.RunAsync(services, AppLock.WarrantyReminders, () => PickAsync(services, ct), ct);
+
+    private static async Task<IReadOnlyCollection<Notification>> PickAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
         var today = services.GetRequiredService<IClock>().Today;
         var last = today.AddDays(DaysBefore);
-        var publisher = services.GetRequiredService<INotificationPublisher>();
-
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.LockAsync(AppLock.WarrantyReminders, ct);
 
         var due = await db.TransactionAttachments
             .IgnoreQueryFilters()
@@ -37,7 +36,7 @@ public sealed class WarrantyReminderJob(
             .ToListAsync(ct);
         if (due.Count == 0)
         {
-            return;
+            return [];
         }
 
         var ids = due.Select(d => (Guid?)d.Id.Value).ToList();
@@ -46,12 +45,10 @@ public sealed class WarrantyReminderJob(
             .Where(n => n.Type == NotificationType.WarrantyExpiring && ids.Contains(n.RelatedId))
             .Select(n => new { n.RelatedId, n.Payload })
             .ToListAsync(ct);
-        var fresh = due.Where(d => !sent.Any(n => n.RelatedId == d.Id.Value && n.Payload?.DueDate == d.WarrantyUntil)).ToList();
 
-        await publisher.PreloadAsync([.. fresh.Select(d => d.UserId).Distinct()], ct);
-        foreach (var attachment in fresh)
-        {
-            publisher.Publish(new Notification
+        return [.. due
+            .Where(d => !sent.Any(n => n.RelatedId == d.Id.Value && n.Payload?.DueDate == d.WarrantyUntil))
+            .Select(attachment => new Notification
             {
                 UserId = attachment.UserId,
                 Type = NotificationType.WarrantyExpiring,
@@ -60,10 +57,6 @@ public sealed class WarrantyReminderJob(
                 RelatedType = NotificationRelated.Attachment,
                 RelatedId = attachment.Id.Value,
                 Channel = NotificationChannel.InApp,
-            });
-        }
-
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+            })];
     }
 }

@@ -124,30 +124,16 @@ public sealed class UnusualAmountJob(
             rises.AddRange(owner.Where(r => visible.Contains(r.AccountId)));
         }
 
-        var publisher = services.GetRequiredService<INotificationPublisher>();
-        await publisher.PreloadAsync(
-            flagged.Select(f => f.Row.OwnerId).Concat(rises.Select(r => r.OwnerId)),
-            ct);
-
-        var notifications = new List<Notification>();
-        foreach (var owner in flagged.GroupBy(f => f.Row.OwnerId))
-        {
-            var items = owner.ToList();
-            if (items.Count > SummaryAbove)
-            {
-                notifications.Add(Summary(owner.Key, items));
-            }
-            else
-            {
-                notifications.AddRange(items.Select(item => Flag(item, reportingCurrency)));
-            }
-        }
-
-        notifications.AddRange(rises.Select(Rise));
-        foreach (var notification in notifications)
-        {
-            publisher.Publish(notification);
-        }
+        IReadOnlyCollection<Notification> notifications =
+        [
+            .. flagged
+                .GroupBy(f => f.Row.OwnerId)
+                .SelectMany(owner => owner.Count() > SummaryAbove
+                    ? [Summary(owner.Key, [.. owner])]
+                    : owner.Select(item => Flag(item, reportingCurrency))),
+            .. rises.Select(Rise),
+        ];
+        await services.GetRequiredService<INotificationPublisher>().PublishAllAsync(notifications, ct);
     }
 
     private static Notification Flag(FlaggedRow item, Currency reportingCurrency) => new()
