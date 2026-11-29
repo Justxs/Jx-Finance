@@ -42,7 +42,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Req["HTTP request /api/..."] --> Cross{"Not GET, HEAD or OPTIONS, and Sec-Fetch-Site<br/>set to anything but same-origin or none?"}
+    Req["HTTP request /api/..."] --> Cross{"Not GET, HEAD or OPTIONS, and Sec-Fetch-Site present,<br/>not empty, and neither same-origin nor none?"}
     Cross -->|"yes"| R403X["403 access.forbidden"]
     Cross -->|"no"| Auth["Authentication: jx_access cookie,<br/>or a personal API token in Authorization"]
     Auth --> Rate{"Token over 60 requests a minute?"}
