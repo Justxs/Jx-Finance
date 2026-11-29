@@ -67,10 +67,9 @@ public sealed class SecurityService(AppDbContext db, IClock clock) : ISecuritySe
     {
         var id = new SecurityId(request.Id);
         var symbol = request.Symbol.Trim().ToUpperInvariant();
-        var found = await db.Securities.FindOrNotFoundAsync(s => s.Id == id, EntityLookup.NotFound("Security not found."), cancellationToken);
-        if (!found.TryGetValue(out var security))
+        if (await db.Securities.FirstOrDefaultAsync(s => s.Id == id, cancellationToken) is not { } security)
         {
-            return found.Error;
+            return EntityLookup.NotFound("Security not found.");
         }
 
         if (await db.Securities.AnyAsync(s => s.Id != id && s.Symbol == symbol && s.Currency == request.Currency, cancellationToken))

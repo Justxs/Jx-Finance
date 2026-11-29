@@ -29,13 +29,9 @@ public sealed class NotificationService(AppDbContext db) : INotificationService
     public async Task<Result<Guid>> MarkReadAsync(Guid id, CancellationToken cancellationToken)
     {
         var notificationId = new NotificationId(id);
-        var found = await db.Notifications.FindOrNotFoundAsync(
-            n => n.Id == notificationId,
-            EntityLookup.NotFound("Notification not found."),
-            cancellationToken);
-        if (!found.TryGetValue(out var notification))
+        if (await db.Notifications.FirstOrDefaultAsync(n => n.Id == notificationId, cancellationToken) is not { } notification)
         {
-            return found.Error;
+            return EntityLookup.NotFound("Notification not found.");
         }
 
         notification.IsRead = true;

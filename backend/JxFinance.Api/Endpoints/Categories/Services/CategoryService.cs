@@ -85,9 +85,9 @@ public sealed class CategoryService(
             return NotFound;
         }
 
-        if (category.UserId != currentUser.Id)
+        if (OwnerCheck.Require(category, currentUser.Id, "Only the owner can delete a shared category.") is { } forbidden)
         {
-            return new DomainError(ErrorCodes.AccessForbidden, "Only the owner can delete a shared category.");
+            return forbidden;
         }
 
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);

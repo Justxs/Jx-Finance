@@ -299,13 +299,9 @@ public sealed class SettleUpService(
     {
         var id = new SettlementId(settlementId);
         var household = new HouseholdId(householdId);
-        var found = await db.Settlements.FindOrNotFoundAsync(
-            s => s.Id == id && s.HouseholdId == household,
-            SettlementMissing,
-            cancellationToken);
-        if (!found.TryGetValue(out var settlement))
+        if (await db.Settlements.FirstOrDefaultAsync(s => s.Id == id && s.HouseholdId == household, cancellationToken) is not { } settlement)
         {
-            return found.Error;
+            return SettlementMissing;
         }
 
         if (Me != settlement.FromUserId && Me != settlement.ToUserId)

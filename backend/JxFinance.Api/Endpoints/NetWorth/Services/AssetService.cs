@@ -142,7 +142,7 @@ public sealed class AssetService(
             id,
             a => a.Id == assetId,
             AssetNotFound,
-            asset => OwnerDeletion.CheckAsync(asset, currentUser.Id, deletions, TrashKind.Asset, id, asset.Name, "Only the owner can delete a shared asset."),
+            asset => OwnerCheck.DeletionAsync(asset, currentUser.Id, deletions, TrashKind.Asset, id, asset.Name, "Only the owner can delete a shared asset."),
             cancellationToken);
     }
 

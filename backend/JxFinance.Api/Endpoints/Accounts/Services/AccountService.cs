@@ -23,9 +23,6 @@ public sealed class AccountService(
 {
     private static readonly DomainError NotFound = EntityLookup.NotFound("Account not found.");
 
-    private static readonly DomainError OnlyOwnerArchives =
-        new(ErrorCodes.AccessForbidden, "Only the owner can archive an account.");
-
     public async Task<IReadOnlyList<AccountResponse>> GetAllAsync(
         GetAccountsRequest request,
         CancellationToken cancellationToken)
@@ -168,7 +165,7 @@ public sealed class AccountService(
             id,
             a => a.Id == new AccountId(id),
             NotFound,
-            account => Task.FromResult(account.UserId == currentUser.Id ? null : OnlyOwnerArchives),
+            account => Task.FromResult(OwnerCheck.Require(account, currentUser.Id, "Only the owner can archive an account.")),
             cancellationToken);
 
     public async Task<IReadOnlyList<ArchivedAccountResponse>> GetArchivedAsync(CancellationToken cancellationToken)
@@ -206,9 +203,9 @@ public sealed class AccountService(
             return NotFound;
         }
 
-        if (account.UserId != currentUser.Id)
+        if (OwnerCheck.Require(account, currentUser.Id, "Only the owner can restore an account.") is { } forbidden)
         {
-            return new DomainError(ErrorCodes.AccessForbidden, "Only the owner can restore an account.");
+            return forbidden;
         }
 
         if (account.Scope == Scope.Shared &&

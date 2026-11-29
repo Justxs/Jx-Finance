@@ -101,9 +101,9 @@ public sealed class BudgetService(
             NotFound,
             async budget =>
             {
-                if (budget.UserId != currentUser.Id)
+                if (OwnerCheck.Require(budget, currentUser.Id, "Only the owner can delete a shared budget.") is { } forbidden)
                 {
-                    return new DomainError(ErrorCodes.AccessForbidden, "Only the owner can delete a shared budget.");
+                    return forbidden;
                 }
 
                 var names = await NamesAsync([budget], cancellationToken);

@@ -131,16 +131,7 @@ public sealed class GoalService(
             id,
             g => g.Id == goalId,
             NotFound,
-            goal =>
-            {
-                if (goal.UserId != currentUser.Id)
-                {
-                    return Task.FromResult<DomainError?>(new DomainError(ErrorCodes.AccessForbidden, "Only the owner can delete a shared goal."));
-                }
-
-                deletions.Record(TrashKind.Goal, id, goal.Name);
-                return Task.FromResult<DomainError?>(null);
-            },
+            goal => OwnerCheck.DeletionAsync(goal, currentUser.Id, deletions, TrashKind.Goal, id, goal.Name, "Only the owner can delete a shared goal."),
             cancellationToken);
     }
 

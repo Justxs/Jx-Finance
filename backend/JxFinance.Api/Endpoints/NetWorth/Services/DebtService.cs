@@ -128,17 +128,16 @@ public sealed class DebtService(
             id,
             d => d.Id == debtId,
             DebtNotFound,
-            debt => OwnerDeletion.CheckAsync(debt, currentUser.Id, deletions, TrashKind.Debt, id, debt.Name, "Only the owner can delete a shared debt."),
+            debt => OwnerCheck.DeletionAsync(debt, currentUser.Id, deletions, TrashKind.Debt, id, debt.Name, "Only the owner can delete a shared debt."),
             cancellationToken);
     }
 
     public async Task<Result<DebtScheduleResponse>> GetDebtScheduleAsync(Guid id, ExtraPayments extra, CancellationToken cancellationToken)
     {
         var debtId = new DebtId(id);
-        var found = await db.Debts.AsNoTracking().FindOrNotFoundAsync(d => d.Id == debtId, DebtNotFound, cancellationToken);
-        if (!found.TryGetValue(out var debt))
+        if (await db.Debts.AsNoTracking().FirstOrDefaultAsync(d => d.Id == debtId, cancellationToken) is not { } debt)
         {
-            return found.Error;
+            return DebtNotFound;
         }
 
         if (AmortizationTerms.From(debt) is not { } terms)

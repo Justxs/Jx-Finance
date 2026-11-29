@@ -53,15 +53,11 @@ public sealed class TrashService(
 
     public async Task<Result> RestoreAsync(RestoreDeletedRequest request, CancellationToken cancellationToken)
     {
-        var found = await db.DeletionEntries
+        if (await db.DeletionEntries
             .OrderByDescending(e => e.DeletedAt)
-            .FindOrNotFoundAsync(
-                e => e.Kind == request.Kind && e.EntityId == request.EntityId,
-                NothingDeleted,
-                cancellationToken);
-        if (!found.TryGetValue(out var entry))
+            .FirstOrDefaultAsync(e => e.Kind == request.Kind && e.EntityId == request.EntityId, cancellationToken) is not { } entry)
         {
-            return found.Error;
+            return NothingDeleted;
         }
 
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
