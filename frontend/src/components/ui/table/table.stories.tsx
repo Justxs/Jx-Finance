@@ -133,6 +133,7 @@ export const LongCellContent: Story = {
 };
 
 export const WideScrolling: Story = {
+  tags: ["browser-only"],
   render: () => (
     <Table label="Spending by month">
       <TableHeader>

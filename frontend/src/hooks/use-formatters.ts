@@ -44,7 +44,7 @@ function currencyOptions(currency: string): Intl.NumberFormatOptions {
 function currencyFormatter(language: string, currency: string, compact: boolean) {
   return numberFormat(language, {
     ...currencyOptions(currency),
-    ...(compact ? { notation: "compact", maximumFractionDigits: 1 } : {}),
+    ...(compact ? { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 } : {}),
   });
 }
 
