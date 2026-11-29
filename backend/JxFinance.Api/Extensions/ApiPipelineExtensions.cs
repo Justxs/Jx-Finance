@@ -22,6 +22,7 @@ public static class ApiPipelineExtensions
         app.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandler = ProblemResponses.WriteServerErrorAsync });
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseSerilogRequestLogging(options => options.GetLevel = RequestLogLevel);
+        app.UseMiddleware<CrossSiteRequestMiddleware>();
 
         app.UseAuthentication();
         app.UseRateLimiter();
