@@ -5,6 +5,7 @@ using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using NpgsqlTypes;
@@ -30,6 +31,8 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
     private const string UsersTable = "AspNetUsers";
     private const string HouseholdsTable = "Households";
     private const string CategoriesTable = "Categories";
+    private const string OwnerColumn = "UserId";
+    private const string WrittenByThisImport = "xmin = pg_current_xact_id()::xid";
     private const int InsertBatchSize = 500;
     private const int MaxRepairPasses = 10;
 
@@ -111,6 +114,7 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
             (_, "Scope") => Rewrite.Personal,
             (_, "PriceSource") when name == SecuritiesTable => Rewrite.NoPriceSource,
             (_, "PriceSymbol") when name == SecuritiesTable => Rewrite.Null,
+            (_, "BrokerContractId") when name == SecuritiesTable => Rewrite.Null,
             _ => Rewrite.Keep,
         })];
         idColumn = IndexOf(columns, "Id");
@@ -179,11 +183,13 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
                 var parent = BackupDatabase.Quote(key.PrincipalTable.Name);
                 var fk = BackupDatabase.Quote(column.Name);
                 var pk = BackupDatabase.Quote(key.PrincipalColumns[0].Name);
-                var missing = $"{child}.{fk} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {parent} AS principal WHERE principal.{pk} = {child}.{fk})";
+                var missing = $"{child}.{WrittenByThisImport} AND {child}.{fk} IS NOT NULL AND NOT EXISTS "
+                    + $"(SELECT 1 FROM {parent} AS principal WHERE principal.{pk} = {child}.{fk}{Reachable(key.PrincipalTable)})";
                 var nullable = column.IsNullable && !DeleteWhenMissing.Contains((table.Name, column.Name));
                 changed += await ExecuteAsync(
                     nullable ? $"UPDATE {child} SET {fk} = NULL WHERE {missing}" : $"DELETE FROM {child} WHERE {missing}",
-                    cancellationToken);
+                    cancellationToken,
+                    new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = userId });
             }
 
             removed += changed;
@@ -286,6 +292,18 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
         BackupDatabase.InsertBatchAsync(Connection, transaction!, insertSql, pending, cancellationToken);
 
     private static string Q(string identifier) => BackupDatabase.Quote(identifier);
+
+    private static string Reachable(ITable principal)
+    {
+        if (!Imported.Contains(principal.Name) || principal.Name == SecuritiesTable)
+        {
+            return "";
+        }
+
+        return principal.Name == CategoriesTable
+            ? $" AND (principal.{WrittenByThisImport} OR principal.{Q(OwnerColumn)} = $1)"
+            : $" AND principal.{WrittenByThisImport}";
+    }
 
     private static int IndexOf(IReadOnlyList<string> columns, string name)
     {

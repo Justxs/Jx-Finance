@@ -244,7 +244,51 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
     }
 
     [Fact]
-    public async Task A_security_the_import_adds_arrives_without_a_price_source()
+    public async Task A_row_that_points_at_another_members_account_is_dropped_and_their_ledger_stays_as_it_was()
+    {
+        using var victim = await CreateUserClientAsync();
+        var victimAccount = await CreateAccountAsync(client: victim);
+        var victimEntry = await RecordTransactionAsync(victim, new
+        {
+            accountId = victimAccount,
+            type = "expense",
+            amount = "5.00",
+            date = "2026-07-01",
+            description = "Their own",
+        });
+        await UploadAttachmentAsync(victim, victimEntry.Id, Encoding.ASCII.GetBytes($"%PDF-1.7\n% kept {Guid.NewGuid():N}\n%%EOF"));
+        using var source = await CreateUserClientAsync();
+        var account = await CreateAccountAsync(client: source);
+        await RecordTransactionAsync(source, new
+        {
+            accountId = account,
+            type = "expense",
+            amount = "99.00",
+            date = "2026-07-02",
+            description = "Planted",
+        });
+        var file = WithData(WithNewIds(await DownloadAsync(source)), document =>
+        {
+            var transactions = Table(document, "Transactions");
+            var column = transactions[BackupJsonNames.Columns]!.AsArray().Select(c => c!.GetValue<string>()).ToList().IndexOf("AccountId");
+            foreach (var row in transactions[BackupJsonNames.Rows]!.AsArray())
+            {
+                row!.AsArray()[column] = victimAccount.ToString();
+            }
+        });
+        using var target = await CreateUserClientAsync();
+
+        var imported = await ReadOkAsync<ImportDto>(await ImportAsync(target, file));
+        var victimEntries = (await victim.GetFromJsonAsync<PageDto<EntryDto>>($"/api/transactions?accountId={victimAccount}", TestContext.Current.CancellationToken))!;
+        var victimAttachments = (await victim.GetFromJsonAsync<List<AttachmentDto>>($"/api/transactions/{victimEntry.Id}/attachments", TestContext.Current.CancellationToken))!;
+
+        Assert.Equal(1, imported.Removed);
+        Assert.Equal(victimEntry.Id, Assert.Single(victimEntries.Items).Id);
+        Assert.Single(victimAttachments);
+    }
+
+    [Fact]
+    public async Task A_security_the_import_adds_arrives_without_a_price_source_or_broker_contract()
     {
         using var source = await CreateUserClientAsync();
         var account = await CreateAccountAsync("1000.00", "investment", client: source);
@@ -254,6 +298,9 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
             "/api/investments/securities",
             new { symbol, name = "Fetched coin", type = "crypto", currency = "eur", priceSource = "kraken", priceSymbol = "XBTEUR" })).Id;
         await RecordInvestmentAsync(source, new { accountId = account, securityId = coin, type = "buy", date = "2026-06-01", quantity = "1", price = "100" });
+        await WithDbAsync(db => db.Securities.Where(s => s.Id == new SecurityId(coin)).ExecuteUpdateAsync(
+            s => s.SetProperty(x => x.BrokerContractId, 265598L),
+            TestContext.Current.CancellationToken));
         var export = await DownloadAsync(source);
         await WithDbAsync(db => db.Securities.Where(s => s.Id == new SecurityId(coin)).ExecuteUpdateAsync(
             s => s.SetProperty(x => x.IsDeleted, true),
@@ -264,7 +311,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         var added = await WithDbAsync(db => db.Securities.AsNoTracking().SingleAsync(s => s.Symbol == symbol, TestContext.Current.CancellationToken));
 
         Assert.NotEqual(coin, added.Id.Value);
-        Assert.Equal((PriceSource.None, null), (added.PriceSource, added.PriceSymbol));
+        Assert.Equal((PriceSource.None, null, null), (added.PriceSource, added.PriceSymbol, added.BrokerContractId));
     }
 
     [Fact]

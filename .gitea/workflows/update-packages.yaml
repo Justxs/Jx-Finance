@@ -10,8 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 env:
   DOTNET_NOLOGO: "true"
@@ -19,16 +18,19 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
   UPDATE_BRANCH: chore/package-updates
   BASE_BRANCH: master
+  PATCH_NAME: package-updates
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ env.BASE_BRANCH }}
-          token: ${{ secrets.PACKAGE_UPDATE_TOKEN }}
+          persist-credentials: false
 
       - uses: ./.gitea/actions/setup-dotnet
         with:
@@ -40,7 +42,7 @@ jobs:
 
       - name: Update NuGet packages
         run: |
-          dotnet tool install --global dotnet-outdated-tool
+          dotnet tool install --global dotnet-outdated-tool --version 4.9.0
           export PATH="$PATH:$HOME/.dotnet/tools"
           for project in backend/*/*.csproj; do
             dotnet outdated "$project" --upgrade --exclude PDFsharp
@@ -63,11 +65,55 @@ jobs:
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
+            git diff --cached --binary --no-renames > "$PATCH_NAME.patch"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Push update branch
+      - name: Upload the update
         if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@c6a3b2bd78b3985e4b2f15397fec357f0fd808de # v3.2.2-node20
+        with:
+          name: ${{ env.PATCH_NAME }}
+          path: ${{ env.PATCH_NAME }}.patch
+          retention-days: 1
+
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+          token: ${{ secrets.PACKAGE_UPDATE_TOKEN }}
+
+      - uses: actions/download-artifact@ad191675b41f6a5b46da9a048cb6893812da158b # v3.1.0-node20
+        with:
+          name: ${{ env.PATCH_NAME }}
+          path: ${{ runner.temp }}
+
+      - name: Apply the update
+        run: |
+          patch="$RUNNER_TEMP/$PATCH_NAME.patch"
+          allowed='^(backend|frontend)/|^docker-compose\.yml$'
+          headers=$(grep -c '^diff --git ' "$patch" || true)
+          paths=$(sed -nE 's#^diff --git a/([^ ]+) b/([^ ]+)$#\1\n\2#p' "$patch")
+          outside=$({ printf '%s\n' "$paths"; git apply --numstat "$patch" | cut -f3; } | grep -Ev "$allowed" || true)
+          if [ -n "$outside" ] \
+            || [ "$(printf '%s\n' "$paths" | grep -c .)" -ne $((headers * 2)) ] \
+            || grep -qE '^((rename|copy) (from|to)|deleted file mode) ' "$patch" \
+            || git apply --summary "$patch" | grep -qE '^ (rename|copy|delete) '; then
+            echo "::error::The update renames or deletes a file, or touches files outside backend, frontend and docker-compose.yml"
+            echo "$outside"
+            exit 1
+          fi
+          git apply --index "$patch"
+
+      - name: Push update branch
         run: |
           git config user.name "package-updater"
           git config user.email "package-updater@noreply.${GITHUB_SERVER_URL#https://}"
@@ -76,7 +122,6 @@ jobs:
           git push --force origin "$UPDATE_BRANCH"
 
       - name: Open pull request
-        if: steps.changes.outputs.changed == 'true'
         env:
           TOKEN: ${{ secrets.PACKAGE_UPDATE_TOKEN }}
         run: |
