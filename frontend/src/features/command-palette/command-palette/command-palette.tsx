@@ -118,7 +118,7 @@ function CommandPaletteContent({ onClose }: Readonly<ContentProps>) {
   const results = searchTransactions ? [...typed, searchTransactions] : typed;
 
   async function startQuickAdd(draft: QuickAddDraft) {
-    const categoryId = await quickAddCategoryId(queryClient, draft, categoryList);
+    const categoryId = await quickAddCategoryId(draft);
     await navigate({
       to: "/transactions",
       search: { new: true },

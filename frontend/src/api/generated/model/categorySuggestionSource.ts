@@ -11,5 +11,6 @@ export type CategorySuggestionSource =
 
 export const CategorySuggestionSource = {
   rule: "rule",
+  recall: "recall",
   learned: "learned",
 } as const;

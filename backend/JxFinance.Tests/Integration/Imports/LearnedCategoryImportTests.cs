@@ -26,11 +26,27 @@ public sealed class LearnedCategoryImportTests(ImportsFixture fixture) : Integra
 
         var rows = await PreviewAsync(member, account, csv);
 
-        Assert.Equal(groceries, rows[0].LearnedCategoryId);
+        Assert.Equal((groceries, "learned"), (rows[0].SuggestedCategoryId, rows[0].CategorySource));
         Assert.InRange(rows[0].LearnedConfidence!.Value, 0.80m, 1m);
-        Assert.Equal((ruled, (Guid?)null, (decimal?)null), (rows[1].SuggestedCategoryId, rows[1].LearnedCategoryId, rows[1].LearnedConfidence));
+        Assert.Equal((ruled, "rule", (decimal?)null), (rows[1].SuggestedCategoryId, rows[1].CategorySource, rows[1].LearnedConfidence));
         Assert.True(rows[2].IsDuplicate);
-        Assert.Null(rows[2].LearnedCategoryId);
+        Assert.Equal(((Guid?)null, (string?)null), (rows[2].SuggestedCategoryId, rows[2].CategorySource));
+    }
+
+    [Fact]
+    public async Task A_row_that_repeats_a_recent_description_takes_its_newest_category_before_a_learned_guess()
+    {
+        await using var on = await LearnedCategoriesOnAsync();
+        using var member = await CreateUserClientAsync();
+        var account = await CreateAccountAsync("500.00", client: member);
+        var groceries = await CreateCategoryAsync(client: member);
+        var household = await CreateCategoryAsync(client: member);
+        await HistoryAsync(member, account, groceries, "MAXIMA LT 0412 VILNIUS", 4);
+        await CreateTransactionAsync(member, account, household, "expense", "30.00", DateText(2), "Maxima LT 0412 Vilnius ");
+
+        var row = Assert.Single(await PreviewAsync(member, account, Header + Line("MAXIMA LT 0412 VILNIUS", "12.40", Guid.NewGuid().ToString("N")[..10])));
+
+        Assert.Equal((household, "recall", (decimal?)null), (row.SuggestedCategoryId, row.CategorySource, row.LearnedConfidence));
     }
 
     [Fact]
@@ -43,7 +59,7 @@ public sealed class LearnedCategoryImportTests(ImportsFixture fixture) : Integra
 
         var rows = await PreviewAsync(member, account, Header + Line("MAXIMA LT 0518 VILNIUS", "12.40", Guid.NewGuid().ToString("N")[..10]));
 
-        Assert.Null(Assert.Single(rows).LearnedCategoryId);
+        Assert.Equal(((Guid?)null, (string?)null), (Assert.Single(rows).SuggestedCategoryId, Assert.Single(rows).CategorySource));
     }
 
     private async Task HistoryAsync(HttpClient client, Guid account, Guid category, string description, int count)
@@ -67,7 +83,7 @@ public sealed class LearnedCategoryImportTests(ImportsFixture fixture) : Integra
         bool IsDuplicate,
         Guid? SuggestedCategoryId,
         string? MatchedRuleName,
-        Guid? LearnedCategoryId,
+        string? CategorySource,
         decimal? LearnedConfidence);
 
     private sealed record PreviewDto(List<PreviewRowDto> Rows);

@@ -111,7 +111,7 @@ sequenceDiagram
     Api->>Rules: SuggestAsync(account, one candidate per row)
     Rules-->>Api: first matching rule per row, or nothing
     Api-->>Dlg: rows with suggestedCategoryId, suggestedTagIds, matchedRuleName
-    Dlg->>Dlg: a rule's category beats the older "same description" recall
+    Dlg->>Dlg: the category the chain chose: a rule, else the recall, else a learned guess
     Dlg->>Dlg: a duplicate row is left blank, rule or no rule
     Note over Dlg: the user changes any category or tag set
     Dlg->>Api: POST /api/import/confirm with what the user decided
@@ -121,7 +121,7 @@ Three rules of behaviour matter here.
 
 A rule **never overwrites a choice**. The suggestion arrives before the user has chosen anything: `toPreviewRows` fills the row's initial category and tags from it, and every later change — the per-row category select, the per-row tag picker, the "set category for selected" bulk action — replaces the suggestion and clears the "Filled by a rule" mark. The confirm request sends what the client holds, so a value the user touched is the value that is written.
 
-A rule beats the **recall** that was already there, and the [learned guess](learned-categories.md#in-the-import-review) too. The import preview has long guessed a category from the most recent transaction with the same description; a rule is an explicit statement about the same thing, so where both have an answer the rule wins. Where a rule only adds tags, the learned guess or the recall still picks the category.
+A rule beats the **recall** and the [learned guess](learned-categories.md#in-the-import-review). The recall guesses a category from the most recent transaction with the same description; a rule is an explicit statement about the same thing, so where both have an answer the rule wins. Where a rule only adds tags, the recall or the learned guess still picks the category. Since 2026-11-28 the server runs this chain for the import, the form and quick add alike (`CategorySuggestionService`).
 
 A **duplicate** row gets no suggestion at all. A duplicate cannot be imported, so filling it in would only add noise to a row the user is being told to ignore.
 

@@ -10,7 +10,7 @@ import {
 import { ImportStatementBar } from "./import-statement-bar";
 import { toPreviewRows } from "./preview-rows";
 
-const rows = toPreviewRows(camtPreviewRows, [], []);
+const rows = toPreviewRows(camtPreviewRows);
 
 const meta = {
   title: "Features/Imports/ImportStatementBar",

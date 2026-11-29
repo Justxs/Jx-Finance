@@ -4,6 +4,7 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vite-plus/test";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
 import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
+import { getSuggestCategoryMockHandler } from "@/api/generated/transactions/transactions.msw";
 import { setAuthenticated } from "@/lib/auth-gate";
 import { setCommandPaletteOpen, toggleCommandPalette } from "@/stores/command-palette-store";
 import { categories, ids, memberUser } from "@/storybook/fixtures";
@@ -216,7 +217,15 @@ test("a member is offered neither, and a switched-off feature keeps its pages ou
   expect(optionNames().some((name) => name.startsWith("Investment tax summary"))).toBe(false);
 });
 
-test("an amount and a payee open the add dialog filled in, with the recalled category", async () => {
+test("an amount and a payee open the add dialog filled in, with the suggested category", async () => {
+  server.use(
+    getSuggestCategoryMockHandler({
+      categoryId: ids.categories.health,
+      source: "recall",
+      ruleName: null,
+      confidence: null,
+    }),
+  );
   const { queryClient, router } = mount();
   await settled(queryClient);
   await openPalette(queryClient);
