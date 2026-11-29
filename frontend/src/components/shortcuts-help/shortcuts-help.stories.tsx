@@ -36,6 +36,7 @@ export const Open: Story = {
     const dialog = await openedDialog();
     await expect(within(dialog).getAllByRole("listitem")).toHaveLength(18);
     await within(dialog).findByText("Command palette");
+    await expect(within(dialog).getByText(/K$/u, { selector: "kbd" })).toBeInTheDocument();
   },
 };
 

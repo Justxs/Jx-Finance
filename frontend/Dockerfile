@@ -1,5 +1,5 @@
 FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
-RUN apk add --no-cache libgcc libstdc++ && npm install --global --ignore-scripts vite-plus@1.4.0
+RUN apk add --no-cache libgcc libstdc++ && npm install --global --ignore-scripts vite-plus@1.8.0
 WORKDIR /app
 
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./

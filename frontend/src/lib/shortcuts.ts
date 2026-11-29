@@ -1,5 +1,4 @@
 import {
-  formatForDisplay,
   getHotkeyManager,
   normalizeHotkey,
   type RegisterableHotkeyChord,
@@ -103,10 +102,6 @@ export function visibleShortcuts(isFeatureEnabled: (feature: FeatureKey) => bool
 
 export function isModifierShortcut(shortcut: Shortcut) {
   return shortcut.keys.some((key) => key.includes("+"));
-}
-
-export function shortcutKeyLabel(key: string) {
-  return key.includes("+") ? formatForDisplay(normalizeHotkey(key)) : key;
 }
 
 interface ShortcutContext {
