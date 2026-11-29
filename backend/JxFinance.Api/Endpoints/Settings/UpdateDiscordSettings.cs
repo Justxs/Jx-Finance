@@ -56,7 +56,7 @@ public sealed class UpdateDiscordSettingsSummary : Summary<UpdateDiscordSettings
     }
 }
 
-public sealed class UpdateDiscordSettingsEndpoint(IDiscordSettingsService discordSettings)
+public sealed class UpdateDiscordSettingsEndpoint(IChatSettingsService discordSettings)
     : Endpoint<UpdateDiscordSettingsRequest, DiscordSettingsResponse>
 {
     public override void Configure()

@@ -19,7 +19,7 @@ public sealed class GetDiscordSettingsSummary : Summary<GetDiscordSettingsEndpoi
     }
 }
 
-public sealed class GetDiscordSettingsEndpoint(IDiscordSettingsService discordSettings)
+public sealed class GetDiscordSettingsEndpoint(IChatSettingsService discordSettings)
     : EndpointWithoutRequest<DiscordSettingsResponse>
 {
     public override void Configure()
