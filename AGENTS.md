@@ -20,7 +20,7 @@ The feature table in [docs/features/README.md](docs/features/README.md) maps eve
 
 ## Layout
 
-- `backend/JxFinance.Api/Endpoints/<Tag>/<Operation>/`: one FastEndpoints slice per operation (endpoint, request, response, validator, summary); behaviour lives in `Endpoints/<Tag>/Services`.
+- `backend/JxFinance.Api/Endpoints/<Tag>/<Operation>.cs`: one file per operation, holding its request, response, validator, summary and endpoint in that order; behaviour lives in `Endpoints/<Tag>/Services`.
 - `backend/JxFinance.Api/{Domain,Infrastructure,Common,Extensions}`: framework-free domain types; EF, jobs and integrations; shared helpers, errors and validation.
 - `backend/JxFinance.Tests/{Architecture,Integration,Unit,Support}`: xUnit v3; integration tests run against real PostgreSQL via Testcontainers.
 - `frontend/src/{features,components,components/ui,routes,lib,stores,locales,storybook}`: one folder per component, holding its story; `locales/en` and `locales/lt` must match.
