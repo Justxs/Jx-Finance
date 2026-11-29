@@ -3,6 +3,7 @@ using JxFinance.Domain.Trash;
 using JxFinance.Infrastructure.Attachments;
 using JxFinance.Infrastructure.BackgroundJobs;
 using JxFinance.Infrastructure.Configuration;
+using JxFinance.Infrastructure.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting.Internal;
 
@@ -61,28 +62,24 @@ public sealed class RetentionTests
         Assert.Contains("AspNetUsers", statement, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task Pruning_api_tokens_deletes_the_ones_that_expired_more_than_thirty_days_ago()
+    [Theory]
+    [InlineData(nameof(Retention.PruneApiTokensAsync), "PersonalApiTokens", "ExpiresAt")]
+    [InlineData(nameof(Retention.PruneIdempotencyKeysAsync), "ApiIdempotencyKeys", "CreatedAt")]
+    [InlineData(nameof(Retention.PruneAuditEventsAsync), "AuditEvents", "OccurredAt")]
+    public async Task A_pruning_step_deletes_its_table_by_one_time_column(string step, string table, string column)
     {
         await using var capture = new SqlCapture();
+        Func<AppDbContext, DateTimeOffset, CancellationToken, Task> prune = step switch
+        {
+            nameof(Retention.PruneApiTokensAsync) => Retention.PruneApiTokensAsync,
+            nameof(Retention.PruneIdempotencyKeysAsync) => Retention.PruneIdempotencyKeysAsync,
+            _ => Retention.PruneAuditEventsAsync,
+        };
 
-        await Retention.PruneApiTokensAsync(capture.Db, Clock.UtcNow, TestContext.Current.CancellationToken);
+        await prune(capture.Db, Clock.UtcNow, TestContext.Current.CancellationToken);
 
-        var statement = capture.OnlyStatement;
-        Assert.Contains("DELETE FROM \"PersonalApiTokens\"", statement, StringComparison.Ordinal);
-        Assert.Contains("\"ExpiresAt\" < @", statement, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Pruning_idempotency_keys_deletes_the_ones_older_than_a_day()
-    {
-        await using var capture = new SqlCapture();
-
-        await Retention.PruneIdempotencyKeysAsync(capture.Db, Clock.UtcNow, TestContext.Current.CancellationToken);
-
-        var statement = capture.OnlyStatement;
-        Assert.Contains("DELETE FROM \"ApiIdempotencyKeys\"", statement, StringComparison.Ordinal);
-        Assert.Contains("\"CreatedAt\" < @", statement, StringComparison.Ordinal);
+        Assert.Contains($"DELETE FROM \"{table}\"", capture.OnlyStatement, StringComparison.Ordinal);
+        Assert.Contains($"\"{column}\" < @", capture.OnlyStatement, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -97,18 +94,6 @@ public sealed class RetentionTests
         Assert.Contains("\"IsRead\"", statement, StringComparison.Ordinal);
         Assert.Contains("\"CreatedAt\" < @", statement, StringComparison.Ordinal);
         Assert.DoesNotContain("\"UserId\" = @", statement, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Pruning_audit_events_deletes_by_the_occurrence_time()
-    {
-        await using var capture = new SqlCapture();
-
-        await Retention.PruneAuditEventsAsync(capture.Db, Clock.UtcNow, TestContext.Current.CancellationToken);
-
-        var statement = capture.OnlyStatement;
-        Assert.Contains("DELETE FROM \"AuditEvents\"", statement, StringComparison.Ordinal);
-        Assert.Contains("\"OccurredAt\" < @", statement, StringComparison.Ordinal);
     }
 
     [Fact]

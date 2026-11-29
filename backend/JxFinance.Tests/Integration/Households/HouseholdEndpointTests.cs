@@ -11,7 +11,7 @@ public sealed class HouseholdEndpointTests(PeopleFixture fixture) : IntegrationT
         Assert.Equal("owner", household.MyRole);
         Assert.Equal("owner", Assert.Single(household.Members).Role);
 
-        var households = await Client.GetFromJsonAsync<List<HouseholdDto>>("/api/households", TestContext.Current.CancellationToken);
+        var households = await GetJsonAsync<List<HouseholdDto>>(Client, "/api/households");
         Assert.Contains(households!, h => h.Id == household.Id);
     }
 
@@ -25,7 +25,7 @@ public sealed class HouseholdEndpointTests(PeopleFixture fixture) : IntegrationT
 
         await Seed.JoinHouseholdAsync(Client, household, user, userClient, "owner");
 
-        var updated = await Client.GetFromJsonAsync<HouseholdDto>($"/api/households/{household}", TestContext.Current.CancellationToken);
+        var updated = await GetJsonAsync<HouseholdDto>(Client, $"/api/households/{household}");
         Assert.Contains(updated!.Members, m => m.Email == user.Email && m.Role == "owner");
     }
 
@@ -72,7 +72,7 @@ public sealed class HouseholdEndpointTests(PeopleFixture fixture) : IntegrationT
         var missingRole = await Client.PostAsJsonAsync($"/api/households/{household}/invitations", new { email = user.Email }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, missingRole.StatusCode);
 
-        var unchanged = await Client.GetFromJsonAsync<HouseholdDto>($"/api/households/{household}", TestContext.Current.CancellationToken);
+        var unchanged = await GetJsonAsync<HouseholdDto>(Client, $"/api/households/{household}");
         Assert.Single(unchanged!.Members);
         Assert.Empty(unchanged.Invitations);
     }
@@ -89,7 +89,7 @@ public sealed class HouseholdEndpointTests(PeopleFixture fixture) : IntegrationT
         var missingRole = await Client.PutAsJsonAsync($"/api/households/{household}/members/{member.Id}", new { }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, missingRole.StatusCode);
 
-        var unchanged = await Client.GetFromJsonAsync<HouseholdDto>($"/api/households/{household}", TestContext.Current.CancellationToken);
+        var unchanged = await GetJsonAsync<HouseholdDto>(Client, $"/api/households/{household}");
         Assert.Contains(unchanged!.Members, m => m.UserId == member.Id && m.Role == "member");
     }
 
@@ -97,7 +97,7 @@ public sealed class HouseholdEndpointTests(PeopleFixture fixture) : IntegrationT
     public async Task Cannot_remove_the_last_owner()
     {
         var household = await CreateHouseholdAsync();
-        var me = await Client.GetFromJsonAsync<IdDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<IdDto>(Client, "/api/auth/me");
 
         var response = await Client.DeleteAsync($"/api/households/{household}/members/{me!.Id}", TestContext.Current.CancellationToken);
 

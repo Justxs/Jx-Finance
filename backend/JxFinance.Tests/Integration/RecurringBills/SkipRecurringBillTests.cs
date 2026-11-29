@@ -58,7 +58,7 @@ public sealed class SkipRecurringBillTests(ImportsFixture fixture) : Integration
     public async Task Marking_done_reads_the_entry_reminders()
     {
         var bill = await CreateBillAsync(Client, null, "2026-01-01");
-        await Job<RecurringBillReminderJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RecurringBillReminderJob>();
         var before = await UnreadRemindersAsync(bill.Id);
 
         await PostAsync<BillDto>(Client, SkipPath(bill.Id), new { expectedDueDate = "2026-01-01" });
@@ -99,9 +99,9 @@ public sealed class SkipRecurringBillTests(ImportsFixture fixture) : Integration
         await PostAsync<BillDto>(Client, SkipPath(bill.Id), new { expectedDueDate = "2026-06-01", transactionId = row.Id });
         await PostAsync<BillDto>(Client, SkipPath(bill.Id), new { expectedDueDate = "2026-07-01", transactionId = row.Id });
 
-        var payments = await Client.GetFromJsonAsync<List<PaymentDto>>($"/api/debts/{debt}/payments", TestContext.Current.CancellationToken);
+        var payments = await GetJsonAsync<List<PaymentDto>>(Client, $"/api/debts/{debt}/payments");
         Assert.Equal(row.Id, Assert.Single(payments!).TransactionId);
-        var debts = await Client.GetFromJsonAsync<List<DebtDto>>("/api/debts", TestContext.Current.CancellationToken);
+        var debts = await GetJsonAsync<List<DebtDto>>(Client, "/api/debts");
         Assert.Equal("800.00", debts!.Single(d => d.Id == debt).TrackedBalance);
     }
 
@@ -129,19 +129,7 @@ public sealed class SkipRecurringBillTests(ImportsFixture fixture) : Integration
         });
 
     private static async Task<BillDto> BillAsync(HttpClient client, Guid billId) =>
-        (await client.GetFromJsonAsync<BillDto>($"/api/recurring-bills/{billId}", TestContext.Current.CancellationToken))!;
-
-    private async Task<List<NotificationDto>> UnreadRemindersAsync(Guid billId)
-    {
-        var unread = await Client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true", TestContext.Current.CancellationToken);
-        return [.. unread!.Where(n => n.RelatedId == billId)];
-    }
+        await GetJsonAsync<BillDto>(client, $"/api/recurring-bills/{billId}");
 
     private sealed record BillDto(Guid Id, string Name, DateOnly NextDueDate);
-
-    private sealed record NotificationDto(Guid Id, Guid? RelatedId);
-
-    private sealed record PaymentDto(Guid Id, Guid TransactionId);
-
-    private sealed record DebtDto(Guid Id, string? TrackedBalance);
 }

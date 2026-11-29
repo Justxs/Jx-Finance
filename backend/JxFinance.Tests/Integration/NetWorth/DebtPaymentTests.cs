@@ -21,7 +21,7 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
 
         Assert.Equal("9550.00", (await LinkAsync(member, debt, regular.Id)).TrackedBalance);
         Assert.Equal("8550.00", (await LinkAsync(member, debt, extra.Id)).TrackedBalance);
-        var payments = await PaymentsAsync(member, debt);
+        var payments = await PaymentsAsync<PaymentDto>(member, debt);
         Assert.Equal(
             [new PaymentDto(payments[0].Id, regular.Id, "500.00", "regular", "50.00", "450.00", false, "9550.00"), new PaymentDto(payments[1].Id, extra.Id, "1000.00", "extra", "0.00", "1000.00", false, "8550.00")],
             payments);
@@ -32,12 +32,12 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
             TestContext.Current.CancellationToken));
 
         Assert.Equal("8650.00", typed.TrackedBalance);
-        Assert.Equal(new PaymentDto(payments[1].Id, extra.Id, "1000.00", "regular", "100.00", "900.00", true, "8650.00"), (await PaymentsAsync(member, debt))[1]);
-        Assert.Equal("8650.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.Debts);
+        Assert.Equal(new PaymentDto(payments[1].Id, extra.Id, "1000.00", "regular", "100.00", "900.00", true, "8650.00"), (await PaymentsAsync<PaymentDto>(member, debt))[1]);
+        Assert.Equal("8650.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).Debts);
 
         var anchored = await ReadOkAsync<DebtDto>(await member.PutAsJsonAsync($"/api/debts/{debt}", DebtBody("9000.00", "2026-05-31", 6m), TestContext.Current.CancellationToken));
         Assert.Equal("9000.00", anchored.TrackedBalance);
-        Assert.Empty(await PaymentsAsync(member, debt));
+        Assert.Empty(await PaymentsAsync<PaymentDto>(member, debt));
     }
 
     [Fact]
@@ -50,11 +50,11 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
         await LinkAsync(member, debt, payment.Id);
 
         (await member.DeleteAsync($"/api/transactions/{payment.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var deleted = await DebtAsync(member, debt);
+        var deleted = await DebtAsync<DebtDto>(member, debt);
         Assert.Equal(("1000.00", 1), (deleted.TrackedBalance, deleted.UnavailablePayments));
 
         (await member.PostAsJsonAsync("/api/trash/restore", new { kind = "transaction", entityId = payment.Id }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var restored = await DebtAsync(member, debt);
+        var restored = await DebtAsync<DebtDto>(member, debt);
         Assert.Equal(("900.00", 0), (restored.TrackedBalance, restored.UnavailablePayments));
         var transactionId = new TransactionId(payment.Id);
         Assert.Equal(1, await WithDbAsync(db => db.DebtPayments.IgnoreQueryFilters().CountAsync(p => p.TransactionId == transactionId, TestContext.Current.CancellationToken)));
@@ -73,7 +73,7 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
             $"/api/transactions/{payment.Id}",
             new { id = payment.Id, accountId = account, type = "expense", amount = "150.00", date = "2026-05-10", description = "Loan" })).EnsureSuccessStatusCode();
 
-        Assert.Equal("850.00", (await DebtAsync(pair.OwnerClient, debt)).TrackedBalance);
+        Assert.Equal("850.00", (await DebtAsync<DebtDto>(pair.OwnerClient, debt)).TrackedBalance);
         var marker = (await LedgerRowAsync(pair.OwnerClient, payment.Id)).DebtPayment!;
         Assert.Equal((debt, "Mortgage"), (marker.DebtId, marker.DebtName));
         Assert.Null((await LedgerRowAsync(pair.PartnerClient, payment.Id)).DebtPayment);
@@ -129,8 +129,8 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
         var incomplete = await LinkAsync(member, dollarDebt, unrated.Id);
 
         Assert.Equal(("1000.00", true), (incomplete.TrackedBalance, incomplete.TrackedIncomplete));
-        Assert.False((await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.IsComplete);
-        Assert.Empty((await member.GetFromJsonAsync<HistoryDto>("/api/networth/history", TestContext.Current.CancellationToken))!.Items);
+        Assert.False((await GetJsonAsync<NetWorthDto>(member, "/api/networth")).IsComplete);
+        Assert.Empty((await GetJsonAsync<HistoryDto>(member, "/api/networth/history")).Items);
     }
 
     [Fact]
@@ -152,12 +152,12 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
 
         (await member.PostAsJsonAsync($"/api/recurring-bills/{bill.Id}/confirm", new { expectedDueDate = "2026-06-01" }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        var payment = Assert.Single(await PaymentsAsync(member, debt));
+        var payment = Assert.Single(await PaymentsAsync<PaymentDto>(member, debt));
         Assert.Equal(("200.00", "regular", "800.00"), (payment.Amount, payment.Kind, payment.Balance));
-        await Job<NetWorthSnapshotJob>().RunOnceAsync(TestContext.Current.CancellationToken);
-        var snapshot = Assert.Single((await member.GetFromJsonAsync<HistoryDto>("/api/networth/history", TestContext.Current.CancellationToken))!.Items);
+        await RunJobAsync<NetWorthSnapshotJob>();
+        var snapshot = Assert.Single((await GetJsonAsync<HistoryDto>(member, "/api/networth/history")).Items);
         Assert.Equal("800.00", snapshot.Debts);
-        Assert.Equal(snapshot.Debts, (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.Debts);
+        Assert.Equal(snapshot.Debts, (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).Debts);
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
         (await member.DeleteAsync($"/api/recurring-bills/{bill.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         (await member.DeleteAsync($"/api/debts/{debt}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         (await member.PostAsJsonAsync("/api/trash/restore", new { kind = "recurringBill", entityId = bill.Id }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        Assert.Null((await member.GetFromJsonAsync<BillDto>($"/api/recurring-bills/{bill.Id}", TestContext.Current.CancellationToken))!.DebtId);
+        Assert.Null((await GetJsonAsync<BillDto>(member, $"/api/recurring-bills/{bill.Id}")).DebtId);
         await SqlAsync($"""UPDATE "RecurringBills" SET "DebtId" = {debt} WHERE "Id" = {bill.Id}""");
         (await member.DeleteAsync($"/api/transactions/{second.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
@@ -187,7 +187,7 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
             await db.Debts.IgnoreQueryFilters().Where(d => d.Id == debtId).ExecuteUpdateAsync(s => s.SetProperty(d => d.UpdatedAt, old), TestContext.Current.CancellationToken);
             await db.Transactions.IgnoreQueryFilters().Where(t => t.Id == secondId).ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, old), TestContext.Current.CancellationToken);
         });
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         var billId = new RecurringBillId(bill.Id);
         var keptId = new DebtId(kept);
@@ -204,7 +204,7 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
         var debt = await TrackedDebtAsync(owner, "1000.00", "2026-05-01");
         var payment = await CreateTransactionAsync(owner, account, null, "expense", "100.00", "2026-05-10");
         await LinkAsync(owner, debt, payment.Id);
-        var link = Assert.Single(await PaymentsAsync(owner, debt)).Id;
+        var link = Assert.Single(await PaymentsAsync<PaymentDto>(owner, debt)).Id;
         var url = $"/api/debts/{debt}/payments";
 
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(url, TestContext.Current.CancellationToken)).StatusCode);
@@ -212,11 +212,11 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
         Assert.Equal(HttpStatusCode.NotFound, (await LinkResponseAsync(other, debt, payment.Id)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await other.PutAsJsonAsync($"{url}/{link}", new { kind = "extra" }, TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await other.DeleteAsync($"{url}/{link}", TestContext.Current.CancellationToken)).StatusCode);
-        Assert.Single(await PaymentsAsync(owner, debt));
+        Assert.Single(await PaymentsAsync<PaymentDto>(owner, debt));
 
         Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"{url}/{link}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await owner.DeleteAsync($"{url}/{link}", TestContext.Current.CancellationToken)).StatusCode);
-        Assert.Equal("1000.00", (await DebtAsync(owner, debt)).TrackedBalance);
+        Assert.Equal("1000.00", (await DebtAsync<DebtDto>(owner, debt)).TrackedBalance);
     }
 
     [Fact]
@@ -244,7 +244,7 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
         var named = await CreateTransactionAsync(member, account, null, "expense", "480.00", "2026-06-01", "leasing co");
         await CreateTransactionAsync(member, account, null, "income", "500.00", "2026-06-15", "Leasing Co");
 
-        var candidates = await member.GetFromJsonAsync<List<IdDto>>($"/api/debts/{debt}/payment-candidates", TestContext.Current.CancellationToken);
+        var candidates = await GetJsonAsync<List<IdDto>>(member, $"/api/debts/{debt}/payment-candidates");
 
         Assert.Equal([named.Id, amount.Id, plain.Id], candidates!.Select(c => c.Id));
     }
@@ -264,14 +264,10 @@ public sealed class DebtPaymentTests(NetWorthFixture fixture) : IntegrationTestB
     private static async Task<DebtDto> LinkAsync(HttpClient client, Guid debt, Guid transactionId) =>
         await ReadOkAsync<DebtDto>(await LinkResponseAsync(client, debt, transactionId));
 
-    private static async Task<DebtDto> DebtAsync(HttpClient client, Guid debt) =>
-        (await client.GetFromJsonAsync<List<DebtDto>>("/api/debts", TestContext.Current.CancellationToken))!.Single(d => d.Id == debt);
 
-    private static async Task<List<PaymentDto>> PaymentsAsync(HttpClient client, Guid debt) =>
-        (await client.GetFromJsonAsync<List<PaymentDto>>($"/api/debts/{debt}/payments", TestContext.Current.CancellationToken))!;
 
     private static async Task<LedgerRowDto> LedgerRowAsync(HttpClient client, Guid transactionId) =>
-        (await client.GetFromJsonAsync<PageDto<LedgerRowDto>>("/api/transactions?pageSize=100", TestContext.Current.CancellationToken))!.Items.Single(t => t.Id == transactionId);
+        (await GetJsonAsync<PageDto<LedgerRowDto>>(client, "/api/transactions?pageSize=100")).Items.Single(t => t.Id == transactionId);
 
     private sealed record DebtDto(Guid Id, string? TrackedBalance, bool TrackedIncomplete, int UnavailablePayments);
 

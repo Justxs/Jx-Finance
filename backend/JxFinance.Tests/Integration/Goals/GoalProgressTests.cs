@@ -22,7 +22,7 @@ public sealed class GoalProgressTests(NetWorthFixture fixture) : IntegrationTest
         Assert.Equal("0.00", taken.CurrentAmount);
         await AssertProblemAsync(belowZero, HttpStatusCode.BadRequest, "money.nonNegative");
         Assert.Equal(("Holiday", "2000.00", "2500.00"), (overTarget.Name, overTarget.TargetAmount, overTarget.CurrentAmount));
-        var listed = Assert.Single((await member.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!);
+        var listed = Assert.Single(await GetJsonAsync<List<GoalDto>>(member, "/api/goals"));
         Assert.Equal("2500.00", listed.ProgressAmount);
     }
 
@@ -34,7 +34,7 @@ public sealed class GoalProgressTests(NetWorthFixture fixture) : IntegrationTest
         await ReadOkAsync<GoalDto>(await PatchAsync(member, goal.Id, new { currentAmount = "9999999999999999.99" }));
 
         var overflow = await PatchAsync(member, goal.Id, new { delta = "0.01" });
-        var stored = Assert.Single((await member.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!);
+        var stored = Assert.Single(await GetJsonAsync<List<GoalDto>>(member, "/api/goals"));
         await SqlAsync($"""DELETE FROM "Goals" WHERE "Id" = {goal.Id}""");
 
         await AssertProblemAsync(overflow, HttpStatusCode.BadRequest, "money.invalid");
@@ -54,7 +54,7 @@ public sealed class GoalProgressTests(NetWorthFixture fixture) : IntegrationTest
 
         await AssertProblemAsync(await PatchAsync(pair.OwnerClient, funded.Id, new { delta = "10.00" }), HttpStatusCode.BadRequest, "goal.notManual");
         await AssertProblemAsync(await PatchAsync(pair.PartnerClient, personal.Id, new { currentAmount = "1.00" }), HttpStatusCode.NotFound, "resource.notFound");
-        var stored = (await pair.OwnerClient.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!;
+        var stored = await GetJsonAsync<List<GoalDto>>(pair.OwnerClient, "/api/goals");
         Assert.Equal("50.00", Assert.Single(stored, g => g.Id == personal.Id).CurrentAmount);
     }
 
@@ -85,9 +85,7 @@ public sealed class GoalProgressTests(NetWorthFixture fixture) : IntegrationTest
         var moved = await ReadOkAsync<GoalDto>(await PatchAsync(script, goal.Id, new { delta = "50.00" }));
 
         Assert.Equal("350.00", moved.CurrentAmount);
-        var events = (await pair.OwnerClient.GetFromJsonAsync<PageDto<AuditDto>>(
-            $"/api/households/{pair.HouseholdId}/audit?pageSize=50",
-            TestContext.Current.CancellationToken))!.Items;
+        var events = (await GetJsonAsync<PageDto<AuditDto>>(pair.OwnerClient, $"/api/households/{pair.HouseholdId}/audit?pageSize=50")).Items;
         var updated = Assert.Single(events, e => e.EntityKind == "goal" && e.Action == "updated" && e.EntityId == goal.Id);
         Assert.Equal("Home Assistant", updated.ViaToken);
     }
@@ -109,7 +107,7 @@ public sealed class GoalProgressTests(NetWorthFixture fixture) : IntegrationTest
         Assert.Equal("125.00", (await ReadOkAsync<GoalDto>(retried)).CurrentAmount);
         Assert.Equal(["true"], retried.Headers.GetValues(ApiIdempotencyKey.ReplayedHeaderName));
         await AssertProblemAsync(reused, HttpStatusCode.Conflict, "idempotency.keyReused");
-        var stored = Assert.Single((await browser.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!);
+        var stored = Assert.Single(await GetJsonAsync<List<GoalDto>>(browser, "/api/goals"));
         Assert.Equal("125.00", stored.CurrentAmount);
     }
 

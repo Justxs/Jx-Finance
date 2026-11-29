@@ -58,21 +58,21 @@ public sealed class TransactionSummaryAndBulkCategoryEndpointTests(LedgerFixture
 
         foreach (var filter in filters)
         {
-            var page = await member.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?pageSize=200&{filter}", TestContext.Current.CancellationToken);
-            var summary = await member.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?{filter}", TestContext.Current.CancellationToken);
+            var page = await GetJsonAsync<PageDto<TransactionDto>>(member, $"/api/transactions?pageSize=200&{filter}");
+            var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?{filter}");
 
             Assert.Equal(page!.Total, summary!.Count);
             Assert.Equal(Total(page.Items, "income"), summary.TotalIncome);
             Assert.Equal(Total(page.Items, "expense"), summary.TotalExpense);
         }
 
-        var everything = await member.GetFromJsonAsync<SummaryDto>("/api/transactions/summary", TestContext.Current.CancellationToken);
+        var everything = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary");
         Assert.Equal(new SummaryDto(4, "1000.00", "85.50"), everything);
 
-        var foodOnly = await member.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?categoryId={food}", TestContext.Current.CancellationToken);
+        var foodOnly = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?categoryId={food}");
         Assert.Equal(new SummaryDto(2, "0.00", "60.00"), foodOnly);
 
-        var nothing = await member.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?accountId={foreignAccount}", TestContext.Current.CancellationToken);
+        var nothing = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?accountId={foreignAccount}");
         Assert.Equal(new SummaryDto(0, "0.00", "0.00"), nothing);
     }
 
@@ -87,7 +87,7 @@ public sealed class TransactionSummaryAndBulkCategoryEndpointTests(LedgerFixture
             new { fromAccountId = from, toAccountId = to, amount = "40.00", date = "2026-05-01" }, TestContext.Current.CancellationToken);
         transfer.EnsureSuccessStatusCode();
 
-        var summary = await member.GetFromJsonAsync<SummaryDto>("/api/transactions/summary", TestContext.Current.CancellationToken);
+        var summary = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary");
 
         Assert.Equal(new SummaryDto(0, "0.00", "0.00"), summary);
     }
@@ -177,7 +177,7 @@ public sealed class TransactionSummaryAndBulkCategoryEndpointTests(LedgerFixture
             new { transactionIds = new[] { own.Id, Guid.NewGuid() }, categoryId = memberCategory }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
 
-        var ownAfter = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{own.Id}", TestContext.Current.CancellationToken);
+        var ownAfter = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{own.Id}");
         Assert.Null(ownAfter!.CategoryId);
         Assert.Null((await GetTransactionAsync(foreign.Id)).CategoryId);
     }
@@ -263,8 +263,5 @@ public sealed class TransactionSummaryAndBulkCategoryEndpointTests(LedgerFixture
             .ToString("0.00", CultureInfo.InvariantCulture);
 
     private async Task<TransactionDto> GetTransactionAsync(Guid id) =>
-        (await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{id}"))!;
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
-
+        await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{id}");
 }

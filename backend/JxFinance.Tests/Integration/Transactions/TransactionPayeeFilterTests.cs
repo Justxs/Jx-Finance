@@ -14,10 +14,10 @@ public sealed class TransactionPayeeFilterTests(LedgerFixture fixture) : Integra
         await CreateTransactionAsync(member, account, null, "expense", "7.60", "2026-04-18", "Maxima LT UAB 20260418");
         await CreateTransactionAsync(member, account, null, "expense", "3.00", "2026-04-18", "Maxima Kaunas");
         await CreateTransactionAsync(member, account, null, "income", "50.00", "2026-04-19", "Maxima LT UAB");
-        var report = (await member.GetFromJsonAsync<ReportDto>("/api/reports/summary?dateFrom=2026-04-01&dateTo=2026-04-30", TestContext.Current.CancellationToken))!;
+        var report = await GetJsonAsync<ReportDto>(member, "/api/reports/summary?dateFrom=2026-04-01&dateTo=2026-04-30");
         var maxima = report.ExpenseByPayee.Single(p => p.PayeeKey == "maxima lt uab");
 
-        var list = await ListAsync(member, $"{Range}&payee={Uri.EscapeDataString(maxima.PayeeKey!)}");
+        var list = await TransactionPageAsync(member, $"{Range}&payee={Uri.EscapeDataString(maxima.PayeeKey!)}");
         var summary = await SummaryAsync(member, $"{Range}&payee={Uri.EscapeDataString(maxima.PayeeKey!)}");
 
         Assert.Equal(["Maxima LT UAB 20260418", "MAXIMA LT, UAB 20260402"], list.Items.Select(t => t.Description));
@@ -34,7 +34,7 @@ public sealed class TransactionPayeeFilterTests(LedgerFixture fixture) : Integra
         await CreateTransactionAsync(member, account, null, "expense", "4.00", "2026-04-04", "Spotify");
         var payee = Uri.EscapeDataString("Netflix com");
 
-        var list = await ListAsync(member, $"{Range}&payee={payee}");
+        var list = await TransactionPageAsync(member, $"{Range}&payee={payee}");
         var csv = await member.GetStringAsync($"/api/transactions/export?{Range}&payee={payee}", TestContext.Current.CancellationToken);
 
         Assert.Equal(["NETFLIX.COM 4412"], list.Items.Select(t => t.Description));
@@ -50,7 +50,7 @@ public sealed class TransactionPayeeFilterTests(LedgerFixture fixture) : Integra
         await CreateTransactionAsync(member, account, null, "expense", "1.00", "2026-04-03", "Bolt");
         await CreateTransactionAsync(member, account, null, "expense", "2.00", "2026-04-04", null);
 
-        var list = await ListAsync(member, $"{Range}&payee=%2C%2C");
+        var list = await TransactionPageAsync(member, $"{Range}&payee=%2C%2C");
 
         Assert.Equal(2, list.Total);
     }
@@ -65,13 +65,8 @@ public sealed class TransactionPayeeFilterTests(LedgerFixture fixture) : Integra
         await AssertValidationErrorAsync(response, "payee");
     }
 
-    private static async Task<PageDto<TransactionDto>> ListAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?pageSize=50&{query}", TestContext.Current.CancellationToken))!;
-
     private static async Task<SummaryDto> SummaryAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?{query}", TestContext.Current.CancellationToken))!;
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
+        await GetJsonAsync<SummaryDto>(client, $"/api/transactions/summary?{query}");
 
     private sealed record PayeeDto(string? PayeeKey, string Amount);
 

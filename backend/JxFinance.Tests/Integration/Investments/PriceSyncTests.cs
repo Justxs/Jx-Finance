@@ -1,4 +1,3 @@
-using System.Globalization;
 using JxFinance.Domain.Investments;
 using JxFinance.Infrastructure.BackgroundJobs;
 using JxFinance.Infrastructure.MarketPrices;
@@ -17,7 +16,7 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         var held = await MappedHoldingAsync("eodhd", $"{NewSymbol()}.XETRA");
         var calls = Eodhd.Calls.Count + Kraken.Calls.Count;
 
-        await Job<PriceSyncJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<PriceSyncJob>();
 
         Assert.Equal(calls, Eodhd.Calls.Count + Kraken.Calls.Count);
         Assert.Empty(await PricesAsync(held.SecurityId));
@@ -31,7 +30,7 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         var symbol = $"{NewSymbol()}.XETRA";
         var held = await MappedHoldingAsync("eodhd", symbol);
 
-        await Job<PriceSyncJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<PriceSyncJob>();
 
         var call = Assert.Single(Eodhd.Calls, c => c.Symbol == symbol);
         Assert.Equal((held.FirstTrade, Today.AddDays(-1)), (call.From, call.To));
@@ -39,7 +38,7 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         Assert.Equal(Weekdays(held.FirstTrade, Today.AddDays(-1)), [.. prices.Select(p => p.Date).Order()]);
         Assert.All(prices, p => Assert.Equal("feed", p.Source));
 
-        await Job<PriceSyncJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<PriceSyncJob>();
 
         Assert.Single(Eodhd.Calls, c => c.Symbol == symbol);
         await SaveMarketPricesAsync(enabled: false, key: null);
@@ -52,13 +51,13 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         await ResetBudgetAsync();
         var symbol = $"{NewSymbol()}.XETRA";
         var held = await MappedHoldingAsync("eodhd", symbol);
-        await Job<PriceSyncJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<PriceSyncJob>();
         Assert.Equal("EUR", (await SecurityAsync(held.SecurityId)).PriceQuoteCurrency);
 
         var yesterday = new DateTimeOffset(Today.AddDays(-1).ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
         await SqlAsync($"""UPDATE "Securities" SET "PriceSyncedAt" = {yesterday}, "LastPriceDate" = {held.FirstTrade} WHERE "Id" = {held.SecurityId}""");
         await SqlAsync($"""UPDATE "InstanceSettings" SET "PriceCallsDate" = {Today}, "PriceCallsUsed" = 19""");
-        await Job<PriceSyncJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<PriceSyncJob>();
 
         Assert.Equal(2, Eodhd.Calls.Count(c => c.Symbol == symbol));
         var settings = await ReadOkAsync<MarketPriceSettingsDto>(await Client.GetAsync("/api/settings/market-prices", TestContext.Current.CancellationToken));
@@ -87,7 +86,7 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         await ResetBudgetAsync();
         var symbol = $"{NewSymbol()}.XETRA";
         var sold = await MappedHoldingAsync("eodhd", symbol);
-        await RecordInvestmentAsync(Client, new { accountId = sold.AccountId, securityId = sold.SecurityId, type = "sell", date = sold.FirstTrade.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), quantity = "2", price = "100" });
+        await RecordInvestmentAsync(Client, new { accountId = sold.AccountId, securityId = sold.SecurityId, type = "sell", date = Iso(sold.FirstTrade.AddDays(1)), quantity = "2", price = "100" });
 
         await SyncNowAsync();
 
@@ -104,7 +103,7 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         var handDay = held.FirstTrade;
         (await Client.PutAsJsonAsync(
             $"/api/investments/securities/{held.SecurityId}/price",
-            new { lastPrice = "42.5", lastPriceDate = handDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) },
+            new { lastPrice = "42.5", lastPriceDate = Iso(handDay) },
             TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
         await SyncNowAsync();
@@ -181,9 +180,9 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         var held = await MappedHoldingAsync("eodhd", $"{NewSymbol()}.XETRA", holder: member);
         var range = $"accountId={held.AccountId}&from={held.FirstTrade:yyyy-MM-dd}&to={Today:yyyy-MM-dd}";
 
-        var before = await member.GetFromJsonAsync<HistoryDto>($"/api/investments/value-history?{range}", TestContext.Current.CancellationToken);
+        var before = await GetJsonAsync<HistoryDto>(member, $"/api/investments/value-history?{range}");
         await SyncNowAsync();
-        var after = await member.GetFromJsonAsync<HistoryDto>($"/api/investments/value-history?{range}", TestContext.Current.CancellationToken);
+        var after = await GetJsonAsync<HistoryDto>(member, $"/api/investments/value-history?{range}");
 
         Assert.All(before!.Points, p => Assert.True(p.IsPartial));
         Assert.NotEmpty(after!.Points);
@@ -231,7 +230,7 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
             "/api/investments/securities",
             new { symbol = NewSymbol(), name = "Fetched fund", type, currency = "eur", priceSource = source, priceSymbol = symbol })).Id;
         var firstTrade = LastWeekdayBefore(10);
-        await RecordInvestmentAsync(client, new { accountId = account, securityId = security, type = "buy", date = firstTrade.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), quantity = "2", price = "100" });
+        await RecordInvestmentAsync(client, new { accountId = account, securityId = security, type = "buy", date = Iso(firstTrade), quantity = "2", price = "100" });
         return new Holding(account, security, firstTrade);
     }
 
@@ -245,14 +244,12 @@ public sealed class PriceSyncTests(InvestmentsFixture fixture) : IntegrationTest
         await ReadOkAsync<SyncDto>(await Client.PostAsync("/api/settings/market-prices/sync", null, TestContext.Current.CancellationToken));
 
     private async Task<List<PriceDto>> PricesAsync(Guid securityId) =>
-        (await Client.GetFromJsonAsync<List<PriceDto>>($"/api/investments/securities/{securityId}/prices", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<PriceDto>>(Client, $"/api/investments/securities/{securityId}/prices");
 
     private Task<Security> SecurityAsync(Guid securityId) =>
         WithDbAsync(db => db.Securities.AsNoTracking().SingleAsync(s => s.Id == new SecurityId(securityId), TestContext.Current.CancellationToken));
 
     private sealed record Holding(Guid AccountId, Guid SecurityId, DateOnly FirstTrade);
-
-    private sealed record PriceDto(DateOnly Date, string Price, string Source);
 
     private sealed record SyncDto(int Checked, int Written, int Failed, int CallsLeft);
 

@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class PersonalApiTokenTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class PersonalApiTokenTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private const string TemporaryPassword = "Temporary-Password-456!";
 
@@ -82,7 +82,7 @@ public sealed class PersonalApiTokenTests(PeopleFixture fixture) : IntegrationTe
         await WithDbAsync(db => db.PersonalApiTokens.Where(t => t.UserId == user.Id).Take(1)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.ExpiresAt, DateTimeOffset.UtcNow.AddDays(-1)), TestContext.Current.CancellationToken));
         Assert.Equal(HttpStatusCode.Created, (await CreateAsync(client, user.Password, "Eleventh", 90)).StatusCode);
-        var listed = (await client.GetFromJsonAsync<List<TokenDto>>("/api/auth/tokens", TestContext.Current.CancellationToken))!;
+        var listed = await GetJsonAsync<List<TokenDto>>(client, "/api/auth/tokens");
         Assert.Equal(11, listed.Count);
         Assert.Single(listed, t => t.IsExpired);
     }
@@ -182,7 +182,7 @@ public sealed class PersonalApiTokenTests(PeopleFixture fixture) : IntegrationTe
     {
         await using var on = await ApiTokensOnAsync();
         var user = await CreateUserAsync();
-        var document = await Client.GetFromJsonAsync<JsonElement>("/openapi/v1.json", TestContext.Current.CancellationToken);
+        var document = await GetJsonAsync<JsonElement>(Client, "/openapi/v1.json");
         var wrong = new List<string>();
         var readable = 0;
         var refused = 0;

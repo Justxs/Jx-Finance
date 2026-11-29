@@ -68,15 +68,6 @@ public sealed class ReceiptLocationTests(DataFixture fixture) : IntegrationTestB
         Assert.Equal((null, null), (attached.PhotoLatitude, attached.PhotoLongitude));
     }
 
-    private static async Task<Guid> AttachAsync(HttpClient client, Guid transactionId, byte[] file)
-    {
-        using var content = new MultipartFormDataContent();
-        var part = new ByteArrayContent(file);
-        part.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
-        content.Add(part, "file", "receipt.jpg");
-        var response = await client.PostAsync($"/api/transactions/{transactionId}/attachments", content, TestContext.Current.CancellationToken);
-        return (await ReadOkAsync<IdDto>(response)).Id;
-    }
 
     private static Task<HttpResponseMessage> ReadUploadAsync(HttpClient client, byte[] file)
     {

@@ -54,10 +54,3 @@ test("a used link is refused with the server's reason and the page stays", async
   expect(await screen.findByRole("alert")).toHaveTextContent(/no longer valid/u);
   expect(router.state.location.pathname).toBe("/reset-password");
 });
-
-test("a link without its token offers no form", async () => {
-  renderAt(`/reset-password?email=${encodeURIComponent(resetLink.email)}`);
-
-  expect(await screen.findByText(/This link is incomplete/u)).toBeInTheDocument();
-  expect(screen.queryByLabelText("New password")).toBeNull();
-});

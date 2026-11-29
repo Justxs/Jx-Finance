@@ -38,7 +38,7 @@ public sealed class TokenWritableTests
     {
         var writable = FastEndpointsPipeline.Endpoints
             .Where(endpoint => TokenWritable.Allows(endpoint.Metadata))
-            .SelectMany(endpoint => MethodsOf(endpoint).Select(method => $"{method} {PathOf(endpoint)}"))
+            .SelectMany(endpoint => MethodsOf(endpoint).Select(method => $"{method} {FastEndpointsPipeline.PathOf(endpoint)}"))
             .Order(StringComparer.Ordinal)
             .ToList();
 
@@ -55,8 +55,8 @@ public sealed class TokenWritableTests
     {
         var leaked = FastEndpointsPipeline.Endpoints
             .Where(endpoint => TokenWritable.Allows(endpoint.Metadata)
-                && NeverWritablePrefixes.Any(prefix => new PathString(PathOf(endpoint)).StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase)))
-            .Select(PathOf)
+                && NeverWritablePrefixes.Any(prefix => new PathString(FastEndpointsPipeline.PathOf(endpoint)).StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase)))
+            .Select(FastEndpointsPipeline.PathOf)
             .ToList();
 
         Assert.True(
@@ -70,7 +70,7 @@ public sealed class TokenWritableTests
     {
         var marked = FastEndpointsPipeline.Endpoints
             .Where(endpoint => TokenWritable.Allows(endpoint.Metadata) && MethodsOf(endpoint).Contains(HttpMethods.Get))
-            .Select(PathOf)
+            .Select(FastEndpointsPipeline.PathOf)
             .ToList();
 
         Assert.True(
@@ -82,5 +82,4 @@ public sealed class TokenWritableTests
     private static IReadOnlyList<string> MethodsOf(RouteEndpoint endpoint) =>
         endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? [];
 
-    private static string PathOf(RouteEndpoint endpoint) => "/" + endpoint.RoutePattern.RawText?.TrimStart('/');
 }

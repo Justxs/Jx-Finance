@@ -11,21 +11,17 @@ public sealed class AccountFilterEndpointTests(InvestmentsFixture fixture) : Int
         await CreateAsync($"Alpha {marker}", "cash", "100.00");
         await CreateAsync($"Beta {marker}", "cash", "200.00");
 
-        var byName = await Client.GetFromJsonAsync<List<AccountDto>>(
-            $"/api/accounts?search={Uri.EscapeDataString(marker)}", TestContext.Current.CancellationToken);
+        var byName = await GetJsonAsync<List<AccountDto>>(Client, $"/api/accounts?search={Uri.EscapeDataString(marker)}");
         Assert.Equal(3, byName!.Count);
 
-        var byType = await Client.GetFromJsonAsync<List<AccountDto>>(
-            $"/api/accounts?search={Uri.EscapeDataString(marker)}&type=cash", TestContext.Current.CancellationToken);
+        var byType = await GetJsonAsync<List<AccountDto>>(Client, $"/api/accounts?search={Uri.EscapeDataString(marker)}&type=cash");
         Assert.Equal(2, byType!.Count);
         Assert.All(byType, a => Assert.Equal("cash", a.Type));
 
-        var byBalanceDesc = await Client.GetFromJsonAsync<List<AccountDto>>(
-            $"/api/accounts?search={Uri.EscapeDataString(marker)}&sort=currentBalance&direction=desc", TestContext.Current.CancellationToken);
+        var byBalanceDesc = await GetJsonAsync<List<AccountDto>>(Client, $"/api/accounts?search={Uri.EscapeDataString(marker)}&sort=currentBalance&direction=desc");
         Assert.Equal(["300.00", "200.00", "100.00"], byBalanceDesc!.Select(a => a.CurrentBalance));
 
-        var byNameAsc = await Client.GetFromJsonAsync<List<AccountDto>>(
-            $"/api/accounts?search={Uri.EscapeDataString(marker)}&sort=name&direction=asc", TestContext.Current.CancellationToken);
+        var byNameAsc = await GetJsonAsync<List<AccountDto>>(Client, $"/api/accounts?search={Uri.EscapeDataString(marker)}&sort=name&direction=asc");
         Assert.Equal(
             [$"Alpha {marker}", $"Beta {marker}", $"Zeta {marker}"],
             byNameAsc!.Select(a => a.Name));
@@ -39,7 +35,7 @@ public sealed class AccountFilterEndpointTests(InvestmentsFixture fixture) : Int
         await CreateAccountAsync("100.00", client: member);
         await CreateTransactionAsync(member, card, null, "expense", "49.80", "2026-09-05", "Zara");
 
-        var cards = await member.GetFromJsonAsync<List<AccountDto>>("/api/accounts?type=creditCard", TestContext.Current.CancellationToken);
+        var cards = await GetJsonAsync<List<AccountDto>>(member, "/api/accounts?type=creditCard");
 
         var listed = Assert.Single(cards!);
         Assert.Equal((card, "creditCard", "-500.00"), (listed.Id, listed.Type, listed.CurrentBalance));
@@ -52,10 +48,8 @@ public sealed class AccountFilterEndpointTests(InvestmentsFixture fixture) : Int
         await CreateAsync($"{marker} 100%_done", "cash", "1.00");
         await CreateAsync($"{marker} 100 percent done", "cash", "1.00");
 
-        var literal = await Client.GetFromJsonAsync<List<AccountDto>>(
-            $"/api/accounts?search={Uri.EscapeDataString($"{marker} 100%_DONE")}", TestContext.Current.CancellationToken);
-        var wildcard = await Client.GetFromJsonAsync<List<AccountDto>>(
-            $"/api/accounts?search={Uri.EscapeDataString($"{marker}%done")}", TestContext.Current.CancellationToken);
+        var literal = await GetJsonAsync<List<AccountDto>>(Client, $"/api/accounts?search={Uri.EscapeDataString($"{marker} 100%_DONE")}");
+        var wildcard = await GetJsonAsync<List<AccountDto>>(Client, $"/api/accounts?search={Uri.EscapeDataString($"{marker}%done")}");
 
         Assert.Equal($"{marker} 100%_done", Assert.Single(literal!).Name);
         Assert.Empty(wildcard!);
@@ -71,8 +65,8 @@ public sealed class AccountFilterEndpointTests(InvestmentsFixture fixture) : Int
         await CreateTransactionAsync(member, account, null, "expense", "40.00", $"{asOf:yyyy-MM-dd}");
         await CreateTransactionAsync(member, account, null, "income", "25.00", $"{asOf.AddDays(1):yyyy-MM-dd}");
 
-        var past = (await member.GetFromJsonAsync<List<AccountDto>>($"/api/accounts?asOf={asOf:yyyy-MM-dd}", TestContext.Current.CancellationToken))!;
-        var current = (await member.GetFromJsonAsync<List<AccountDto>>("/api/accounts", TestContext.Current.CancellationToken))!;
+        var past = await GetJsonAsync<List<AccountDto>>(member, $"/api/accounts?asOf={asOf:yyyy-MM-dd}");
+        var current = await GetJsonAsync<List<AccountDto>>(member, "/api/accounts");
         var malformed = await member.GetAsync("/api/accounts?asOf=not-a-date", TestContext.Current.CancellationToken);
 
         Assert.Equal(current.Select(a => a.Id), past.Select(a => a.Id));

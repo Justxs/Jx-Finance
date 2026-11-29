@@ -26,7 +26,7 @@ public sealed class SpreadRecurringBillTests(ImportsFixture fixture) : Integrati
             });
 
         var confirmed = await PostAsync<ConfirmedDto>(member, $"/api/recurring-bills/{bill.Id}/confirm", new { expectedDueDate = due });
-        var row = (await member.GetFromJsonAsync<RowDto>($"/api/transactions/{confirmed.TransactionId}", TestContext.Current.CancellationToken))!;
+        var row = await GetJsonAsync<RowDto>(member, $"/api/transactions/{confirmed.TransactionId}");
 
         Assert.Equal(12, bill.SpreadMonths);
         Assert.Equal((12, new DateOnly(2026, 12, 15)), (row.SpreadMonths, row.SpreadUntil));
@@ -56,7 +56,7 @@ public sealed class SpreadRecurringBillTests(ImportsFixture fixture) : Integrati
             });
 
         var confirmed = await PostAsync<ConfirmedDto>(member, $"/api/recurring-bills/{bill.Id}/confirm", new { expectedDueDate = due });
-        var row = (await member.GetFromJsonAsync<RowDto>($"/api/transactions/{confirmed.TransactionId}", TestContext.Current.CancellationToken))!;
+        var row = await GetJsonAsync<RowDto>(member, $"/api/transactions/{confirmed.TransactionId}");
 
         Assert.Equal((3, "backward"), (bill.SpreadMonths, bill.SpreadDirection));
         Assert.Equal((3, "backward", new DateOnly(2026, 2, 10), new DateOnly(2026, 4, 10)), (row.SpreadMonths, row.SpreadDirection, row.SpreadFrom, row.SpreadUntil));

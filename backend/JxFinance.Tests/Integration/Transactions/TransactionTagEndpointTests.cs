@@ -28,7 +28,7 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
             $"/api/transactions/{created.Id}",
             new { accountId = account, type = "expense", amount = "20.00", date = "2026-06-01", tagIds = Array.Empty<Guid>() });
         cleared.EnsureSuccessStatusCode();
-        var reread = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{created.Id}", TestContext.Current.CancellationToken);
+        var reread = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{created.Id}");
 
         Assert.Equal([holiday], afterEdit.TagIds);
         Assert.Empty(reread!.TagIds);
@@ -62,8 +62,7 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
 
         var byHoliday = await ListAsync(member, $"accountId={account}&tagIds={holiday}");
         var byBoth = await ListAsync(member, $"accountId={account}&tagIds={holiday},{reimbursable}");
-        var summary = await member.GetFromJsonAsync<SummaryDto>(
-            $"/api/transactions/summary?accountId={account}&tagIds={holiday},{reimbursable}", TestContext.Current.CancellationToken);
+        var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?accountId={account}&tagIds={holiday},{reimbursable}");
 
         Assert.Equal(
             new[] { both.Id, onlyHoliday.Id }.OrderBy(id => id),
@@ -138,7 +137,7 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
             new { accountId = account, categoryId = category, type = "expense", amount = "31.00", date = "2026-07-07", tagIds = new[] { tag } });
 
         var deleted = await member.DeleteAsync($"/api/tags/{tag}", TestContext.Current.CancellationToken);
-        var afterDelete = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{entry.Id}", TestContext.Current.CancellationToken);
+        var afterDelete = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{entry.Id}");
 
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Empty(afterDelete!.TagIds);
@@ -174,8 +173,8 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
         response.EnsureSuccessStatusCode();
         var updated = await response.Content.ReadFromJsonAsync<BulkDto>(TestContext.Current.CancellationToken);
 
-        var afterPlain = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{plain.Id}", TestContext.Current.CancellationToken);
-        var afterSplit = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{split.Id}", TestContext.Current.CancellationToken);
+        var afterPlain = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{plain.Id}");
+        var afterSplit = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{split.Id}");
 
         Assert.Equal(2, updated!.Updated);
         Assert.Equal([reimbursable], afterPlain!.TagIds);
@@ -201,7 +200,7 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
         var invisibleTag = await member.PostAsJsonAsync(
             "/api/transactions/bulk-tags",
             new { transactionIds = new[] { mine.Id }, tagIds = new[] { foreignTag } }, TestContext.Current.CancellationToken);
-        var unchanged = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{mine.Id}", TestContext.Current.CancellationToken);
+        var unchanged = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{mine.Id}");
 
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         await AssertProblemAsync(invisibleTag, HttpStatusCode.BadRequest, "reference.notFound");
@@ -238,7 +237,7 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
         await TaggedAsync(member, account, "2026-05-04", [], "5.00");
         await TaggedAsync(member, account, "2026-09-09", [holiday], "99.00");
 
-        var report = await member.GetFromJsonAsync<ReportDto>("/api/reports/summary?dateFrom=2026-05-01&dateTo=2026-05-31", TestContext.Current.CancellationToken);
+        var report = await GetJsonAsync<ReportDto>(member, "/api/reports/summary?dateFrom=2026-05-01&dateTo=2026-05-31");
 
         Assert.Equal("50.00", report!.ExpenseByTag.Single(t => t.TagId == holiday).Amount);
         Assert.Equal("30.00", report.ExpenseByTag.Single(t => t.TagId == reimbursable).Amount);
@@ -258,12 +257,10 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
             new { accountId, type = "expense", amount, date, tagIds });
 
     private static async Task<PageDto<TransactionDto>> ListAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?pageSize=200&{query}"))!;
+        await GetJsonAsync<PageDto<TransactionDto>>(client, $"/api/transactions?pageSize=200&{query}");
 
     private static Task<PageDto<TransactionDto>> ScopedListAsync(HttpClient client, string query, Guid household) =>
         GetScopedAsync<PageDto<TransactionDto>>(client, $"/api/transactions?pageSize=200&{query}", household);
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
 
     private sealed record TagAmountDto(Guid? TagId, string TagName, string Amount);
 

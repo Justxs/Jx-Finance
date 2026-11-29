@@ -23,6 +23,15 @@ public static class SamplePhoto
 
     public static byte[] VilniusReceipt() => JpegAt((54, 41, 1300), "N", (25, 17, 2100), "E");
 
+    public static byte[] RandomJpeg()
+    {
+        using var image = new MagickImage(
+            new MagickColor((byte)Random.Shared.Next(256), (byte)Random.Shared.Next(256), (byte)Random.Shared.Next(256)),
+            400,
+            600);
+        return image.ToByteArray(MagickFormat.Jpeg);
+    }
+
     public static byte[] Png(byte shade)
     {
         using var image = new MagickImage(new MagickColor(shade, shade, shade), 16, 16);

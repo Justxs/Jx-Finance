@@ -34,7 +34,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
             await ConfirmAddressAsync(user.Email);
             await ChooseEmailKindsAsync(member, "monthlyDigest");
             await SpendInSeptemberAsync(member, "Groceries", "120.00");
-            var review = await member.GetFromJsonAsync<ReviewDto>("/api/month-close/2026-09", TestContext.Current.CancellationToken);
+            var review = await GetJsonAsync<ReviewDto>(member, "/api/month-close/2026-09");
 
             await RunAsync(FirstOfOctober);
             await RunAsync(FirstOfOctober.AddHours(1));
@@ -80,7 +80,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
                 TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
             await RunAsync(FirstOfOctober);
-            await Job<DiscordOutboxJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+            await RunJobAsync<DiscordOutboxJob>();
 
             Assert.Empty(await DigestsAsync(silent.Id));
             Assert.Empty(await Seed.UnreadNotificationsAsync(silentClient));
@@ -108,7 +108,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
         await SpendInSeptemberAsync(pair.PartnerClient, "Rent", "50.00", pair.HouseholdId);
         await SpendInSeptemberAsync(siblingClient, "Rent", "70.00", otherHousehold);
         await SpendInSeptemberAsync(stranger, "Rent", "999.00");
-        var everything = await pair.OwnerClient.GetFromJsonAsync<ReviewDto>("/api/month-close/2026-09", TestContext.Current.CancellationToken);
+        var everything = await GetJsonAsync<ReviewDto>(pair.OwnerClient, "/api/month-close/2026-09");
         var household = await GetScopedAsync<ReviewDto>(pair.OwnerClient, "/api/month-close/2026-09", pair.HouseholdId);
 
         await RunAsync(FirstOfOctober);
@@ -130,7 +130,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
         using var siblingClient = await LoginAsync(sibling);
         await SpendInSeptemberAsync(siblingClient, "Rent", "70.00", await CreateHouseholdAsync(pair.Owner, sibling));
         await ScopesAsync(pair.OwnerClient, true, pair.HouseholdId);
-        var everything = await pair.OwnerClient.GetFromJsonAsync<ReviewDto>("/api/month-close/2026-09", TestContext.Current.CancellationToken);
+        var everything = await GetJsonAsync<ReviewDto>(pair.OwnerClient, "/api/month-close/2026-09");
         var household = await GetScopedAsync<ReviewDto>(pair.OwnerClient, "/api/month-close/2026-09", pair.HouseholdId);
         var name = await HouseholdNameAsync(pair.OwnerClient, pair.HouseholdId);
 
@@ -187,7 +187,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
         using var pair = await CreateHouseholdPairAsync();
         var foreign = await CreateHouseholdAsync();
 
-        var profile = await pair.PartnerClient.GetFromJsonAsync<DigestProfileDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var profile = await GetJsonAsync<DigestProfileDto>(pair.PartnerClient, "/api/auth/me");
         Assert.Equal((true, 0), (profile!.MonthlyDigestEverything, profile.MonthlyDigestHouseholdIds.Count));
 
         await AssertValidationErrorAsync(
@@ -256,7 +256,7 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
                 await ConfirmAddressAsync(unset.Email);
                 await ChooseEmailKindsAsync(unsetClient, "monthlyDigest");
                 await SpendInSeptemberAsync(unsetClient, "Maistas", "12.00");
-                Assert.Null((await unsetClient.GetFromJsonAsync<ProfileDto>("/api/auth/me", TestContext.Current.CancellationToken))!.Language);
+                Assert.Null((await GetJsonAsync<ProfileDto>(unsetClient, "/api/auth/me")).Language);
 
                 await RunAsync(FirstOfOctober);
                 await DrainAsync();
@@ -313,10 +313,10 @@ public sealed class MonthlyDigestTests(NotificationsFixture fixture) : EmailTest
         await ReadOkAsync<DigestProfileDto>(await client.PutAsJsonAsync(DigestScopesUrl, new { everything, householdIds }, TestContext.Current.CancellationToken));
 
     private static async Task<string> HouseholdNameAsync(HttpClient client, Guid householdId) =>
-        (await client.GetFromJsonAsync<List<NamedRow>>("/api/households", TestContext.Current.CancellationToken))!.Single(h => h.Id == householdId).Name;
+        (await GetJsonAsync<List<NamedRow>>(client, "/api/households")).Single(h => h.Id == householdId).Name;
 
     private static async Task<Guid> MeAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<ProfileDto>("/api/auth/me", TestContext.Current.CancellationToken))!.Id;
+        (await GetJsonAsync<ProfileDto>(client, "/api/auth/me")).Id;
 
     private static async Task SetDiscordAsync(HttpClient admin, bool enabled, string? webhookUrl = null) =>
         (await admin.PutAsJsonAsync("/api/settings/discord", new { enabled, webhookUrl }, TestContext.Current.CancellationToken))

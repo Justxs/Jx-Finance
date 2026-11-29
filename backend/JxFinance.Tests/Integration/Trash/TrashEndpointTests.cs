@@ -29,7 +29,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
 
         await member.DeleteAsync($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
         var listed = await TrashAsync(member);
-        var restore = await RestoreAsync(member, "transaction", transaction.Id);
+        var restore = await RestoreFromTrashAsync(member, "transaction", transaction.Id);
         var back = await member.GetAsync($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
 
         var row = Assert.Single(listed.Items);
@@ -51,9 +51,9 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
             new { name = "Atostogos", targetAmount = "500.00", currentAmount = "10.00" });
 
         await member.DeleteAsync($"/api/goals/{goal.Id}", TestContext.Current.CancellationToken);
-        var first = await RestoreAsync(member, "goal", goal.Id);
-        var second = await RestoreAsync(member, "goal", goal.Id);
-        var goals = (await member.GetFromJsonAsync<List<NamedRow>>("/api/goals", TestContext.Current.CancellationToken))!;
+        var first = await RestoreFromTrashAsync(member, "goal", goal.Id);
+        var second = await RestoreFromTrashAsync(member, "goal", goal.Id);
+        var goals = await GetJsonAsync<List<NamedRow>>(member, "/api/goals");
 
         Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
@@ -83,17 +83,17 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
         await member.DeleteAsync($"/api/conversions/{conversion.Id}", TestContext.Current.CancellationToken);
         await member.DeleteAsync($"/api/recurring-bills/{bill.Id}", TestContext.Current.CancellationToken);
         var listed = await TrashAsync(member);
-        var restoredTransfer = await RestoreAsync(member, "transfer", transfer.Id);
-        var restoredConversion = await RestoreAsync(member, "conversion", conversion.Id);
-        var restoredBill = await RestoreAsync(member, "recurringBill", bill.Id);
+        var restoredTransfer = await RestoreFromTrashAsync(member, "transfer", transfer.Id);
+        var restoredConversion = await RestoreFromTrashAsync(member, "conversion", conversion.Id);
+        var restoredBill = await RestoreFromTrashAsync(member, "recurringBill", bill.Id);
 
         Assert.Equal(3, listed.Total);
         Assert.Equal(HttpStatusCode.NoContent, restoredTransfer.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, restoredConversion.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, restoredBill.StatusCode);
-        Assert.Contains((await member.GetFromJsonAsync<PageDto<IdDto>>("/api/transfers", TestContext.Current.CancellationToken))!.Items, t => t.Id == transfer.Id);
-        Assert.Contains((await member.GetFromJsonAsync<PageDto<IdDto>>("/api/conversions", TestContext.Current.CancellationToken))!.Items, c => c.Id == conversion.Id);
-        Assert.Contains((await member.GetFromJsonAsync<List<NamedRow>>("/api/recurring-bills", TestContext.Current.CancellationToken))!, b => b.Id == bill.Id);
+        Assert.Contains((await GetJsonAsync<PageDto<IdDto>>(member, "/api/transfers")).Items, t => t.Id == transfer.Id);
+        Assert.Contains((await GetJsonAsync<PageDto<IdDto>>(member, "/api/conversions")).Items, c => c.Id == conversion.Id);
+        Assert.Contains(await GetJsonAsync<List<NamedRow>>(member, "/api/recurring-bills"), b => b.Id == bill.Id);
     }
 
     [Fact]
@@ -114,16 +114,16 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
         await member.DeleteAsync($"/api/budgets/{budget}", TestContext.Current.CancellationToken);
         await member.DeleteAsync($"/api/assets/{asset.Id}", TestContext.Current.CancellationToken);
         await member.DeleteAsync($"/api/debts/{debt.Id}", TestContext.Current.CancellationToken);
-        var restoredBudget = await RestoreAsync(member, "budget", budget);
-        var restoredAsset = await RestoreAsync(member, "asset", asset.Id);
-        var restoredDebt = await RestoreAsync(member, "debt", debt.Id);
+        var restoredBudget = await RestoreFromTrashAsync(member, "budget", budget);
+        var restoredAsset = await RestoreFromTrashAsync(member, "asset", asset.Id);
+        var restoredDebt = await RestoreFromTrashAsync(member, "debt", debt.Id);
 
         Assert.Equal(HttpStatusCode.NoContent, restoredBudget.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, restoredAsset.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, restoredDebt.StatusCode);
-        Assert.Contains((await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken))!, b => b.Id == budget);
-        Assert.Contains((await member.GetFromJsonAsync<List<NamedRow>>("/api/assets", TestContext.Current.CancellationToken))!, a => a.Id == asset.Id);
-        Assert.Contains((await member.GetFromJsonAsync<List<NamedRow>>("/api/debts", TestContext.Current.CancellationToken))!, d => d.Id == debt.Id);
+        Assert.Contains(await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets"), b => b.Id == budget);
+        Assert.Contains(await GetJsonAsync<List<NamedRow>>(member, "/api/assets"), a => a.Id == asset.Id);
+        Assert.Contains(await GetJsonAsync<List<NamedRow>>(member, "/api/debts"), d => d.Id == debt.Id);
     }
 
     [Fact]
@@ -151,8 +151,8 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
             });
 
         await member.DeleteAsync($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
-        await RestoreAsync(member, "transaction", transaction.Id);
-        var back = (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken))!;
+        await RestoreFromTrashAsync(member, "transaction", transaction.Id);
+        var back = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{transaction.Id}");
 
         Assert.True(back.IsSplit);
         Assert.Equal(["20.00", "10.00"], back.Lines!.Select(l => l.Amount));
@@ -168,7 +168,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
 
         await member.DeleteAsync($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
         await member.DeleteAsync($"/api/accounts/{account}", TestContext.Current.CancellationToken);
-        var restore = await RestoreAsync(member, "transaction", transaction.Id);
+        var restore = await RestoreFromTrashAsync(member, "transaction", transaction.Id);
 
         await AssertProblemAsync(restore, HttpStatusCode.BadRequest, "restore.referenceMissing");
     }
@@ -182,7 +182,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
 
         await member.DeleteAsync($"/api/budgets/{budget}", TestContext.Current.CancellationToken);
         await member.DeleteAsync($"/api/categories/{category}", TestContext.Current.CancellationToken);
-        var restore = await RestoreAsync(member, "budget", budget);
+        var restore = await RestoreFromTrashAsync(member, "budget", budget);
 
         await AssertProblemAsync(restore, HttpStatusCode.BadRequest, "restore.referenceMissing");
     }
@@ -196,7 +196,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
 
         await member.DeleteAsync($"/api/budgets/{budget}", TestContext.Current.CancellationToken);
         await Seed.BudgetAsync(member, category, "90.00");
-        var restore = await RestoreAsync(member, "budget", budget);
+        var restore = await RestoreFromTrashAsync(member, "budget", budget);
 
         await AssertProblemAsync(restore, HttpStatusCode.Conflict, "restore.slotTaken");
     }
@@ -209,9 +209,9 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
 
         await member.DeleteAsync($"/api/transactions/{conversion.FeeTransactionId}", TestContext.Current.CancellationToken);
         await member.DeleteAsync($"/api/conversions/{conversion.Id}", TestContext.Current.CancellationToken);
-        var refused = await RestoreAsync(member, "conversion", conversion.Id);
-        await RestoreAsync(member, "transaction", conversion.FeeTransactionId!.Value);
-        var accepted = await RestoreAsync(member, "conversion", conversion.Id);
+        var refused = await RestoreFromTrashAsync(member, "conversion", conversion.Id);
+        await RestoreFromTrashAsync(member, "transaction", conversion.FeeTransactionId!.Value);
+        var accepted = await RestoreFromTrashAsync(member, "conversion", conversion.Id);
 
         await AssertProblemAsync(refused, HttpStatusCode.BadRequest, "restore.companionDeleted");
         Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
@@ -226,7 +226,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
         await member.DeleteAsync($"/api/conversions/{conversion.Id}", TestContext.Current.CancellationToken);
         var listed = await TrashAsync(member);
         var gone = await member.GetAsync($"/api/transactions/{conversion.FeeTransactionId}", TestContext.Current.CancellationToken);
-        var restore = await RestoreAsync(member, "conversion", conversion.Id);
+        var restore = await RestoreFromTrashAsync(member, "conversion", conversion.Id);
         var fee = await member.GetAsync($"/api/transactions/{conversion.FeeTransactionId}", TestContext.Current.CancellationToken);
 
         var row = Assert.Single(listed.Items);
@@ -256,7 +256,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
 
         await member.DeleteAsync($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
         await ForgetLinesAsync(user.Id, transaction.Id);
-        var restore = await RestoreAsync(member, "transaction", transaction.Id);
+        var restore = await RestoreFromTrashAsync(member, "transaction", transaction.Id);
 
         await AssertProblemAsync(restore, HttpStatusCode.BadRequest, "restore.detailsLost");
     }
@@ -274,7 +274,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
         await member.DeleteAsync($"/api/goals/{goal.Id}", TestContext.Current.CancellationToken);
         await BackdateAsync(user.Id, goal.Id, TimeSpan.FromDays(40));
         var listed = await TrashAsync(member);
-        var restore = await RestoreAsync(member, "goal", goal.Id);
+        var restore = await RestoreFromTrashAsync(member, "goal", goal.Id);
 
         Assert.Empty(listed.Items);
         await AssertProblemAsync(restore, HttpStatusCode.BadRequest, "restore.expired");
@@ -290,7 +290,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
 
         await mine.DeleteAsync($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
         var theirTrash = await TrashAsync(theirs);
-        var theirRestore = await RestoreAsync(theirs, "transaction", transaction.Id);
+        var theirRestore = await RestoreFromTrashAsync(theirs, "transaction", transaction.Id);
 
         Assert.Empty(theirTrash.Items);
         await AssertProblemAsync(theirRestore, HttpStatusCode.NotFound, "resource.notFound");
@@ -309,7 +309,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
         await Client.DeleteAsync($"/api/transactions/{mine.Id}", TestContext.Current.CancellationToken);
         await housemate.DeleteAsync($"/api/transactions/{theirs.Id}", TestContext.Current.CancellationToken);
         var housemateTrash = await TrashAsync(housemate);
-        var housemateRestoresMine = await RestoreAsync(housemate, "transaction", mine.Id);
+        var housemateRestoresMine = await RestoreFromTrashAsync(housemate, "transaction", mine.Id);
 
         Assert.Single(housemateTrash.Items, row => row.EntityId == theirs.Id);
         Assert.DoesNotContain(housemateTrash.Items, row => row.EntityId == mine.Id);
@@ -323,7 +323,7 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
         var account = await CreateAccountAsync(client: member);
         var transaction = await CreateTransactionAsync(member, account, null, "expense", "2.00", Date);
 
-        var restore = await RestoreAsync(member, "transaction", transaction.Id);
+        var restore = await RestoreFromTrashAsync(member, "transaction", transaction.Id);
 
         await AssertProblemAsync(restore, HttpStatusCode.NotFound, "resource.notFound");
     }
@@ -350,12 +350,6 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
             });
     }
 
-    private static Task<HttpResponseMessage> RestoreAsync(HttpClient client, string kind, Guid entityId) =>
-        client.PostAsJsonAsync("/api/trash/restore", new { kind, entityId });
-
-    private static async Task<PageDto<TrashRow>> TrashAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash"))!;
-
     private Task BackdateAsync(Guid userId, Guid entityId, TimeSpan age) =>
         WithDbAsync(userId, async db =>
         {
@@ -370,6 +364,4 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
             var typedId = new TransactionId(transactionId);
             await db.TransactionLines.Where(l => l.TransactionId == typedId).ExecuteDeleteAsync();
         });
-
-    private sealed record ConversionRow(Guid Id, Guid AccountId, Guid? FeeTransactionId);
 }

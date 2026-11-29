@@ -13,7 +13,7 @@ public partial class NotificationPublisherTests
         var files = Directory
             .EnumerateFiles(apiDirectory, "*.cs", SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(apiDirectory, file))
-            .Where(file => !IsBuildOutput(file))
+            .Where(file => !RepoPath.IsBuildOutput(file))
             .ToList();
         var offenders = files
             .Where(file => !string.Equals(file, PublisherFile, StringComparison.OrdinalIgnoreCase))
@@ -27,11 +27,6 @@ public partial class NotificationPublisherTests
             $"Raise notifications through INotificationPublisher.Publish, not Notifications.Add, in: {string.Join(", ", offenders)}");
     }
 
-    private static bool IsBuildOutput(string relativePath)
-    {
-        var root = relativePath.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
-        return root is "bin" or "obj";
-    }
 
     [GeneratedRegex(@"\bNotifications\s*\.\s*(Add|AddRange)\s*\(|\bSet<Notification>\s*\(\s*\)\s*\.\s*Add|\bAdd(Range)?\s*\(\s*new\s+Notification\b")]
     private static partial Regex AddsNotification();

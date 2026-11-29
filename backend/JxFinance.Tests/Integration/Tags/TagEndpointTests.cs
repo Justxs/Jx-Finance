@@ -8,7 +8,7 @@ public sealed class TagEndpointTests(LedgerFixture fixture) : IntegrationTestBas
     {
         using var member = await CreateUserClientAsync();
 
-        var tags = await member.GetFromJsonAsync<List<TagDto>>("/api/tags", TestContext.Current.CancellationToken);
+        var tags = await GetJsonAsync<List<TagDto>>(member, "/api/tags");
 
         Assert.Empty(tags!);
     }
@@ -88,7 +88,7 @@ public sealed class TagEndpointTests(LedgerFixture fixture) : IntegrationTestBas
         var tag = await CreateTagAsync("Garden", household);
         using var member = await LoginAsync(other);
 
-        var theirTags = await member.GetFromJsonAsync<List<TagDto>>("/api/tags", TestContext.Current.CancellationToken);
+        var theirTags = await GetJsonAsync<List<TagDto>>(member, "/api/tags");
         var theirDelete = await member.DeleteAsync($"/api/tags/{tag}", TestContext.Current.CancellationToken);
         var theirRename = await member.PutAsJsonAsync($"/api/tags/{tag}", new { name = "Garden work", scope = "shared", householdId = household }, TestContext.Current.CancellationToken);
 
@@ -105,7 +105,7 @@ public sealed class TagEndpointTests(LedgerFixture fixture) : IntegrationTestBas
         var household = await CreateHouseholdAsync(other);
         var tag = await CreateTagAsync("Private matter", household);
 
-        var tags = await outsider.GetFromJsonAsync<List<TagDto>>("/api/tags", TestContext.Current.CancellationToken);
+        var tags = await GetJsonAsync<List<TagDto>>(outsider, "/api/tags");
         var edit = await outsider.PutAsJsonAsync($"/api/tags/{tag}", new { name = "Mine now" }, TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain(tags!, t => t.Id == tag);

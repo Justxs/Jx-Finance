@@ -63,11 +63,11 @@ public sealed class RecordOwnershipTests(PeopleFixture fixture) : IntegrationTes
     }
 
     private static async Task<List<OwnedDto>> ListAsync(HttpClient client, string url) =>
-        (await client.GetFromJsonAsync<List<OwnedDto>>(url, TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<OwnedDto>>(client, url);
 
     private static async Task<OwnedDto> LedgerGroupAsync(HttpClient client, Guid account)
     {
-        var page = await client.GetFromJsonAsync<PageDto<LedgerRowDto>>($"/api/transactions/ledger?accountId={account}", TestContext.Current.CancellationToken);
+        var page = await GetJsonAsync<PageDto<LedgerRowDto>>(client, $"/api/transactions/ledger?accountId={account}");
         return Assert.Single(page!.Items, i => i.Kind == "group").Group!;
     }
 

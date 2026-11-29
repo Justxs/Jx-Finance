@@ -6,7 +6,7 @@ public sealed class MultiCurrencyEndpointTests(InvestmentsFixture fixture) : Int
     [Fact]
     public async Task Currencies_endpoint_reports_the_reporting_currency()
     {
-        var currencies = await Client.GetFromJsonAsync<CurrenciesDto>("/api/currencies", TestContext.Current.CancellationToken);
+        var currencies = await GetJsonAsync<CurrenciesDto>(Client, "/api/currencies");
 
         Assert.Equal("eur", currencies!.ReportingCurrency);
         Assert.Contains("usd", currencies.Currencies);
@@ -15,7 +15,7 @@ public sealed class MultiCurrencyEndpointTests(InvestmentsFixture fixture) : Int
     [Fact]
     public async Task Exchange_rate_lookup_crosses_through_the_euro()
     {
-        var rate = await Client.GetFromJsonAsync<RateDto>("/api/exchange-rates?from=usd&to=gbp&date=2026-06-03", TestContext.Current.CancellationToken);
+        var rate = await GetJsonAsync<RateDto>(Client, "/api/exchange-rates?from=usd&to=gbp&date=2026-06-03");
 
         Assert.Equal("0.727273", rate!.Rate);
     }
@@ -44,7 +44,7 @@ public sealed class MultiCurrencyEndpointTests(InvestmentsFixture fixture) : Int
         Assert.Equal("110.00", transaction.Amount);
         Assert.Equal("100.00", transaction.ReportingAmount);
 
-        var reloaded = await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account.Id}", TestContext.Current.CancellationToken);
+        var reloaded = await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{account.Id}");
         Assert.Equal("110.00", reloaded!.CurrentBalance);
         Assert.Equal("100.00", reloaded.ReportingBalance);
     }
@@ -60,7 +60,7 @@ public sealed class MultiCurrencyEndpointTests(InvestmentsFixture fixture) : Int
             "/api/transactions",
             new { accountId = account.Id, type = "expense", amount = "10.00", currency = "eur", date = "2026-06-04" }, TestContext.Current.CancellationToken);
 
-        var summary = await Client.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?accountId={account.Id}", TestContext.Current.CancellationToken);
+        var summary = await GetJsonAsync<SummaryDto>(Client, $"/api/transactions/summary?accountId={account.Id}");
 
         Assert.Equal(2, summary!.Count);
         Assert.Equal("60.00", summary.TotalExpense);
@@ -90,21 +90,21 @@ public sealed class MultiCurrencyEndpointTests(InvestmentsFixture fixture) : Int
         Assert.Equal("eur", conversion.FeeCurrency);
         Assert.NotNull(conversion.FeeTransactionId);
 
-        var afterConversion = await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account.Id}", TestContext.Current.CancellationToken);
+        var afterConversion = await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{account.Id}");
         Assert.Equal("498.00", afterConversion!.Balances.Single(b => b.Currency == "eur").Amount);
         Assert.Equal("550.00", afterConversion.Balances.Single(b => b.Currency == "usd").Amount);
         Assert.Equal("998.00", afterConversion.CurrentBalance);
 
-        var fee = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{conversion.FeeTransactionId}", TestContext.Current.CancellationToken);
+        var fee = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{conversion.FeeTransactionId}");
         Assert.Equal("2.00", fee!.Amount);
 
-        var listed = await Client.GetFromJsonAsync<PageDto<ConversionDto>>($"/api/conversions?accountId={account.Id}", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<PageDto<ConversionDto>>(Client, $"/api/conversions?accountId={account.Id}");
         Assert.Equal(conversion.Id, Assert.Single(listed!.Items).Id);
 
         var deleteResponse = await Client.DeleteAsync($"/api/conversions/{conversion.Id}", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
-        var afterDelete = await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account.Id}", TestContext.Current.CancellationToken);
+        var afterDelete = await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{account.Id}");
         Assert.Equal("1000.00", Assert.Single(afterDelete!.Balances).Amount);
         var feeAfterDelete = await Client.GetAsync($"/api/transactions/{conversion.FeeTransactionId}", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, feeAfterDelete.StatusCode);
@@ -179,8 +179,8 @@ public sealed class MultiCurrencyEndpointTests(InvestmentsFixture fixture) : Int
         Assert.Equal("108.00", transfer.ReceivedAmount);
         Assert.Equal("usd", transfer.ReceivedCurrency);
 
-        var from = await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{euros.Id}", TestContext.Current.CancellationToken);
-        var to = await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{dollars.Id}", TestContext.Current.CancellationToken);
+        var from = await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{euros.Id}");
+        var to = await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{dollars.Id}");
         Assert.Equal("200.00", from!.CurrentBalance);
         Assert.Equal("108.00", to!.CurrentBalance);
     }
@@ -213,8 +213,6 @@ public sealed class MultiCurrencyEndpointTests(InvestmentsFixture fixture) : Int
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<AccountDto>())!;
     }
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
 
     private sealed record ConversionDto(
         Guid Id,

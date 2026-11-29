@@ -32,7 +32,7 @@ public sealed class BudgetEndpointTests(NetWorthFixture fixture) : IntegrationTe
                 lines = new object[] { new { categoryId = category, amount = "20.00" } },
             });
 
-        var budgets = await Client.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken);
+        var budgets = await GetJsonAsync<List<BudgetDto>>(Client, "/api/budgets");
         var updated = budgets!.Single(b => b.Id == budget.Id);
         Assert.Equal("50.00", updated.Spent);
         Assert.Equal("150.00", updated.Remaining);

@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class PasskeyTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class PasskeyTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private const string WrongPassword = "Wrong-Password-123!";
     private const string TemporaryPassword = "Temporary-Password-456!";
@@ -330,7 +330,7 @@ public sealed class PasskeyTests(PeopleFixture fixture) : IntegrationTestBase(fi
             TestContext.Current.CancellationToken);
 
     private static async Task<List<PasskeyDto>> ListAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<PasskeyDto>>("/api/auth/passkeys", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<PasskeyDto>>(client, "/api/auth/passkeys");
 
     private static async Task<string> ReadOptionsAsync(HttpResponseMessage response) =>
         (await ReadOkAsync<OptionsDto>(response)).OptionsJson;
@@ -356,23 +356,7 @@ public sealed class PasskeyTests(PeopleFixture fixture) : IntegrationTestBase(fi
     private Task<uint> StoredSignCountAsync(Guid userId) =>
         WithDbAsync(async db => (await db.UserPasskeys.AsNoTracking().SingleAsync(p => p.UserId == userId, TestContext.Current.CancellationToken)).Data.SignCount);
 
-    private static Dictionary<string, IssuedCookie> SetCookies(HttpResponseMessage response) =>
-        response.Headers.GetValues("Set-Cookie")
-            .Select(header =>
-            {
-                var separator = header.IndexOf(';');
-                var pair = header[..separator].Split('=', 2);
-                return new IssuedCookie(pair[0], pair[1], header[separator..].ToLowerInvariant());
-            })
-            .ToDictionary(cookie => cookie.Name);
-
-    private sealed record IssuedCookie(string Name, string Value, string Attributes);
-
     private sealed record PasskeyDto(string Id, string Name, DateTimeOffset CreatedAt, bool IsSynced);
 
     private sealed record OptionsDto(string OptionsJson);
-
-    private sealed record ProfileDto(Guid Id);
-
-    private sealed record LoginDto(bool TwoFactorRequired, ProfileDto? Profile);
 }

@@ -200,7 +200,7 @@ public sealed class ImportInboxTests(ImportsFixture fixture) : IntegrationTestBa
         await SqlAsync($"""UPDATE "ImportInboxFiles" SET "CreatedAt" = now() - interval '91 days' WHERE "Id" = {old}""");
         await SqlAsync($"""UPDATE "ImportInboxFiles" SET "CreatedAt" = now() - interval '89 days' WHERE "Id" = {recent}""");
 
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         Assert.Equal([recent], (await ListAsync(member)).Select(f => f.Id));
         Assert.Equal(0, await SqlValueAsync<int>($"""SELECT count(*)::int AS "Value" FROM "ImportInboxFiles" WHERE "Id" = {old}"""));
@@ -218,7 +218,7 @@ public sealed class ImportInboxTests(ImportsFixture fixture) : IntegrationTestBa
     }
 
     private static async Task<List<InboxFileDto>> ListAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<InboxFileDto>>("/api/import/inbox", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<InboxFileDto>>(client, "/api/import/inbox");
 
     private static async Task<Guid> CreateMappingAsync(HttpClient client, string name) =>
         (await PostAsync<IdDto>(client, "/api/import/csv-mappings", SampleCsv.RevolutBody(name))).Id;

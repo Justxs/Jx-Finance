@@ -107,3 +107,63 @@ public sealed record TransferDto(
     string ReceivedCurrency,
     bool FromAccountImported,
     bool ToAccountImported);
+
+public sealed record AuditDto(Guid ActorUserId, string Action, string EntityKind, Guid? EntityId, List<ChangeDto> Changes);
+
+public sealed record CategoryDto(Guid? CategoryId, string Amount);
+
+public sealed record ChangeDto(string Field, string? From, string? To);
+
+public sealed record ConfirmDto(int Imported, int SkippedDuplicates, int Linked);
+
+public sealed record ConversionRow(Guid Id, Guid AccountId, Guid? FeeTransactionId);
+
+public sealed record DebtDto(Guid Id, string? TrackedBalance);
+
+public sealed record DriftRowDto(Guid Id, string Change);
+
+public sealed record HoldingDto(SecurityDto Security, string Quantity, string CostBasis);
+
+public sealed record PortfolioDto(List<HoldingDto> Holdings);
+
+public sealed record LocatedDto(Guid Id, string? Place, decimal? Latitude, decimal? Longitude);
+
+public sealed record LoginDto(bool TwoFactorRequired, ProfileDto? Profile);
+
+public sealed record MatchedDto(Guid Id);
+
+public sealed record Member(TestUser User, HttpClient Client);
+
+public sealed record MonthStatusDto(DateOnly Month, string Status);
+
+public sealed record NetWorthDto(string Accounts, string Assets, string Debts, string NetWorth);
+
+public sealed record PayeeDto(string? PayeeKey, string? Label, string Amount, string? ComparisonAmount, int Count);
+
+public sealed record PaymentDto(Guid Id, Guid TransactionId);
+
+public sealed record PlaceDto(string Name, int Count, decimal? Latitude, decimal? Longitude, bool Nearby);
+
+public sealed record PriceDto(DateOnly Date, string Price, string Source);
+
+public sealed record ProfileDto(Guid Id);
+
+public sealed record RefundOfDto(Guid Id, DateOnly Date, string? Description);
+
+public sealed record ReviewDto(string Status);
+
+public sealed record SecurityDto(Guid Id, string Symbol);
+
+public sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
+
+public sealed record TagDto(Guid? TagId, string Amount, string? ComparisonAmount);
+
+public sealed record TrendDto(DateOnly BucketStart, string Income, string Expense);
+
+public sealed record TrendItemDto(int Year, int Month, string Income, string Expense);
+
+public sealed record MonthlyTrendDto(List<TrendItemDto> Items);
+
+public sealed record UnusualDto(string Basis);
+
+public sealed record YearDto(int Year, List<MonthStatusDto> Months);

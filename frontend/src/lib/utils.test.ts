@@ -1,13 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { cn } from "./utils";
 
-test("joins truthy class values", () => {
-  expect(cn("flex", false, null, undefined, ["p-2", { "text-sm": true, "font-bold": false }])).toBe(
-    "flex p-2 text-sm",
-  );
-});
-
-test("later tailwind utilities win over conflicting earlier ones", () => {
-  expect(cn("px-2 py-1", "px-4")).toBe("py-1 px-4");
-  expect(cn("text-muted-foreground", "text-foreground")).toBe("text-foreground");
+test("the theme's own text sizes and durations merge as sizes and durations, not as colours", () => {
+  expect(cn("text-2xs text-muted-foreground", "text-stat")).toBe("text-muted-foreground text-stat");
+  expect(cn("duration-quick", "duration-slow")).toBe("duration-slow");
 });

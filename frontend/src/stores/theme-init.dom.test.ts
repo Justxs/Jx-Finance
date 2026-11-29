@@ -23,10 +23,6 @@ function runThemeInit() {
   themeInit.runInThisContext();
 }
 
-function root() {
-  return document.documentElement;
-}
-
 function preferDark() {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: query === "(prefers-color-scheme: dark)",
@@ -36,14 +32,14 @@ function preferDark() {
 test("applies what the preferences collection stored", async () => {
   const preferences = await loadPreferences();
   preferences.savePreferences({ theme: "dark", palette: "plum", font: "plex", textSize: "large" });
-  root().className = "";
+  document.documentElement.className = "";
 
   runThemeInit();
 
-  expect(root()).toHaveClass("dark");
-  expect(root().dataset.palette).toBe("plum");
-  expect(root().dataset.font).toBe("plex");
-  expect(root().dataset.textSize).toBe("large");
+  expect(document.documentElement).toHaveClass("dark");
+  expect(document.documentElement.dataset.palette).toBe("plum");
+  expect(document.documentElement.dataset.font).toBe("plex");
+  expect(document.documentElement.dataset.textSize).toBe("large");
 });
 
 test("a stored light theme wins over a dark system", () => {
@@ -52,7 +48,7 @@ test("a stored light theme wins over a dark system", () => {
 
   runThemeInit();
 
-  expect(root()).not.toHaveClass("dark");
+  expect(document.documentElement).not.toHaveClass("dark");
 });
 
 test("ignores values it does not know", () => {
@@ -60,10 +56,10 @@ test("ignores values it does not know", () => {
 
   runThemeInit();
 
-  expect(root()).not.toHaveClass("dark");
-  expect(root().dataset.palette).toBeUndefined();
-  expect(root().dataset.font).toBeUndefined();
-  expect(root().dataset.textSize).toBeUndefined();
+  expect(document.documentElement).not.toHaveClass("dark");
+  expect(document.documentElement.dataset.palette).toBeUndefined();
+  expect(document.documentElement.dataset.font).toBeUndefined();
+  expect(document.documentElement.dataset.textSize).toBeUndefined();
 });
 
 test.each([
@@ -75,7 +71,7 @@ test.each([
 
   runThemeInit();
 
-  expect(root()).toHaveClass("dark");
+  expect(document.documentElement).toHaveClass("dark");
 });
 
 const nonDefaultPalettes = palettes.filter((palette) => palette !== DEFAULT_PALETTE);
@@ -87,7 +83,7 @@ test.each(nonDefaultPalettes)("applies the %s palette before the bundle loads", 
 
   runThemeInit();
 
-  expect(root().dataset.palette).toBe(palette);
+  expect(document.documentElement.dataset.palette).toBe(palette);
 });
 
 test.each(nonDefaultFonts)("applies the %s font before the bundle loads", (font) => {
@@ -95,7 +91,7 @@ test.each(nonDefaultFonts)("applies the %s font before the bundle loads", (font)
 
   runThemeInit();
 
-  expect(root().dataset.font).toBe(font);
+  expect(document.documentElement.dataset.font).toBe(font);
 });
 
 test.each(nonDefaultTextSizes)("applies the %s text size before the bundle loads", (textSize) => {
@@ -103,13 +99,13 @@ test.each(nonDefaultTextSizes)("applies the %s text size before the bundle loads
 
   runThemeInit();
 
-  expect(root().dataset.textSize).toBe(textSize);
+  expect(document.documentElement.dataset.textSize).toBe(textSize);
 });
 
 test.each([
-  ["palette", DEFAULT_PALETTE, () => root().dataset.palette],
-  ["font", DEFAULT_FONT, () => root().dataset.font],
-  ["textSize", DEFAULT_TEXT_SIZE, () => root().dataset.textSize],
+  ["palette", DEFAULT_PALETTE, () => document.documentElement.dataset.palette],
+  ["font", DEFAULT_FONT, () => document.documentElement.dataset.font],
+  ["textSize", DEFAULT_TEXT_SIZE, () => document.documentElement.dataset.textSize],
 ])("leaves the default %s off the root", (name, value, read) => {
   seedPreferences({ [name]: value });
 

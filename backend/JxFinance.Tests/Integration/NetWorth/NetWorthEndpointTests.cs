@@ -22,10 +22,10 @@ public sealed class NetWorthEndpointTests(NetWorthFixture fixture) : Integration
             "/api/debts",
             new { name = $"Car loan {Guid.NewGuid():N}", type = "loan", outstandingAmount = "4000.00", asOf = Today });
 
-        var after = await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken);
+        var after = await GetJsonAsync<NetWorthDto>(member, "/api/networth");
         Assert.Equal(new NetWorthDto("500.00", "10000.00", "4000.00", "6500.00"), after);
 
-        var history = await member.GetFromJsonAsync<NetWorthHistoryDto>("/api/networth/history", TestContext.Current.CancellationToken);
+        var history = await GetJsonAsync<NetWorthHistoryDto>(member, "/api/networth/history");
         Assert.Contains(history!.Items, i => i.Date == Today);
     }
 
@@ -33,12 +33,12 @@ public sealed class NetWorthEndpointTests(NetWorthFixture fixture) : Integration
     public async Task Scheduled_snapshot_and_concurrent_views_keep_one_point_per_day()
     {
         using var member = await CreateUserClientAsync();
-        await Job<NetWorthSnapshotJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<NetWorthSnapshotJob>();
 
         var responses = await Task.WhenAll(member.GetAsync("/api/networth", TestContext.Current.CancellationToken), member.GetAsync("/api/networth", TestContext.Current.CancellationToken));
         Assert.All(responses, r => r.EnsureSuccessStatusCode());
 
-        var history = await member.GetFromJsonAsync<NetWorthHistoryDto>("/api/networth/history", TestContext.Current.CancellationToken);
+        var history = await GetJsonAsync<NetWorthHistoryDto>(member, "/api/networth/history");
         Assert.NotEmpty(history!.Items);
         Assert.All(history.Items.GroupBy(i => i.Date), day => Assert.Single(day));
     }
@@ -70,7 +70,7 @@ public sealed class NetWorthEndpointTests(NetWorthFixture fixture) : Integration
             Assert.True(snapshotter.Failed);
             foreach (var client in healthy)
             {
-                var history = await client.GetFromJsonAsync<NetWorthHistoryDto>("/api/networth/history", TestContext.Current.CancellationToken);
+                var history = await GetJsonAsync<NetWorthHistoryDto>(client, "/api/networth/history");
                 Assert.Equal("25.00", Assert.Single(history!.Items).NetWorth);
             }
         }
@@ -98,23 +98,23 @@ public sealed class NetWorthEndpointTests(NetWorthFixture fixture) : Integration
         Assert.Equal(
             new NetWorthDto("0.00", "19999999999999999.98", "0.00", "19999999999999999.98"),
             await response.Content.ReadFromJsonAsync<NetWorthDto>(TestContext.Current.CancellationToken));
-        Assert.Empty((await member.GetFromJsonAsync<NetWorthHistoryDto>("/api/networth/history", TestContext.Current.CancellationToken))!.Items);
+        Assert.Empty((await GetJsonAsync<NetWorthHistoryDto>(member, "/api/networth/history")).Items);
 
         var debt = await PostAsync<IdDto>(
             member,
             "/api/debts",
             new { name = "Offsetting", type = "loan", outstandingAmount = "9999999999999999.99", asOf = Today });
-        Assert.Equal("9999999999999999.99", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.NetWorth);
-        Assert.Empty((await member.GetFromJsonAsync<NetWorthHistoryDto>("/api/networth/history", TestContext.Current.CancellationToken))!.Items);
+        Assert.Equal("9999999999999999.99", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).NetWorth);
+        Assert.Empty((await GetJsonAsync<NetWorthHistoryDto>(member, "/api/networth/history")).Items);
 
         (await member.DeleteAsync($"/api/debts/{debt.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        foreach (var asset in (await member.GetFromJsonAsync<List<IdDto>>("/api/assets", TestContext.Current.CancellationToken))!.Skip(1))
+        foreach (var asset in (await GetJsonAsync<List<IdDto>>(member, "/api/assets")).Skip(1))
         {
             (await member.DeleteAsync($"/api/assets/{asset.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         }
 
-        Assert.Equal("9999999999999999.99", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.NetWorth);
-        Assert.Equal("9999999999999999.99", Assert.Single((await member.GetFromJsonAsync<NetWorthHistoryDto>("/api/networth/history", TestContext.Current.CancellationToken))!.Items).NetWorth);
+        Assert.Equal("9999999999999999.99", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).NetWorth);
+        Assert.Equal("9999999999999999.99", Assert.Single((await GetJsonAsync<NetWorthHistoryDto>(member, "/api/networth/history")).Items).NetWorth);
     }
 
     private sealed class FailingSnapshotter(Guid failingUserId, INetWorthSnapshotter inner) : INetWorthSnapshotter
@@ -132,7 +132,4 @@ public sealed class NetWorthEndpointTests(NetWorthFixture fixture) : Integration
             throw new InvalidOperationException("Snapshot failed.");
         }
     }
-
-    private sealed record NetWorthDto(string Accounts, string Assets, string Debts, string NetWorth);
-
 }

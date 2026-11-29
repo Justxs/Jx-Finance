@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.TransactionGroups;
 
 [Collection<ReportsCollection>]
@@ -142,7 +140,7 @@ public sealed class TransactionGroupLedgerTests(ReportsFixture fixture) : Integr
         var salary = await CreateCategoryAsync("income", member);
         await Seed.BudgetAsync(member, food, "200.00");
         var month = new DateOnly(Today.Year, Today.Month, 1);
-        var day = month.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var day = Iso(month);
         var rows = new[]
         {
             await CreateTransactionAsync(member, account, food, "expense", "40.00", day, "Hotel"),
@@ -193,7 +191,7 @@ public sealed class TransactionGroupLedgerTests(ReportsFixture fixture) : Integr
         await PostAsync<TransactionGroupDto>(client, GroupsUrl, new { name, transactionIds = transactionIds.ToArray() });
 
     private static async Task<PageDto<LedgerItemDto>> LedgerAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<LedgerItemDto>>($"/api/transactions/ledger?{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PageDto<LedgerItemDto>>(client, $"/api/transactions/ledger?{query}");
 
     private static async Task<List<Guid>> OrderAsync(HttpClient client, string query) =>
         [.. (await LedgerAsync(client, $"{query}&pageSize=50")).Items.Select(item => item.Group?.Id ?? item.Transaction!.Id)];
@@ -203,7 +201,7 @@ public sealed class TransactionGroupLedgerTests(ReportsFixture fixture) : Integr
         async Task<string> Text(string url) =>
             await client.GetStringAsync(url, TestContext.Current.CancellationToken);
 
-        var list = (await client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?{range}&pageSize=50", TestContext.Current.CancellationToken))!;
+        var list = await GetJsonAsync<PageDto<TransactionDto>>(client, $"/api/transactions?{range}&pageSize=50");
         var pdf = await client.GetAsync($"/api/transactions/export/pdf?{range}", TestContext.Current.CancellationToken);
         return new Figures(
             await Text($"/api/transactions/summary?{range}"),
@@ -219,18 +217,7 @@ public sealed class TransactionGroupLedgerTests(ReportsFixture fixture) : Integr
         [.. csv.Select(line => line[..line.LastIndexOf(',')])];
 
     private static async Task<string> StatusAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<ReviewDto>("/api/month-close/2025-03", TestContext.Current.CancellationToken))!.Status;
-
-    private async Task<List<DateTimeOffset>> UpdatedAtAsync(Guid[] ids)
-    {
-        List<DateTimeOffset> stamps = [];
-        foreach (var id in ids)
-        {
-            stamps.Add(await SqlValueAsync<DateTimeOffset>($"""SELECT "UpdatedAt" AS "Value" FROM "Transactions" WHERE "Id" = {id}"""));
-        }
-
-        return stamps;
-    }
+        (await GetJsonAsync<ReviewDto>(client, "/api/month-close/2025-03")).Status;
 
     private sealed record Figures(
         string Summary,
@@ -240,6 +227,4 @@ public sealed class TransactionGroupLedgerTests(ReportsFixture fixture) : Integr
         bool PdfExported,
         string Balance,
         List<string> Csv);
-
-    private sealed record ReviewDto(string Status);
 }

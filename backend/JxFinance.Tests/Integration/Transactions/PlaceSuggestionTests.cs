@@ -99,6 +99,4 @@ public sealed class PlaceSuggestionTests(LedgerFixture fixture) : IntegrationTes
 
     private static async Task<List<PlaceDto>> PlacesAsync(HttpClient client, string query) =>
         await ReadOkAsync<List<PlaceDto>>(await client.GetAsync($"/api/transactions/places{query}", TestContext.Current.CancellationToken));
-
-    private sealed record PlaceDto(string Name, int Count, decimal? Latitude, decimal? Longitude, bool Nearby);
 }

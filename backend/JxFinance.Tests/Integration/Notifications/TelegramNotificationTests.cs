@@ -87,7 +87,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
         await AssertProblemAsync(malformed, HttpStatusCode.BadRequest, ErrorCodes.TelegramInvalidToken);
         await AssertProblemAsync(withoutChat, HttpStatusCode.BadRequest, ErrorCodes.TelegramInvalidChat);
         await AssertProblemAsync(zeroChat, HttpStatusCode.BadRequest, ErrorCodes.TelegramInvalidChat);
-        Assert.False((await admin.GetFromJsonAsync<TelegramDto>(SettingsUrl, TestContext.Current.CancellationToken))!.HasToken);
+        Assert.False((await GetJsonAsync<TelegramDto>(admin, SettingsUrl)).HasToken);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
 
         Assert.Equal(BillAndBudget, saved.TelegramNotificationTypes);
         await AssertProblemAsync(twice, HttpStatusCode.BadRequest, ErrorCodes.CollectionInvalidSize);
-        var me = await member.GetFromJsonAsync<ProfileDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<ProfileDto>(member, "/api/auth/me");
         Assert.Equal(BillAndBudget, me!.TelegramNotificationTypes);
     }
 
@@ -118,18 +118,18 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
         var first = await MemberAsync("billDue");
         var second = await MemberAsync("billDue");
         await Seed.RecurringBillAsync(switchedOff.Client, Today, "Water");
-        await ScanBillsAsync();
+        await RunJobAsync<RecurringBillReminderJob>();
         await SaveAsync(admin, true, chat);
         try
         {
             await Seed.RecurringBillAsync(otherKind.Client, Today, "Water");
             await Seed.RecurringBillAsync(first.Client, Today, "Rent <b>now</b> & @everyone");
             await Seed.RecurringBillAsync(second.Client, Today, "Gym");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             await DrainAsync();
 
-            Assert.Equal(0, await MessageCountAsync(switchedOff.User.Id));
-            Assert.Equal(0, await MessageCountAsync(otherKind.User.Id));
+            Assert.Empty(await MessagesAsync(switchedOff.User.Id));
+            Assert.Empty(await MessagesAsync(otherKind.User.Id));
             var posts = Telegram.To(chat).Select(m => m.Html).ToList();
             Assert.Equal(2, posts.Count);
             var rent = Assert.Single(posts, p => p.StartsWith(
@@ -152,13 +152,13 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
         {
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Internet");
-            await ScanBillsAsync();
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
+            await RunJobAsync<RecurringBillReminderJob>();
             await DrainAsync();
             await DrainAsync();
 
             Assert.Single(Telegram.To(chat));
-            Assert.Equal(1, await MessageCountAsync(member.User.Id));
+            Assert.Single(await MessagesAsync(member.User.Id));
         });
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
         {
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Gym");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             Telegram.AnswerNext(
                 chat,
                 TelegramSendResult.Failure(ErrorCodes.TelegramRateLimited, "slow down", TimeSpan.FromMinutes(2)));
@@ -176,7 +176,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
             await DrainAsync();
 
             Assert.Empty(Telegram.To(chat));
-            var message = await SingleMessageAsync(member.User.Id);
+            var message = Assert.Single(await MessagesAsync(member.User.Id));
             Assert.Equal(0, message.Attempts);
             Assert.Null(message.SentAt);
             Assert.True(message.NextAttemptAt >= before.AddSeconds(100));
@@ -189,7 +189,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Rent");
             await Seed.RecurringBillAsync(member.Client, Today, "Water");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             Telegram.AnswerNext(
                 chat,
                 TelegramSendResult.Failure(ErrorCodes.TelegramBotRemoved, "Telegram says the bot was removed from the group."));
@@ -201,7 +201,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
             var messages = await MessagesAsync(member.User.Id);
             Assert.Equal(2, messages.Count);
             Assert.All(messages, m => Assert.True(m.IsGivenUp));
-            var settings = await admin.GetFromJsonAsync<TelegramDto>(SettingsUrl, TestContext.Current.CancellationToken);
+            var settings = await GetJsonAsync<TelegramDto>(admin, SettingsUrl);
             Assert.True(settings!.DisabledByTelegram);
             Assert.Contains("removed from the group", settings.LastError, StringComparison.Ordinal);
             var renewed = await SaveAsync(admin, true, chat, NewToken());
@@ -214,7 +214,7 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
         {
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Phone");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             var supergroup = NewChatId();
             Telegram.AnswerNext(
                 chat,
@@ -225,8 +225,8 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
             await DrainAsync();
 
             Assert.Single(Telegram.To(supergroup));
-            Assert.NotNull((await SingleMessageAsync(member.User.Id)).SentAt);
-            var settings = await admin.GetFromJsonAsync<TelegramDto>(SettingsUrl, TestContext.Current.CancellationToken);
+            Assert.NotNull(Assert.Single(await MessagesAsync(member.User.Id)).SentAt);
+            var settings = await GetJsonAsync<TelegramDto>(admin, SettingsUrl);
             Assert.Equal((supergroup, null), (settings!.ChatId, settings.LastError));
         });
 
@@ -265,24 +265,16 @@ public sealed class TelegramNotificationTests(NotificationsFixture fixture) : In
         return new Member(user, client);
     }
 
-    private Task ScanBillsAsync() => Job<RecurringBillReminderJob>().RunOnceAsync(TestContext.Current.CancellationToken);
-
-    private Task DrainAsync() => Job<TelegramOutboxJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+    private Task DrainAsync() => RunJobAsync<TelegramOutboxJob>();
 
     private Task<List<ChatMessage>> MessagesAsync(Guid userId) =>
         WithDbAsync(db => db.ChatMessages.AsNoTracking()
             .Where(m => m.Channel == ChatChannel.Telegram && m.UserId == userId)
             .ToListAsync(TestContext.Current.CancellationToken));
 
-    private async Task<ChatMessage> SingleMessageAsync(Guid userId) => Assert.Single(await MessagesAsync(userId));
-
-    private async Task<int> MessageCountAsync(Guid userId) => (await MessagesAsync(userId)).Count;
-
     private static long NewChatId() => -Random.Shared.NextInt64(1_000_000_000, 1_000_000_000_000);
 
     private static string NewToken() => $"{Random.Shared.Next(100_000, int.MaxValue)}:{Guid.NewGuid():N}";
-
-    private sealed record Member(TestUser User, HttpClient Client);
 
     private sealed record ProfileDto(List<string> TelegramNotificationTypes);
 

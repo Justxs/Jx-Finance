@@ -2,10 +2,12 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using JxFinance.Common.Settings;
 using JxFinance.Domain.Notifications;
 using JxFinance.Endpoints.Backups.Services;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Configuration;
+using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -59,6 +61,35 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
     }
 
     [Fact]
+    public async Task Restore_gives_back_every_backed_up_row_of_a_full_ledger_unchanged()
+    {
+        var owner = await CreateUserAsync();
+        await WithDbAsync(owner.Id, db => DemoDataCommand.SeedAsync(
+            db,
+            owner.Id,
+            Services.GetRequiredService<IClock>(),
+            Services.GetRequiredService<IInstanceSettingsStore>().Current.ReportingCurrency,
+            TestContext.Current.CancellationToken));
+        var backup = await CreateBackupAsync();
+        var before = await BackedUpRowsAsync();
+
+        Dictionary<string, string> after;
+        try
+        {
+            (await RestoreAsync(backup.Id, client: Client)).EnsureSuccessStatusCode();
+            after = await BackedUpRowsAsync();
+        }
+        finally
+        {
+            await SignInAgainAsync();
+        }
+
+        Assert.Contains(before, table => table.Key == "Transactions" && table.Value != "[]");
+        var changed = before.Keys.Where(table => before[table] != after[table]).ToList();
+        Assert.True(changed.Count == 0, $"Restore changed the rows of {string.Join(", ", changed)}");
+    }
+
+    [Fact]
     public async Task Restore_undoes_edits_and_deletions_made_after_the_backup()
     {
         var account = await CreateAccountAsync(startingBalance: "500.00");
@@ -91,7 +122,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
             await SignInAgainAsync();
         }
 
-        var restored = await Client.GetFromJsonAsync<RestoredTransactionDto>($"/api/transactions/{edited.Id}", TestContext.Current.CancellationToken);
+        var restored = await GetJsonAsync<RestoredTransactionDto>(Client, $"/api/transactions/{edited.Id}");
         Assert.Equal(new RestoredTransactionDto(edited.Id, category, "42.10", new DateOnly(2026, 6, 5), "Before the backup"), restored);
         Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync($"/api/transactions/{deleted.Id}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Contains(category.ToString(), await Client.GetStringAsync("/api/categories", TestContext.Current.CancellationToken));
@@ -108,7 +139,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         (await Client.DeleteAsync($"/api/categories/{category}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         var partner = await CreateUserAsync();
         var household = await CreateHouseholdAsync(partner);
-        var me = await Client.GetFromJsonAsync<IdDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<IdDto>(Client, "/api/auth/me");
         var split = await PostAsync<IdDto>(
             Client,
             $"/api/households/{household}/shared-expenses",
@@ -130,13 +161,13 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         }
 
         var undo = await Client.PostAsJsonAsync("/api/trash/restore", new { kind = "category", entityId = category }, TestContext.Current.CancellationToken);
-        var back = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
+        var back = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{transaction.Id}");
 
         Assert.Equal(HttpStatusCode.NoContent, undo.StatusCode);
         Assert.Equal(category, back!.CategoryId);
 
         var undoPayment = await Client.PostAsJsonAsync("/api/trash/restore", new { kind = "settlement", entityId = payment.Id }, TestContext.Current.CancellationToken);
-        var splits = await Client.GetFromJsonAsync<PageDto<IdDto>>($"/api/households/{household}/shared-expenses", TestContext.Current.CancellationToken);
+        var splits = await GetJsonAsync<PageDto<IdDto>>(Client, $"/api/households/{household}/shared-expenses");
         var balances = await Client.GetStringAsync($"/api/households/{household}/settle-up", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, undoPayment.StatusCode);
@@ -161,7 +192,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
             await SignInAgainAsync();
         }
 
-        var log = await Client.GetFromJsonAsync<PageDto<AuditRowDto>>($"/api/households/{household}/audit", TestContext.Current.CancellationToken);
+        var log = await GetJsonAsync<PageDto<AuditRowDto>>(Client, $"/api/households/{household}/audit");
 
         Assert.Equal(["account", "household"], log!.Items.Select(e => e.EntityKind));
         Assert.All(log.Items, e => Assert.Equal("created", e.Action));
@@ -198,7 +229,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
             await SignInAgainAsync();
         }
 
-        var listed = await Client.GetFromJsonAsync<List<AttachmentRowDto>>($"/api/transactions/{transaction.Id}/attachments", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<AttachmentRowDto>>(Client, $"/api/transactions/{transaction.Id}/attachments");
         Assert.Equal([kept.Id], listed!.Select(a => a.Id));
         Assert.Equal(receipt, await Client.GetByteArrayAsync($"/api/attachments/{kept.Id}/content", TestContext.Current.CancellationToken));
         Assert.True(File.Exists(AttachmentPath(trashed.Id)));
@@ -306,7 +337,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
             await SignInAgainAsync();
         }
 
-        var points = await Client.GetFromJsonAsync<List<RestoredPriceDto>>($"/api/investments/securities/{security}/prices", TestContext.Current.CancellationToken);
+        var points = await GetJsonAsync<List<RestoredPriceDto>>(Client, $"/api/investments/securities/{security}/prices");
         Assert.Equal(
             [new RestoredPriceDto(new DateOnly(2026, 6, 8), "12"), new RestoredPriceDto(new DateOnly(2026, 6, 1), "10")],
             points);
@@ -322,7 +353,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         var paid = await CreateTransactionAsync(Client, await CreateAccountAsync(), null, "expense", "600.00", $"{Today:yyyy-MM-dd}");
         var payments = $"/api/debts/{debt.Id}/payments";
         (await Client.PostAsJsonAsync(payments, new { transactionId = paid.Id }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var link = Assert.Single((await Client.GetFromJsonAsync<List<IdDto>>(payments, TestContext.Current.CancellationToken))!);
+        var link = Assert.Single(await GetJsonAsync<List<IdDto>>(Client, payments));
         var depreciation = new RestoredDepreciationDto(Today.AddDays(-10), "12000.00", 96, "1500.00");
         var asset = await PostAsync<IdDto>(
             Client,
@@ -349,18 +380,18 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
             await SignInAgainAsync();
         }
 
-        var restored = Assert.Single((await Client.GetFromJsonAsync<List<RestoredDebtDto>>("/api/debts", TestContext.Current.CancellationToken))!, d => d.Id == debt.Id);
+        var restored = Assert.Single(await GetJsonAsync<List<RestoredDebtDto>>(Client, "/api/debts"), d => d.Id == debt.Id);
         Assert.Equal(debt with { TrackedBalance = "98812.50" }, restored);
-        Assert.Equal(link, Assert.Single((await Client.GetFromJsonAsync<List<IdDto>>(payments, TestContext.Current.CancellationToken))!));
+        Assert.Equal(link, Assert.Single(await GetJsonAsync<List<IdDto>>(Client, payments)));
         Assert.Equal(
             [new RestoredBalanceDto(Today.AddDays(-5), "99000.00")],
-            await Client.GetFromJsonAsync<List<RestoredBalanceDto>>($"/api/debts/{debt.Id}/balances", TestContext.Current.CancellationToken));
+            await GetJsonAsync<List<RestoredBalanceDto>>(Client, $"/api/debts/{debt.Id}/balances"));
         Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync($"/api/debts/{debt.Id}/schedule", TestContext.Current.CancellationToken)).StatusCode);
-        var restoredAsset = Assert.Single((await Client.GetFromJsonAsync<List<RestoredAssetDto>>("/api/assets", TestContext.Current.CancellationToken))!, a => a.Id == asset.Id);
+        var restoredAsset = Assert.Single(await GetJsonAsync<List<RestoredAssetDto>>(Client, "/api/assets"), a => a.Id == asset.Id);
         Assert.Equal(new RestoredAssetDto(asset.Id, "11000.00", depreciation), restoredAsset);
         Assert.Equal(
             [new RestoredValuationDto(Today.AddDays(-5), "11000.00"), new RestoredValuationDto(Today.AddDays(-10), "12000.00")],
-            await Client.GetFromJsonAsync<List<RestoredValuationDto>>($"/api/assets/{asset.Id}/valuations", TestContext.Current.CancellationToken));
+            await GetJsonAsync<List<RestoredValuationDto>>(Client, $"/api/assets/{asset.Id}/valuations"));
     }
 
     private sealed record RestoredValuationDto(DateOnly Date, string Value);
@@ -395,7 +426,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         }
 
         using var restoredClient = await LoginAsync(member);
-        var layout = await restoredClient.GetFromJsonAsync<RestoredLayoutDto>(layoutUrl, TestContext.Current.CancellationToken);
+        var layout = await GetJsonAsync<RestoredLayoutDto>(restoredClient, layoutUrl);
         Assert.False(layout!.IsDefault);
         Assert.Equal(["upcomingBills", "summary"], layout.Order.Take(2));
         Assert.Equal(["netWorth"], layout.Hidden);
@@ -514,25 +545,23 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
 
         using var restoredClient = await LoginAsync(member);
         using var restoredAdmin = await LoginAsync(administrator);
-        var discord = await restoredAdmin.GetFromJsonAsync<JsonObject>(discordUrl, TestContext.Current.CancellationToken);
+        var discord = await GetJsonAsync<JsonObject>(restoredAdmin, discordUrl);
         Assert.True(discord!["hasWebhook"]!.GetValue<bool>());
         Assert.False(discord["unreadable"]!.GetValue<bool>());
         (await restoredAdmin.PostAsync($"{discordUrl}/test", null, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         Assert.Single(Services.GetRequiredService<FakeDiscordWebhookClient>().To("77"));
-        var me = await restoredClient.GetFromJsonAsync<JsonObject>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<JsonObject>(restoredClient, "/api/auth/me");
         Assert.Equal(DiscordKinds, me!["discordNotificationTypes"]!.AsArray().Select(t => t!.GetValue<string>()));
         Assert.Equal(0, await WithDbAsync(db => db.ChatMessages.CountAsync(m => m.Channel == ChatChannel.Discord && m.UserId == member.Id, TestContext.Current.CancellationToken)));
         (await restoredAdmin.PostAsync($"{telegramUrl}/test", null, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         Assert.Equal(telegramToken, Assert.Single(Services.GetRequiredService<FakeTelegramBotClient>().To(-77077)).Target.Token);
         Assert.Equal(DiscordKinds, me["telegramNotificationTypes"]!.AsArray().Select(t => t!.GetValue<string>()));
         Assert.Equal(0, await WithDbAsync(db => db.ChatMessages.CountAsync(m => m.Channel == ChatChannel.Telegram && m.UserId == member.Id, TestContext.Current.CancellationToken)));
-        var review = await restoredClient.GetFromJsonAsync<JsonObject>(closeUrl, TestContext.Current.CancellationToken);
+        var review = await GetJsonAsync<JsonObject>(restoredClient, closeUrl);
         Assert.Equal("closed", review!["status"]!.GetValue<string>());
         Assert.Equal("Kept", review["note"]!.GetValue<string>());
         Assert.Equal("12.00", review["drift"]!["totals"]!["closedExpense"]!.GetValue<string>());
-        var reconciled = await restoredClient.GetFromJsonAsync<List<ReconciliationDto>>(
-            $"/api/accounts/{account}/reconciliations",
-            TestContext.Current.CancellationToken);
+        var reconciled = await GetJsonAsync<List<ReconciliationDto>>(restoredClient, $"/api/accounts/{account}/reconciliations");
         var restored = Assert.Single(reconciled!);
         Assert.Equal((reconciliation.Id, "90.00", "2.00"), (restored.Id, restored.Balance, restored.Difference));
     }
@@ -867,7 +896,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         await PostAsync<BackupDto>(await AdminAsync(), "/api/backups", new { note });
 
     private async Task<List<BackupDto>> ListAsync() =>
-        (await Client.GetFromJsonAsync<List<BackupDto>>("/api/backups"))!;
+        await GetJsonAsync<List<BackupDto>>(Client, "/api/backups");
 
     private async Task<BackupDto> PutAsync(Guid id, string? note)
     {
@@ -898,6 +927,22 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         content.Add(fileContent, "File", "backup.json.gz");
         if (note is not null) content.Add(new StringContent(note), "Note");
         return await (client ?? await AdminAsync()).PostAsync("/api/backups/upload", content);
+    }
+
+    private async Task<Dictionary<string, string>> BackedUpRowsAsync()
+    {
+        var tables = await WithDbAsync(db => Task.FromResult(BackupDatabase.ReadShapes(db).Where(table => table.Exported).ToList()));
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        var rows = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var table in tables)
+        {
+            var columns = string.Join(", ", table.Columns.Select(column => BackupDatabase.Quote(column.Name)));
+            await using var command = new NpgsqlCommand($"SELECT coalesce(jsonb_agg(r ORDER BY r::text), '[]')::text FROM (SELECT to_jsonb(x) AS r FROM (SELECT {columns} FROM {table.QuotedName}) x) rows", connection);
+            rows[table.Name] = (string)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
+        }
+
+        return rows;
     }
 
     private async Task SignInAgainAsync()

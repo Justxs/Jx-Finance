@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class LockoutTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class LockoutTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private const string WrongPassword = "Wrong-Password-123!";
 
@@ -58,7 +58,7 @@ public sealed class LockoutTests(PeopleFixture fixture) : IntegrationTestBase(fi
 
         Assert.Equal(HttpStatusCode.OK, (await signedIn.GetAsync("/api/auth/me", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await signedIn.PostAsync("/api/auth/refresh", null, TestContext.Current.CancellationToken)).StatusCode);
-        var profile = await signedIn.GetFromJsonAsync<JsonElement>("/api/auth/me", TestContext.Current.CancellationToken);
+        var profile = await GetJsonAsync<JsonElement>(signedIn, "/api/auth/me");
         Assert.True(profile.GetProperty("isActive").GetBoolean());
     }
 
@@ -121,7 +121,7 @@ public sealed class LockoutTests(PeopleFixture fixture) : IntegrationTestBase(fi
             await AssertProblemAsync(await TryLoginAsync(client, user.Email, user.Password), HttpStatusCode.Unauthorized, "credentials.invalid");
         }
 
-        var users = await Client.GetFromJsonAsync<List<JsonElement>>("/api/users?isActive=false", TestContext.Current.CancellationToken);
+        var users = await GetJsonAsync<List<JsonElement>>(Client, "/api/users?isActive=false");
         Assert.Contains(users!, u => u.GetProperty("id").GetGuid() == user.Id);
     }
 

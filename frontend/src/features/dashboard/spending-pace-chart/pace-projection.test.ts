@@ -1,29 +1,19 @@
 import { describe, expect, test } from "vite-plus/test";
 import type { RecurringBillResponse } from "@/api/generated/model";
+import { bill } from "@/storybook/fixtures/recurring-bills";
 import { billsDueAfter, projectedTotals } from "./pace-projection";
 
-function bill(overrides: Partial<RecurringBillResponse>): RecurringBillResponse {
-  return {
+function dueBill(overrides: Partial<RecurringBillResponse>): RecurringBillResponse {
+  return bill({
     id: "bill",
     name: "Bill",
-    shape: "expense",
-    kind: "fixed",
     amount: "50.00",
     categoryId: null,
     accountId: null,
-    toAccountId: null,
-    cadence: "monthly",
     nextDueDate: "2026-09-20",
     remindDaysBefore: 3,
-    isActive: true,
-    matchKey: null,
-    latestMatch: null,
-    scope: "personal",
-    householdId: null,
-    isMine: true,
-    debtId: null,
     ...overrides,
-  };
+  });
 }
 
 describe("billsDueAfter", () => {
@@ -32,13 +22,13 @@ describe("billsDueAfter", () => {
   test("keeps active expense bills due later this month, repeating weekly ones", () => {
     const due = billsDueAfter(
       [
-        bill({ nextDueDate: "2026-09-20" }),
-        bill({ nextDueDate: "2026-09-12", cadence: "weekly", amount: "10.00" }),
-        bill({ nextDueDate: "2026-09-05" }),
-        bill({ nextDueDate: "2026-10-01" }),
-        bill({ shape: "income" }),
-        bill({ isActive: false }),
-        bill({ amount: null }),
+        dueBill({ nextDueDate: "2026-09-20" }),
+        dueBill({ nextDueDate: "2026-09-12", cadence: "weekly", amount: "10.00" }),
+        dueBill({ nextDueDate: "2026-09-05" }),
+        dueBill({ nextDueDate: "2026-10-01" }),
+        dueBill({ shape: "income" }),
+        dueBill({ isActive: false }),
+        dueBill({ amount: null }),
       ],
       today,
       30,

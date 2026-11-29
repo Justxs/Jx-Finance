@@ -1,4 +1,3 @@
-using System.Globalization;
 using JxFinance.Domain.CategorizationRules;
 
 namespace JxFinance.Tests.Integration.CategorizationRules;
@@ -38,7 +37,7 @@ public sealed class SuggestedRuleEndpointTests(ImportsFixture fixture) : Integra
         var groceries = await CreateCategoryAsync(client: member);
         var household = await CreateCategoryAsync(client: member);
         await FileAsync(member, account, groceries, "MAXIMA 1", "MAXIMA 2", "MAXIMA 3");
-        await CreateTransactionAsync(member, account, household, "expense", "9.00", Day(20), "MAXIMA 4");
+        await CreateTransactionAsync(member, account, household, "expense", "9.00", DateText(20), "MAXIMA 4");
 
         Assert.Empty(await SuggestedAsync(member));
     }
@@ -51,7 +50,7 @@ public sealed class SuggestedRuleEndpointTests(ImportsFixture fixture) : Integra
         var groceries = await CreateCategoryAsync(client: member);
         var refunds = await CreateCategoryAsync("income", member);
         await FileAsync(member, account, groceries, "MAXIMA 1", "MAXIMA 2", "MAXIMA 3");
-        await CreateTransactionAsync(member, account, refunds, "income", "9.00", Day(20), "MAXIMA 4");
+        await CreateTransactionAsync(member, account, refunds, "income", "9.00", DateText(20), "MAXIMA 4");
 
         var suggestion = Assert.Single(await SuggestedAsync(member));
 
@@ -116,7 +115,7 @@ public sealed class SuggestedRuleEndpointTests(ImportsFixture fixture) : Integra
             accountId = account,
             type = "expense",
             amount = "30.00",
-            date = Day(5),
+            date = DateText(5),
             description = "Iki 3",
             lines = new object[]
             {
@@ -124,9 +123,9 @@ public sealed class SuggestedRuleEndpointTests(ImportsFixture fixture) : Integra
                 new { categoryId = other, amount = "10.00" },
             },
         });
-        var deleted = await CreateTransactionAsync(member, account, groceries, "expense", "9.00", Day(6), "Iki 4");
+        var deleted = await CreateTransactionAsync(member, account, groceries, "expense", "9.00", DateText(6), "Iki 4");
         (await member.DeleteAsync($"/api/transactions/{deleted.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        await CreateTransactionAsync(member, account, groceries, "expense", "9.00", Today.AddMonths(-13).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), "Iki 5");
+        await CreateTransactionAsync(member, account, groceries, "expense", "9.00", Iso(Today.AddMonths(-13)), "Iki 5");
 
         Assert.Empty(await SuggestedAsync(member));
     }
@@ -196,15 +195,13 @@ public sealed class SuggestedRuleEndpointTests(ImportsFixture fixture) : Integra
         Assert.Empty(await SuggestedAsync(member));
     }
 
-    private string Day(int daysAgo) => Today.AddDays(-daysAgo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
     private async Task<List<Guid>> FileAsync(HttpClient client, Guid account, Guid category, params string[] descriptions)
     {
         var ids = new List<Guid>();
         foreach (var description in descriptions)
         {
             var daysAgo = descriptions.Length - ids.Count + 1;
-            var created = await CreateTransactionAsync(client, account, category, "expense", "12.00", Day(daysAgo), description);
+            var created = await CreateTransactionAsync(client, account, category, "expense", "12.00", DateText(daysAgo), description);
             ids.Add(created.Id);
         }
 
@@ -212,9 +209,7 @@ public sealed class SuggestedRuleEndpointTests(ImportsFixture fixture) : Integra
     }
 
     private static async Task<List<SuggestionDto>> SuggestedAsync(HttpClient client, Guid? transactionId = null) =>
-        (await client.GetFromJsonAsync<List<SuggestionDto>>(
-            transactionId is { } id ? $"{Suggested}?transactionId={id}" : Suggested,
-            TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<SuggestionDto>>(client, transactionId is { } id ? $"{Suggested}?transactionId={id}" : Suggested);
 
     private static Task<HttpResponseMessage> DismissAsync(HttpClient client, string key, Guid categoryId) =>
         client.PostAsJsonAsync($"{Suggested}/dismiss", new { key, categoryId }, TestContext.Current.CancellationToken);

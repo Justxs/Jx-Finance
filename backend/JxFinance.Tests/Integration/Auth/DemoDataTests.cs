@@ -46,10 +46,10 @@ public sealed class DemoDataTests(SetupFixture fixture) : IntegrationTestBase(fi
     }
 
     private async Task<SettingsDto> SettingsAsync() =>
-        (await Client.GetFromJsonAsync<SettingsDto>("/api/settings", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<SettingsDto>(Client, "/api/settings");
 
     private async Task<int> CountAsync(string url) =>
-        (await Client.GetFromJsonAsync<List<object>>(url, TestContext.Current.CancellationToken))!.Count;
+        (await GetJsonAsync<List<object>>(Client, url)).Count;
 
     private sealed record SettingsDto(bool DemoData);
 }

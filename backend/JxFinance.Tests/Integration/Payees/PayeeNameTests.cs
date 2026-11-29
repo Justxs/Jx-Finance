@@ -15,7 +15,7 @@ public sealed class PayeeNameTests(LedgerFixture fixture) : IntegrationTestBase(
         var named = await ReadOkAsync<PayeeNameDto>(await SetAsync(member, "MAXIMA LT, UAB 4412", "  Maxima  "));
         var rows = await RowsAsync(member, "dateFrom=2026-04-01&dateTo=2026-04-30");
         var found = await RowsAsync(member, "search=maxima");
-        var report = (await member.GetFromJsonAsync<ReportDto>("/api/reports/summary?dateFrom=2026-04-01&dateTo=2026-04-30", TestContext.Current.CancellationToken))!;
+        var report = await GetJsonAsync<ReportDto>(member, "/api/reports/summary?dateFrom=2026-04-01&dateTo=2026-04-30");
 
         Assert.Equal(("maxima lt uab", "Maxima"), (named.PayeeKey, named.Name));
         Assert.Equal(["Maxima", "Maxima", null], rows.Items.OrderBy(r => r.Description == "Rimi").Select(r => r.PayeeName));
@@ -33,7 +33,7 @@ public sealed class PayeeNameTests(LedgerFixture fixture) : IntegrationTestBase(
 
         var first = await ReadOkAsync<PayeeNameDto>(await SetAsync(member, "NETFLIX.COM 4412", "Netflix"));
         var renamed = await ReadOkAsync<PayeeNameDto>(await SetAsync(member, "netflix com", "Netflix family"));
-        var list = await member.GetFromJsonAsync<List<PayeeNameDto>>("/api/payees", TestContext.Current.CancellationToken);
+        var list = await GetJsonAsync<List<PayeeNameDto>>(member, "/api/payees");
         var deleted = await member.DeleteAsync($"/api/payees/{first.Id}", TestContext.Current.CancellationToken);
         var afterDelete = await RowsAsync(member, "search=netflix");
 
@@ -41,7 +41,7 @@ public sealed class PayeeNameTests(LedgerFixture fixture) : IntegrationTestBase(
         Assert.Equal(["Netflix family"], list!.Select(p => p.Name));
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Null(Assert.Single(afterDelete.Items).PayeeName);
-        Assert.Empty((await member.GetFromJsonAsync<List<PayeeNameDto>>("/api/payees", TestContext.Current.CancellationToken))!);
+        Assert.Empty(await GetJsonAsync<List<PayeeNameDto>>(member, "/api/payees"));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class PayeeNameTests(LedgerFixture fixture) : IntegrationTestBase(
         await SetAsync(owner, "Bolt ride", "Taxi");
 
         var partnerRows = await RowsAsync(partner, "search=bolt");
-        var partnerNames = await partner.GetFromJsonAsync<List<PayeeNameDto>>("/api/payees", TestContext.Current.CancellationToken);
+        var partnerNames = await GetJsonAsync<List<PayeeNameDto>>(partner, "/api/payees");
 
         Assert.Null(Assert.Single(partnerRows.Items).PayeeName);
         Assert.Empty(partnerNames!);
@@ -72,7 +72,7 @@ public sealed class PayeeNameTests(LedgerFixture fixture) : IntegrationTestBase(
         client.PutAsJsonAsync("/api/payees", new { payee, name }, TestContext.Current.CancellationToken);
 
     private static async Task<PageDto<RowDto>> RowsAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<RowDto>>($"/api/transactions?pageSize=50&{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PageDto<RowDto>>(client, $"/api/transactions?pageSize=50&{query}");
 
     private sealed record PayeeNameDto(Guid Id, string PayeeKey, string Name);
 

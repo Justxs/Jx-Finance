@@ -68,7 +68,7 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
         {
             await SaveAsync(original with { EnabledCurrencies = ["usd"] });
 
-            var currencies = await Client.GetFromJsonAsync<CurrenciesDto>("/api/currencies", TestContext.Current.CancellationToken);
+            var currencies = await GetJsonAsync<CurrenciesDto>(Client, "/api/currencies");
             Assert.Equal(["eur", "usd"], currencies!.Currencies);
 
             var rejected = await CreateAccountInAsync("Pounds refused", "gbp");
@@ -98,7 +98,7 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
         {
             await SaveAsync(original with { ReportingCurrency = "usd" });
 
-            var inDollars = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
+            var inDollars = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{transaction.Id}");
             Assert.Equal("110.00", inDollars!.ReportingAmount);
         }
         finally
@@ -106,7 +106,7 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
             await SaveAsync(original);
         }
 
-        var inEuros = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
+        var inEuros = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{transaction.Id}");
         Assert.Equal("100.00", inEuros!.ReportingAmount);
     }
 
@@ -240,10 +240,8 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
         SqlValueAsync<decimal>($"""SELECT "ReportingAmount" AS "Value" FROM "InvestmentTransactions" WHERE "Id" = {id}""");
 
     private async Task<string> ReportingAmountAsync(Guid id) =>
-        (await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{id}"))!.ReportingAmount;
+        (await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{id}")).ReportingAmount;
 
-    private Task<decimal> StoredReportingAmountAsync(Guid id) =>
-        SqlValueAsync<decimal>($"""SELECT "ReportingAmount" AS "Value" FROM "Transactions" WHERE "Id" = {id}""");
 
     [Fact]
     public async Task Invalid_values_are_rejected()
@@ -295,7 +293,7 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
             Assert.False(saved.SupportLinkEnabled);
             Assert.False((await ReadAsync()).SupportLinkEnabled);
             using var anonymous = CreateClient();
-            var shown = await anonymous.GetFromJsonAsync<JsonElement>("/api/settings/public", TestContext.Current.CancellationToken);
+            var shown = await GetJsonAsync<JsonElement>(anonymous, "/api/settings/public");
             Assert.False(shown.GetProperty("supportLinkEnabled").GetBoolean());
         }
         finally
@@ -315,7 +313,7 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
     }
 
     private async Task<SettingsDto> ReadAsync() =>
-        (await Client.GetFromJsonAsync<SettingsDto>("/api/settings"))!;
+        await GetJsonAsync<SettingsDto>(Client, "/api/settings");
 
     private async Task<SettingsDto> SaveAsync(SettingsDto settings)
     {

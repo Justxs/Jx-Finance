@@ -21,8 +21,8 @@ public sealed class TradeCsvImportTests(InvestmentsFixture fixture) : Integratio
 
         var first = await ImportAsync(member, account, Csv);
         var second = await ImportAsync(member, account, Csv);
-        var portfolio = (await member.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={account}", TestContext.Current.CancellationToken))!;
-        var entries = (await member.GetFromJsonAsync<PageDto<EntryDto>>($"/api/investments/transactions?accountId={account}", TestContext.Current.CancellationToken))!;
+        var portfolio = await GetJsonAsync<PortfolioDto>(member, $"/api/investments/portfolio?accountId={account}");
+        var entries = await GetJsonAsync<PageDto<EntryDto>>(member, $"/api/investments/transactions?accountId={account}");
 
         Assert.Equal((2, 1, 1), (first.Trades, first.CashEntries, first.SecuritiesCreated));
         Assert.Equal((0, 3), (second.Trades, second.Duplicates));

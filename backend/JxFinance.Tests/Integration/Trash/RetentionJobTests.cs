@@ -183,7 +183,7 @@ public sealed class RetentionJobTests(NetWorthFixture fixture) : IntegrationTest
         Assert.Equal(0, await CountAsync(db => db.DeletionEntries.IgnoreQueryFilters().Where(e => e.EntityId == transaction.Id)));
     }
 
-    private Task RunAsync() => Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+    private Task RunAsync() => RunJobAsync<RetentionJob>();
 
     private Task BackdateAsync(Guid entityId)
     {

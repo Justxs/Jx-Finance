@@ -110,7 +110,7 @@ public sealed class CsvImportTests(ImportsFixture fixture) : IntegrationTestBase
         Assert.Equal(5, confirmed.Imported);
         Assert.Equal(("statement", "40.01"), (confirmed.Reconciliation!.Source, confirmed.Reconciliation.Balance));
         Assert.Equal("1460.24", await CurrentBalanceAsync(account));
-        var imported = await Client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var imported = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?accountId={account}");
         Assert.All(imported!.Items, t => Assert.Equal([tag], t.TagIds));
 
         var again = await ReadOkAsync<PreviewDto>(await PreviewAsync(Client, account, mapping, csv));
@@ -247,7 +247,7 @@ public sealed class CsvImportTests(ImportsFixture fixture) : IntegrationTestBase
         (await PostAsync<IdDto>(Client, "/api/import/csv-mappings", SampleCsv.RevolutBody($"Revolut {Guid.NewGuid():N}"[..20]))).Id;
 
     private static async Task<List<MappingDto>> ListAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<MappingDto>>("/api/import/csv-mappings", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<MappingDto>>(client, "/api/import/csv-mappings");
 
     private static Task<HttpResponseMessage> PreviewAsync(HttpClient client, Guid accountId, Guid? mappingId, string csv) =>
         UploadAsync(

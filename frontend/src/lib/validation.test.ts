@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import type { z } from "zod";
+import { t } from "@/test/i18n";
 import {
   isEmail,
   isIban,
@@ -115,10 +116,6 @@ describe("IBANs", () => {
 function messages(schema: z.ZodType, value: unknown) {
   const result = schema.safeParse(value);
   return result.success ? [] : result.error.issues.map((issue) => issue.message);
-}
-
-function t(key: string, options?: Record<string, unknown>) {
-  return options ? `${key}:${JSON.stringify(options)}` : key;
 }
 
 describe("schema builders", () => {

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.Trash;
 
 [Collection<NetWorthCollection>]
@@ -12,7 +10,7 @@ public sealed class RestoredTransactionLedgerTests(NetWorthFixture fixture) : In
         var account = await CreateAccountAsync("1000.00", client: member);
         var category = await CreateCategoryAsync(client: member);
         await Seed.BudgetAsync(member, category, "500.00");
-        var today = Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var today = Iso(Today);
         var transaction = await CreateTransactionAsync(member, account, category, "expense", "40.00", today, "Maistas");
 
         var withIt = await ReadAsync(member, account);
@@ -28,10 +26,10 @@ public sealed class RestoredTransactionLedgerTests(NetWorthFixture fixture) : In
 
     private async Task<Ledger> ReadAsync(HttpClient client, Guid account)
     {
-        var range = $"dateFrom={Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}"
-            + $"&dateTo={Today.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
-        var budgets = (await client.GetFromJsonAsync<List<BudgetDto>>("/api/budgets"))!;
-        var report = (await client.GetFromJsonAsync<ReportTotals>($"/api/reports/summary?{range}"))!;
+        var range = $"dateFrom={Iso(Today.AddDays(-1))}"
+            + $"&dateTo={Iso(Today.AddDays(1))}";
+        var budgets = await GetJsonAsync<List<BudgetDto>>(client, "/api/budgets");
+        var report = await GetJsonAsync<ReportTotals>(client, $"/api/reports/summary?{range}");
 
         return new Ledger(await CurrentBalanceAsync(account, client), budgets.Single().Spent, report.TotalExpense);
     }

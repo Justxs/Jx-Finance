@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.Reports;
 
 [Collection<ReportsCollection>]
@@ -24,12 +22,12 @@ public sealed class MyShareTests(ReportsFixture fixture) : IntegrationTestBase(f
             new { transactionId = dinner, method = "equal", own = new { }, shares = new[] { new { contactId = jonas } } },
             TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        var full = await ReportAsync(pair.OwnerClient, September);
-        var mine = await ReportAsync(pair.OwnerClient, $"{September}&share=mine");
+        var full = await ReportAsync<ReportDto>(pair.OwnerClient, September);
+        var mine = await ReportAsync<ReportDto>(pair.OwnerClient, $"{September}&share=mine");
 
         Assert.Equal(("160.00", "85.00"), (full.TotalExpense, mine.TotalExpense));
         Assert.Equal(("55.00", "30.00"), (Amount(mine, groceries), Amount(mine, dining)));
-        Assert.Equal(Parse(mine.TotalExpense), mine.ExpenseByCategory.Sum(c => Parse(c.Amount)));
+        Assert.Equal(Decimals.Of(mine.TotalExpense), mine.ExpenseByCategory.Sum(c => Decimals.Of(c.Amount)));
     }
 
     [Fact]
@@ -40,7 +38,7 @@ public sealed class MyShareTests(ReportsFixture fixture) : IntegrationTestBase(f
         var gift = await ExpenseAsync(pair.OwnerClient, account, null, "90.00", "Gift");
         await SplitAsync(pair.OwnerClient, pair.HouseholdId, gift, "exact", new { userId = pair.Partner.Id, amount = "90.00" });
 
-        Assert.Equal("0.00", (await ReportAsync(pair.OwnerClient, $"{September}&share=mine")).TotalExpense);
+        Assert.Equal("0.00", (await ReportAsync<ReportDto>(pair.OwnerClient, $"{September}&share=mine")).TotalExpense);
     }
 
     [Fact]
@@ -62,8 +60,8 @@ public sealed class MyShareTests(ReportsFixture fixture) : IntegrationTestBase(f
             await SplitAsync(pair.OwnerClient, pair.HouseholdId, id, Share(pair.Owner.Id), Share(pair.Partner.Id));
         }
 
-        var full = await ReportAsync(pair.PartnerClient, September);
-        var mine = await ReportAsync(pair.PartnerClient, $"{September}&share=mine");
+        var full = await ReportAsync<ReportDto>(pair.PartnerClient, September);
+        var mine = await ReportAsync<ReportDto>(pair.PartnerClient, $"{September}&share=mine");
 
         Assert.Equal("40.00", full.TotalExpense);
         Assert.Equal("80.00", mine.TotalExpense);
@@ -83,8 +81,8 @@ public sealed class MyShareTests(ReportsFixture fixture) : IntegrationTestBase(f
         await SplitAsync(pair.OwnerClient, pair.HouseholdId, insurance, Share(pair.Owner.Id), Share(pair.Partner.Id));
         await SplitAsync(pair.OwnerClient, pair.HouseholdId, trip, Share(pair.Owner.Id), Share(pair.Partner.Id));
 
-        var august = await ReportAsync(pair.OwnerClient, "dateFrom=2026-08-01&dateTo=2026-08-31&share=mine");
-        var september = await ReportAsync(pair.OwnerClient, $"{September}&share=mine");
+        var august = await ReportAsync<ReportDto>(pair.OwnerClient, "dateFrom=2026-08-01&dateTo=2026-08-31&share=mine");
+        var september = await ReportAsync<ReportDto>(pair.OwnerClient, $"{September}&share=mine");
 
         Assert.Equal("15.00", august.TotalExpense);
         Assert.Equal("65.00", september.TotalExpense);
@@ -97,12 +95,12 @@ public sealed class MyShareTests(ReportsFixture fixture) : IntegrationTestBase(f
         var account = await CreateAccountAsync("1000.00", client: pair.OwnerClient);
         var market = await ExpenseAsync(pair.OwnerClient, account, null, "90.00", "Maxima");
         await SplitAsync(pair.OwnerClient, pair.HouseholdId, market, Share(pair.Owner.Id), Share(pair.Partner.Id));
-        Assert.Equal("45.00", (await ReportAsync(pair.PartnerClient, $"{September}&share=mine")).TotalExpense);
+        Assert.Equal("45.00", (await ReportAsync<ReportDto>(pair.PartnerClient, $"{September}&share=mine")).TotalExpense);
 
         (await pair.OwnerClient.DeleteAsync($"/api/transactions/{market}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        Assert.Equal("0.00", (await ReportAsync(pair.PartnerClient, $"{September}&share=mine")).TotalExpense);
-        Assert.Equal("0.00", (await ReportAsync(pair.OwnerClient, $"{September}&share=mine")).TotalExpense);
+        Assert.Equal("0.00", (await ReportAsync<ReportDto>(pair.PartnerClient, $"{September}&share=mine")).TotalExpense);
+        Assert.Equal("0.00", (await ReportAsync<ReportDto>(pair.OwnerClient, $"{September}&share=mine")).TotalExpense);
     }
 
     [Fact]
@@ -117,7 +115,7 @@ public sealed class MyShareTests(ReportsFixture fixture) : IntegrationTestBase(f
         await SplitAsync(pair.OwnerClient, pair.HouseholdId, await ExpenseAsync(pair.OwnerClient, ownerAccount, null, "90.00", "Groceries"), Share(pair.Owner.Id), Share(pair.Partner.Id));
         await SplitAsync(siblingClient, other, await ExpenseAsync(siblingClient, siblingAccount, null, "40.00", "Cinema"), Share(sibling.Id), Share(pair.Partner.Id));
 
-        var everything = await ReportAsync(pair.PartnerClient, $"{September}&share=mine");
+        var everything = await ReportAsync<ReportDto>(pair.PartnerClient, $"{September}&share=mine");
         var first = await GetScopedAsync<ReportDto>(pair.PartnerClient, $"/api/reports/summary?{September}&share=mine", pair.HouseholdId);
         var second = await GetScopedAsync<ReportDto>(pair.PartnerClient, $"/api/reports/summary?{September}&share=mine", other);
 
@@ -159,19 +157,12 @@ public sealed class MyShareTests(ReportsFixture fixture) : IntegrationTestBase(f
     private static Task SplitAsync(HttpClient client, Guid household, Guid transactionId, string method, params object[] shares) =>
         PostAsync<IdDto>(client, $"/api/households/{household}/shared-expenses", new { transactionId, method, shares });
 
-    private static async Task<ReportDto> ReportAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<ReportDto>($"/api/reports/summary?{query}", TestContext.Current.CancellationToken))!;
-
     private static async Task<List<BudgetDto>> BudgetsAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<List<BudgetDto>>($"/api/budgets?asOf=2026-09-15{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<BudgetDto>>(client, $"/api/budgets?asOf=2026-09-15{query}");
 
     private static string Spent(List<BudgetDto> budgets, Guid id) => budgets.Single(b => b.Id == id).Spent;
 
     private static string Amount(ReportDto report, Guid? categoryId) => Assert.Single(report.ExpenseByCategory, c => c.CategoryId == categoryId).Amount;
-
-    private static decimal Parse(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
-
-    private sealed record CategoryDto(Guid? CategoryId, string Amount);
 
     private sealed record ReportDto(string TotalExpense, List<CategoryDto> ExpenseByCategory);
 

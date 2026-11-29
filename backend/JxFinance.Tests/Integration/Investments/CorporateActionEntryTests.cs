@@ -153,19 +153,13 @@ public sealed class CorporateActionEntryTests(InvestmentsFixture fixture) : Inte
         client.PostAsJsonAsync("/api/trash/restore", new { kind = "investmentTransaction", entityId }, TestContext.Current.CancellationToken);
 
     private static async Task<Dictionary<Guid, (string Quantity, string CostBasis)>> HoldingsAsync(HttpClient client, Guid account) =>
-        (await client.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={account}", TestContext.Current.CancellationToken))!.Holdings
+        (await GetJsonAsync<PortfolioDto>(client, $"/api/investments/portfolio?accountId={account}")).Holdings
             .ToDictionary(h => h.Security.Id, h => (h.Quantity, h.CostBasis));
 
     private static async Task<SummaryDto> TaxSummaryAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<SummaryDto>("/api/investments/tax-summary?year=2026", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<SummaryDto>(client, "/api/investments/tax-summary?year=2026");
 
     private sealed record EntryDto(Guid Id, string Type, Guid? RelatedSecurityId, string Quantity, string? CostShare, string CashAmount);
-
-    private sealed record SecurityDto(Guid Id, string Symbol);
-
-    private sealed record HoldingDto(SecurityDto Security, string Quantity, string CostBasis);
-
-    private sealed record PortfolioDto(List<HoldingDto> Holdings);
 
     private sealed record LotDto(DateOnly AcquiredOn, string Quantity, string Cost);
 

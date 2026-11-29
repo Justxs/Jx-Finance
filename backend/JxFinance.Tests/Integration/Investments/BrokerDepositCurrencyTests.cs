@@ -26,12 +26,12 @@ public sealed class BrokerDepositCurrencyTests(InvestmentsFixture fixture) : Int
         var response = await UploadFlexAsync(member, broker, Report, bank);
 
         Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        var funding = await member.GetFromJsonAsync<AccountDto>($"/api/accounts/{bank}", TestContext.Current.CancellationToken);
+        var funding = await GetJsonAsync<AccountDto>(member, $"/api/accounts/{bank}");
         Assert.Equal(new BalanceDto("usd", "3350.00"), Assert.Single(funding!.Balances));
-        var account = await member.GetFromJsonAsync<AccountDto>($"/api/accounts/{broker}", TestContext.Current.CancellationToken);
+        var account = await GetJsonAsync<AccountDto>(member, $"/api/accounts/{broker}");
         Assert.Equal(new BalanceDto("eur", "1500.00"), Assert.Single(account!.Balances));
 
-        var transfers = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=100", TestContext.Current.CancellationToken);
+        var transfers = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?pageSize=100");
         Assert.Equal(
             [
                 new TransferDto(bank, broker, "2200.00", "usd", "2000.00", "eur"),

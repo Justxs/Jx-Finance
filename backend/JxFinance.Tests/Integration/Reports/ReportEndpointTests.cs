@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.Reports;
 
 [Collection<ReportsCollection>]
@@ -28,7 +26,7 @@ public sealed class ReportEndpointTests(ReportsFixture fixture) : IntegrationTes
         await RecordTransactionAsync(member, new { accountId = account, type = "expense", amount = "999.00", date = "2026-04-01" });
         await RecordTransactionAsync(Client, new { accountId = await CreateAccountAsync(), type = "expense", amount = "777.00", date = "2026-03-02" });
 
-        var report = await member.GetFromJsonAsync<ReportDto>("/api/reports/summary?dateFrom=2026-03-01&dateTo=2026-03-03", TestContext.Current.CancellationToken);
+        var report = await GetJsonAsync<ReportDto>(member, "/api/reports/summary?dateFrom=2026-03-01&dateTo=2026-03-03");
 
         Assert.Equal("1000.00", report!.TotalIncome);
         Assert.Equal("65.00", report.TotalExpense);
@@ -50,7 +48,7 @@ public sealed class ReportEndpointTests(ReportsFixture fixture) : IntegrationTes
         await RecordTransactionAsync(member, new { accountId = account, type = "expense", amount = "10.00", date = "2026-01-15" });
         await RecordTransactionAsync(member, new { accountId = account, type = "expense", amount = "20.00", date = "2026-03-20" });
 
-        var report = await member.GetFromJsonAsync<ReportDto>("/api/reports/summary?dateFrom=2026-01-10&dateTo=2026-03-31", TestContext.Current.CancellationToken);
+        var report = await GetJsonAsync<ReportDto>(member, "/api/reports/summary?dateFrom=2026-01-10&dateTo=2026-03-31");
 
         Assert.Equal("month", report!.TrendBucket);
         Assert.Equal(
@@ -63,7 +61,7 @@ public sealed class ReportEndpointTests(ReportsFixture fixture) : IntegrationTes
     {
         using var member = await CreateUserClientAsync();
 
-        var report = await member.GetFromJsonAsync<ReportDto>("/api/reports/summary", TestContext.Current.CancellationToken);
+        var report = await GetJsonAsync<ReportDto>(member, "/api/reports/summary");
 
         Assert.Equal(new DateOnly(Today.Year, Today.Month, 1), report!.PeriodStart);
         Assert.Equal(Today, report.PeriodEnd);
@@ -87,16 +85,12 @@ public sealed class ReportEndpointTests(ReportsFixture fixture) : IntegrationTes
     public async Task Summary_refuses_a_start_after_today_when_the_end_is_left_out()
     {
         using var member = await CreateUserClientAsync();
-        var tomorrow = Today.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var tomorrow = Iso(Today.AddDays(1));
 
         var response = await member.GetAsync($"/api/reports/summary?dateFrom={tomorrow}", TestContext.Current.CancellationToken);
 
         await AssertValidationErrorAsync(response, "dateFrom");
     }
-
-    private sealed record CategoryDto(Guid? CategoryId, string Amount);
-
-    private sealed record TrendDto(DateOnly BucketStart, string Income, string Expense);
 
     private sealed record ReportDto(
         DateOnly PeriodStart,

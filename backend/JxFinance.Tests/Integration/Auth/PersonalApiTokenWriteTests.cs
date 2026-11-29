@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class PersonalApiTokenWriteTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private const string StatementCsv =
         "\"Sąskaitos Nr.\",\"\",\"Data\",\"Gavėjas\",\"Paaiškinimai\",\"Suma\",\"Valiuta\",\"D/K\",\"Įrašo Nr.\"\n"
@@ -26,7 +26,7 @@ public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : Integrat
 
         await AssertProblemAsync(response, HttpStatusCode.Forbidden, "token.notAllowed");
         Assert.Contains("read-and-write token", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
-        Assert.Empty((await browser.GetFromJsonAsync<PageDto<TransactionDto>>("/api/transactions", TestContext.Current.CancellationToken))!.Items);
+        Assert.Empty((await GetJsonAsync<PageDto<TransactionDto>>(browser, "/api/transactions")).Items);
     }
 
     [Fact]
@@ -59,13 +59,13 @@ public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : Integrat
             new { transactionIds = new[] { created.Id }, tagIds = new[] { tag } },
             TestContext.Current.CancellationToken));
         Assert.Equal(1, tagged.Updated);
-        var stored = (await browser.GetFromJsonAsync<TransactionDto>($"/api/transactions/{created.Id}", TestContext.Current.CancellationToken))!;
+        var stored = await GetJsonAsync<TransactionDto>(browser, $"/api/transactions/{created.Id}");
         Assert.Equal(category, stored.CategoryId);
         Assert.Equal([tag], stored.TagIds);
 
         Assert.Equal(HttpStatusCode.NoContent, (await script.DeleteAsync($"/api/transactions/{created.Id}", TestContext.Current.CancellationToken)).StatusCode);
 
-        var trash = (await browser.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash", TestContext.Current.CancellationToken))!;
+        var trash = await GetJsonAsync<PageDto<TrashRow>>(browser, "/api/trash");
         Assert.Contains(trash.Items, row => row.Kind == "transaction" && row.EntityId == created.Id);
         Assert.Equal("100.00", await CurrentBalanceAsync(account, browser));
     }
@@ -161,9 +161,7 @@ public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : Integrat
             new { transactionIds = new[] { first.Id, second.Id }, categoryId = category },
             TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        var events = (await pair.PartnerClient.GetFromJsonAsync<PageDto<AuditDto>>(
-            $"/api/households/{pair.HouseholdId}/audit?pageSize=50",
-            TestContext.Current.CancellationToken))!.Items.Where(e => e.EntityKind == "transaction").ToList();
+        var events = (await GetJsonAsync<PageDto<AuditDto>>(pair.PartnerClient, $"/api/households/{pair.HouseholdId}/audit?pageSize=50")).Items.Where(e => e.EntityKind == "transaction").ToList();
 
         var created = Assert.Single(events, e => e.Action == "created" && e.EntityId == first.Id);
         Assert.Equal("Home Assistant", created.ViaToken);
@@ -197,7 +195,7 @@ public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : Integrat
 
         Assert.Equal(new ConfirmDto(0, 0, 1), confirmed);
         Assert.Equal("87.60", await CurrentBalanceAsync(account, browser));
-        var linked = (await browser.GetFromJsonAsync<TransactionDto>($"/api/transactions/{entered.Id}", TestContext.Current.CancellationToken))!;
+        var linked = await GetJsonAsync<TransactionDto>(browser, $"/api/transactions/{entered.Id}");
         Assert.Equal(("imported", "Coffee"), (linked.Source, linked.Description));
     }
 
@@ -221,7 +219,7 @@ public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : Integrat
         var confirmed = await script.PostAsJsonAsync($"/api/recurring-bills/{bill}/confirm", new { expectedDueDate = "2026-06-01" }, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
-        var payment = Assert.Single((await browser.GetFromJsonAsync<List<PaymentDto>>($"/api/debts/{debt}/payments", TestContext.Current.CancellationToken))!);
+        var payment = Assert.Single(await GetJsonAsync<List<PaymentDto>>(browser, $"/api/debts/{debt}/payments"));
         Assert.Equal(("200.00", "regular", "800.00"), (payment.Amount, payment.Kind, payment.Balance));
     }
 
@@ -239,7 +237,7 @@ public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : Integrat
 
         Assert.Equal(HttpStatusCode.Created, (await CreateAsync(browser, user.Password, "Home Assistant", 90, "readWrite")).StatusCode);
         Assert.Equal(HttpStatusCode.Created, (await CreateAsync(browser, user.Password, "Spreadsheet", 365, "read")).StatusCode);
-        var listed = (await browser.GetFromJsonAsync<List<TokenDto>>("/api/auth/tokens", TestContext.Current.CancellationToken))!;
+        var listed = await GetJsonAsync<List<TokenDto>>(browser, "/api/auth/tokens");
         Assert.Equal(
             [("Home Assistant", "readWrite"), ("Spreadsheet", "read")],
             listed.Select(t => (t.Name, t.Access)).Order());
@@ -294,11 +292,7 @@ public sealed class PersonalApiTokenWriteTests(PeopleFixture fixture) : Integrat
 
     private sealed record PreviewRowDto(string ImportRef, DateOnly Date, string? Description, string Amount, string Type, MatchedDto? MatchedTransaction);
 
-    private sealed record MatchedDto(Guid Id);
-
     private sealed record PreviewDto(List<PreviewRowDto> Rows);
-
-    private sealed record ConfirmDto(int Imported, int SkippedDuplicates, int Linked);
 
     private sealed record PaymentDto(Guid Id, string Amount, string Kind, string Balance);
 

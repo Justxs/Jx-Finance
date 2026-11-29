@@ -72,7 +72,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
         await AssertProblemAsync(tested, HttpStatusCode.NotFound, ErrorCodes.ResourceNotFound);
         await AssertProblemAsync(switchedOn, HttpStatusCode.BadRequest, ErrorCodes.DiscordInvalidWebhook);
         await AssertProblemAsync(foreign, HttpStatusCode.BadRequest, ErrorCodes.DiscordInvalidWebhook);
-        Assert.False((await admin.GetFromJsonAsync<DiscordDto>(SettingsUrl, TestContext.Current.CancellationToken))!.HasWebhook);
+        Assert.False((await GetJsonAsync<DiscordDto>(admin, SettingsUrl)).HasWebhook);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
 
         Assert.Equal(BillAndBudget, saved.DiscordNotificationTypes);
         await AssertProblemAsync(twice, HttpStatusCode.BadRequest, ErrorCodes.CollectionInvalidSize);
-        var me = await member.GetFromJsonAsync<ProfileDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<ProfileDto>(member, "/api/auth/me");
         Assert.Equal(BillAndBudget, me!.DiscordNotificationTypes);
     }
 
@@ -102,18 +102,18 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
         var first = await MemberAsync("billDue");
         var second = await MemberAsync("billDue");
         await Seed.RecurringBillAsync(switchedOff.Client, Today, "Water");
-        await ScanBillsAsync();
+        await RunJobAsync<RecurringBillReminderJob>();
         await SaveAsync(admin, true);
         try
         {
             await Seed.RecurringBillAsync(otherKind.Client, Today, "Water");
             await Seed.RecurringBillAsync(first.Client, Today, "Rent *now*");
             await Seed.RecurringBillAsync(second.Client, Today, "Gym");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             await DrainAsync();
 
-            Assert.Equal(0, await MessageCountAsync(switchedOff.User.Id));
-            Assert.Equal(0, await MessageCountAsync(otherKind.User.Id));
+            Assert.Empty(await MessagesAsync(switchedOff.User.Id));
+            Assert.Empty(await MessagesAsync(otherKind.User.Id));
             var posts = Discord.To(webhook).Select(p => p.Post.Content).ToList();
             Assert.Equal(2, posts.Count);
             var rent = Assert.Single(posts, p => p.StartsWith(@"Test User · **Rent \*now\***", StringComparison.Ordinal));
@@ -134,13 +134,13 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
         {
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Internet");
-            await ScanBillsAsync();
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
+            await RunJobAsync<RecurringBillReminderJob>();
             await DrainAsync();
             await DrainAsync();
 
             Assert.Single(Discord.To(webhook));
-            Assert.Equal(1, await MessageCountAsync(member.User.Id));
+            Assert.Single(await MessagesAsync(member.User.Id));
         });
 
     [Fact]
@@ -149,13 +149,13 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
         {
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Phone");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             await ChooseKindsAsync(member.Client);
 
             await DrainAsync();
 
             Assert.Empty(Discord.To(webhook));
-            Assert.True((await SingleMessageAsync(member.User.Id)).IsGivenUp);
+            Assert.True(Assert.Single(await MessagesAsync(member.User.Id)).IsGivenUp);
         });
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
         {
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Gym");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             Discord.AnswerNext(
                 webhook,
                 DiscordSendResult.Failure(ErrorCodes.DiscordRateLimited, "slow down", TimeSpan.FromMinutes(2)));
@@ -173,7 +173,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
             await DrainAsync();
 
             Assert.Empty(Discord.To(webhook));
-            var message = await SingleMessageAsync(member.User.Id);
+            var message = Assert.Single(await MessagesAsync(member.User.Id));
             Assert.Equal(0, message.Attempts);
             Assert.Null(message.SentAt);
             Assert.True(message.NextAttemptAt >= before.AddSeconds(100));
@@ -185,14 +185,14 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
         {
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Insurance");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             Discord.AnswerNext(webhook, DiscordSendResult.Failure(ErrorCodes.DiscordSendFailed, "Discord is down."));
 
             await DrainAsync();
 
-            var message = await SingleMessageAsync(member.User.Id);
+            var message = Assert.Single(await MessagesAsync(member.User.Id));
             Assert.Equal((1, false, "Discord is down."), (message.Attempts, message.IsGivenUp, message.LastError));
-            var settings = await admin.GetFromJsonAsync<DiscordDto>(SettingsUrl, TestContext.Current.CancellationToken);
+            var settings = await GetJsonAsync<DiscordDto>(admin, SettingsUrl);
             Assert.Equal("Discord is down.", settings!.LastError);
             Assert.False(settings.DisabledByDiscord);
         });
@@ -204,7 +204,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
             var member = await MemberAsync("billDue");
             await Seed.RecurringBillAsync(member.Client, Today, "Rent");
             await Seed.RecurringBillAsync(member.Client, Today, "Water");
-            await ScanBillsAsync();
+            await RunJobAsync<RecurringBillReminderJob>();
             Discord.AnswerNext(
                 webhook,
                 DiscordSendResult.Failure(ErrorCodes.DiscordWebhookGone, "Discord says this webhook no longer exists."));
@@ -216,7 +216,7 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
             var messages = await MessagesAsync(member.User.Id);
             Assert.Equal(2, messages.Count);
             Assert.All(messages, m => Assert.True(m.IsGivenUp));
-            var settings = await admin.GetFromJsonAsync<DiscordDto>(SettingsUrl, TestContext.Current.CancellationToken);
+            var settings = await GetJsonAsync<DiscordDto>(admin, SettingsUrl);
             Assert.True(settings!.DisabledByDiscord);
             Assert.Contains("no longer exists", settings.LastError, StringComparison.Ordinal);
             var renewed = await SaveAsync(admin, true, $"https://discord.com/api/webhooks/{NewWebhookId()}/token");
@@ -267,23 +267,15 @@ public sealed class DiscordNotificationTests(NotificationsFixture fixture) : Int
     private static async Task ChooseKindsAsync(HttpClient client, params string[] types) =>
         (await client.PutAsJsonAsync(KindsUrl, new { types }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-    private Task ScanBillsAsync() => Job<RecurringBillReminderJob>().RunOnceAsync(TestContext.Current.CancellationToken);
-
-    private Task DrainAsync() => Job<DiscordOutboxJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+    private Task DrainAsync() => RunJobAsync<DiscordOutboxJob>();
 
     private Task<List<ChatMessage>> MessagesAsync(Guid userId) =>
         WithDbAsync(db => db.ChatMessages.AsNoTracking()
             .Where(m => m.Channel == ChatChannel.Discord && m.UserId == userId)
             .ToListAsync(TestContext.Current.CancellationToken));
 
-    private async Task<ChatMessage> SingleMessageAsync(Guid userId) => Assert.Single(await MessagesAsync(userId));
-
-    private async Task<int> MessageCountAsync(Guid userId) => (await MessagesAsync(userId)).Count;
-
     private static string NewWebhookId() =>
         Random.Shared.NextInt64(1_000_000_000, long.MaxValue).ToString(CultureInfo.InvariantCulture);
-
-    private sealed record Member(TestUser User, HttpClient Client);
 
     private sealed record ProfileDto(List<string> DiscordNotificationTypes);
 

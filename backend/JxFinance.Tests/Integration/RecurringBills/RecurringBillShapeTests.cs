@@ -17,9 +17,9 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
         var confirmed = await ConfirmOkAsync(entry);
         Assert.NotNull(confirmed.TransactionId);
         Assert.Null(confirmed.TransferId);
-        Assert.Equal("2026-09-01", confirmed.Bill.NextDueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        Assert.Equal("2026-09-01", Iso(confirmed.Bill.NextDueDate));
 
-        var transaction = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{confirmed.TransactionId}", TestContext.Current.CancellationToken);
+        var transaction = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{confirmed.TransactionId}");
         Assert.Equal("income", transaction!.Type);
         Assert.Equal("250.00", transaction.Amount);
         Assert.Equal(category, transaction.CategoryId);
@@ -34,7 +34,7 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
 
         var confirmed = await ConfirmOkAsync(entry);
 
-        var transaction = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{confirmed.TransactionId}", TestContext.Current.CancellationToken);
+        var transaction = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{confirmed.TransactionId}");
         Assert.Equal("usd", transaction!.Currency);
         Assert.Equal("110.00", transaction.Amount);
         Assert.Equal("100.00", transaction.ReportingAmount);
@@ -117,7 +117,7 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
 
         await AssertRejectedAsync(response, "transfer.receivedAmountRequired");
         Assert.Equal("500.00", await CurrentBalanceAsync(euros));
-        var unchanged = await Client.GetFromJsonAsync<EntryDto>($"/api/recurring-bills/{entry.Id}", TestContext.Current.CancellationToken);
+        var unchanged = await GetJsonAsync<EntryDto>(Client, $"/api/recurring-bills/{entry.Id}");
         Assert.Equal(entry.NextDueDate, unchanged!.NextDueDate);
     }
 
@@ -132,7 +132,7 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
         var stale = await ConfirmAsync(entry.Id, new { expectedDueDate = entry.NextDueDate.AddDays(-1) });
 
         await AssertProblemAsync(stale, HttpStatusCode.Conflict, "conflict.stale");
-        var unchanged = await Client.GetFromJsonAsync<EntryDto>($"/api/recurring-bills/{entry.Id}", TestContext.Current.CancellationToken);
+        var unchanged = await GetJsonAsync<EntryDto>(Client, $"/api/recurring-bills/{entry.Id}");
         Assert.Equal(entry.NextDueDate, unchanged!.NextDueDate);
     }
 
@@ -226,7 +226,7 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
     [Fact]
     public async Task Confirmed_shapes_reach_budgets_reports_and_the_dashboard()
     {
-        var today = Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var today = Iso(Today);
         var account = await CreateAccountAsync("1000.00");
         var destination = await CreateAccountAsync("0.00");
         var expenseCategory = await CreateCategoryAsync();
@@ -243,7 +243,7 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
         await ConfirmOkAsync(await CreateEntryAsync("income", "80.00", accountId: account, categoryId: incomeCategory, nextDueDate: today));
         await ConfirmOkAsync(await CreateEntryAsync("transfer", "200.00", accountId: account, toAccountId: destination, nextDueDate: today));
 
-        var budget = (await Client.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken))!
+        var budget = (await GetJsonAsync<List<BudgetDto>>(Client, "/api/budgets"))
             .Single(b => b.CategoryId == expenseCategory);
         Assert.Equal("30.00", budget.Spent);
 
@@ -264,7 +264,7 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
     {
         var account = await CreateAccountAsync("100.00");
         var destination = await CreateAccountAsync("0.00");
-        var due = Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var due = Iso(Today);
         var expense = await CreateEntryAsync("expense", "5.00", accountId: account, nextDueDate: due);
         var income = await CreateEntryAsync("income", "6.00", accountId: account, nextDueDate: due);
         var transfer = await CreateEntryAsync("transfer", "7.00", accountId: account, toAccountId: destination, nextDueDate: due);
@@ -272,7 +272,7 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
 
         await job.RunOnceAsync(TestContext.Current.CancellationToken);
 
-        var unread = (await Client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true", TestContext.Current.CancellationToken))!;
+        var unread = await GetJsonAsync<List<NotificationDto>>(Client, "/api/notifications?unread=true");
         Assert.Equal("expense", Reminder(unread, expense.Id).Payload.Shape);
         Assert.Equal("income", Reminder(unread, income.Id).Payload.Shape);
         Assert.Equal("transfer", Reminder(unread, transfer.Id).Payload.Shape);
@@ -286,15 +286,15 @@ public sealed class RecurringBillShapeTests(ImportsFixture fixture) : Integratio
     private static decimal Money(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
 
     private async Task<ReportSummaryDto> ReportAsync() =>
-        (await Client.GetFromJsonAsync<ReportSummaryDto>("/api/reports/summary"))!;
+        await GetJsonAsync<ReportSummaryDto>(Client, "/api/reports/summary");
 
     private async Task<DashboardSummaryDto> DashboardAsync() =>
-        (await Client.GetFromJsonAsync<DashboardSummaryDto>("/api/dashboard/summary"))!;
+        await GetJsonAsync<DashboardSummaryDto>(Client, "/api/dashboard/summary");
 
     private async Task<TransferDto> TransferAsync(DateOnly date, Guid? transferId)
     {
-        var iso = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var page = await Client.GetFromJsonAsync<PageDto<TransferDto>>($"/api/transfers?date={iso}&pageSize=100");
+        var iso = Iso(date);
+        var page = await GetJsonAsync<PageDto<TransferDto>>(Client, $"/api/transfers?date={iso}&pageSize=100");
         return page!.Items.Single(t => t.Id == transferId);
     }
 

@@ -32,13 +32,13 @@ public sealed class LowBalanceAlertTests(NotificationsFixture fixture) : Integra
         var overdrawn = await CreateAccountAsync("-50.00", client: member);
         await Seed.RecurringBillAsync(member, Today.AddDays(3), amount: "20.00", accountId: overdrawn);
 
-        await Job<LowBalanceJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<LowBalanceJob>();
 
         Assert.Empty(await AlertsAsync(member));
     }
 
     private static async Task<List<AlertDto>> AlertsAsync(HttpClient client) =>
-        [.. (await client.GetFromJsonAsync<List<AlertDto>>("/api/notifications", TestContext.Current.CancellationToken))!.Where(n => n.RelatedType == NotificationRelated.Account)];
+        [.. (await GetJsonAsync<List<AlertDto>>(client, "/api/notifications")).Where(n => n.RelatedType == NotificationRelated.Account)];
 
     private sealed record AlertPayloadDto(DateOnly? DueDate, string? Amount, string? Currency);
 

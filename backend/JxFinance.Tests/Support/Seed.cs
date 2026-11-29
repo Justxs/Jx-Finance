@@ -83,11 +83,29 @@ public static class Seed
         Guid? accountId = null,
         Guid? categoryId = null,
         string cadence = "monthly",
-        int remindDaysBefore = 0) =>
+        int remindDaysBefore = 0,
+        Guid? toAccountId = null,
+        string? matchKey = null,
+        Guid? householdId = null) =>
         (await PostAsync<IdDto>(
             client,
             "/api/recurring-bills",
-            new { name = name ?? $"Bill {Guid.NewGuid():N}", shape, kind, amount, accountId, categoryId, cadence, nextDueDate, remindDaysBefore })).Id;
+            new
+            {
+                name = name ?? $"Bill {Guid.NewGuid():N}",
+                shape,
+                kind,
+                amount,
+                accountId,
+                toAccountId,
+                categoryId,
+                cadence,
+                nextDueDate,
+                remindDaysBefore,
+                matchKey,
+                scope = householdId is null ? "personal" : "shared",
+                householdId,
+            })).Id;
 
     public static async Task<Guid> RuleAsync(
         HttpClient client,

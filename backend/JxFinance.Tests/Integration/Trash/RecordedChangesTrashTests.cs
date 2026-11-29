@@ -57,7 +57,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var deleted = await member.DeleteAsync($"/api/categories/{food}", TestContext.Current.CancellationToken);
         var cleared = await CategoryStateAsync(user.Id, food);
         var listed = await TrashAsync(member);
-        var restore = await RestoreAsync(member, "category", food);
+        var restore = await RestoreFromTrashAsync(member, "category", food);
         var after = await CategoryStateAsync(user.Id, food);
 
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
@@ -68,9 +68,9 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
         Assert.Equal(before, after);
         Assert.Equal(new CategoryState(false, 1, 1, 1, 1), after);
-        Assert.Contains((await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken))!, b => b.Id == budget);
-        Assert.Equal(food, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{plain.Id}", TestContext.Current.CancellationToken))!.CategoryId);
-        var lines = (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{split.Id}", TestContext.Current.CancellationToken))!.Lines!;
+        Assert.Contains(await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets"), b => b.Id == budget);
+        Assert.Equal(food, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{plain.Id}")).CategoryId);
+        var lines = (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{split.Id}")).Lines!;
         Assert.Contains(lines, l => l.CategoryId == food && l.Amount == "20.00");
     }
 
@@ -88,11 +88,11 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         (await PutVersionedAsync(member,
             $"/api/transactions/{moved.Id}",
             new { accountId = account, categoryId = travel, type = "expense", amount = "6.00", date = Date })).EnsureSuccessStatusCode();
-        var restore = await RestoreAsync(member, "category", food);
+        var restore = await RestoreFromTrashAsync(member, "category", food);
 
         Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
-        Assert.Equal(food, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{untouched.Id}", TestContext.Current.CancellationToken))!.CategoryId);
-        Assert.Equal(travel, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{moved.Id}", TestContext.Current.CancellationToken))!.CategoryId);
+        Assert.Equal(food, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{untouched.Id}")).CategoryId);
+        Assert.Equal(travel, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{moved.Id}")).CategoryId);
     }
 
     [Fact]
@@ -105,11 +105,11 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
 
         await member.DeleteAsync($"/api/categories/{category}", TestContext.Current.CancellationToken);
         await OccupyBudgetSlotAsync(user.Id, category);
-        var restore = await RestoreAsync(member, "category", category);
+        var restore = await RestoreFromTrashAsync(member, "category", category);
 
         Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
-        Assert.Contains((await member.GetFromJsonAsync<List<NamedRow>>("/api/categories", TestContext.Current.CancellationToken))!, c => c.Id == category);
-        Assert.DoesNotContain((await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken))!, b => b.Id == budget);
+        Assert.Contains(await GetJsonAsync<List<NamedRow>>(member, "/api/categories"), c => c.Id == category);
+        Assert.DoesNotContain(await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets"), b => b.Id == budget);
     }
 
     [Fact]
@@ -121,9 +121,9 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         await member.DeleteAsync($"/api/budgets/{older}", TestContext.Current.CancellationToken);
 
         await member.DeleteAsync($"/api/categories/{category}", TestContext.Current.CancellationToken);
-        var refused = await RestoreAsync(member, "budget", older);
-        var categoryBack = await RestoreAsync(member, "category", category);
-        var accepted = await RestoreAsync(member, "budget", older);
+        var refused = await RestoreFromTrashAsync(member, "budget", older);
+        var categoryBack = await RestoreFromTrashAsync(member, "category", category);
+        var accepted = await RestoreFromTrashAsync(member, "budget", older);
 
         await AssertProblemAsync(refused, HttpStatusCode.BadRequest, "restore.referenceMissing");
         Assert.Equal(HttpStatusCode.NoContent, categoryBack.StatusCode);
@@ -147,7 +147,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
 
         await ownerClient.DeleteAsync($"/api/categories/{shared.Id}", TestContext.Current.CancellationToken);
         (await ownerClient.DeleteAsync($"/api/households/{household}/members/{housemate.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var restore = await RestoreAsync(ownerClient, "category", shared.Id);
+        var restore = await RestoreFromTrashAsync(ownerClient, "category", shared.Id);
 
         Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
         Assert.False(await BudgetDeletedAsync(owner.Id, ownerBudget));
@@ -165,16 +165,16 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var transaction = await CreateTransactionAsync(member, account, category, "expense", "3.00", Date);
 
         await member.DeleteAsync($"/api/categories/{category}", TestContext.Current.CancellationToken);
-        var theirs = await RestoreAsync(stranger, "category", category);
-        var first = await RestoreAsync(member, "category", category);
+        var theirs = await RestoreFromTrashAsync(stranger, "category", category);
+        var first = await RestoreFromTrashAsync(member, "category", category);
         var once = await CategoryStateAsync(user.Id, category);
-        var second = await RestoreAsync(member, "category", category);
+        var second = await RestoreFromTrashAsync(member, "category", category);
 
         await AssertProblemAsync(theirs, HttpStatusCode.NotFound, "resource.notFound");
         Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
         Assert.Equal(once, await CategoryStateAsync(user.Id, category));
-        Assert.Equal(category, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken))!.CategoryId);
+        Assert.Equal(category, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{transaction.Id}")).CategoryId);
     }
 
     [Fact]
@@ -192,8 +192,8 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         await member.DeleteAsync($"/api/tags/{tag}", TestContext.Current.CancellationToken);
         var cleared = await TagLinksAsync(user.Id, tag);
         var listed = await TrashAsync(member);
-        var restore = await RestoreAsync(member, "tag", tag);
-        var again = await RestoreAsync(member, "tag", tag);
+        var restore = await RestoreFromTrashAsync(member, "tag", tag);
+        var again = await RestoreFromTrashAsync(member, "tag", tag);
 
         Assert.Empty(cleared);
         var row = Assert.Single(listed.Items, r => r.Kind == "tag");
@@ -201,7 +201,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
         Assert.Equal(before, await TagLinksAsync(user.Id, tag));
-        Assert.Equal([tag], (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{kept}", TestContext.Current.CancellationToken))!.TagIds);
+        Assert.Equal([tag], (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{kept}")).TagIds);
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
 
         await member.DeleteAsync($"/api/tags/{tag}", TestContext.Current.CancellationToken);
         await EraseTransactionAsync(user.Id, erased);
-        var restore = await RestoreAsync(member, "tag", tag);
+        var restore = await RestoreFromTrashAsync(member, "tag", tag);
 
         Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
         Assert.Equal([kept], await TagLinksAsync(user.Id, tag));
@@ -230,10 +230,10 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
 
         await member.DeleteAsync($"/api/tags/{tag}", TestContext.Current.CancellationToken);
         await CreateTagAsync("kelionės", client: member);
-        var restore = await RestoreAsync(member, "tag", tag);
+        var restore = await RestoreFromTrashAsync(member, "tag", tag);
 
         await AssertProblemAsync(restore, HttpStatusCode.Conflict, "restore.nameTaken");
-        Assert.DoesNotContain((await member.GetFromJsonAsync<List<NamedRow>>("/api/tags", TestContext.Current.CancellationToken))!, t => t.Id == tag);
+        Assert.DoesNotContain(await GetJsonAsync<List<NamedRow>>(member, "/api/tags"), t => t.Id == tag);
     }
 
     [Fact]
@@ -249,8 +249,8 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
 
         await member.DeleteAsync($"/api/categorization-rules/{b}", TestContext.Current.CancellationToken);
         var listed = await TrashAsync(member);
-        var restore = await RestoreAsync(member, "categorizationRule", b);
-        var again = await RestoreAsync(member, "categorizationRule", b);
+        var restore = await RestoreFromTrashAsync(member, "categorizationRule", b);
+        var again = await RestoreFromTrashAsync(member, "categorizationRule", b);
         var rules = await RulesAsync(member);
 
         Assert.Equal("Antra, 2 tags", Assert.Single(listed.Items).Description);
@@ -272,7 +272,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
 
         await member.DeleteAsync($"/api/categorization-rules/{c}", TestContext.Current.CancellationToken);
         await member.DeleteAsync($"/api/categorization-rules/{a}", TestContext.Current.CancellationToken);
-        await RestoreAsync(member, "categorizationRule", c);
+        await RestoreFromTrashAsync(member, "categorizationRule", c);
         var rules = await RulesAsync(member);
 
         Assert.Equal([b, c], rules.Select(r => r.Id));
@@ -289,7 +289,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
 
         await member.DeleteAsync($"/api/categorization-rules/{rule}", TestContext.Current.CancellationToken);
         await FillRulesAsync(user.Id, category, 100);
-        var restore = await RestoreAsync(member, "categorizationRule", rule);
+        var restore = await RestoreFromTrashAsync(member, "categorizationRule", rule);
 
         await AssertProblemAsync(restore, HttpStatusCode.BadRequest, "collection.invalidSize");
     }
@@ -314,8 +314,8 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var deleted = await ownerClient.DeleteAsync($"/api/households/{household}", TestContext.Current.CancellationToken);
         var cleared = await SharingAsync(owner.Id, household);
         var listed = await TrashAsync(ownerClient);
-        var restore = await RestoreAsync(ownerClient, "household", household);
-        var again = await RestoreAsync(ownerClient, "household", household);
+        var restore = await RestoreFromTrashAsync(ownerClient, "household", household);
+        var again = await RestoreFromTrashAsync(ownerClient, "household", household);
 
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Empty(cleared);
@@ -326,8 +326,8 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         Assert.Equal(
             new[] { ownerAccount, housemateAccount, category.Id, tag }.Order(),
             (await SharingAsync(owner.Id, household)).Order());
-        Assert.Contains((await housemateClient.GetFromJsonAsync<List<NamedRow>>("/api/households", TestContext.Current.CancellationToken))!, h => h.Id == household);
-        Assert.Equal(household, (await housemateClient.GetFromJsonAsync<AccountDto>($"/api/accounts/{ownerAccount}", TestContext.Current.CancellationToken))!.HouseholdId);
+        Assert.Contains(await GetJsonAsync<List<NamedRow>>(housemateClient, "/api/households"), h => h.Id == household);
+        Assert.Equal(household, (await GetJsonAsync<AccountDto>(housemateClient, $"/api/accounts/{ownerAccount}")).HouseholdId);
     }
 
     [Fact]
@@ -347,12 +347,12 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         (await PutVersionedAsync(housemateClient,
             $"/api/accounts/{moved}",
             new { name = "Kitur", type = "checking", startingBalance = "0.00", scope = "shared", householdId = elsewhere })).EnsureSuccessStatusCode();
-        var restore = await RestoreAsync(ownerClient, "household", household);
+        var restore = await RestoreFromTrashAsync(ownerClient, "household", household);
         var sharing = await SharingAsync(owner.Id, household);
 
         Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
         Assert.Equal([archived], sharing);
-        Assert.Equal(elsewhere, (await housemateClient.GetFromJsonAsync<AccountDto>($"/api/accounts/{moved}", TestContext.Current.CancellationToken))!.HouseholdId);
+        Assert.Equal(elsewhere, (await GetJsonAsync<AccountDto>(housemateClient, $"/api/accounts/{moved}")).HouseholdId);
     }
 
     [Fact]
@@ -365,9 +365,9 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var household = await CreateHouseholdAsync(ownerClient, null, housemate);
 
         await ownerClient.DeleteAsync($"/api/households/{household}", TestContext.Current.CancellationToken);
-        var byHousemate = await RestoreAsync(housemateClient, "household", household);
+        var byHousemate = await RestoreFromTrashAsync(housemateClient, "household", household);
         await DemoteAsync(owner.Id, household);
-        var byDemotedOwner = await RestoreAsync(ownerClient, "household", household);
+        var byDemotedOwner = await RestoreFromTrashAsync(ownerClient, "household", household);
 
         await AssertProblemAsync(byHousemate, HttpStatusCode.NotFound, "resource.notFound");
         await AssertProblemAsync(byDemotedOwner, HttpStatusCode.Forbidden, "access.forbidden");
@@ -399,13 +399,9 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         Seed.RuleAsync(client, "contains", name, category, tagIds, name: name);
 
     private static async Task<List<RuleRow>> RulesAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<RuleRow>>("/api/categorization-rules"))!;
+        await GetJsonAsync<List<RuleRow>>(client, "/api/categorization-rules");
 
-    private static Task<HttpResponseMessage> RestoreAsync(HttpClient client, string kind, Guid entityId) =>
-        client.PostAsJsonAsync("/api/trash/restore", new { kind, entityId });
 
-    private static async Task<PageDto<TrashRow>> TrashAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash"))!;
 
     private Task<CategoryState> CategoryStateAsync(Guid userId, Guid id) =>
         WithDbAsync(userId, async db =>

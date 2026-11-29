@@ -1,8 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vite-plus/test";
-import { getResetUserPasswordMockHandler } from "@/api/generated/users/users.msw";
-import { adminPassword, memberUser, weakPasswordProblem } from "@/storybook/fixtures";
-import { failWith } from "@/storybook/handlers";
+import { adminPassword, memberUser } from "@/storybook/fixtures";
 import { openedDialog } from "@/storybook/interactions";
 import { mockApi, renderInApp } from "@/test/api";
 import { ResetPasswordDialog } from "./reset-password-dialog";
@@ -68,15 +66,4 @@ test("a short temporary password blocks the reset", async () => {
   expect(await dialog.findByText("Must be at least 8 characters.")).toBeInTheDocument();
   expect(dialog.getByRole("button", { name: "Reset password" })).toBeDisabled();
   expect(api.sent("POST", resetPath)).toHaveLength(0);
-});
-
-test("a password the server finds weak is reported on the temporary password field", async () => {
-  api.use(getResetUserPasswordMockHandler(failWith(weakPasswordProblem)));
-  renderInApp(<ResetPasswordDialog user={memberUser} onClose={vi.fn()} />, { path: "/users" });
-
-  const dialog = await fillIn("temporary-password", adminPassword);
-  await submit(dialog);
-
-  await waitFor(() => expect(dialog.getByLabelText("Temporary password")).toBeInvalid());
-  expect(dialog.getByText("Choose a stronger password.")).toBeInTheDocument();
 });

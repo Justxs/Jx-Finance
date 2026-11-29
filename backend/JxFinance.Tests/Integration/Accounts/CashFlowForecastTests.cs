@@ -240,9 +240,7 @@ public sealed class CashFlowForecastTests(InvestmentsFixture fixture) : Integrat
         var account = await CreateAccountAsync("1000.00", client: client);
         await BillAsync(client, "Rent", "expense", "300.00", account, Today.AddDays(10));
 
-        var tried = (await client.GetFromJsonAsync<ForecastDto>(
-            $"{Url}?days=30&whatIfAccountId={account}&whatIfAmount=-1400.00&whatIfDate={Iso(Today.AddDays(3))}",
-            TestContext.Current.CancellationToken))!;
+        var tried = await GetJsonAsync<ForecastDto>(client, $"{Url}?days=30&whatIfAccountId={account}&whatIfAmount=-1400.00&whatIfDate={Iso(Today.AddDays(3))}");
         var plain = await ForecastAsync(client, 30);
         var partial = await client.GetAsync($"{Url}?days=30&whatIfAmount=-10", TestContext.Current.CancellationToken);
 
@@ -254,13 +252,11 @@ public sealed class CashFlowForecastTests(InvestmentsFixture fixture) : Integrat
         await AssertValidationErrorAsync(partial, "whatIfAmount");
     }
 
-    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-
     private static AccountForecastDto Of(ForecastDto forecast, Guid account) =>
         Assert.Single(forecast.Accounts, a => a.AccountId == account);
 
     private static async Task<ForecastDto> ForecastAsync(HttpClient client, int days) =>
-        (await client.GetFromJsonAsync<ForecastDto>($"{Url}?days={days}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<ForecastDto>(client, $"{Url}?days={days}");
 
     private static async Task<Guid> BillAsync(
         HttpClient client,

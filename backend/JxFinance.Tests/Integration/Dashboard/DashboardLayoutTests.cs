@@ -26,7 +26,7 @@ public sealed class DashboardLayoutTests(ReportsFixture fixture) : IntegrationTe
     {
         using var client = await CreateUserClientAsync();
 
-        var layout = await client.GetFromJsonAsync<LayoutDto>(Url, TestContext.Current.CancellationToken);
+        var layout = await GetJsonAsync<LayoutDto>(client, Url);
 
         Assert.Equal(new LayoutDto(DefaultOrder, [], true), layout, LayoutComparer.Instance);
     }
@@ -37,7 +37,7 @@ public sealed class DashboardLayoutTests(ReportsFixture fixture) : IntegrationTe
         using var client = await CreateUserClientAsync();
 
         var saved = await SaveAsync(client, ["accounts", "summary"], ["netWorth", "summary"]);
-        var read = await client.GetFromJsonAsync<LayoutDto>(Url, TestContext.Current.CancellationToken);
+        var read = await GetJsonAsync<LayoutDto>(client, Url);
 
         string[] expected = ["accounts", "summary", .. DefaultOrder.Where(c => c is not "accounts" and not "summary")];
         Assert.Equal(new LayoutDto(expected, ["summary", "netWorth"], false), saved, LayoutComparer.Instance);
@@ -51,37 +51,26 @@ public sealed class DashboardLayoutTests(ReportsFixture fixture) : IntegrationTe
         await SaveAsync(client, ["upcomingBills"], ["budgets"]);
 
         var response = await client.DeleteAsync(Url, TestContext.Current.CancellationToken);
-        var read = await client.GetFromJsonAsync<LayoutDto>(Url, TestContext.Current.CancellationToken);
+        var read = await GetJsonAsync<LayoutDto>(client, Url);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(new LayoutDto(DefaultOrder, [], true), read, LayoutComparer.Instance);
         Assert.Equal(HttpStatusCode.OK, (await client.DeleteAsync(Url, TestContext.Current.CancellationToken)).StatusCode);
     }
 
-    [Fact]
-    public async Task Unknown_card_ids_are_refused()
+    [Theory]
+    [InlineData(new[] { "summary", "weather" }, new[] { "Summary" }, "dashboard.cardUnknown", "order[1]")]
+    [InlineData(new[] { "summary", "summary" }, new[] { "budgets", "budgets" }, "dashboard.cardDuplicate", "order")]
+    public async Task Unknown_or_duplicate_card_ids_are_refused(string[] order, string[] hidden, string code, string field)
     {
         using var client = await CreateUserClientAsync();
 
-        var order = await PutAsync(client, ["summary", "weather"], []);
-        var hidden = await PutAsync(client, [], ["Summary"]);
+        var orderResponse = await PutAsync(client, order, []);
+        var hiddenResponse = await PutAsync(client, [], hidden);
 
-        await AssertProblemAsync(order, HttpStatusCode.BadRequest, "dashboard.cardUnknown");
-        await AssertValidationErrorAsync(order, "order[1]");
-        await AssertProblemAsync(hidden, HttpStatusCode.BadRequest, "dashboard.cardUnknown");
-    }
-
-    [Fact]
-    public async Task Duplicate_card_ids_are_refused()
-    {
-        using var client = await CreateUserClientAsync();
-
-        var order = await PutAsync(client, ["summary", "summary"], []);
-        var hidden = await PutAsync(client, [], ["budgets", "budgets"]);
-
-        await AssertProblemAsync(order, HttpStatusCode.BadRequest, "dashboard.cardDuplicate");
-        await AssertValidationErrorAsync(order, "order");
-        await AssertProblemAsync(hidden, HttpStatusCode.BadRequest, "dashboard.cardDuplicate");
+        await AssertProblemAsync(orderResponse, HttpStatusCode.BadRequest, code);
+        await AssertValidationErrorAsync(orderResponse, field);
+        await AssertProblemAsync(hiddenResponse, HttpStatusCode.BadRequest, code);
     }
 
     [Fact]
@@ -101,10 +90,10 @@ public sealed class DashboardLayoutTests(ReportsFixture fixture) : IntegrationTe
         var (_, _, ownerClient, partnerClient, _) = pair;
 
         await SaveAsync(ownerClient, ["upcomingBills"], ["summary"]);
-        var partnerLayout = await partnerClient.GetFromJsonAsync<LayoutDto>(Url, TestContext.Current.CancellationToken);
+        var partnerLayout = await GetJsonAsync<LayoutDto>(partnerClient, Url);
         await SaveAsync(partnerClient, ["budgets"], []);
         (await partnerClient.DeleteAsync(Url, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var ownerLayout = await ownerClient.GetFromJsonAsync<LayoutDto>(Url, TestContext.Current.CancellationToken);
+        var ownerLayout = await GetJsonAsync<LayoutDto>(ownerClient, Url);
 
         Assert.True(partnerLayout!.IsDefault);
         Assert.False(ownerLayout!.IsDefault);
@@ -120,7 +109,7 @@ public sealed class DashboardLayoutTests(ReportsFixture fixture) : IntegrationTe
         const string stored = """{"order":["weather","accounts","accounts","stocksTicker","summary"],"hidden":["weather","accounts"]}""";
         Assert.Equal(1, await SqlAsync($"""UPDATE "AspNetUsers" SET "DashboardLayout" = {stored}::jsonb WHERE "Id" = {user.Id}"""));
 
-        var layout = await client.GetFromJsonAsync<LayoutDto>(Url, TestContext.Current.CancellationToken);
+        var layout = await GetJsonAsync<LayoutDto>(client, Url);
 
         string[] expected = ["accounts", "summary", .. DefaultOrder.Where(c => c is not "accounts" and not "summary")];
         Assert.Equal(new LayoutDto(expected, ["accounts"], false), layout, LayoutComparer.Instance);
@@ -134,7 +123,7 @@ public sealed class DashboardLayoutTests(ReportsFixture fixture) : IntegrationTe
         const string stored = """{"order":["upcomingBills","summary","monthlyTrend","spendingByCategory","spendingPace","budgets","netWorth","accounts","recentTransactions"],"hidden":["budgets"]}""";
         Assert.Equal(1, await SqlAsync($"""UPDATE "AspNetUsers" SET "DashboardLayout" = {stored}::jsonb WHERE "Id" = {user.Id}"""));
 
-        var layout = await client.GetFromJsonAsync<LayoutDto>(Url, TestContext.Current.CancellationToken);
+        var layout = await GetJsonAsync<LayoutDto>(client, Url);
 
         Assert.Equal(["cashFlow", "goals"], layout!.Order.TakeLast(2));
         Assert.Equal(["budgets"], layout.Hidden);

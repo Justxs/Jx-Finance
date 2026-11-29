@@ -116,15 +116,8 @@ public sealed class RememberedItemTests(DataFixture fixture) : IntegrationTestBa
         });
 
     private static async Task<ListDto> ListAsync(HttpClient client, string? search = null) =>
-        (await client.GetFromJsonAsync<ListDto>(
-            search is null ? "/api/receipts/item-categories" : $"/api/receipts/item-categories?search={Uri.EscapeDataString(search)}",
-            TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<ListDto>(client, search is null ? "/api/receipts/item-categories" : $"/api/receipts/item-categories?search={Uri.EscapeDataString(search)}");
 
-    private static async Task<Guid> FoodAsync(HttpClient client)
-    {
-        var all = await client.GetFromJsonAsync<List<NamedRow>>("/api/categories", TestContext.Current.CancellationToken);
-        return all!.Single(c => c.Name == "Food").Id;
-    }
 
     private static async Task<ReadingDto> ReadAsync(HttpClient client)
     {

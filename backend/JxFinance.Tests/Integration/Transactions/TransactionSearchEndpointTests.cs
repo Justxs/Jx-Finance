@@ -15,20 +15,16 @@ public sealed class TransactionSearchEndpointTests(LedgerFixture fixture) : Inte
         await CreateTransactionAsync(Client, account, null, "income", "500.00", "2026-06-15", $"Salary {marker}");
         await CreateTransactionAsync(Client, account, category, "expense", "7.50", "2026-07-01", $"Pharmacy {marker}");
 
-        var searchResults = await Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?search={Uri.EscapeDataString(marker)}&pageSize=50", TestContext.Current.CancellationToken);
+        var searchResults = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?search={Uri.EscapeDataString(marker)}&pageSize=50");
         Assert.Equal(3, searchResults!.Total);
 
-        var typeResults = await Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?search={Uri.EscapeDataString(marker)}&type=income&pageSize=50", TestContext.Current.CancellationToken);
+        var typeResults = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?search={Uri.EscapeDataString(marker)}&type=income&pageSize=50");
         Assert.Equal(1, typeResults!.Total);
 
-        var categoryResults = await Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?search={Uri.EscapeDataString(marker)}&categoryId={category}&pageSize=50", TestContext.Current.CancellationToken);
+        var categoryResults = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?search={Uri.EscapeDataString(marker)}&categoryId={category}&pageSize=50");
         Assert.Equal(2, categoryResults!.Total);
 
-        var dateRangeResults = await Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?search={Uri.EscapeDataString(marker)}&dateFrom=2026-06-01&dateTo=2026-06-30&pageSize=50", TestContext.Current.CancellationToken);
+        var dateRangeResults = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?search={Uri.EscapeDataString(marker)}&dateFrom=2026-06-01&dateTo=2026-06-30&pageSize=50");
         Assert.Equal(1, dateRangeResults!.Total);
     }
 
@@ -39,8 +35,7 @@ public sealed class TransactionSearchEndpointTests(LedgerFixture fixture) : Inte
         var marker = Guid.NewGuid().ToString("N")[..8];
         await CreateTransactionAsync(Client, account, null, "expense", "12.00", "2026-05-01", $"Maxima {marker} Vilnius");
 
-        var results = await Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?search={Uri.EscapeDataString($"MAXIMA {marker.ToUpperInvariant()} vil")}&pageSize=50", TestContext.Current.CancellationToken);
+        var results = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?search={Uri.EscapeDataString($"MAXIMA {marker.ToUpperInvariant()} vil")}&pageSize=50");
 
         Assert.Equal(1, results!.Total);
     }
@@ -56,8 +51,7 @@ public sealed class TransactionSearchEndpointTests(LedgerFixture fixture) : Inte
         await CreateTransactionAsync(Client, account, null, "expense", "12.00", "2026-05-01", $"{marker}{special}end");
         await CreateTransactionAsync(Client, account, null, "expense", "12.00", "2026-05-01", $"{marker}Xend");
 
-        var results = await Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?search={Uri.EscapeDataString($"{marker}{special}end")}&pageSize=50", TestContext.Current.CancellationToken);
+        var results = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?search={Uri.EscapeDataString($"{marker}{special}end")}&pageSize=50");
 
         Assert.Equal(1, results!.Total);
     }

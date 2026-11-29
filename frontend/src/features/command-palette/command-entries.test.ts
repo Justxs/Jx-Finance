@@ -10,6 +10,7 @@ import {
   settings,
   tags,
 } from "@/storybook/fixtures";
+import { t } from "@/test/i18n";
 import {
   type CommandEntry,
   type CommandSources,
@@ -19,10 +20,6 @@ import {
   searchTransactionsEntry,
 } from "./command-entries";
 import { filterCommandEntries, foldText, matchScore } from "./command-search";
-
-function t(key: string) {
-  return key;
-}
 
 const allFeatures = settings.features;
 const accountEntry = `account-${checkingAccount.id}`;

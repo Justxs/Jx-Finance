@@ -28,7 +28,7 @@ public sealed class TransferUpdateTests(InvestmentsFixture fixture) : Integratio
         Assert.Equal("100.00", await CurrentBalanceAsync(second, member));
         Assert.Equal("20.00", await CurrentBalanceAsync(third, member));
         Assert.Equal("30.00", await CurrentBalanceAsync(fourth, member));
-        var listed = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?date=2026-08-15", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?date=2026-08-15");
         Assert.Equal(transfer.Id, Assert.Single(listed!.Items).Id);
     }
 
@@ -159,7 +159,7 @@ public sealed class TransferUpdateTests(InvestmentsFixture fixture) : Integratio
         var destination = await CreateAccountAsync("100.00");
         var elsewhere = await CreateAccountAsync("0.00");
         await ConfirmImportAsync(source, new { importRef = "out-1", amount = "10.00", type = "expense", date = "2026-09-01", transferAccountId = destination });
-        var transfer = (await Client.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken))!.Items.Single(t => t.FromAccountId == source);
+        var transfer = (await GetJsonAsync<PageDto<TransferDto>>(Client, "/api/transfers?pageSize=200")).Items.Single(t => t.FromAccountId == source);
         Assert.Equal((true, false), (transfer.FromAccountImported, transfer.ToAccountImported));
 
         var newDate = await PutAsync(transfer.Id, source, destination, "10.00", "2026-09-02");
@@ -199,7 +199,7 @@ public sealed class TransferUpdateTests(InvestmentsFixture fixture) : Integratio
         var bank = await CreateAccountAsync("5000.00");
         var otherBank = await CreateAccountAsync("5000.00");
         (await UploadFlexAsync(Client, brokerage, fundingAccountId: bank)).EnsureSuccessStatusCode();
-        var deposit = (await Client.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken))!.Items.Single(t => t.ToAccountId == brokerage);
+        var deposit = (await GetJsonAsync<PageDto<TransferDto>>(Client, "/api/transfers?pageSize=200")).Items.Single(t => t.ToAccountId == brokerage);
         Assert.Equal((false, true), (deposit.FromAccountImported, deposit.ToAccountImported));
 
         var newAmount = await PutAsync(deposit.Id, bank, brokerage, "2500.00", "2026-06-01");
@@ -245,6 +245,4 @@ public sealed class TransferUpdateTests(InvestmentsFixture fixture) : Integratio
 
     private Task<ConfirmDto> ConfirmImportAsync(Guid accountId, object row) =>
         PostAsync<ConfirmDto>(Client, "/api/import/confirm", new { accountId, rows = new[] { row } });
-
-    private sealed record ConfirmDto(int Imported, int SkippedDuplicates);
 }

@@ -11,7 +11,7 @@ import {
   unplacedServerErrors,
 } from "./form-server-errors";
 
-function problem(errors: { name: string; reason: string }[]) {
+function validationProblem(errors: { name: string; reason: string }[]) {
   return new ApiError({ status: 400, title: "Validation failed", errors });
 }
 
@@ -58,7 +58,7 @@ test("field paths are matched against the form values", () => {
 });
 
 test("entries are split into field errors and the rest", () => {
-  const error = problem([
+  const error = validationProblem([
     { name: "amount", reason: "Too small." },
     { name: "amount", reason: "Not a number." },
     { name: "accountId", reason: "Unknown account." },
@@ -72,7 +72,7 @@ test("entries are split into field errors and the rest", () => {
 });
 
 test("an alias maps a request property onto a differently named form field", () => {
-  const error = problem([{ name: "currentValue", reason: "Too small." }]);
+  const error = validationProblem([{ name: "currentValue", reason: "Too small." }]);
 
   const { fields, placed, unplaced } = splitServerErrors({ amount: "" }, error, {
     currentValue: "amount",
@@ -84,7 +84,7 @@ test("an alias maps a request property onto a differently named form field", () 
 });
 
 test("an alias can map a nested request path onto a flat form field", () => {
-  const error = problem([{ name: "depreciation.lifeMonths", reason: "Out of range." }]);
+  const error = validationProblem([{ name: "depreciation.lifeMonths", reason: "Out of range." }]);
 
   const { fields, placed } = splitServerErrors({ lifeYears: "" }, error, {
     "depreciation.lifeMonths": "lifeYears",
@@ -95,13 +95,13 @@ test("an alias can map a nested request path onto a flat form field", () => {
 });
 
 test("an error that never went through a form keeps every entry", () => {
-  const error = problem([{ name: "amount", reason: "Too small." }]);
+  const error = validationProblem([{ name: "amount", reason: "Too small." }]);
 
   expect(unplacedServerErrors(error)).toEqual({ placedAny: false, unplaced: error.errors });
 });
 
 test("a named field shows the server reason and clears it on edit", async () => {
-  const error = problem([
+  const error = validationProblem([
     { name: "lines[1].amount", reason: "Line amount must be positive." },
     { name: "accountId", reason: "Unknown account." },
   ]);
@@ -133,7 +133,7 @@ test("a named field shows the server reason and clears it on edit", async () => 
 });
 
 test("the bottom block disappears when every entry landed on a field", async () => {
-  const error = problem([{ name: "amount", reason: "Too small." }]);
+  const error = validationProblem([{ name: "amount", reason: "Too small." }]);
   const send = vi.fn(() => Promise.reject(error));
   const { rerender } = render(<Harness send={send} error={null} />);
 

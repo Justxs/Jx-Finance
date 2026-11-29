@@ -17,9 +17,9 @@ public sealed class AssetAndDebtEndpointTests(NetWorthFixture fixture) : Integra
             new { name = "Car, one year on", type = "vehicle", currentValue = "8500.00", asOf = Today }, TestContext.Current.CancellationToken);
 
         update.EnsureSuccessStatusCode();
-        var listed = Assert.Single((await member.GetFromJsonAsync<List<AssetDto>>("/api/assets", TestContext.Current.CancellationToken))!);
+        var listed = Assert.Single(await GetJsonAsync<List<AssetDto>>(member, "/api/assets"));
         Assert.Equal(new AssetDto(asset.Id, "Car, one year on", "8500.00"), listed);
-        Assert.Equal("8500.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.NetWorth);
+        Assert.Equal("8500.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).NetWorth);
     }
 
     [Fact]
@@ -36,9 +36,9 @@ public sealed class AssetAndDebtEndpointTests(NetWorthFixture fixture) : Integra
             new { name = "Loan", type = "loan", outstandingAmount = "2500.00", interestRate = 3.4591m, asOf = Today }, TestContext.Current.CancellationToken);
 
         update.EnsureSuccessStatusCode();
-        var listed = Assert.Single((await member.GetFromJsonAsync<List<DebtDto>>("/api/debts", TestContext.Current.CancellationToken))!);
+        var listed = Assert.Single(await GetJsonAsync<List<DebtDto>>(member, "/api/debts"));
         Assert.Equal(new DebtDto(debt.Id, "2500.00", 3.4591m), listed);
-        Assert.Equal("-2500.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.NetWorth);
+        Assert.Equal("-2500.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).NetWorth);
     }
 
     [Theory]

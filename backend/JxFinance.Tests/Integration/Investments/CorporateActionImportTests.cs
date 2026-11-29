@@ -17,14 +17,14 @@ public sealed class CorporateActionImportTests(InvestmentsFixture fixture) : Int
         Assert.Equal([new SkippedDto("SD", 1)], first.SkippedCorporateActions);
         Assert.Empty(first.PositionMismatches!);
 
-        var holdings = (await Client.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={broker}", TestContext.Current.CancellationToken))!.Holdings
+        var holdings = (await GetJsonAsync<PortfolioDto>(Client, $"/api/investments/portfolio?accountId={broker}")).Holdings
             .ToDictionary(h => h.Security.Symbol, h => (h.Quantity, h.CostBasis));
         Assert.Equal(("25", "1250.00"), holdings[report.Forward]);
         Assert.Equal(("6", "60.00"), holdings[report.Reverse]);
         Assert.Equal(("15", "300.00"), holdings[report.Fractional]);
         Assert.Equal(("0", "0.00"), holdings[report.Merged]);
 
-        var splits = (await Client.GetFromJsonAsync<PageDto<EntryDto>>($"/api/investments/transactions?accountId={broker}&type=split&pageSize=50", TestContext.Current.CancellationToken))!.Items;
+        var splits = (await GetJsonAsync<PageDto<EntryDto>>(Client, $"/api/investments/transactions?accountId={broker}&type=split&pageSize=50")).Items;
         Assert.Equal(
             [(report.Forward, "2", new DateOnly(2026, 6, 10)), (report.Reverse, "0.1", new DateOnly(2026, 6, 15)), (report.Fractional, "1.5", new DateOnly(2026, 6, 16))],
             splits.OrderBy(s => s.Date).Select(s => (s.Symbol, s.Quantity, s.Date)));
@@ -43,7 +43,7 @@ public sealed class CorporateActionImportTests(InvestmentsFixture fixture) : Int
         var report = NewReport();
         var broker = await CreateAccountAsync("10000.00", "investment", "eur");
         await UploadAsync(broker, report.Xml);
-        var splits = (await Client.GetFromJsonAsync<PageDto<EntryDto>>($"/api/investments/transactions?accountId={broker}&type=split&pageSize=50", TestContext.Current.CancellationToken))!.Items;
+        var splits = (await GetJsonAsync<PageDto<EntryDto>>(Client, $"/api/investments/transactions?accountId={broker}&type=split&pageSize=50")).Items;
         var fractional = splits.Single(s => s.Symbol == report.Fractional);
 
         Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync($"/api/investments/transactions/{fractional.Id}", TestContext.Current.CancellationToken)).StatusCode);
@@ -59,7 +59,7 @@ public sealed class CorporateActionImportTests(InvestmentsFixture fixture) : Int
         var report = NewReport();
         var broker = await CreateAccountAsync("10000.00", "investment", "eur");
         await UploadAsync(broker, report.Xml);
-        var split = (await Client.GetFromJsonAsync<PageDto<EntryDto>>($"/api/investments/transactions?accountId={broker}&type=split&pageSize=50", TestContext.Current.CancellationToken))!.Items[0];
+        var split = (await GetJsonAsync<PageDto<EntryDto>>(Client, $"/api/investments/transactions?accountId={broker}&type=split&pageSize=50")).Items[0];
 
         var response = await Client.PutAsJsonAsync(
             $"/api/investments/transactions/{split.Id}",
@@ -92,7 +92,7 @@ public sealed class CorporateActionImportTests(InvestmentsFixture fixture) : Int
         var older = await UploadAsync(broker, report.BeforeReverseSplitXml);
 
         Assert.Equal((1, 0, 0), (older.Trades, older.Duplicates, older.SecuritiesCreated));
-        var holdings = (await Client.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={broker}", TestContext.Current.CancellationToken))!.Holdings
+        var holdings = (await GetJsonAsync<PortfolioDto>(Client, $"/api/investments/portfolio?accountId={broker}")).Holdings
             .ToDictionary(h => h.Security.Symbol, h => (h.Quantity, h.CostBasis));
         Assert.Equal(("11", "120.00"), holdings[report.Reverse]);
 
@@ -125,7 +125,7 @@ public sealed class CorporateActionImportTests(InvestmentsFixture fixture) : Int
         var first = await UploadAsync(broker, xml);
         var again = await UploadAsync(broker, xml);
         var holdings = await HoldingsAsync(broker);
-        var entries = (await Client.GetFromJsonAsync<PageDto<ActionEntryDto>>($"/api/investments/transactions?accountId={broker}&pageSize=50", TestContext.Current.CancellationToken))!.Items;
+        var entries = (await GetJsonAsync<PageDto<ActionEntryDto>>(Client, $"/api/investments/transactions?accountId={broker}&pageSize=50")).Items;
 
         Assert.Equal(3, first.CorporateActions);
         Assert.Equal([new SkippedDto("SO", 1)], first.SkippedCorporateActions);
@@ -156,7 +156,7 @@ public sealed class CorporateActionImportTests(InvestmentsFixture fixture) : Int
     }
 
     private async Task<Dictionary<string, (string Quantity, string CostBasis)>> HoldingsAsync(Guid broker) =>
-        (await Client.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={broker}", TestContext.Current.CancellationToken))!.Holdings
+        (await GetJsonAsync<PortfolioDto>(Client, $"/api/investments/portfolio?accountId={broker}")).Holdings
             .ToDictionary(h => h.Security.Symbol, h => (h.Quantity, h.CostBasis));
 
     private static string ActionsXml(string marker, int contracts, bool trades)
@@ -220,12 +220,6 @@ public sealed class CorporateActionImportTests(InvestmentsFixture fixture) : Int
         List<SkippedDto> SkippedCorporateActions,
         List<MismatchDto>? PositionMismatches,
         List<string>? CostSharesMissing = null);
-
-    private sealed record SecurityDto(Guid Id, string Symbol);
-
-    private sealed record HoldingDto(SecurityDto Security, string Quantity, string CostBasis);
-
-    private sealed record PortfolioDto(List<HoldingDto> Holdings);
 
     private sealed record EntryDto(Guid Id, Guid? SecurityId, string? Symbol, string Type, DateOnly Date, string Quantity, string CashAmount, string Source);
 

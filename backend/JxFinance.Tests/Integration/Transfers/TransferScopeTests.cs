@@ -55,8 +55,8 @@ public sealed class TransferScopeTests(InvestmentsFixture fixture) : Integration
             "/api/transfers",
             new { fromAccountId = personal, toAccountId = shared, amount = "20.00", date = "2026-09-01" });
 
-        var partnerList = await partnerClient.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken);
-        var strangerList = await stranger.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken);
+        var partnerList = await GetJsonAsync<PageDto<TransferDto>>(partnerClient, "/api/transfers?pageSize=200");
+        var strangerList = await GetJsonAsync<PageDto<TransferDto>>(stranger, "/api/transfers?pageSize=200");
 
         Assert.Contains(partnerList!.Items, t => t.Id == transfer.Id);
         Assert.DoesNotContain(strangerList!.Items, t => t.Id == transfer.Id);
@@ -130,12 +130,12 @@ public sealed class TransferScopeTests(InvestmentsFixture fixture) : Integration
                 new { fromAccountId = from, toAccountId = to, amount = "1.00", date = $"2026-06-{day:00}" })).Id);
         }
 
-        var first = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?page=1&pageSize=2", TestContext.Current.CancellationToken);
-        var second = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?page=2&pageSize=2", TestContext.Current.CancellationToken);
-        var third = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?page=3&pageSize=2", TestContext.Current.CancellationToken);
-        var beyond = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?page=4&pageSize=2", TestContext.Current.CancellationToken);
-        var byDate = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?date=2026-06-03", TestContext.Current.CancellationToken);
-        var clamped = await member.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?page=0&pageSize=1000", TestContext.Current.CancellationToken);
+        var first = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?page=1&pageSize=2");
+        var second = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?page=2&pageSize=2");
+        var third = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?page=3&pageSize=2");
+        var beyond = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?page=4&pageSize=2");
+        var byDate = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?date=2026-06-03");
+        var clamped = await GetJsonAsync<PageDto<TransferDto>>(member, "/api/transfers?page=0&pageSize=1000");
 
         created.Reverse();
         Assert.Equal(created, first!.Items.Concat(second!.Items).Concat(third!.Items).Select(t => t.Id));

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.Reports;
 
 [Collection<ReportsCollection>]
@@ -18,14 +16,14 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         await SpreadAsync(member, account, insurance, "expense", "360.00", "2026-01-15", 12, "Car insurance");
         await CreateTransactionAsync(member, account, food, "expense", "20.00", "2026-02-03");
 
-        var february = await ReportAsync(member, February);
-        var year = await ReportAsync(member, Year);
+        var february = await ReportAsync<ReportDto>(member, February);
+        var year = await ReportAsync<ReportDto>(member, Year);
 
         Assert.Equal("50.00", february.TotalExpense);
         Assert.Equal("30.00", Amount(february.ExpenseByCategory, insurance));
         Assert.Equal("380.00", year.TotalExpense);
         Assert.Equal("360.00", Amount(year.ExpenseByCategory, insurance));
-        Assert.All(year.Trend, point => Assert.True(Parse(point.Expense) >= 30m));
+        Assert.All(year.Trend, point => Assert.True(Decimals.Of(point.Expense) >= 30m));
     }
 
     [Fact]
@@ -41,16 +39,16 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         await CreateTransactionAsync(member, account, food, "expense", "12.34", "2026-02-28");
         await CreateTransactionAsync(member, account, salary, "income", "900.00", "2026-02-10");
 
-        var february = await ReportAsync(member, February);
-        var year = await ReportAsync(member, Year);
+        var february = await ReportAsync<ReportDto>(member, February);
+        var year = await ReportAsync<ReportDto>(member, Year);
 
         Assert.Equal("33.33", Amount(february.ExpenseByCategory, insurance));
         Assert.Equal("983.34", february.TotalIncome);
         foreach (var report in new[] { february, year })
         {
-            Assert.Equal(Parse(report.TotalExpense), report.ExpenseByCategory.Sum(item => Parse(item.Amount)));
-            Assert.Equal(Parse(report.TotalIncome), report.IncomeByCategory.Sum(item => Parse(item.Amount)));
-            Assert.Equal(Parse(report.TotalExpense), report.Trend.Sum(point => Parse(point.Expense)));
+            Assert.Equal(Decimals.Of(report.TotalExpense), report.ExpenseByCategory.Sum(item => Decimals.Of(item.Amount)));
+            Assert.Equal(Decimals.Of(report.TotalIncome), report.IncomeByCategory.Sum(item => Decimals.Of(item.Amount)));
+            Assert.Equal(Decimals.Of(report.TotalExpense), report.Trend.Sum(point => Decimals.Of(point.Expense)));
         }
     }
 
@@ -62,9 +60,9 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         await SpreadAsync(member, account, null, "expense", "300.00", "2026-01-20", 3, "Gym membership");
         await CreateTransactionAsync(member, account, null, "expense", "15.00", "2026-02-05");
 
-        var dashboard = (await member.GetFromJsonAsync<TrendDto>("/api/dashboard/monthly-trend?months=3&month=2026-03", TestContext.Current.CancellationToken))!;
-        var report = await ReportAsync(member, "dateFrom=2026-01-01&dateTo=2026-03-31");
-        var summary = (await member.GetFromJsonAsync<DashboardSummaryDto>("/api/dashboard/summary?month=2026-02", TestContext.Current.CancellationToken))!;
+        var dashboard = await GetJsonAsync<MonthlyTrendDto>(member, "/api/dashboard/monthly-trend?months=3&month=2026-03");
+        var report = await ReportAsync<ReportDto>(member, "dateFrom=2026-01-01&dateTo=2026-03-31");
+        var summary = await GetJsonAsync<DashboardSummaryDto>(member, "/api/dashboard/summary?month=2026-02");
 
         Assert.Equal(["100.00", "115.00", "100.00"], dashboard.Items.Select(item => item.Expense));
         Assert.Equal(dashboard.Items.Select(item => item.Expense), report.Trend.Select(point => point.Expense));
@@ -89,9 +87,9 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         });
         await CreateTransactionAsync(member, account, null, "expense", "5.00", "2026-03-09", "GJENSIDIGE 20260309");
 
-        var march = await ReportAsync(member, "dateFrom=2026-03-01&dateTo=2026-03-31&comparison=previousMonth");
-        var april = await ReportAsync(member, "dateFrom=2026-04-01&dateTo=2026-04-30");
-        var year = await ReportAsync(member, Year);
+        var march = await ReportAsync<ReportDto>(member, "dateFrom=2026-03-01&dateTo=2026-03-31&comparison=previousMonth");
+        var april = await ReportAsync<ReportDto>(member, "dateFrom=2026-04-01&dateTo=2026-04-30");
+        var year = await ReportAsync<ReportDto>(member, Year);
 
         var tag = Assert.Single(march.ExpenseByTag, item => item.TagId == car);
         Assert.Equal(("10.00", "10.00"), (tag.Amount, tag.ComparisonAmount));
@@ -123,9 +121,9 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
             spreadDirection = "backward",
         });
 
-        var january = await ReportAsync(member, "dateFrom=2026-01-01&dateTo=2026-01-31");
-        var february = await ReportAsync(member, February);
-        var april = await ReportAsync(member, "dateFrom=2026-04-01&dateTo=2026-04-30");
+        var january = await ReportAsync<ReportDto>(member, "dateFrom=2026-01-01&dateTo=2026-01-31");
+        var february = await ReportAsync<ReportDto>(member, February);
+        var april = await ReportAsync<ReportDto>(member, "dateFrom=2026-04-01&dateTo=2026-04-30");
 
         Assert.Equal(("30.00", "30.00", "0.00"), (january.TotalExpense, february.TotalExpense, april.TotalExpense));
         Assert.Equal("30.00", Amount(january.ExpenseByCategory, water));
@@ -151,13 +149,13 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         var months = new List<ReportDto>();
         foreach (var month in new[] { "01", "02", "03" })
         {
-            months.Add(await ReportAsync(member, $"dateFrom=2026-{month}-01&dateTo=2026-{month}-28"));
+            months.Add(await ReportAsync<ReportDto>(member, $"dateFrom=2026-{month}-01&dateTo=2026-{month}-28"));
         }
 
-        var year = await ReportAsync(member, Year);
+        var year = await ReportAsync<ReportDto>(member, Year);
 
         Assert.Equal(["16.67", "16.67", "16.66"], months.Select(m => m.TotalExpense));
-        Assert.All(months, month => Assert.Equal(Parse(month.TotalExpense), month.ExpenseByCategory.Sum(item => Parse(item.Amount))));
+        Assert.All(months, month => Assert.Equal(Decimals.Of(month.TotalExpense), month.ExpenseByCategory.Sum(item => Decimals.Of(item.Amount))));
         Assert.Equal(("30.00", "20.00"), (Amount(year.ExpenseByCategory, food), Amount(year.ExpenseByCategory, home)));
     }
 
@@ -170,8 +168,8 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         await CreateTransactionAsync(member, account, gym, "expense", "50.00", "2026-02-05", "Gym");
         await SpreadAsync(member, account, gym, "expense", "-60.00", "2026-01-20", 3, "Gym refund");
 
-        var february = await ReportAsync(member, February);
-        var year = await ReportAsync(member, Year);
+        var february = await ReportAsync<ReportDto>(member, February);
+        var year = await ReportAsync<ReportDto>(member, Year);
 
         Assert.Equal(("30.00", "30.00"), (Amount(february.ExpenseByCategory, gym), february.TotalExpense));
         Assert.Equal("-10.00", Amount(year.ExpenseByCategory, gym));
@@ -188,19 +186,8 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         string description) =>
         RecordTransactionAsync(client, new { accountId, categoryId, type, amount, date, description, spreadMonths });
 
-    private static async Task<ReportDto> ReportAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<ReportDto>($"/api/reports/summary?{query}", TestContext.Current.CancellationToken))!;
-
     private static string Amount(List<CategoryDto> items, Guid categoryId) =>
         Assert.Single(items, item => item.CategoryId == categoryId).Amount;
-
-    private static decimal Parse(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
-
-    private sealed record CategoryDto(Guid? CategoryId, string Amount);
-
-    private sealed record TagDto(Guid? TagId, string Amount, string? ComparisonAmount);
-
-    private sealed record PayeeDto(string? PayeeKey, string? Label, string Amount, string? ComparisonAmount, int Count);
 
     private sealed record TrendPointDto(DateOnly BucketStart, string Income, string Expense);
 
@@ -212,10 +199,6 @@ public sealed class SpreadReportTests(ReportsFixture fixture) : IntegrationTestB
         List<TrendPointDto> Trend,
         List<TagDto> ExpenseByTag,
         List<PayeeDto> ExpenseByPayee);
-
-    private sealed record TrendItemDto(int Year, int Month, string Income, string Expense);
-
-    private sealed record TrendDto(List<TrendItemDto> Items);
 
     private sealed record DashboardSummaryDto(string MonthIncome, string MonthExpense);
 }

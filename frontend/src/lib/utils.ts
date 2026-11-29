@@ -19,3 +19,7 @@ export function cn(...inputs: ClassValue[]) {
 export function metaLine(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" · ");
 }
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}

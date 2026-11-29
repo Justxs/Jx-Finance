@@ -118,7 +118,7 @@ public sealed class EmailVerificationTests(NotificationsFixture fixture) : Email
         client.PostAsJsonAsync("/api/auth/verify-email", new { email, token });
 
     private static async Task<ProfileDto> MeAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<ProfileDto>("/api/auth/me"))!;
+        await GetJsonAsync<ProfileDto>(client, "/api/auth/me");
 
     private sealed record ProfileDto(Guid Id, string Email, bool IsActive, bool EmailConfirmed);
 }

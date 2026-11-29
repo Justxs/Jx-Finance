@@ -66,8 +66,7 @@ public sealed class TransactionEndpointTests(LedgerFixture fixture) : Integratio
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         }
 
-        var page = await Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?accountId={account}&page=1&pageSize=2", TestContext.Current.CancellationToken);
+        var page = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?accountId={account}&page=1&pageSize=2");
 
         Assert.Equal(3, page!.Total);
         Assert.Equal(2, page.Items.Count);

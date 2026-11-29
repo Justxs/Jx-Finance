@@ -20,7 +20,7 @@ public sealed class UserEndpointTests(PeopleFixture fixture) : IntegrationTestBa
         Assert.Equal("Member", created!.Role);
         Assert.True(created.IsActive);
 
-        var users = await Client.GetFromJsonAsync<List<UserDto>>("/api/users", TestContext.Current.CancellationToken);
+        var users = await GetJsonAsync<List<UserDto>>(Client, "/api/users");
         Assert.Contains(users!, u => u.Id == created.Id);
 
         var roleResponse = await Client.PutAsJsonAsync($"/api/users/{created.Id}/role", new { role = "Admin" }, TestContext.Current.CancellationToken);
@@ -44,9 +44,9 @@ public sealed class UserEndpointTests(PeopleFixture fixture) : IntegrationTestBa
         }
         (await Client.PostAsync($"/api/users/{ids["c"]}/deactivate", null, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        var sorted = await Client.GetFromJsonAsync<List<UserDto>>($"/api/users?search={marker}&sort=email&direction=desc", TestContext.Current.CancellationToken);
-        var admins = await Client.GetFromJsonAsync<List<UserDto>>($"/api/users?search={marker}&role=admin", TestContext.Current.CancellationToken);
-        var inactive = await Client.GetFromJsonAsync<List<UserDto>>($"/api/users?search={marker}&isActive=false", TestContext.Current.CancellationToken);
+        var sorted = await GetJsonAsync<List<UserDto>>(Client, $"/api/users?search={marker}&sort=email&direction=desc");
+        var admins = await GetJsonAsync<List<UserDto>>(Client, $"/api/users?search={marker}&role=admin");
+        var inactive = await GetJsonAsync<List<UserDto>>(Client, $"/api/users?search={marker}&isActive=false");
 
         Assert.Equal([ids["c"], ids["b"], ids["a"]], sorted!.Select(u => u.Id));
         Assert.Equal([ids["a"]], admins!.Select(u => u.Id));
@@ -81,7 +81,7 @@ public sealed class UserEndpointTests(PeopleFixture fixture) : IntegrationTestBa
     [Fact]
     public async Task Admin_cannot_change_own_role_or_deactivate_self()
     {
-        var me = await Client.GetFromJsonAsync<IdDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<IdDto>(Client, "/api/auth/me");
 
         var roleResponse = await Client.PutAsJsonAsync($"/api/users/{me!.Id}/role", new { role = "Member" }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Forbidden, roleResponse.StatusCode);

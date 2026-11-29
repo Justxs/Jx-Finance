@@ -6,7 +6,7 @@ public sealed class CategoryEndpointTests(LedgerFixture fixture) : IntegrationTe
     [Fact]
     public async Task Starter_categories_are_seeded_with_icons()
     {
-        var categories = await Client.GetFromJsonAsync<List<CategoryDto>>("/api/categories", TestContext.Current.CancellationToken);
+        var categories = await GetJsonAsync<List<CategoryDto>>(Client, "/api/categories");
 
         Assert.Contains(
             categories!,
@@ -21,7 +21,7 @@ public sealed class CategoryEndpointTests(LedgerFixture fixture) : IntegrationTe
     {
         using var member = await CreateUserClientAsync();
 
-        var categories = await member.GetFromJsonAsync<List<CategoryDto>>("/api/categories", TestContext.Current.CancellationToken);
+        var categories = await GetJsonAsync<List<CategoryDto>>(member, "/api/categories");
 
         Assert.Equal(10, categories!.Count);
         Assert.All(categories, c => Assert.True(c.IsDefault));
@@ -62,10 +62,10 @@ public sealed class CategoryEndpointTests(LedgerFixture fixture) : IntegrationTe
         var deleteResponse = await Client.DeleteAsync($"/api/categories/{category}", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
-        var afterDelete = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transaction.Id}", TestContext.Current.CancellationToken);
+        var afterDelete = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{transaction.Id}");
         Assert.Null(afterDelete!.CategoryId);
 
-        var categories = await Client.GetFromJsonAsync<List<CategoryDto>>("/api/categories", TestContext.Current.CancellationToken);
+        var categories = await GetJsonAsync<List<CategoryDto>>(Client, "/api/categories");
         Assert.DoesNotContain(categories!, c => c.Id == category);
     }
 

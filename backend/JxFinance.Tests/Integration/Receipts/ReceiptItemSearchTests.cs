@@ -20,8 +20,8 @@ public sealed class ReceiptItemSearchTests(DataFixture fixture) : IntegrationTes
         Assert.Equal(HttpStatusCode.OK, warranty.StatusCode);
 
         var ledger = await LedgerAsync(member, "search=dyson");
-        var list = await member.GetFromJsonAsync<PageDto<FoundDto>>("/api/transactions?search=DYSON%20v8", TestContext.Current.CancellationToken);
-        var summary = await member.GetFromJsonAsync<SummaryDto>("/api/transactions/summary?search=dyson", TestContext.Current.CancellationToken);
+        var list = await GetJsonAsync<PageDto<FoundDto>>(member, "/api/transactions?search=DYSON%20v8");
+        var summary = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary?search=dyson");
         var csv = await member.GetStringAsync("/api/transactions/export?search=dyson", TestContext.Current.CancellationToken);
         var byShop = await LedgerAsync(member, "search=senukai");
 
@@ -62,7 +62,7 @@ public sealed class ReceiptItemSearchTests(DataFixture fixture) : IntegrationTes
     }
 
     private static async Task<PageDto<LedgerDto>> LedgerAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<LedgerDto>>($"/api/transactions/ledger?pageSize=50&{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PageDto<LedgerDto>>(client, $"/api/transactions/ledger?pageSize=50&{query}");
 
     private async Task ReadAsync(Guid userId, string sha256, params string[] names) =>
         await WithDbAsync(async db =>
@@ -105,6 +105,4 @@ public sealed class ReceiptItemSearchTests(DataFixture fixture) : IntegrationTes
     private sealed record FoundDto(Guid Id, string? Description, ReceiptItemDto? ReceiptItem);
 
     private sealed record LedgerDto(string Kind, FoundDto? Transaction);
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
 }

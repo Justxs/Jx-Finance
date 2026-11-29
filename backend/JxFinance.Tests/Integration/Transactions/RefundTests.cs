@@ -1,4 +1,3 @@
-using System.Globalization;
 using JxFinance.Common.Subscriptions;
 using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Trash;
@@ -24,7 +23,7 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
         Assert.Equal(("expense", "-20.00", "-20.00"), (refund.Type, refund.Amount, refund.ReportingAmount));
         Assert.Equal(new RefundOfDto(purchase.Id, new DateOnly(2026, 3, 2), "Maxima"), refund.RefundOf);
         Assert.Null(refund.RefundedAmount);
-        var page = await member.GetFromJsonAsync<PageDto<RefundRowDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var page = await GetJsonAsync<PageDto<RefundRowDto>>(member, $"/api/transactions?accountId={account}");
         Assert.Equal("25.00", page!.Items.Single(t => t.Id == purchase.Id).RefundedAmount);
         Assert.Equal(purchase.Id, page.Items.Single(t => t.Id == refund.Id).RefundOf?.Id);
         Assert.Equal("25.00", (await GetAsync(member, purchase.Id)).RefundedAmount);
@@ -84,11 +83,11 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
         await RecordTransactionAsync(member, new { accountId = account, categoryId = food, type = "expense", amount = "-20.00", date = monthStart, description = "Maxima", tagIds = new[] { tag }, refundOfTransactionId = purchase.Id });
         var month = $"dateFrom={monthStart:yyyy-MM-dd}&dateTo={monthStart.AddMonths(1).AddDays(-1):yyyy-MM-dd}";
 
-        var report = await member.GetFromJsonAsync<ReportDto>($"/api/reports/summary?{month}", TestContext.Current.CancellationToken);
-        var dashboard = await member.GetFromJsonAsync<DashboardDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
-        var breakdown = await member.GetFromJsonAsync<BreakdownDto>($"/api/dashboard/category-breakdown?month={Today:yyyy-MM}", TestContext.Current.CancellationToken);
-        var ledger = await member.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?{month}", TestContext.Current.CancellationToken);
-        var budgets = await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken);
+        var report = await GetJsonAsync<ReportDto>(member, $"/api/reports/summary?{month}");
+        var dashboard = await GetJsonAsync<DashboardDto>(member, "/api/dashboard/summary");
+        var breakdown = await GetJsonAsync<BreakdownDto>(member, $"/api/dashboard/category-breakdown?month={Today:yyyy-MM}");
+        var ledger = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?{month}");
+        var budgets = await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets");
         var csv = await member.GetStringAsync($"/api/transactions/export?accountId={account}", TestContext.Current.CancellationToken);
         var pdf = await member.GetAsync($"/api/transactions/export/pdf?accountId={account}", TestContext.Current.CancellationToken);
 
@@ -115,7 +114,7 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
         await CreateTransactionAsync(member, account, food, "expense", "40.00", "2026-04-03");
         await CreateTransactionAsync(member, account, shoes, "expense", "-60.00", "2026-04-04");
 
-        var report = await member.GetFromJsonAsync<ReportDto>("/api/reports/summary?dateFrom=2026-04-01&dateTo=2026-04-30", TestContext.Current.CancellationToken);
+        var report = await GetJsonAsync<ReportDto>(member, "/api/reports/summary?dateFrom=2026-04-01&dateTo=2026-04-30");
 
         Assert.Equal([(food, "40.00"), (shoes, "-60.00")], report!.ExpenseByCategory.Select(c => (c.CategoryId, c.Amount)));
         Assert.Equal("-20.00", report.TotalExpense);
@@ -131,8 +130,8 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
 
         await RefundAsync(member, account, null, "50.00", "2025-04-02", purchase.Id);
 
-        var march = await member.GetFromJsonAsync<ReviewDto>("/api/month-close/2025-03", TestContext.Current.CancellationToken);
-        var april = await member.GetFromJsonAsync<SummaryDto>("/api/transactions/summary?dateFrom=2025-04-01&dateTo=2025-04-30", TestContext.Current.CancellationToken);
+        var march = await GetJsonAsync<ReviewDto>(member, "/api/month-close/2025-03");
+        var april = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary?dateFrom=2025-04-01&dateTo=2025-04-30");
         Assert.Equal("closed", march!.Status);
         Assert.Equal("-50.00", april!.TotalExpense);
     }
@@ -149,7 +148,7 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
         Assert.Null((await GetAsync(member, refund.Id)).RefundOf);
 
         await BackdateDeletionAsync(purchase.Id);
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         var link = await WithDbAsync(db => db.Transactions
             .IgnoreQueryFilters()
@@ -172,7 +171,7 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
         var refund = await CreateTransactionAsync(member, account, null, "expense", "-20.00", Iso(Today.AddDays(-10)), "Rimi");
         var big = await CreateTransactionAsync(member, account, null, "expense", "400.00", Iso(Today.AddDays(-1)), "Rimi");
 
-        await Job<UnusualAmountJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.Null((await GetAsync(member, big.Id)).Unusual);
         Assert.Null((await GetAsync(member, refund.Id)).Unusual);
@@ -206,8 +205,8 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
             tracksPayments = true,
         })).Id;
 
-        var candidates = await member.GetFromJsonAsync<List<CandidateDto>>("/api/recurring-bills/suggestions", TestContext.Current.CancellationToken);
-        var payments = await member.GetFromJsonAsync<List<IdDto>>($"/api/debts/{debt}/payment-candidates", TestContext.Current.CancellationToken);
+        var candidates = await GetJsonAsync<List<CandidateDto>>(member, "/api/recurring-bills/suggestions");
+        var payments = await GetJsonAsync<List<IdDto>>(member, $"/api/debts/{debt}/payment-candidates");
         var link = await member.PostAsJsonAsync($"/api/debts/{debt}/payments", new { transactionId = refund.Id }, TestContext.Current.CancellationToken);
 
         var candidate = candidates!.Single(c => c.Description == SubscriptionDescription.Normalize(name));
@@ -229,7 +228,7 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
             new { accountId, categoryId, type = "expense", amount = $"-{amount}", date, description = "Refund", refundOfTransactionId = purchaseId });
 
     private static async Task<RefundRowDto> GetAsync(HttpClient client, Guid id) =>
-        (await client.GetFromJsonAsync<RefundRowDto>($"/api/transactions/{id}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<RefundRowDto>(client, $"/api/transactions/{id}");
 
     private Task BackdateDeletionAsync(Guid entityId)
     {
@@ -246,12 +245,6 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
         });
     }
 
-    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private sealed record RefundOfDto(Guid Id, DateOnly Date, string? Description);
-
-    private sealed record UnusualDto(string Basis);
-
     private sealed record RefundRowDto(
         Guid Id,
         string Type,
@@ -260,8 +253,6 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
         RefundOfDto? RefundOf,
         string? RefundedAmount,
         UnusualDto? Unusual);
-
-    private sealed record CategoryDto(Guid? CategoryId, string Amount);
 
     private sealed record TagDto(Guid? TagId, string Amount);
 
@@ -272,10 +263,6 @@ public sealed class RefundTests(LedgerFixture fixture) : IntegrationTestBase(fix
     private sealed record DashboardDto(string MonthExpense);
 
     private sealed record BreakdownDto(List<CategoryDto> Items);
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
-
-    private sealed record ReviewDto(string Status);
 
     private sealed record CandidateDto(string Description, string TypicalAmount, List<DateOnly> OccurrenceDates);
 }

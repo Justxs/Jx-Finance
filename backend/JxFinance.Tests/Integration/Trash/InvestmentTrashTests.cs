@@ -245,11 +245,9 @@ public sealed class InvestmentTrashTests(NetWorthFixture fixture) : IntegrationT
     private static Task<HttpResponseMessage> RestoreAsync(HttpClient client, Guid entityId, string kind = Kind) =>
         client.PostAsJsonAsync("/api/trash/restore", new { kind, entityId });
 
-    private static async Task<PageDto<TrashRow>> TrashAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash"))!;
 
     private static async Task<PageDto<EntryRow>> LedgerAsync(HttpClient client, Guid accountId) =>
-        (await client.GetFromJsonAsync<PageDto<EntryRow>>($"/api/investments/transactions?accountId={accountId}&pageSize=100"))!;
+        await GetJsonAsync<PageDto<EntryRow>>(client, $"/api/investments/transactions?accountId={accountId}&pageSize=100");
 
     private sealed record EntryRow(Guid Id, string Type);
 }

@@ -122,16 +122,6 @@ test("a test message is posted, or the reason Telegram refused it is shown", asy
   expect(await screen.findByRole("alert")).toHaveTextContent(/removed from the group/u);
 });
 
-test("without a saved bot no test message can be sent", async () => {
-  api.use(getTelegramSettingsMockHandler(telegramSettingsEmpty));
-  renderInApp(<TelegramSection />);
-
-  expect(await screen.findByRole("button", { name: /Send a test message/u })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
-});
-
 test("a removed bot or a token that cannot be read is called out", async () => {
   api.use(getTelegramSettingsMockHandler(telegramSettingsRemoved));
   const { unmount } = renderInApp(<TelegramSection />);

@@ -62,28 +62,15 @@ public sealed class Camt053ParserTests
         Assert.Equal((new DateOnly(2026, 10, 31), 900m), (statement.ClosingDate, statement.ClosingBalance!.Value.Amount));
     }
 
-    [Fact]
-    public async Task A_booking_time_is_read_in_the_installation_time_zone()
+    [Theory]
+    [InlineData("<BookgDt><DtTm>2026-09-01T22:30:00Z</DtTm></BookgDt>", "2026-09-02")]
+    [InlineData("<BookgDt><DtTm>2026-09-01T22:30:00</DtTm></BookgDt>", "2026-09-01")]
+    [InlineData("", "2026-09-03")]
+    public async Task The_booking_time_is_read_in_the_installation_time_zone_and_the_value_date_stands_in_for_a_missing_one(string bookingDate, string expected)
     {
-        var xml = OneEntry(Entry(Detail(), date: "<BookgDt><DtTm>2026-09-01T22:30:00Z</DtTm></BookgDt>"));
+        var xml = OneEntry(Entry(Detail(), date: bookingDate));
 
-        Assert.Equal(new DateOnly(2026, 9, 2), Assert.Single((await ParseAsync(xml)).Rows).Date);
-    }
-
-    [Fact]
-    public async Task A_booking_time_without_an_offset_is_already_local()
-    {
-        var xml = OneEntry(Entry(Detail(), date: "<BookgDt><DtTm>2026-09-01T22:30:00</DtTm></BookgDt>"));
-
-        Assert.Equal(new DateOnly(2026, 9, 1), Assert.Single((await ParseAsync(xml)).Rows).Date);
-    }
-
-    [Fact]
-    public async Task Without_a_booking_date_the_value_date_is_used()
-    {
-        var xml = OneEntry(Entry(Detail(), date: ""));
-
-        Assert.Equal(new DateOnly(2026, 9, 3), Assert.Single((await ParseAsync(xml)).Rows).Date);
+        Assert.Equal(DateOnly.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), Assert.Single((await ParseAsync(xml)).Rows).Date);
     }
 
     [Fact]

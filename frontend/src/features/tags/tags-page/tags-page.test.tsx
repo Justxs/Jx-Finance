@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test } from "vite-plus/test";
 import { getTagsMockHandler } from "@/api/generated/tags/tags.msw";
 import { familyHousehold, ids, payeeNames, sharedByPartner, tags } from "@/storybook/fixtures";
+import { openedDialog } from "@/storybook/interactions";
 import { mockApi, renderInApp } from "@/test/api";
 import { TagsPage } from "./tags-page";
 
@@ -10,12 +11,6 @@ const api = mockApi();
 const holiday = tags.find((tag) => tag.id === ids.tags.holiday)!;
 const renovation = tags.find((tag) => tag.id === ids.tags.renovation)!;
 const maxima = payeeNames[0]!;
-
-async function openedDialog(role: "dialog" | "alertdialog") {
-  const dialog = await screen.findByRole(role);
-  await waitFor(() => expect(dialog).toBeVisible());
-  return within(dialog);
-}
 
 async function renderPage() {
   const view = renderInApp(<TagsPage />, { path: "/tags" });
@@ -40,7 +35,7 @@ test("the owner of a shared tag may delete it and change its visibility", async 
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${renovation.name}` }));
 
   expect(
-    await (await openedDialog("dialog")).findByRole("combobox", { name: "Visibility" }),
+    await within(await openedDialog("dialog")).findByRole("combobox", { name: "Visibility" }),
   ).toBeInTheDocument();
 });
 
@@ -52,7 +47,7 @@ test("another member renames a shared tag but cannot delete it or change its vis
 
   expect(screen.queryByRole("button", { name: `Delete: ${renovation.name}` })).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${renovation.name}` }));
-  const dialog = await openedDialog("dialog");
+  const dialog = within(await openedDialog("dialog"));
   expect(dialog.queryByRole("combobox", { name: "Visibility" })).toBeNull();
   fireEvent.change(dialog.getByRole("textbox", { name: "Name" }), {
     target: { value: "Virtuvės remontas" },
@@ -72,7 +67,7 @@ test("cancelling a tag delete sends nothing", async () => {
 
   await userEvent.click(screen.getByRole("button", { name: `Delete: ${holiday.name}` }));
   await userEvent.click(
-    (await openedDialog("alertdialog")).getByRole("button", { name: "Cancel" }),
+    within(await openedDialog("alertdialog")).getByRole("button", { name: "Cancel" }),
   );
 
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
@@ -85,7 +80,7 @@ test("a confirmed tag delete is sent and its undo restores the tag", async () =>
 
   await userEvent.click(screen.getByRole("button", { name: `Delete: ${holiday.name}` }));
   await userEvent.click(
-    (await openedDialog("alertdialog")).getByRole("button", { name: "Delete" }),
+    within(await openedDialog("alertdialog")).getByRole("button", { name: "Delete" }),
   );
 
   await waitFor(() => expect(api.sent("DELETE", `/api/tags/${holiday.id}`)).toHaveLength(1));
@@ -103,7 +98,7 @@ test("editing a tag from its row saves it under its id and closes the dialog", a
   await renderPage();
 
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${renovation.name}` }));
-  const dialog = await openedDialog("dialog");
+  const dialog = within(await openedDialog("dialog"));
   expect(dialog.getByRole("heading", { name: `Edit tag: ${renovation.name}` })).toBeInTheDocument();
   fireEvent.change(dialog.getByRole("textbox", { name: "Name" }), {
     target: { value: "Virtuvės remontas" },
@@ -122,7 +117,7 @@ test("a payee name is deleted after confirmation without an undo offer", async (
   const { queryClient } = await renderPage();
 
   await userEvent.click(await screen.findByRole("button", { name: `Delete: ${maxima.name}` }));
-  const dialog = await openedDialog("alertdialog");
+  const dialog = within(await openedDialog("alertdialog"));
   expect(dialog.getByText("This can't be undone.")).toBeInTheDocument();
   await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
 

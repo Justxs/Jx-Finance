@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class AuthorizationTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class AuthorizationTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     private static readonly HashSet<string> AnonymousRoutes =
     [
@@ -24,7 +24,7 @@ public sealed class AuthorizationTests(PeopleFixture fixture) : IntegrationTestB
     public async Task Every_documented_route_outside_the_anonymous_list_rejects_a_request_without_a_session()
     {
         using var anonymous = CreateClient(handleCookies: false);
-        var document = await Client.GetFromJsonAsync<JsonElement>("/openapi/v1.json", TestContext.Current.CancellationToken);
+        var document = await GetJsonAsync<JsonElement>(Client, "/openapi/v1.json");
         var open = new List<string>();
         var checkedRoutes = 0;
 

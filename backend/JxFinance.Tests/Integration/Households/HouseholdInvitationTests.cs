@@ -17,7 +17,7 @@ public sealed class HouseholdInvitationTests(PeopleFixture fixture) : Integratio
         var pending = Assert.Single(invited.Invitations);
         Assert.Equal(user.Email.ToUpperInvariant(), pending.Email);
         Assert.Equal("member", pending.Role);
-        Assert.Empty((await userClient.GetFromJsonAsync<List<HouseholdDto>>("/api/households", TestContext.Current.CancellationToken))!);
+        Assert.Empty(await GetJsonAsync<List<HouseholdDto>>(userClient, "/api/households"));
         Assert.Equal(HttpStatusCode.NotFound, (await userClient.GetAsync($"/api/households/{household}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await userClient.GetAsync($"/api/accounts/{account}", TestContext.Current.CancellationToken)).StatusCode);
 
@@ -34,9 +34,9 @@ public sealed class HouseholdInvitationTests(PeopleFixture fixture) : Integratio
         Assert.Empty(joined.Invitations);
         Assert.Empty(await ReceivedAsync(userClient));
         Assert.Equal(HttpStatusCode.OK, (await userClient.GetAsync($"/api/accounts/{account}", TestContext.Current.CancellationToken)).StatusCode);
-        var owners = await Client.GetFromJsonAsync<HouseholdDto>($"/api/households/{household}", TestContext.Current.CancellationToken);
+        var owners = await GetJsonAsync<HouseholdDto>(Client, $"/api/households/{household}");
         Assert.Empty(owners!.Invitations);
-        var audit = await Client.GetFromJsonAsync<AuditPageDto>($"/api/households/{household}/audit", TestContext.Current.CancellationToken);
+        var audit = await GetJsonAsync<AuditPageDto>(Client, $"/api/households/{household}/audit");
         var added = Assert.Single(audit!.Items, e => e.Action == "memberAdded");
         Assert.Equal(user.Id, added.ActorUserId);
         Assert.Equal(user.Id, added.EntityId);
@@ -69,8 +69,8 @@ public sealed class HouseholdInvitationTests(PeopleFixture fixture) : Integratio
 
         Assert.Equal(HttpStatusCode.NoContent, declined.StatusCode);
         Assert.Empty(await ReceivedAsync(userClient));
-        Assert.Empty((await userClient.GetFromJsonAsync<List<HouseholdDto>>("/api/households", TestContext.Current.CancellationToken))!);
-        Assert.Empty((await Client.GetFromJsonAsync<HouseholdDto>($"/api/households/{household}", TestContext.Current.CancellationToken))!.Invitations);
+        Assert.Empty(await GetJsonAsync<List<HouseholdDto>>(userClient, "/api/households"));
+        Assert.Empty((await GetJsonAsync<HouseholdDto>(Client, $"/api/households/{household}")).Invitations);
         var again = await PostAsync<HouseholdDto>(Client, InvitationsUrl(household), new { email = user.Email, role = "member" });
         Assert.Single(again.Invitations);
     }
@@ -159,7 +159,7 @@ public sealed class HouseholdInvitationTests(PeopleFixture fixture) : Integratio
         using var memberClient = await LoginAsync(member);
         var invited = await PostAsync<HouseholdDto>(Client, InvitationsUrl(household), new { email = $"invitee-{Guid.NewGuid():N}@localhost", role = "member" });
 
-        var seen = await memberClient.GetFromJsonAsync<HouseholdDto>($"/api/households/{household}", TestContext.Current.CancellationToken);
+        var seen = await GetJsonAsync<HouseholdDto>(memberClient, $"/api/households/{household}");
         Assert.Empty(seen!.Invitations);
         await AssertProblemAsync(
             await memberClient.DeleteAsync($"{InvitationsUrl(household)}/{invited.Invitations[0].Id}", TestContext.Current.CancellationToken),
@@ -201,11 +201,11 @@ public sealed class HouseholdInvitationTests(PeopleFixture fixture) : Integratio
         Assert.Equal(HttpStatusCode.NoContent, left.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await pair.PartnerClient.GetAsync($"/api/households/{pair.HouseholdId}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await pair.PartnerClient.GetAsync($"/api/accounts/{ours}", TestContext.Current.CancellationToken)).StatusCode);
-        Assert.Equal("personal", (await pair.PartnerClient.GetFromJsonAsync<AccountDto>($"/api/accounts/{theirs}", TestContext.Current.CancellationToken))!.Scope);
+        Assert.Equal("personal", (await GetJsonAsync<AccountDto>(pair.PartnerClient, $"/api/accounts/{theirs}")).Scope);
         Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"/api/accounts/{theirs}", TestContext.Current.CancellationToken)).StatusCode);
-        var household = await Client.GetFromJsonAsync<HouseholdDto>($"/api/households/{pair.HouseholdId}", TestContext.Current.CancellationToken);
+        var household = await GetJsonAsync<HouseholdDto>(Client, $"/api/households/{pair.HouseholdId}");
         Assert.DoesNotContain(household!.Members, m => m.UserId == pair.Partner.Id);
-        var audit = await Client.GetFromJsonAsync<AuditPageDto>($"/api/households/{pair.HouseholdId}/audit", TestContext.Current.CancellationToken);
+        var audit = await GetJsonAsync<AuditPageDto>(Client, $"/api/households/{pair.HouseholdId}/audit");
         var removed = Assert.Single(audit!.Items, e => e.Action == "memberRemoved");
         Assert.Equal(pair.Partner.Id, removed.ActorUserId);
         Assert.Equal(pair.Partner.Id, removed.EntityId);
@@ -228,7 +228,7 @@ public sealed class HouseholdInvitationTests(PeopleFixture fixture) : Integratio
         var left = await Client.PostAsync($"/api/households/{household}/leave", null, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, left.StatusCode);
-        var remaining = await memberClient.GetFromJsonAsync<HouseholdDto>($"/api/households/{household}", TestContext.Current.CancellationToken);
+        var remaining = await GetJsonAsync<HouseholdDto>(memberClient, $"/api/households/{household}");
         Assert.Equal("owner", Assert.Single(remaining!.Members).Role);
     }
 
@@ -247,7 +247,7 @@ public sealed class HouseholdInvitationTests(PeopleFixture fixture) : Integratio
     private static string InvitationsUrl(Guid household) => $"/api/households/{household}/invitations";
 
     private static async Task<List<ReceivedDto>> ReceivedAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<ReceivedDto>>("/api/households/invitations", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<ReceivedDto>>(client, "/api/households/invitations");
 
     private sealed record MemberDto(Guid UserId, string Email, string Role);
 

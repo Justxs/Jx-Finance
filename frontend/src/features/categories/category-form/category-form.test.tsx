@@ -27,10 +27,6 @@ function renderForm(initial?: (typeof categories)[number]) {
   return onClose;
 }
 
-async function nameBox() {
-  return screen.findByRole("textbox", { name: "Name" });
-}
-
 async function choose(label: string, option: string) {
   await userEvent.click(screen.getByRole("combobox", { name: label }));
   await userEvent.click(await screen.findByRole("option", { name: option }));
@@ -48,7 +44,9 @@ async function openedOptions(label: string) {
 test("a new category is sent trimmed, as a personal top-level expense with its icon", async () => {
   const onClose = renderForm();
 
-  fireEvent.change(await nameBox(), { target: { value: "  Gyvūnai " } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "  Gyvūnai " },
+  });
   await userEvent.click(screen.getByRole("radio", { name: "Paw print" }));
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
@@ -66,7 +64,9 @@ test("a new category is sent trimmed, as a personal top-level expense with its i
 test("an income category grouped under a parent sends the type and the parent's id", async () => {
   const onClose = renderForm();
 
-  fireEvent.change(await nameBox(), { target: { value: "Premijos" } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "Premijos" },
+  });
   await userEvent.click(screen.getByRole("radio", { name: "Income" }));
   await choose("Group under", "Atlyginimas");
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
@@ -80,7 +80,7 @@ test("an income category grouped under a parent sends the type and the parent's 
 
 test("only top-level categories of the chosen type can be a group", async () => {
   renderForm();
-  await nameBox();
+  await screen.findByRole("textbox", { name: "Name" });
 
   const options = await openedOptions("Group under");
 
@@ -92,7 +92,7 @@ test("only top-level categories of the chosen type can be a group", async () => 
 
 test("switching between expense and income resets the group", async () => {
   renderForm();
-  await nameBox();
+  await screen.findByRole("textbox", { name: "Name" });
   await choose("Group under", transport.name);
   expect(screen.getByRole("combobox", { name: "Group under" })).toHaveTextContent(transport.name);
 
@@ -105,7 +105,7 @@ test("switching between expense and income resets the group", async () => {
 
 test("a category is never offered as its own group", async () => {
   renderForm(transport);
-  await nameBox();
+  await screen.findByRole("textbox", { name: "Name" });
 
   const options = await openedOptions("Group under");
 
@@ -116,10 +116,12 @@ test("a category is never offered as its own group", async () => {
 test("a category with sub-categories cannot join a group, and an edit keeps its type", async () => {
   const onClose = renderForm(food);
 
-  expect(await nameBox()).toHaveValue(food.name);
+  expect(await screen.findByRole("textbox", { name: "Name" })).toHaveValue(food.name);
   expect(screen.queryByRole("combobox", { name: "Group under" })).not.toBeInTheDocument();
   expect(screen.queryByRole("radio", { name: "Income" })).not.toBeInTheDocument();
-  fireEvent.change(await nameBox(), { target: { value: "Maistas namuose" } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "Maistas namuose" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
@@ -134,7 +136,7 @@ test("a category with sub-categories cannot join a group, and an edit keeps its 
 
 test("editing a sub-category starts from its group and can move it to the top level", async () => {
   const onClose = renderForm(cafes);
-  await nameBox();
+  await screen.findByRole("textbox", { name: "Name" });
   expect(screen.getByRole("combobox", { name: "Group under" })).toHaveTextContent(food.name);
 
   await choose("Group under", "No group (top level)");
@@ -149,12 +151,16 @@ test("editing a sub-category starts from its group and can move it to the top le
 test("a blank or too long name is refused on the field and nothing is sent", async () => {
   renderForm();
 
-  fireEvent.change(await nameBox(), { target: { value: "   " } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "   " },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toBeInvalid());
   expect(screen.getByText("This field is required.")).toBeInTheDocument();
 
-  fireEvent.change(await nameBox(), { target: { value: "x".repeat(101) } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "x".repeat(101) },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(await screen.findByText("Must be 100 characters or fewer.")).toBeInTheDocument();
 
@@ -171,7 +177,9 @@ test("a duplicate name keeps the form open with the server's reason", async () =
   );
   const onClose = renderForm();
 
-  fireEvent.change(await nameBox(), { target: { value: "Maistas" } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "Maistas" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent("This already exists.");
@@ -189,7 +197,7 @@ test("a group the server refuses is reported under the group field", async () =>
     ),
   );
   const onClose = renderForm(transport);
-  await nameBox();
+  await screen.findByRole("textbox", { name: "Name" });
 
   await choose("Group under", food.name);
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -202,7 +210,9 @@ test("a group the server refuses is reported under the group field", async () =>
 test("sharing needs a household, and then sends it", async () => {
   const onClose = renderForm();
 
-  fireEvent.change(await nameBox(), { target: { value: "Sodas" } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "Sodas" },
+  });
   await choose("Visibility", "Shared");
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   await waitFor(() => expect(screen.getByRole("combobox", { name: "Household" })).toBeInvalid());
@@ -221,7 +231,7 @@ test("sharing needs a household, and then sends it", async () => {
 test("a new category starts shared with the active household", async () => {
   setActiveHousehold(familyHousehold.id);
   renderForm();
-  await nameBox();
+  await screen.findByRole("textbox", { name: "Name" });
 
   expect(screen.getByRole("combobox", { name: "Visibility" })).toHaveTextContent("Shared");
   expect(screen.getByRole("combobox", { name: "Household" })).toHaveTextContent(
@@ -231,7 +241,7 @@ test("a new category starts shared with the active household", async () => {
 
 test("making a shared category personal drops its household", async () => {
   const onClose = renderForm(sharedGoods);
-  await nameBox();
+  await screen.findByRole("textbox", { name: "Name" });
   expect(screen.getByRole("combobox", { name: "Household" })).toHaveTextContent(
     familyHousehold.name,
   );

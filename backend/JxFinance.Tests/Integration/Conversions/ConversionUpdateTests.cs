@@ -23,7 +23,7 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
             new ConversionDto(conversion.Id, account, "400.00", "eur", "300.00", "gbp", "0.750000", new DateOnly(2026, 7, 1), "Pounds for the trip", null, null, null, null, false),
             updated);
         Assert.Equal([new BalanceDto("eur", "600.00"), new BalanceDto("gbp", "300.00")], await BalancesAsync(member, account));
-        var listed = await member.GetFromJsonAsync<PageDto<ConversionDto>>($"/api/conversions?accountId={account}", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<PageDto<ConversionDto>>(member, $"/api/conversions?accountId={account}");
         Assert.Equal(updated, Assert.Single(listed!.Items));
     }
 
@@ -42,7 +42,7 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
         response.EnsureSuccessStatusCode();
         var updated = await response.Content.ReadFromJsonAsync<ConversionDto>(TestContext.Current.CancellationToken);
         Assert.Equal(("2.50", "usd", category), (updated!.FeeAmount, updated.FeeCurrency, updated.FeeCategoryId));
-        var fee = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{updated.FeeTransactionId}", TestContext.Current.CancellationToken);
+        var fee = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{updated.FeeTransactionId}");
         Assert.Equal(
             new TransactionDto(updated.FeeTransactionId!.Value, account, category, "expense", "2.50", "usd", "2.27", new DateOnly(2026, 6, 20), "Conversion fee EUR to USD"),
             fee);
@@ -63,11 +63,11 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
         response.EnsureSuccessStatusCode();
         var updated = await response.Content.ReadFromJsonAsync<ConversionDto>(TestContext.Current.CancellationToken);
         Assert.Equal(conversion.FeeTransactionId, updated!.FeeTransactionId);
-        var fee = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{updated.FeeTransactionId}", TestContext.Current.CancellationToken);
+        var fee = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{updated.FeeTransactionId}");
         Assert.Equal(
             new TransactionDto(conversion.FeeTransactionId!.Value, account, null, "expense", "0.80", "gbp", "1.00", new DateOnly(2026, 7, 1), "Conversion fee EUR to GBP"),
             fee);
-        Assert.Equal(1, (await member.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken))!.Total);
+        Assert.Equal(1, (await GetJsonAsync<PageDto<TransactionDto>>(member, $"/api/transactions?accountId={account}")).Total);
         Assert.Equal([new BalanceDto("eur", "500.00"), new BalanceDto("gbp", "399.20")], await BalancesAsync(member, account));
     }
 
@@ -86,7 +86,7 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
         Assert.Null(updated.FeeCurrency);
         Assert.Null(updated.FeeTransactionId);
         Assert.Equal(HttpStatusCode.NotFound, (await member.GetAsync($"/api/transactions/{conversion.FeeTransactionId}", TestContext.Current.CancellationToken)).StatusCode);
-        Assert.Equal(0, (await member.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken))!.Total);
+        Assert.Equal(0, (await GetJsonAsync<PageDto<TransactionDto>>(member, $"/api/transactions?accountId={account}")).Total);
         Assert.Equal([new BalanceDto("eur", "500.00"), new BalanceDto("usd", "550.00")], await BalancesAsync(member, account));
     }
 
@@ -106,9 +106,9 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
         var kept = await PutAsync(member, renamed.Id, Body("500.00", "eur", "400.00", "gbp", "2026-06-05", "1.00", "eur"));
 
         Assert.NotEqual(deleted.FeeTransactionId, rebooked.FeeTransactionId);
-        Assert.Equal("1.00", (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{rebooked.FeeTransactionId}", TestContext.Current.CancellationToken))!.Amount);
+        Assert.Equal("1.00", (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{rebooked.FeeTransactionId}")).Amount);
         Assert.Equal(renamed.FeeTransactionId, kept.FeeTransactionId);
-        Assert.Equal("Bank charge", (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{kept.FeeTransactionId}", TestContext.Current.CancellationToken))!.Description);
+        Assert.Equal("Bank charge", (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{kept.FeeTransactionId}")).Description);
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
         }
 
         amountsOnly.EnsureSuccessStatusCode();
-        var fee = await member.GetFromJsonAsync<JsonElement>($"/api/transactions/{conversion.FeeTransactionId}", TestContext.Current.CancellationToken);
+        var fee = await GetJsonAsync<JsonElement>(member, $"/api/transactions/{conversion.FeeTransactionId}");
         Assert.True(fee.GetProperty("isSplit").GetBoolean());
         Assert.Equal(2, fee.GetProperty("lines").GetArrayLength());
         Assert.Equal([new BalanceDto("eur", "498.00"), new BalanceDto("usd", "560.00")], await BalancesAsync(member, account));
@@ -155,13 +155,13 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
     {
         var broker = await CreateAccountAsync("0.00", "investment", "eur");
         (await UploadFlexAsync(Client, broker)).EnsureSuccessStatusCode();
-        var imported = Assert.Single((await Client.GetFromJsonAsync<PageDto<ConversionDto>>($"/api/conversions?accountId={broker}", TestContext.Current.CancellationToken))!.Items);
+        var imported = Assert.Single((await GetJsonAsync<PageDto<ConversionDto>>(Client, $"/api/conversions?accountId={broker}")).Items);
         Assert.True(imported.IsImported);
 
         var response = await Client.PutAsJsonAsync($"/api/conversions/{imported.Id}", Body("400.00", "eur", "440.00", "usd", "2026-06-03"), TestContext.Current.CancellationToken);
 
         await AssertRejectedAsync(response, "resource.readOnly");
-        var unchanged = Assert.Single((await Client.GetFromJsonAsync<PageDto<ConversionDto>>($"/api/conversions?accountId={broker}", TestContext.Current.CancellationToken))!.Items);
+        var unchanged = Assert.Single((await GetJsonAsync<PageDto<ConversionDto>>(Client, $"/api/conversions?accountId={broker}")).Items);
         Assert.Equal(imported, unchanged);
     }
 
@@ -271,7 +271,7 @@ public sealed class ConversionUpdateTests(InvestmentsFixture fixture) : Integrat
         };
 
     private static async Task<List<BalanceDto>> BalancesAsync(HttpClient client, Guid account) =>
-        [.. (await client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account}"))!.Balances.OrderBy(b => b.Currency)];
+        [.. (await GetJsonAsync<AccountDto>(client, $"/api/accounts/{account}")).Balances.OrderBy(b => b.Currency)];
 
     private sealed record ConversionDto(
         Guid Id,

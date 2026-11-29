@@ -18,20 +18,14 @@ public sealed class DebtBalanceTests
         Assert.Equal(8550m, track.Balance);
     }
 
-    [Fact]
-    public void A_typed_principal_wins_over_the_calculation()
+    [Theory]
+    [InlineData(480, 20, 480, 9520)]
+    [InlineData(900, 0, 500, 9500)]
+    public void A_typed_principal_wins_over_the_calculation_up_to_the_payment(int typed, int interest, int principal, int balance)
     {
-        var row = Assert.Single(DebtBalance.Track(10000m, Anchor, 6m, [Paid("2026-02-01", 500m, principal: 480m)]).Rows);
+        var row = Assert.Single(DebtBalance.Track(10000m, Anchor, 6m, [Paid("2026-02-01", 500m, principal: typed)]).Rows);
 
-        Assert.Equal((20m, 480m, 9520m), (row.Interest, row.Principal, row.Balance));
-    }
-
-    [Fact]
-    public void A_typed_principal_never_pays_more_than_the_payment()
-    {
-        var row = Assert.Single(DebtBalance.Track(10000m, Anchor, 6m, [Paid("2026-02-01", 500m, principal: 900m)]).Rows);
-
-        Assert.Equal((0m, 500m, 9500m), (row.Interest, row.Principal, row.Balance));
+        Assert.Equal(((decimal)interest, (decimal)principal, (decimal)balance), (row.Interest, row.Principal, row.Balance));
     }
 
     [Theory]

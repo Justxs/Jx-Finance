@@ -98,7 +98,7 @@ public sealed class TokenReadableTests
     {
         var readable = FastEndpointsPipeline.Endpoints
             .Where(IsReadable)
-            .Select(endpoint => $"{HttpMethods.Get} {PathOf(endpoint)}")
+            .Select(endpoint => $"{HttpMethods.Get} {FastEndpointsPipeline.PathOf(endpoint)}")
             .Order(StringComparer.Ordinal)
             .ToList();
 
@@ -115,20 +115,19 @@ public sealed class TokenReadableTests
     {
         var leaked = FastEndpointsPipeline.Endpoints
             .Where(endpoint => IsReadable(endpoint)
-                && NeverReadablePrefixes.Any(prefix => new PathString(PathOf(endpoint)).StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase)))
-            .Select(PathOf)
+                && NeverReadablePrefixes.Any(prefix => new PathString(FastEndpointsPipeline.PathOf(endpoint)).StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase)))
+            .Select(FastEndpointsPipeline.PathOf)
             .ToList();
 
         Assert.True(
             leaked.Count == 0,
             string.Join(Environment.NewLine, leaked.Select(path =>
                 $"{path} accepts a personal API token but sits under a prefix in NeverReadablePrefixes in Architecture/TokenReadableTests.cs. Add Metadata(TokenReadable.No) to its endpoint's Configure.")));
-        Assert.Contains(FastEndpointsPipeline.Endpoints, endpoint => PathOf(endpoint) == ApiRoutes.InvestmentsPath + "/connections");
+        Assert.Contains(FastEndpointsPipeline.Endpoints, endpoint => FastEndpointsPipeline.PathOf(endpoint) == ApiRoutes.InvestmentsPath + "/connections");
     }
 
     private static bool IsReadable(RouteEndpoint endpoint) =>
         TokenReadable.Allows(endpoint.Metadata)
         && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods.Contains(HttpMethods.Get) is true;
 
-    private static string PathOf(RouteEndpoint endpoint) => "/" + endpoint.RoutePattern.RawText?.TrimStart('/');
 }

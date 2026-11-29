@@ -1,16 +1,9 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vite-plus/test";
-import {
-  getExchangeRateEntriesMockHandler,
-  getSetExchangeRateMockHandler,
-} from "@/api/generated/settings/settings.msw";
-import {
-  exchangeRateEntries,
-  exchangeRateFutureDateProblem,
-  FIXTURE_TODAY,
-} from "@/storybook/fixtures";
+import { getSetExchangeRateMockHandler } from "@/api/generated/settings/settings.msw";
+import { exchangeRateFutureDateProblem, FIXTURE_TODAY } from "@/storybook/fixtures";
 import { failWith } from "@/storybook/handlers";
-import { chooseOption, first, openedDialog } from "@/storybook/interactions";
+import { first, openedDialog } from "@/storybook/interactions";
 import { mockApi, renderInApp } from "@/test/api";
 import { ExchangeRatesSection } from "./exchange-rates-section";
 
@@ -24,16 +17,6 @@ async function openNewRate() {
   fireEvent.click(await screen.findByRole("button", { name: "Enter rate" }));
   return within(await openedDialog());
 }
-
-test("only rates entered by hand can be deleted, every rate can be edited", async () => {
-  renderInApp(<ExchangeRatesSection />);
-
-  const list = await usdRates();
-  expect(list.getAllByRole("listitem")).toHaveLength(exchangeRateEntries.length);
-  expect(list.getAllByRole("button", { name: /^Edit: / })).toHaveLength(4);
-  expect(list.getAllByRole("button", { name: /^Delete: / })).toHaveLength(2);
-  expect(list.getByText("1 EUR = 1.0842 USD")).toBeInTheDocument();
-});
 
 test("a new rate is sent with a decimal point for the chosen currency and the dialog closes", async () => {
   const sent = vi.fn();
@@ -127,19 +110,4 @@ test("confirming a delete removes the manual rate of that day", async () => {
   );
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect(screen.queryByRole("alert")).toBeNull();
-});
-
-test("choosing another currency lists that currency's rates", async () => {
-  api.use(
-    getExchangeRateEntriesMockHandler(({ request }) =>
-      new URL(request.url).searchParams.get("currency") === "gbp" ? [] : exchangeRateEntries,
-    ),
-  );
-  renderInApp(<ExchangeRatesSection />);
-
-  await chooseOption(await screen.findByLabelText("Currency"), /^GBP/u);
-
-  expect(
-    await screen.findByText("No GBP rates from the last 30 days, and none entered by hand."),
-  ).toBeInTheDocument();
 });

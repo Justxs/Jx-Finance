@@ -36,7 +36,7 @@ public sealed class AssetValuationTests(NetWorthFixture fixture) : IntegrationTe
         Assert.Equal(new ValuationDto(Today.AddDays(-5), "9400.00", "Inspection"), (await ValuationsAsync(member, asset.Id))[0]);
 
         Assert.Equal(HttpStatusCode.NoContent, (await member.DeleteAsync(url, TestContext.Current.CancellationToken)).StatusCode);
-        var listed = Assert.Single((await member.GetFromJsonAsync<List<AssetDto>>("/api/assets", TestContext.Current.CancellationToken))!);
+        var listed = Assert.Single(await GetJsonAsync<List<AssetDto>>(member, "/api/assets"));
         Assert.Equal(("10000.00", Today.AddDays(-10)), (listed.CurrentValue, listed.AsOf));
 
         await AssertProblemAsync(
@@ -78,13 +78,13 @@ public sealed class AssetValuationTests(NetWorthFixture fixture) : IntegrationTe
         var start = Today.AddMonths(-3);
         var asset = await PostAsync<AssetDto>(member, "/api/assets", Body("12000.00", start, Terms(start, "12000.00", 12, "0.00")));
 
-        await Job<NetWorthSnapshotJob>().RunOnceAsync(TestContext.Current.CancellationToken);
-        var snapshot = Assert.Single((await member.GetFromJsonAsync<SnapshotsDto>("/api/networth/history", TestContext.Current.CancellationToken))!.Items);
-        var listed = Assert.Single((await member.GetFromJsonAsync<List<AssetDto>>("/api/assets", TestContext.Current.CancellationToken))!);
-        var history = (await member.GetFromJsonAsync<HistoryDto>($"/api/assets/{asset.Id}/value-history", TestContext.Current.CancellationToken))!;
+        await RunJobAsync<NetWorthSnapshotJob>();
+        var snapshot = Assert.Single((await GetJsonAsync<SnapshotsDto>(member, "/api/networth/history")).Items);
+        var listed = Assert.Single(await GetJsonAsync<List<AssetDto>>(member, "/api/assets"));
+        var history = await GetJsonAsync<HistoryDto>(member, $"/api/assets/{asset.Id}/value-history");
 
         Assert.Equal("9000.00", snapshot.Assets);
-        Assert.Equal("9000.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.Assets);
+        Assert.Equal("9000.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).Assets);
         Assert.Equal(new AssetDto(asset.Id, "12000.00", start, "9000.00", "1000.00", start.AddMonths(12)), listed);
         Assert.Equal("eur", history.Currency);
         Assert.Equal(new PointDto(start, "12000.00", true), history.Points[0]);
@@ -105,7 +105,7 @@ public sealed class AssetValuationTests(NetWorthFixture fixture) : IntegrationTe
             await db.Assets.IgnoreQueryFilters().Where(a => a.Id == assetId).ExecuteUpdateAsync(s => s.SetProperty(a => a.AsOf, later), TestContext.Current.CancellationToken);
         });
 
-        Assert.Equal("0.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.Assets);
+        Assert.Equal("0.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).Assets);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class AssetValuationTests(NetWorthFixture fixture) : IntegrationTe
         var old = DateTimeOffset.UtcNow.AddDays(-DeletionEntry.RetentionDays - 1);
         await WithDbAsync(db => db.Assets.IgnoreQueryFilters().Where(a => a.Id == assetId)
             .ExecuteUpdateAsync(s => s.SetProperty(a => a.UpdatedAt, old), TestContext.Current.CancellationToken));
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         Assert.Equal(0, await WithDbAsync(db => db.AssetValuations.CountAsync(v => v.AssetId == assetId, TestContext.Current.CancellationToken)));
     }
@@ -151,7 +151,7 @@ public sealed class AssetValuationTests(NetWorthFixture fixture) : IntegrationTe
         new { startDate, startValue, lifeMonths, residualValue };
 
     private static async Task<List<ValuationDto>> ValuationsAsync(HttpClient client, Guid assetId) =>
-        (await client.GetFromJsonAsync<List<ValuationDto>>($"/api/assets/{assetId}/valuations", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<ValuationDto>>(client, $"/api/assets/{assetId}/valuations");
 
     private sealed record AssetDto(Guid Id, string CurrentValue, DateOnly AsOf, string Value, string? MonthlyDepreciation, DateOnly? FullyDepreciatedOn);
 

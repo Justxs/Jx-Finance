@@ -1,7 +1,7 @@
 namespace JxFinance.Tests.Integration.Auth;
 
-[Collection<PeopleCollection>]
-public sealed class TwoFactorEndpointTests(PeopleFixture fixture) : IntegrationTestBase(fixture)
+[Collection<NotificationsCollection>]
+public sealed class TwoFactorEndpointTests(NotificationsFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]
     public async Task Enabling_with_a_valid_code_issues_ten_recovery_codes()
@@ -181,10 +181,6 @@ public sealed class TwoFactorEndpointTests(PeopleFixture fixture) : IntegrationT
         TryLoginAsync(client, user.Email, user.Password, twoFactorCode);
 
     private sealed record Enrollment(HttpClient Client, TestUser User, string SharedKey, List<string> RecoveryCodes);
-
-    private sealed record LoginDto(bool TwoFactorRequired, ProfileDto? Profile);
-
-    private sealed record ProfileDto(Guid Id);
 
     private sealed record EnableDto(List<string> RecoveryCodes);
 }

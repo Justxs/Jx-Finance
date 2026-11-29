@@ -87,7 +87,7 @@ public sealed class GoalFundingTests(NetWorthFixture fixture) : IntegrationTestB
             new { name = "Funded", targetAmount = "1000.00", funding = "account", fundingAccountId = accountId });
 
         var archive = await member.DeleteAsync($"/api/accounts/{accountId}", TestContext.Current.CancellationToken);
-        var listed = await member.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<GoalDto>>(member, "/api/goals");
 
         Assert.Equal(HttpStatusCode.NoContent, archive.StatusCode);
         Assert.Equal("300.00", funded.ProgressAmount);
@@ -113,7 +113,7 @@ public sealed class GoalFundingTests(NetWorthFixture fixture) : IntegrationTestB
 
         await AssertProblemAsync(response, HttpStatusCode.BadRequest, "reference.notFound");
         await AssertProblemAsync(unknown, HttpStatusCode.BadRequest, "reference.notFound");
-        Assert.Empty((await member.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!);
+        Assert.Empty(await GetJsonAsync<List<GoalDto>>(member, "/api/goals"));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class GoalFundingTests(NetWorthFixture fixture) : IntegrationTestB
             }, TestContext.Current.CancellationToken);
 
         await AssertValidationErrorAsync(response, field);
-        Assert.Empty((await member.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!);
+        Assert.Empty(await GetJsonAsync<List<GoalDto>>(member, "/api/goals"));
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class GoalFundingTests(NetWorthFixture fixture) : IntegrationTestB
                 });
         }
 
-        var listed = await member.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<GoalDto>>(member, "/api/goals");
 
         Assert.Equal(20, listed!.Count);
         Assert.Equal(10, listed.Count(g => g.ProgressAmount == "100.00"));

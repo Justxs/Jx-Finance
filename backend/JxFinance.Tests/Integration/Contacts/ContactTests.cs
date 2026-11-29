@@ -243,9 +243,6 @@ public sealed class ContactTests(ImportsFixture fixture) : IntegrationTestBase(f
     private static async Task<Guid> ContactAsync(HttpClient client, string name) =>
         (await PostAsync<IdDto>(client, "/api/contacts", new { name })).Id;
 
-    private static async Task<Guid> ExpenseAsync(HttpClient client, Guid account, string amount, string description) =>
-        (await CreateTransactionAsync(client, account, null, "expense", amount, "2026-09-10", description)).Id;
-
     private static Task<HttpResponseMessage> TrySplitAsync(HttpClient client, object body) =>
         client.PostAsJsonAsync("/api/contacts/splits", body, TestContext.Current.CancellationToken);
 
@@ -269,8 +266,6 @@ public sealed class ContactTests(ImportsFixture fixture) : IntegrationTestBase(f
 
     private static string? Balance(List<PersonDto> people, Guid contact, string currency = "eur") =>
         people.Find(p => p.Id == contact)?.Balances.Find(b => b.Currency == currency)?.Amount;
-
-    private sealed record BalanceDto(string Currency, string Amount);
 
     private sealed record PersonDto(Guid Id, string Name, List<BalanceDto> Balances);
 

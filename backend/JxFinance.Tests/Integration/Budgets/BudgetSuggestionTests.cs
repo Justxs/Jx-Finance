@@ -147,8 +147,6 @@ public sealed class BudgetSuggestionTests(NetWorthFixture fixture) : Integration
 
     private DateOnly MonthStart(int offset) => new DateOnly(Today.Year, Today.Month, 1).AddMonths(offset);
 
-    private static DateOnly StartOfWeek(DateOnly date, DayOfWeek firstDay) =>
-        date.AddDays(-(((int)date.DayOfWeek - (int)firstDay + 7) % 7));
 
     private static SuggestionDto Single(SuggestionsDto suggestions, Guid category) =>
         suggestions.Categories.Single(c => c.CategoryId == category);

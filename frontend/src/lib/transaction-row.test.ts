@@ -1,15 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 import type { CategoryResponse } from "@/api/generated/model";
+import { t } from "@/test/i18n";
 import {
   isOptimistic,
   optimisticId,
   transactionCategoryLabel,
   transactionName,
 } from "./transaction-row";
-
-function t(key: string) {
-  return key;
-}
 
 const food: CategoryResponse = {
   id: "food",

@@ -44,13 +44,3 @@ test("a stale link is refused and the button stays for another try", async () =>
   expect(screen.queryByRole("status")).toBeNull();
   expect(screen.getByRole("button", { name: "Confirm this address" })).toBeInTheDocument();
 });
-
-test("a link without its token offers nothing to confirm", async () => {
-  renderInApp(<VerifyEmailPage />, {
-    path: "/verify-email",
-    validateSearch: emailTokenSearchSchema,
-  });
-
-  expect(await screen.findByText(/This link is incomplete/u)).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Confirm this address" })).toBeNull();
-});

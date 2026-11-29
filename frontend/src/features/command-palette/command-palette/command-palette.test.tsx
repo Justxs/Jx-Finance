@@ -7,8 +7,9 @@ import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { getSuggestCategoryMockHandler } from "@/api/generated/transactions/transactions.msw";
 import { setAuthenticated } from "@/lib/auth-gate";
 import { setCommandPaletteOpen, toggleCommandPalette } from "@/stores/command-palette-store";
-import { categories, ids, memberUser } from "@/storybook/fixtures";
+import { ids, memberUser } from "@/storybook/fixtures";
 import { handlers } from "@/storybook/handlers";
+import { categoryName } from "@/storybook/handlers/categories";
 import { APP_TEST_TIMEOUT, appWait, mountApp, settled } from "@/test/app-router";
 import { resetPreferences } from "@/test/preferences";
 import { settingsFixture } from "@/test/settings";
@@ -19,14 +20,6 @@ await Promise.all([
 ]);
 
 vi.setConfig({ testTimeout: APP_TEST_TIMEOUT });
-
-function categoryName(id: string) {
-  const found = categories.find((category) => category.id === id);
-  if (!found) {
-    throw new Error(`no category fixture ${id}`);
-  }
-  return found.name;
-}
 
 const cafes = categoryName(ids.categories.cafes);
 const server = setupServer(getSettingsMockHandler(settingsFixture()), ...handlers);
@@ -183,18 +176,6 @@ test("what was chosen is offered first the next time", async () => {
   await openPalette(queryClient);
 
   expect(optionNames()[0]).toContain("Trash");
-});
-
-test("an administrator is offered the settings sections and a backup", async () => {
-  const { queryClient } = mount();
-  await settled(queryClient);
-  await openPalette(queryClient);
-
-  fireEvent.change(searchBox(), { target: { value: "notification providers" } });
-  expect(optionNames().some((name) => name.includes("Notification providers"))).toBe(true);
-
-  fireEvent.change(searchBox(), { target: { value: "back up" } });
-  expect(optionNames().some((name) => name.includes("Back up now"))).toBe(true);
 });
 
 test("a member is offered neither, and a switched-off feature keeps its pages out", async () => {

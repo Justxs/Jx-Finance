@@ -28,10 +28,6 @@ function preferDark() {
   systemScheme("dark");
 }
 
-function root() {
-  return document.documentElement;
-}
-
 function themeColors() {
   return [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map(
     (meta) => meta.content,
@@ -46,7 +42,7 @@ describe("initial theme", () => {
     const store = await loadStore();
 
     expect(renderHook(() => store.useTheme()).result.current.theme).toBe("light");
-    expect(root()).not.toHaveClass("dark");
+    expect(document.documentElement).not.toHaveClass("dark");
   });
 
   test("follows the system preference without a stored theme", async () => {
@@ -55,7 +51,7 @@ describe("initial theme", () => {
     const store = await loadStore();
 
     expect(renderHook(() => store.useTheme()).result.current.theme).toBe("dark");
-    expect(root()).toHaveClass("dark");
+    expect(document.documentElement).toHaveClass("dark");
   });
 
   test("ignores a corrupt stored theme", async () => {
@@ -76,12 +72,12 @@ describe("live system theme", () => {
     act(() => changeSystem("dark"));
 
     expect(result.current.theme).toBe("dark");
-    expect(root()).toHaveClass("dark");
+    expect(document.documentElement).toHaveClass("dark");
 
     act(() => changeSystem("light"));
 
     expect(result.current.theme).toBe("light");
-    expect(root()).not.toHaveClass("dark");
+    expect(document.documentElement).not.toHaveClass("dark");
   });
 
   test("a stored theme ignores a change of the system preference", async () => {
@@ -93,7 +89,7 @@ describe("live system theme", () => {
     act(() => changeSystem("dark"));
 
     expect(result.current.theme).toBe("light");
-    expect(root()).not.toHaveClass("dark");
+    expect(document.documentElement).not.toHaveClass("dark");
   });
 });
 
@@ -105,7 +101,7 @@ describe("theme changes", () => {
     act(() => store.setTheme("dark"));
 
     expect(result.current.theme).toBe("dark");
-    expect(root()).toHaveClass("dark");
+    expect(document.documentElement).toHaveClass("dark");
     expect(storedPreferences().theme).toBe("dark");
   });
 
@@ -118,7 +114,7 @@ describe("theme changes", () => {
 
     act(() => result.current.toggleTheme());
     expect(result.current.theme).toBe("light");
-    expect(root()).not.toHaveClass("dark");
+    expect(document.documentElement).not.toHaveClass("dark");
     expect(storedPreferences().theme).toBe("light");
   });
 });
@@ -130,7 +126,7 @@ describe("palette", () => {
     const store = await loadStore();
 
     expect(renderHook(() => store.usePalette()).result.current.palette).toBe("ledger");
-    expect(root()).not.toHaveAttribute("data-palette");
+    expect(document.documentElement).not.toHaveAttribute("data-palette");
   });
 
   test("restores a stored palette", async () => {
@@ -139,7 +135,7 @@ describe("palette", () => {
     const store = await loadStore();
 
     expect(renderHook(() => store.usePalette()).result.current.palette).toBe("plum");
-    expect(root()).toHaveAttribute("data-palette", "plum");
+    expect(document.documentElement).toHaveAttribute("data-palette", "plum");
   });
 
   test("setPalette applies and stores, and ledger clears the attribute", async () => {
@@ -148,11 +144,11 @@ describe("palette", () => {
 
     act(() => store.setPalette("sepia"));
     expect(result.current.palette).toBe("sepia");
-    expect(root()).toHaveAttribute("data-palette", "sepia");
+    expect(document.documentElement).toHaveAttribute("data-palette", "sepia");
     expect(storedPreferences().palette).toBe("sepia");
 
     act(() => store.setPalette("ledger"));
-    expect(root()).not.toHaveAttribute("data-palette");
+    expect(document.documentElement).not.toHaveAttribute("data-palette");
     expect(storedPreferences().palette).toBe("ledger");
   });
 });
@@ -207,8 +203,8 @@ describe("font and text size", () => {
 
     expect(renderHook(() => store.useFont()).result.current.font).toBe("ledger");
     expect(renderHook(() => store.useTextSize()).result.current.textSize).toBe("default");
-    expect(root()).not.toHaveAttribute("data-font");
-    expect(root()).not.toHaveAttribute("data-text-size");
+    expect(document.documentElement).not.toHaveAttribute("data-font");
+    expect(document.documentElement).not.toHaveAttribute("data-text-size");
   });
 
   test("restore stored values", async () => {
@@ -218,8 +214,8 @@ describe("font and text size", () => {
     const store = await loadStore();
 
     expect(renderHook(() => store.useFont()).result.current.font).toBe("system");
-    expect(root()).toHaveAttribute("data-font", "system");
-    expect(root()).toHaveAttribute("data-text-size", "large");
+    expect(document.documentElement).toHaveAttribute("data-font", "system");
+    expect(document.documentElement).toHaveAttribute("data-text-size", "large");
   });
 
   test("setters apply and store, and defaults clear the attributes", async () => {
@@ -229,15 +225,15 @@ describe("font and text size", () => {
     act(() => store.setFont("serif"));
     act(() => store.setTextSize("small"));
     expect(result.current.textSize).toBe("small");
-    expect(root()).toHaveAttribute("data-font", "serif");
-    expect(root()).toHaveAttribute("data-text-size", "small");
+    expect(document.documentElement).toHaveAttribute("data-font", "serif");
+    expect(document.documentElement).toHaveAttribute("data-text-size", "small");
     expect(storedPreferences().font).toBe("serif");
     expect(storedPreferences().textSize).toBe("small");
 
     act(() => store.setFont("ledger"));
     act(() => store.setTextSize("default"));
-    expect(root()).not.toHaveAttribute("data-font");
-    expect(root()).not.toHaveAttribute("data-text-size");
+    expect(document.documentElement).not.toHaveAttribute("data-font");
+    expect(document.documentElement).not.toHaveAttribute("data-text-size");
   });
 });
 
@@ -265,9 +261,9 @@ describe("blocked storage", () => {
       store.setTextSize("large");
     });
 
-    expect(root()).toHaveClass("dark");
-    expect(root().dataset.palette).toBe("plum");
-    expect(root().dataset.font).toBe("inter");
-    expect(root().dataset.textSize).toBe("large");
+    expect(document.documentElement).toHaveClass("dark");
+    expect(document.documentElement.dataset.palette).toBe("plum");
+    expect(document.documentElement.dataset.font).toBe("inter");
+    expect(document.documentElement.dataset.textSize).toBe("large");
   });
 });

@@ -103,7 +103,7 @@ public sealed class ReconciliationTests(InvestmentsFixture fixture) : Integratio
     {
         using var client = await CreateUserClientAsync();
         var account = await CreateAccountAsync("100.00", client: client);
-        var tomorrow = Today.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var tomorrow = Iso(Today.AddDays(1));
 
         var saved = await client.PostAsJsonAsync(
             $"/api/accounts/{account}/reconciliations",
@@ -191,9 +191,7 @@ public sealed class ReconciliationTests(InvestmentsFixture fixture) : Integratio
         var spent = await RecordTransactionAsync(client, new { accountId = account, type = "expense", amount = "5.00", currency = "usd", date = "2025-06-12" });
         await CreateTransactionAsync(client, account, null, "expense", "10.00", "2025-06-11");
 
-        var preview = (await client.GetFromJsonAsync<PreviewDto>(
-            $"/api/accounts/{account}/reconciliations/preview?date=2025-06-30&currency=usd",
-            TestContext.Current.CancellationToken))!;
+        var preview = await GetJsonAsync<PreviewDto>(client, $"/api/accounts/{account}/reconciliations/preview?date=2025-06-30&currency=usd");
         var recorded = await RecordAsync(client, account, "2025-06-30", "47.00", "usd");
 
         Assert.Equal(("45.00", "usd"), (preview.LedgerBalance, preview.Currency));
@@ -242,14 +240,10 @@ public sealed class ReconciliationTests(InvestmentsFixture fixture) : Integratio
         PostAsync<ReconciliationDto>(client, $"/api/accounts/{account}/reconciliations", new { date, balance, currency });
 
     private static async Task<List<ReconciliationDto>> ListAsync(HttpClient client, Guid account) =>
-        (await client.GetFromJsonAsync<List<ReconciliationDto>>(
-            $"/api/accounts/{account}/reconciliations",
-            TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<ReconciliationDto>>(client, $"/api/accounts/{account}/reconciliations");
 
     private static async Task<PreviewDto> PreviewAsync(HttpClient client, Guid account, string date) =>
-        (await client.GetFromJsonAsync<PreviewDto>(
-            $"/api/accounts/{account}/reconciliations/preview?date={date}",
-            TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PreviewDto>(client, $"/api/accounts/{account}/reconciliations/preview?date={date}");
 
     private sealed record RowDto(string Kind, Guid Id, DateOnly Date, string? Description, string Amount);
 

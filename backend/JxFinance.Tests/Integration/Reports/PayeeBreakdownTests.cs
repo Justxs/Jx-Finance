@@ -15,7 +15,7 @@ public sealed class PayeeBreakdownTests(ReportsFixture fixture) : IntegrationTes
         await ExpenseAsync(member, account, "2026-03-05", "5.00", "Lidl");
         await ExpenseAsync(member, account, "2026-03-06", "3.00", null);
 
-        var report = await ReportAsync(member, March);
+        var report = await ReportAsync<ReportDto>(member, March);
 
         Assert.Equal(
             [("maxima lt uab", "Maxima LT UAB 20260320", "20.00", 2), ("lidl", "Lidl", "5.00", 1), (null, null, "3.00", 1)],
@@ -45,7 +45,7 @@ public sealed class PayeeBreakdownTests(ReportsFixture fixture) : IntegrationTes
         await RecordTransactionAsync(member, new { accountId = account, type = "income", amount = "900.00", date = "2026-03-04", description = "Rimi Hyper" });
         await RecordInvestmentAsync(member, new { accountId = broker, type = "fee", date = "2026-03-04", amount = "1.25" });
 
-        var report = await ReportAsync(member, March);
+        var report = await ReportAsync<ReportDto>(member, March);
 
         var payee = Assert.Single(report.ExpenseByPayee);
         Assert.Equal(("rimi hyper", "50.00", 1), (payee.PayeeKey, payee.Amount, payee.Count));
@@ -62,7 +62,7 @@ public sealed class PayeeBreakdownTests(ReportsFixture fixture) : IntegrationTes
         await ExpenseAsync(member, account, "2026-02-12", "90.00", "Gym");
         await ExpenseAsync(member, account, "2026-03-12", "5.00", "Cafe");
 
-        var report = await ReportAsync(member, $"{March}&comparison=previousMonth");
+        var report = await ReportAsync<ReportDto>(member, $"{March}&comparison=previousMonth");
 
         Assert.Equal(
             [("gym", "Gym", "0.00", "90.00", 0), ("bolt", "Bolt", "40.00", "15.00", 1), ("cafe", "Cafe", "5.00", "0.00", 1)],
@@ -79,7 +79,7 @@ public sealed class PayeeBreakdownTests(ReportsFixture fixture) : IntegrationTes
             await ExpenseAsync(member, account, "2026-03-02", $"{shop}.00", $"Shop {Word(shop)}");
         }
 
-        var report = await ReportAsync(member, March);
+        var report = await ReportAsync<ReportDto>(member, March);
 
         Assert.Equal(50, report.ExpenseByPayee.Count);
         Assert.Equal("52.00", report.ExpenseByPayee[0].Amount);
@@ -96,8 +96,8 @@ public sealed class PayeeBreakdownTests(ReportsFixture fixture) : IntegrationTes
         await ExpenseAsync(pair.PartnerClient, shared, "2026-03-04", "10.00", "Iki 0001");
         await ExpenseAsync(pair.OwnerClient, elsewhere, "2026-03-05", "20.00", "IKI 0002");
 
-        var owner = await ReportAsync(pair.OwnerClient, March);
-        var partner = await ReportAsync(pair.PartnerClient, March);
+        var owner = await ReportAsync<ReportDto>(pair.OwnerClient, March);
+        var partner = await ReportAsync<ReportDto>(pair.PartnerClient, March);
         var scoped = await GetScopedAsync<ReportDto>(pair.OwnerClient, $"/api/reports/summary?{March}", pair.HouseholdId);
 
         Assert.Equal(("iki", "30.00"), OnlyPayee(owner));
@@ -115,11 +115,6 @@ public sealed class PayeeBreakdownTests(ReportsFixture fixture) : IntegrationTes
 
     private static Task<TransactionDto> ExpenseAsync(HttpClient client, Guid accountId, string date, string amount, string? description) =>
         RecordTransactionAsync(client, new { accountId, type = "expense", amount, date, description });
-
-    private static async Task<ReportDto> ReportAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<ReportDto>($"/api/reports/summary?{query}", TestContext.Current.CancellationToken))!;
-
-    private sealed record PayeeDto(string? PayeeKey, string? Label, string Amount, string? ComparisonAmount, int Count);
 
     private sealed record ReportDto(string TotalExpense, List<PayeeDto> ExpenseByPayee);
 }

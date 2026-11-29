@@ -19,7 +19,7 @@ public sealed class RecurringOccurrencesTests
         string to,
         string expected)
     {
-        var bill = Bill(DateOnly.Parse(due), cadence);
+        var bill = Bills.Scheduled(DateOnly.Parse(due), cadence);
 
         Assert.Equal(Dates(expected), RecurringOccurrences.After(bill, DateOnly.Parse(from), DateOnly.Parse(to)));
     }
@@ -36,7 +36,7 @@ public sealed class RecurringOccurrencesTests
         string to,
         string expected)
     {
-        var bill = Bill(DateOnly.Parse(due), cadence);
+        var bill = Bills.Scheduled(DateOnly.Parse(due), cadence);
 
         Assert.Equal(Dates(expected), RecurringOccurrences.Before(bill, DateOnly.Parse(from), DateOnly.Parse(to), LongAgo));
     }
@@ -44,7 +44,7 @@ public sealed class RecurringOccurrencesTests
     [Fact]
     public void A_range_across_the_next_due_date_is_split_between_before_and_after()
     {
-        var bill = Bill(new DateOnly(2027, 2, 15), RecurringBillCadence.Monthly);
+        var bill = Bills.Scheduled(new DateOnly(2027, 2, 15), RecurringBillCadence.Monthly);
         var from = new DateOnly(2027, 1, 1);
         var to = new DateOnly(2027, 3, 31);
 
@@ -55,7 +55,7 @@ public sealed class RecurringOccurrencesTests
     [Fact]
     public void Before_never_goes_before_the_entry_was_created()
     {
-        var bill = Bill(new DateOnly(2027, 3, 15), RecurringBillCadence.Monthly);
+        var bill = Bills.Scheduled(new DateOnly(2027, 3, 15), RecurringBillCadence.Monthly);
 
         var dates = RecurringOccurrences.Before(bill, new DateOnly(2026, 12, 1), new DateOnly(2027, 3, 31), new DateOnly(2027, 1, 20));
 
@@ -65,7 +65,7 @@ public sealed class RecurringOccurrencesTests
     [Fact]
     public void Both_directions_stop_at_the_cap()
     {
-        var bill = Bill(new DateOnly(2027, 1, 4), RecurringBillCadence.Weekly);
+        var bill = Bills.Scheduled(new DateOnly(2027, 1, 4), RecurringBillCadence.Weekly);
 
         var after = RecurringOccurrences.After(bill, new DateOnly(2027, 1, 1), new DateOnly(2030, 1, 1));
         var before = RecurringOccurrences.Before(bill, new DateOnly(2024, 1, 1), new DateOnly(2027, 1, 31), LongAgo);
@@ -76,12 +76,6 @@ public sealed class RecurringOccurrencesTests
         Assert.Equal(new DateOnly(2026, 12, 28), before[^1]);
     }
 
-    private static RecurringBill Bill(DateOnly due, RecurringBillCadence cadence)
-    {
-        var bill = new RecurringBill { Name = "Rent", Cadence = cadence, Amount = 100m };
-        bill.Schedule(due);
-        return bill;
-    }
 
     private static List<DateOnly> Dates(string list) => [.. list.Split(',').Select(DateOnly.Parse)];
 }

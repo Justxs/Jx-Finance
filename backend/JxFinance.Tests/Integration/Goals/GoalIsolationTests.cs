@@ -10,16 +10,16 @@ public sealed class GoalIsolationTests(NetWorthFixture fixture) : IntegrationTes
         var (_, _, ownerClient, partnerClient, _) = pair;
         var goal = await PostAsync<GoalDto>(ownerClient, "/api/goals", new { name = "Private goal", targetAmount = "500.00", currentAmount = "50.00" });
 
-        var listed = await partnerClient.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<GoalDto>>(partnerClient, "/api/goals");
         var update = await PutVersionedAsync(partnerClient, $"/api/goals/{goal.Id}", new { name = "Taken over", targetAmount = "1.00", currentAmount = "1.00" });
         var delete = await partnerClient.DeleteAsync($"/api/goals/{goal.Id}", TestContext.Current.CancellationToken);
-        var administratorList = await Client.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var administratorList = await GetJsonAsync<List<GoalDto>>(Client, "/api/goals");
 
         Assert.Empty(listed!);
         Assert.Equal(HttpStatusCode.NotFound, update.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
         Assert.DoesNotContain(administratorList!, g => g.Id == goal.Id);
-        Assert.Equal(goal, Assert.Single((await ownerClient.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!));
+        Assert.Equal(goal, Assert.Single(await GetJsonAsync<List<GoalDto>>(ownerClient, "/api/goals")));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class GoalIsolationTests(NetWorthFixture fixture) : IntegrationTes
         var response = await PutVersionedAsync(member, $"/api/goals/{goal.Id}", body);
 
         await AssertValidationErrorAsync(response, field);
-        Assert.Equal(goal, Assert.Single((await member.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken))!));
+        Assert.Equal(goal, Assert.Single(await GetJsonAsync<List<GoalDto>>(member, "/api/goals")));
     }
 
     [Fact]

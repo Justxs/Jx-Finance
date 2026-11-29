@@ -77,7 +77,7 @@ public sealed class SmtpSettingsTests(NotificationsFixture fixture) : EmailTestB
             var refused = await Client.PutAsJsonAsync("/api/settings/smtp", Smtp(host, userName, password: null), TestContext.Current.CancellationToken);
             await AssertProblemAsync(refused, HttpStatusCode.BadRequest, "email.passwordRequired");
 
-            var stored = await Client.GetFromJsonAsync<SmtpDto>("/api/settings/smtp", TestContext.Current.CancellationToken);
+            var stored = await GetJsonAsync<SmtpDto>(Client, "/api/settings/smtp");
             Assert.Equal(SmtpHost, stored!.Host);
             Assert.Equal("relay", stored.UserName);
 
@@ -226,14 +226,14 @@ public sealed class SmtpSettingsTests(NotificationsFixture fixture) : EmailTestB
         try
         {
             await EnableEmailAsync();
-            Assert.True((await anonymous.GetFromJsonAsync<PublicDto>("/api/settings/public", TestContext.Current.CancellationToken))!.EmailEnabled);
+            Assert.True((await GetJsonAsync<PublicDto>(anonymous, "/api/settings/public")).EmailEnabled);
         }
         finally
         {
             await DisableEmailAsync();
         }
 
-        Assert.False((await anonymous.GetFromJsonAsync<PublicDto>("/api/settings/public", TestContext.Current.CancellationToken))!.EmailEnabled);
+        Assert.False((await GetJsonAsync<PublicDto>(anonymous, "/api/settings/public")).EmailEnabled);
     }
 
     private static object Smtp(string host, string userName, string? password) => new

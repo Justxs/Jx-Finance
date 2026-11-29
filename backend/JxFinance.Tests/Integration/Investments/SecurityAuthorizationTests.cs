@@ -171,7 +171,7 @@ public sealed class SecurityAuthorizationTests(InvestmentsFixture fixture) : Int
     }
 
     private async Task<SecurityDto> FindAsync(string symbol) =>
-        Assert.Single((await Client.GetFromJsonAsync<List<SecurityDto>>($"/api/investments/securities?search={symbol}"))!);
+        Assert.Single(await GetJsonAsync<List<SecurityDto>>(Client, $"/api/investments/securities?search={symbol}"));
 
     private sealed record SecurityDto(Guid Id, string Symbol, string Name, string Type, string? LastPrice, DateOnly? LastPriceDate);
 }

@@ -9,6 +9,7 @@
     "vite.config.ts",
     "vite.shared.ts",
     "vitest.config.ts",
+    "vitest.mutation.config.ts",
     "playwright.config.ts",
     "orval.config.ts",
     "e2e"

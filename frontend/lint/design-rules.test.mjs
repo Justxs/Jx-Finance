@@ -1,9 +1,9 @@
 import { RuleTester } from "vite-plus/lint/plugins-dev";
-import { describe, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import plugin from "./design-rules.mjs";
 
 RuleTester.describe = describe;
-RuleTester.it = it;
+RuleTester.it = (name, run) => it(name, () => expect(run).not.toThrow());
 
 const tester = new RuleTester({
   languageOptions: { sourceType: "module", parserOptions: { lang: "tsx" } },

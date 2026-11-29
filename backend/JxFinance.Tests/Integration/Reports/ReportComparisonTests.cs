@@ -152,7 +152,7 @@ public sealed class ReportComparisonTests(ReportsFixture fixture) : IntegrationT
             query += $"&comparison={comparison}";
         }
 
-        return (await client.GetFromJsonAsync<ReportDto>(query))!;
+        return await GetJsonAsync<ReportDto>(client, query);
     }
 
     private static (string From, string To) Span(string from, string to) => (from, to);
@@ -180,8 +180,6 @@ public sealed class ReportComparisonTests(ReportsFixture fixture) : IntegrationT
     }
 
     private sealed record CategoryDto(Guid? CategoryId, string Amount, string? SyntheticGroup, string? ComparisonAmount);
-
-    private sealed record TagDto(Guid? TagId, string Amount, string? ComparisonAmount);
 
     private sealed record TrendDto(
         string BucketStart,

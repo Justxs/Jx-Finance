@@ -153,6 +153,17 @@ test-method name:
 test-fe path:
     cd frontend; vp test run --project unit --project dom {{path}}
 
+# Mutation testing of the domain, the CSV helpers and the statement parsers against the backend unit tests; about 15 minutes, report in backend/JxFinance.Tests/StrykerOutput.
+[group('test')]
+mutate-backend:
+    cd backend; dotnet tool restore
+    cd backend/JxFinance.Tests; dotnet tool run dotnet-stryker
+
+# Mutation testing of the calculation modules in src/lib against the frontend unit and DOM tests; report in frontend/reports/mutation.
+[group('test')]
+mutate-frontend:
+    cd frontend; vp run mutate
+
 # Every story's play function and an axe scan, run in jsdom by Vitest through Vite+ (no browser needed).
 [group('test')]
 test-stories:

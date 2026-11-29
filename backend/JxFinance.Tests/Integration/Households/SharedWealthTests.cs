@@ -12,8 +12,8 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         var seenByPartner = Assert.Single(await AssetsAsync(pair.PartnerClient));
 
         Assert.Equal((asset.Id, "shared", pair.HouseholdId), (seenByPartner.Id, seenByPartner.Scope, seenByPartner.HouseholdId));
-        Assert.Equal("12000.00", (await NetWorthAsync(pair.OwnerClient)).Assets);
-        Assert.Equal("12000.00", (await NetWorthAsync(pair.PartnerClient)).Assets);
+        Assert.Equal("12000.00", (await NetWorthAsync<NetWorthDto>(pair.OwnerClient)).Assets);
+        Assert.Equal("12000.00", (await NetWorthAsync<NetWorthDto>(pair.PartnerClient)).Assets);
     }
 
     [Fact]
@@ -49,12 +49,12 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         var linked = await ReadOkAsync<DebtDto>(await LinkAsync(pair.PartnerClient, debt, payment.Id));
 
         Assert.Equal("900.00", linked.TrackedBalance);
-        Assert.Equal("900.00", (await DebtAsync(pair.OwnerClient, debt)).TrackedBalance);
-        Assert.Equal("900.00", (await DebtAsync(pair.PartnerClient, debt)).TrackedBalance);
-        Assert.Equal(payment.Id, Assert.Single(await PaymentsAsync(pair.OwnerClient, debt)).TransactionId);
-        Assert.Equal(payment.Id, Assert.Single(await PaymentsAsync(pair.PartnerClient, debt)).TransactionId);
-        Assert.Equal("900.00", (await NetWorthAsync(pair.OwnerClient)).Debts);
-        Assert.Equal("900.00", (await NetWorthAsync(pair.PartnerClient)).Debts);
+        Assert.Equal("900.00", (await DebtAsync<DebtDto>(pair.OwnerClient, debt)).TrackedBalance);
+        Assert.Equal("900.00", (await DebtAsync<DebtDto>(pair.PartnerClient, debt)).TrackedBalance);
+        Assert.Equal(payment.Id, Assert.Single(await PaymentsAsync<PaymentDto>(pair.OwnerClient, debt)).TransactionId);
+        Assert.Equal(payment.Id, Assert.Single(await PaymentsAsync<PaymentDto>(pair.PartnerClient, debt)).TransactionId);
+        Assert.Equal("900.00", (await NetWorthAsync<NetWorthDto>(pair.OwnerClient)).Debts);
+        Assert.Equal("900.00", (await NetWorthAsync<NetWorthDto>(pair.PartnerClient)).Debts);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         var payment = await CreateTransactionAsync(pair.OwnerClient, personal, null, "expense", "100.00", "2026-05-10");
 
         await AssertProblemAsync(await LinkAsync(pair.OwnerClient, debt, payment.Id), HttpStatusCode.BadRequest, "household.referenceNotShared");
-        Assert.Empty(await PaymentsAsync(pair.OwnerClient, debt));
+        Assert.Empty(await PaymentsAsync<PaymentDto>(pair.OwnerClient, debt));
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         var shared = await pair.OwnerClient.PutAsJsonAsync($"/api/debts/{debt}", DebtBody(pair.HouseholdId), TestContext.Current.CancellationToken);
 
         await AssertProblemAsync(shared, HttpStatusCode.BadRequest, "household.referenceNotShared");
-        Assert.Equal("personal", (await DebtAsync(pair.OwnerClient, debt)).Scope);
+        Assert.Equal("personal", (await DebtAsync<DebtDto>(pair.OwnerClient, debt)).Scope);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         var fromShared = await CreateTransactionAsync(pair.OwnerClient, shared, null, "expense", "100.00", "2026-05-10");
         await CreateTransactionAsync(pair.OwnerClient, personal, null, "expense", "100.00", "2026-05-11");
 
-        var candidates = await pair.OwnerClient.GetFromJsonAsync<List<IdDto>>($"/api/debts/{debt}/payment-candidates", TestContext.Current.CancellationToken);
+        var candidates = await GetJsonAsync<List<IdDto>>(pair.OwnerClient, $"/api/debts/{debt}/payment-candidates");
 
         Assert.Equal([fromShared.Id], candidates!.Select(c => c.Id));
     }
@@ -130,7 +130,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
             .EnsureSuccessStatusCode();
 
         await AssertProblemAsync(refused, HttpStatusCode.BadRequest, "household.referenceNotShared");
-        Assert.Equal("800.00", (await DebtAsync(pair.OwnerClient, debt)).TrackedBalance);
+        Assert.Equal("800.00", (await DebtAsync<DebtDto>(pair.OwnerClient, debt)).TrackedBalance);
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
 
         (await Client.DeleteAsync($"/api/households/{pair.HouseholdId}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         var partnerAssetsWhileDeleted = await AssetsAsync(pair.PartnerClient);
-        var partnerDebtsWhileDeleted = await DebtsAsync(pair.PartnerClient);
+        var partnerDebtsWhileDeleted = await DebtsAsync<DebtDto>(pair.PartnerClient);
         var ownerAsset = Assert.Single(await AssetsAsync(pair.OwnerClient));
         (await Client.PostAsJsonAsync("/api/trash/restore", new { kind = "household", entityId = pair.HouseholdId }, TestContext.Current.CancellationToken))
             .EnsureSuccessStatusCode();
@@ -163,7 +163,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         Assert.Empty(partnerDebtsWhileDeleted);
         Assert.Equal((asset.Id, "personal", (Guid?)null), (ownerAsset.Id, ownerAsset.Scope, ownerAsset.HouseholdId));
         Assert.Equal(asset.Id, Assert.Single(await AssetsAsync(pair.PartnerClient)).Id);
-        Assert.Equal(pair.HouseholdId, (await DebtAsync(pair.PartnerClient, debt)).HouseholdId);
+        Assert.Equal(pair.HouseholdId, (await DebtAsync<DebtDto>(pair.PartnerClient, debt)).HouseholdId);
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         (await pair.PartnerClient.PutAsJsonAsync($"/api/assets/{asset.Id}/valuations/{day:yyyy-MM-dd}", new { value = "11800.00" }, TestContext.Current.CancellationToken))
             .EnsureSuccessStatusCode();
         (await LinkAsync(pair.PartnerClient, debt, payment.Id)).EnsureSuccessStatusCode();
-        var link = Assert.Single(await PaymentsAsync(pair.PartnerClient, debt)).Id;
+        var link = Assert.Single(await PaymentsAsync<PaymentDto>(pair.PartnerClient, debt)).Id;
         (await pair.PartnerClient.DeleteAsync($"/api/debts/{debt}/payments/{link}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
         var events = (await ReadOkAsync<PageDto<AuditDto>>(await pair.OwnerClient.GetAsync(
@@ -207,7 +207,7 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         await PostAsync<AssetDto>(pair.OwnerClient, "/api/assets", AssetBody("300.00", other));
 
         var narrowed = await GetScopedAsync<NetWorthDto>(pair.OwnerClient, "/api/networth", pair.HouseholdId);
-        var history = await pair.OwnerClient.GetFromJsonAsync<HistoryDto>("/api/networth/history", TestContext.Current.CancellationToken);
+        var history = await GetJsonAsync<HistoryDto>(pair.OwnerClient, "/api/networth/history");
 
         Assert.Equal("1000.00", narrowed.Assets);
         Assert.Equal("1300.00", Assert.Single(history!.Items).Assets);
@@ -256,31 +256,13 @@ public sealed class SharedWealthTests(PeopleFixture fixture) : IntegrationTestBa
         client.PostAsJsonAsync($"/api/debts/{debt}/payments", new { transactionId }, TestContext.Current.CancellationToken);
 
     private static async Task<List<AssetDto>> AssetsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<AssetDto>>("/api/assets", TestContext.Current.CancellationToken))!;
-
-    private static async Task<List<DebtDto>> DebtsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<DebtDto>>("/api/debts", TestContext.Current.CancellationToken))!;
-
-    private static async Task<DebtDto> DebtAsync(HttpClient client, Guid debt) =>
-        (await DebtsAsync(client)).Single(d => d.Id == debt);
-
-    private static async Task<List<PaymentDto>> PaymentsAsync(HttpClient client, Guid debt) =>
-        (await client.GetFromJsonAsync<List<PaymentDto>>($"/api/debts/{debt}/payments", TestContext.Current.CancellationToken))!;
-
-    private static async Task<NetWorthDto> NetWorthAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<AssetDto>>(client, "/api/assets");
 
     private sealed record AssetDto(Guid Id, string Scope, Guid? HouseholdId);
 
     private sealed record DebtDto(Guid Id, string? TrackedBalance, string Scope, Guid? HouseholdId);
 
-    private sealed record PaymentDto(Guid Id, Guid TransactionId);
-
     private sealed record NetWorthDto(string Assets, string Debts);
 
     private sealed record HistoryDto(List<NetWorthDto> Items);
-
-    private sealed record ChangeDto(string Field, string? From, string? To);
-
-    private sealed record AuditDto(Guid ActorUserId, string Action, string EntityKind, Guid? EntityId, List<ChangeDto> Changes);
 }

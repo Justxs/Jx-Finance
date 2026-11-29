@@ -1,0 +1,65 @@
+name: Mutation testing
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: ./.gitea/actions/setup-dotnet
+
+      - name: Restore tools
+        working-directory: backend
+        run: dotnet tool restore
+
+      - name: Mutate the domain, CSV helpers and statement parsers
+        working-directory: backend/JxFinance.Tests
+        run: dotnet tool run dotnet-stryker
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@c6a3b2bd78b3985e4b2f15397fec357f0fd808de # v3.2.2-node20
+        with:
+          name: backend-mutation-report
+          path: backend/JxFinance.Tests/StrykerOutput
+          retention-days: 30
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: ./.gitea/actions/setup-frontend
+
+      - name: Mutate the calculation modules in src/lib
+        run: vp run mutate
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@c6a3b2bd78b3985e4b2f15397fec357f0fd808de # v3.2.2-node20
+        with:
+          name: frontend-mutation-report
+          path: frontend/reports/mutation
+          retention-days: 30

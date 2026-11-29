@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using JxFinance.Domain.Budgets;
 using JxFinance.Domain.Goals;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.Auth;
+using JxFinance.Infrastructure.BackgroundJobs;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +29,13 @@ public abstract class IntegrationTestBase(ApiFixture fixture)
     protected DateOnly Today => Services.GetRequiredService<IClock>().Today;
 
     protected TJob Job<TJob>(params object[] overrides) => ActivatorUtilities.CreateInstance<TJob>(Services, overrides);
+
+    protected Task RunJobAsync<TJob>()
+        where TJob : PeriodicJob =>
+        Job<TJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+
+    protected static async Task<T> GetJsonAsync<T>(HttpClient client, string url) =>
+        (await client.GetFromJsonAsync<T>(url, TestContext.Current.CancellationToken))!;
 
     protected HttpClient CreateClient(bool handleCookies = true)
     {
@@ -350,6 +359,90 @@ public abstract class IntegrationTestBase(ApiFixture fixture)
         Assert.Contains($"\"{code}\"", body);
     }
 
+    protected static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    protected string DateText(int daysAgo) => Iso(Today.AddDays(-daysAgo));
+
+    protected static DateOnly StartOfWeek(DateOnly date, DayOfWeek firstDay) =>
+        date.AddDays(-(((int)date.DayOfWeek - (int)firstDay + 7) % 7));
+
+    protected static async Task<Guid> ExpenseAsync(HttpClient client, Guid account, string amount, string description) =>
+        (await CreateTransactionAsync(client, account, null, "expense", amount, "2026-09-10", description)).Id;
+
+    protected Task SpendAsync(Guid account, Guid category, string amount, DateOnly date) =>
+        PostAsync<IdDto>(Client, "/api/transactions", new { accountId = account, categoryId = category, type = "expense", amount, date });
+
+    protected static Task<PageDto<TransactionDto>> TransactionPageAsync(HttpClient client, string query) =>
+        GetJsonAsync<PageDto<TransactionDto>>(client, $"/api/transactions?pageSize=50&{query}");
+
+    protected static Task<T> ReportAsync<T>(HttpClient client, string query) =>
+        GetJsonAsync<T>(client, $"/api/reports/summary?{query}");
+
+    protected static Task<T> NetWorthAsync<T>(HttpClient client) => GetJsonAsync<T>(client, "/api/networth");
+
+    protected static Task<T> ReviewAsync<T>(HttpClient client, string month) => GetJsonAsync<T>(client, $"/api/month-close/{month}");
+
+    protected static Task<List<T>> DebtsAsync<T>(HttpClient client) => GetJsonAsync<List<T>>(client, "/api/debts");
+
+    protected static async Task<T> DebtAsync<T>(HttpClient client, Guid debt) =>
+        (await DebtsAsync<JsonObject>(client)).Single(d => d["id"]!.GetValue<Guid>() == debt).Deserialize<T>(JsonSerializerOptions.Web)!;
+
+    protected static Task<List<T>> PaymentsAsync<T>(HttpClient client, Guid debt) => GetJsonAsync<List<T>>(client, $"/api/debts/{debt}/payments");
+
+    protected static async Task SetPriceAsync(HttpClient client, Guid id, string lastPrice, string lastPriceDate) =>
+        await ReadOkAsync<JsonObject>(await client.PutAsJsonAsync(
+            $"/api/investments/securities/{id}/price",
+            new { lastPrice, lastPriceDate },
+            TestContext.Current.CancellationToken));
+
+    protected static Task<PageDto<TrashRow>> TrashAsync(HttpClient client) => GetJsonAsync<PageDto<TrashRow>>(client, "/api/trash");
+
+    protected static Task<HttpResponseMessage> RestoreFromTrashAsync(HttpClient client, string kind, Guid entityId) =>
+        client.PostAsJsonAsync("/api/trash/restore", new { kind, entityId }, TestContext.Current.CancellationToken);
+
+    protected static async Task<Guid> FoodAsync(HttpClient client) =>
+        (await GetJsonAsync<List<NamedRow>>(client, "/api/categories")).Single(c => c.Name == "Food").Id;
+
+    protected static async Task<Guid> AttachAsync(HttpClient client, Guid transactionId, byte[] file)
+    {
+        using var content = new MultipartFormDataContent();
+        var part = new ByteArrayContent(file);
+        part.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        content.Add(part, "file", "receipt.jpg");
+        var response = await client.PostAsync($"/api/transactions/{transactionId}/attachments", content, TestContext.Current.CancellationToken);
+        return (await ReadOkAsync<IdDto>(response)).Id;
+    }
+
+    protected async Task<List<NotificationDto>> UnreadRemindersAsync(Guid billId) =>
+        [.. (await GetJsonAsync<List<NotificationDto>>(Client, "/api/notifications?unread=true")).Where(n => n.RelatedId == billId)];
+
+    protected Task<int> BackdateBillAsync(Guid bill, DateOnly createdOn) =>
+        SqlAsync($"""UPDATE "RecurringBills" SET "CreatedAt" = {Services.GetRequiredService<IClock>().StartOfDay(createdOn)} WHERE "Id" = {bill}""");
+
+    protected async Task<List<DateTimeOffset>> UpdatedAtAsync(Guid[] ids)
+    {
+        List<DateTimeOffset> stamps = [];
+        foreach (var id in ids)
+        {
+            stamps.Add(await SqlValueAsync<DateTimeOffset>($"""SELECT "UpdatedAt" AS "Value" FROM "Transactions" WHERE "Id" = {id}"""));
+        }
+
+        return stamps;
+    }
+
+    protected Task<decimal> StoredReportingAmountAsync(Guid id) =>
+        SqlValueAsync<decimal>($"""SELECT "ReportingAmount" AS "Value" FROM "Transactions" WHERE "Id" = {id}""");
+
+    protected static Dictionary<string, IssuedCookie> SetCookies(HttpResponseMessage response) =>
+        response.Headers.GetValues("Set-Cookie")
+            .Select(header =>
+            {
+                var separator = header.IndexOf(';');
+                var pair = header[..separator].Split('=', 2);
+                return new IssuedCookie(pair[0], pair[1], header[separator..].ToLowerInvariant());
+            })
+            .ToDictionary(cookie => cookie.Name);
+
     private static async Task<HttpResponseMessage> UploadAsync(
         HttpClient client,
         string url,
@@ -381,6 +474,8 @@ public abstract class IntegrationTestBase(ApiFixture fixture)
         public ValueTask DisposeAsync() => new(restore());
     }
 }
+
+public sealed record IssuedCookie(string Name, string Value, string Attributes);
 
 public sealed record TestUser(Guid Id, string Email, string Password);
 

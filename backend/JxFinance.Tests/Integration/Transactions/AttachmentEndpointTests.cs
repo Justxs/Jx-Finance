@@ -43,9 +43,9 @@ public sealed class AttachmentEndpointTests(LedgerFixture fixture) : Integration
 
         var listed = await ListAsync(Client, transaction);
         Assert.Equal([attachment.Id], listed.Select(a => a.Id));
-        Assert.Equal(1, (await Client.GetFromJsonAsync<CountDto>($"/api/transactions/{transaction}", TestContext.Current.CancellationToken))!.AttachmentCount);
-        var description = (await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transaction}", TestContext.Current.CancellationToken))!.Description;
-        var page = await Client.GetFromJsonAsync<PageDto<CountDto>>($"/api/transactions?search={description}", TestContext.Current.CancellationToken);
+        Assert.Equal(1, (await GetJsonAsync<CountDto>(Client, $"/api/transactions/{transaction}")).AttachmentCount);
+        var description = (await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{transaction}")).Description;
+        var page = await GetJsonAsync<PageDto<CountDto>>(Client, $"/api/transactions?search={description}");
         Assert.Equal(1, Assert.Single(page!.Items).AttachmentCount);
 
         var download = await Client.GetAsync($"/api/attachments/{attachment.Id}/content", TestContext.Current.CancellationToken);
@@ -205,7 +205,7 @@ public sealed class AttachmentEndpointTests(LedgerFixture fixture) : Integration
         var deleted = await member.DeleteAsync($"/api/attachments/{attachment.Id}", TestContext.Current.CancellationToken);
         var afterDelete = await ListAsync(member, transaction);
         var download = await member.GetAsync($"/api/attachments/{attachment.Id}/content", TestContext.Current.CancellationToken);
-        var trash = await member.GetFromJsonAsync<PageDto<TrashRowDto>>("/api/trash", TestContext.Current.CancellationToken);
+        var trash = await GetJsonAsync<PageDto<TrashRowDto>>(member, "/api/trash");
         var restore = await member.PostAsJsonAsync("/api/trash/restore", new { kind = "attachment", entityId = attachment.Id }, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
@@ -306,7 +306,7 @@ public sealed class AttachmentEndpointTests(LedgerFixture fixture) : Integration
         (await Client.DeleteAsync($"/api/attachments/{attachment.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         (await Client.PostAsJsonAsync("/api/trash/restore", new { kind = "attachment", entityId = attachment.Id }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        var log = (await Client.GetFromJsonAsync<PageDto<AuditRowDto>>($"/api/households/{household}/audit?pageSize=50", TestContext.Current.CancellationToken))!;
+        var log = await GetJsonAsync<PageDto<AuditRowDto>>(Client, $"/api/households/{household}/audit?pageSize=50");
         var rows = log.Items.Where(e => e.EntityKind == "attachment").ToList();
 
         Assert.Equal(["restored", "deleted", "created"], rows.Select(r => r.Action));
@@ -332,7 +332,7 @@ public sealed class AttachmentEndpointTests(LedgerFixture fixture) : Integration
         var oldOrphan = WriteOrphan(TimeSpan.FromHours(2));
         var newOrphan = WriteOrphan(TimeSpan.Zero);
 
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         Assert.True(FileExists(kept.Id));
         Assert.True(FileExists(recent.Id));

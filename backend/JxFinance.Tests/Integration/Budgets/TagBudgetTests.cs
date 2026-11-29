@@ -33,7 +33,7 @@ public sealed class TagBudgetTests(NetWorthFixture fixture) : IntegrationTestBas
             "/api/transactions",
             new { accountId = account, categoryId = travel, type = "expense", amount = "-100.00", date = Today, tagIds = new[] { holiday }, refundOfTransactionId = hotel.Id });
 
-        var budgets = await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken);
+        var budgets = await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets");
         var shown = budgets!.Single(b => b.Id == budget.Id);
 
         Assert.Equal((null, holiday, "Vacation 2026"), (budget.CategoryId, budget.TagId, budget.Name));
@@ -67,9 +67,9 @@ public sealed class TagBudgetTests(NetWorthFixture fixture) : IntegrationTestBas
         var budget = await PostAsync<BudgetDto>(member, "/api/budgets", new { tagId = holiday, limitAmount = "300.00" });
 
         await member.DeleteAsync($"/api/tags/{holiday}", TestContext.Current.CancellationToken);
-        var afterDelete = await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken);
+        var afterDelete = await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets");
         await member.PostAsJsonAsync("/api/trash/restore", new { kind = "tag", entityId = holiday }, TestContext.Current.CancellationToken);
-        var afterRestore = await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken);
+        var afterRestore = await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets");
 
         Assert.DoesNotContain(afterDelete!, b => b.Id == budget.Id);
         Assert.Contains(afterRestore!, b => b.Id == budget.Id);
