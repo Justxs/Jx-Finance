@@ -27,6 +27,10 @@ function asHousehold(fixture: unknown) {
   return { ...fixtures.familyHousehold, members: fixture };
 }
 
+function asInvitedHousehold(fixture: unknown) {
+  return { ...fixtures.familyHousehold, invitations: fixture };
+}
+
 function asSplitTransaction(fixture: unknown) {
   return { ...fixtures.splitTransaction, lines: fixture };
 }
@@ -117,6 +121,8 @@ const contracts: Record<string, Contract> = {
   familyHousehold: { schema: schemas.HouseholdResponse },
   gardenHousehold: { schema: schemas.HouseholdResponse },
   households: { schema: schemas.HouseholdsResponse },
+  pendingInvitations: { schema: schemas.HouseholdResponse, toResponse: asInvitedHousehold },
+  receivedInvitations: { schema: schemas.HouseholdInvitationsResponse },
   checkingAccount: { schema: schemas.AccountResponse },
   savingsAccount: { schema: schemas.AccountResponse },
   sharedAccount: { schema: schemas.AccountResponse },

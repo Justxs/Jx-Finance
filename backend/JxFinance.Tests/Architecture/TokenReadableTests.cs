@@ -38,6 +38,7 @@ public sealed class TokenReadableTests
         "GET /api/exchange-rates",
         "GET /api/goals",
         "GET /api/households",
+        "GET /api/households/invitations",
         "GET /api/households/{id}",
         "GET /api/households/{id}/audit",
         "GET /api/households/{id}/settle-up",

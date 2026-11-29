@@ -8,15 +8,16 @@
 import { HttpResponse, http } from "msw";
 import type { HttpResponseResolver, PathParams, RequestHandlerOptions } from "msw";
 import type {
-  AddMemberRequest,
   CreateHouseholdRequest,
   CreateSettlementRequest,
   CreateSharedExpenseRequest,
   HouseholdResponse,
   HouseholdSettlementResponse,
+  InviteMemberRequest,
   PagedResponseOfAuditEventResponse,
   PagedResponseOfHouseholdSettlementResponse,
   PagedResponseOfSharedExpenseResponse,
+  ReceivedInvitationResponse,
   SettleUpResponse,
   SharedExpenseResponse,
   UpdateHouseholdRequest,
@@ -67,6 +68,75 @@ export const getHouseholdsMockHandler = (
           : undefined,
         { status: 200 },
       );
+    },
+    options,
+  );
+};
+
+export const getHouseholdInvitationsMockHandler = (
+  overrideResponse?:
+    | ReceivedInvitationResponse[]
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<ReceivedInvitationResponse[]> | ReceivedInvitationResponse[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/households/invitations",
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : undefined,
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getAcceptHouseholdInvitationMockHandler = (
+  overrideResponse?:
+    | HouseholdResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0],
+      ) => Promise<HouseholdResponse> | HouseholdResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ invitationId: string }>(
+    "*/api/households/invitations/:invitationId/accept",
+    async (info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : undefined,
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeclineHouseholdInvitationMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ invitationId: string }>(
+    "*/api/households/invitations/:invitationId/decline",
+    async (info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => {
+      if (typeof overrideResponse === "function") {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
     },
     options,
   );
@@ -163,17 +233,17 @@ export const getHouseholdAuditMockHandler = (
   );
 };
 
-export const getAddMemberMockHandler = (
+export const getInviteMemberMockHandler = (
   overrideResponse?:
     | HouseholdResponse
     | ((
-        info: Parameters<HttpResponseResolver<{ id: string }, AddMemberRequest>>[0],
+        info: Parameters<HttpResponseResolver<{ id: string }, InviteMemberRequest>>[0],
       ) => Promise<HouseholdResponse> | HouseholdResponse),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post<{ id: string }, AddMemberRequest>(
-    "*/api/households/:id/members",
-    async (info: Parameters<HttpResponseResolver<{ id: string }, AddMemberRequest>>[0]) => {
+  return http.post<{ id: string }, InviteMemberRequest>(
+    "*/api/households/:id/invitations",
+    async (info: Parameters<HttpResponseResolver<{ id: string }, InviteMemberRequest>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -182,6 +252,49 @@ export const getAddMemberMockHandler = (
           : undefined,
         { status: 200 },
       );
+    },
+    options,
+  );
+};
+
+export const getWithdrawInvitationMockHandler = (
+  overrideResponse?:
+    | HouseholdResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string; invitationId: string }>>[0],
+      ) => Promise<HouseholdResponse> | HouseholdResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ id: string; invitationId: string }>(
+    "*/api/households/:id/invitations/:invitationId",
+    async (info: Parameters<HttpResponseResolver<{ id: string; invitationId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : undefined,
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getLeaveHouseholdMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ id: string }>(
+    "*/api/households/:id/leave",
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      if (typeof overrideResponse === "function") {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
     },
     options,
   );
@@ -439,11 +552,16 @@ export const getUpdateSharedExpenseMockHandler = (
 export const getHouseholdsMock = () => [
   getCreateHouseholdMockHandler(),
   getHouseholdsMockHandler(),
+  getHouseholdInvitationsMockHandler(),
+  getAcceptHouseholdInvitationMockHandler(),
+  getDeclineHouseholdInvitationMockHandler(),
   getDeleteHouseholdMockHandler(),
   getHouseholdMockHandler(),
   getUpdateHouseholdMockHandler(),
   getHouseholdAuditMockHandler(),
-  getAddMemberMockHandler(),
+  getInviteMemberMockHandler(),
+  getWithdrawInvitationMockHandler(),
+  getLeaveHouseholdMockHandler(),
   getRemoveMemberMockHandler(),
   getUpdateMemberRoleMockHandler(),
   getSettleUpMockHandler(),

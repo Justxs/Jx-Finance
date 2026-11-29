@@ -1,5 +1,11 @@
-import type { HouseholdMemberResponse, HouseholdResponse, Scope } from "@/api/generated/model";
-import { ids } from "./base";
+import type {
+  HouseholdInvitationResponse,
+  HouseholdMemberResponse,
+  HouseholdResponse,
+  ReceivedInvitationResponse,
+  Scope,
+} from "@/api/generated/model";
+import { FIXTURE_TODAY, ids } from "./base";
 import { currentUser, longNameUser, memberUser } from "./users";
 
 export const householdMembers: HouseholdMemberResponse[] = [
@@ -17,11 +23,21 @@ export const householdMembers: HouseholdMemberResponse[] = [
   },
 ];
 
+export const pendingInvitations: HouseholdInvitationResponse[] = [
+  {
+    id: ids.invitations.grandmother,
+    email: "ona.kazlauskiene@example.lt",
+    role: "member",
+    invitedAt: `${FIXTURE_TODAY}T08:15:00Z`,
+  },
+];
+
 export const familyHousehold: HouseholdResponse = {
   id: ids.households.family,
   name: "Kazlauskų šeima",
   myRole: "owner",
   members: householdMembers,
+  invitations: pendingInvitations,
 };
 
 export const gardenHousehold: HouseholdResponse = {
@@ -48,9 +64,21 @@ export const gardenHousehold: HouseholdResponse = {
       role: "member",
     },
   ],
+  invitations: [],
 };
 
 export const households: HouseholdResponse[] = [familyHousehold, gardenHousehold];
+
+export const receivedInvitations: ReceivedInvitationResponse[] = [
+  {
+    id: ids.invitations.friends,
+    householdId: ids.households.friends,
+    householdName: "Draugų butas Vilniuje",
+    invitedBy: longNameUser.displayName,
+    role: "member",
+    invitedAt: `${FIXTURE_TODAY}T09:40:00Z`,
+  },
+];
 
 interface Shareable {
   scope: Scope;

@@ -1,14 +1,18 @@
 import {
-  getAddMemberMockHandler,
+  getAcceptHouseholdInvitationMockHandler,
   getCreateHouseholdMockHandler,
   getCreateSettlementMockHandler,
   getCreateSharedExpenseMockHandler,
+  getDeclineHouseholdInvitationMockHandler,
   getDeleteHouseholdMockHandler,
   getDeleteSettlementMockHandler,
   getDeleteSharedExpenseMockHandler,
   getHouseholdAuditMockHandler,
+  getHouseholdInvitationsMockHandler,
   getHouseholdMockHandler,
   getHouseholdsMockHandler,
+  getInviteMemberMockHandler,
+  getLeaveHouseholdMockHandler,
   getRemoveMemberMockHandler,
   getSettleUpMockHandler,
   getSettlementsMockHandler,
@@ -16,20 +20,22 @@ import {
   getUpdateHouseholdMockHandler,
   getUpdateMemberRoleMockHandler,
   getUpdateSharedExpenseMockHandler,
+  getWithdrawInvitationMockHandler,
 } from "@/api/generated/households/households.msw";
 import type { AuditEventResponse, HouseholdResponse } from "@/api/generated/model";
 import {
   familyHousehold,
   householdAuditEvents,
+  householdMembers,
   householdSettlements,
   households,
+  receivedInvitations,
   settleUp,
   sharedExpenses,
-  users,
 } from "@/storybook/fixtures";
 import { found, query, readBody, text } from "./http";
 import type { Body } from "./http";
-import { NEW_ID, NEW_USER_ID } from "./ids";
+import { CREATED_AT, NEW_ID } from "./ids";
 import { byId, byIdFrom, paginate } from "./lists";
 
 function filterAudit(events: AuditEventResponse[], params: URLSearchParams) {
@@ -46,24 +52,36 @@ function filterAudit(events: AuditEventResponse[], params: URLSearchParams) {
   );
 }
 
-function withAddedMember(household: HouseholdResponse, body: Body): HouseholdResponse {
-  const email = text(body.email) ?? "naujas.narys@example.lt";
-  const known = users.find((item) => item.email === email);
+function withInvitation(household: HouseholdResponse, body: Body): HouseholdResponse {
   return {
     ...household,
-    members: [
-      ...household.members,
+    invitations: [
+      ...household.invitations,
       {
-        userId: known?.id ?? NEW_USER_ID,
-        email,
-        displayName: known?.displayName ?? email.split("@")[0] ?? email,
+        id: NEW_ID,
+        email: text(body.email) ?? "naujas.narys@example.lt",
         role: body.role === "owner" ? "owner" : "member",
+        invitedAt: CREATED_AT,
       },
     ],
   };
 }
 
+function joinedHousehold(invitationId: string): HouseholdResponse {
+  const invitation = found(byId(receivedInvitations, invitationId));
+  return {
+    id: invitation.householdId,
+    name: invitation.householdName,
+    myRole: invitation.role,
+    members: householdMembers.slice(0, 1).map((member) => ({ ...member, role: invitation.role })),
+    invitations: [],
+  };
+}
+
 export const householdHandlers = [
+  getHouseholdInvitationsMockHandler(receivedInvitations),
+  getAcceptHouseholdInvitationMockHandler(({ params }) => joinedHousehold(params.invitationId)),
+  getDeclineHouseholdInvitationMockHandler(),
   getHouseholdsMockHandler(households),
   getCreateHouseholdMockHandler(async ({ request }) => {
     const body = await readBody(request);
@@ -72,6 +90,7 @@ export const householdHandlers = [
       name: text(body.name) ?? "",
       myRole: "owner",
       members: familyHousehold.members.slice(0, 1),
+      invitations: [],
     };
   }),
   getHouseholdMockHandler(byIdFrom(households)),
@@ -85,9 +104,17 @@ export const householdHandlers = [
     const params = query(request);
     return paginate(filterAudit(householdAuditEvents, params), params);
   }),
-  getAddMemberMockHandler(async ({ params, request }) =>
-    withAddedMember(found(byId(households, params.id)), await readBody(request)),
+  getInviteMemberMockHandler(async ({ params, request }) =>
+    withInvitation(found(byId(households, params.id)), await readBody(request)),
   ),
+  getWithdrawInvitationMockHandler(({ params }) => {
+    const household = found(byId(households, params.id));
+    return {
+      ...household,
+      invitations: household.invitations.filter((item) => item.id !== params.invitationId),
+    };
+  }),
+  getLeaveHouseholdMockHandler(),
   getUpdateMemberRoleMockHandler(async ({ params, request }) => {
     const household = found(byId(households, params.id));
     const body = await readBody(request);

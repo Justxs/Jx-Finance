@@ -70,12 +70,12 @@ public sealed class HouseholdOwnershipTests(PeopleFixture fixture) : Integration
     }
 
     [Fact]
-    public async Task Adding_the_same_user_twice_conflicts()
+    public async Task Inviting_a_member_again_conflicts()
     {
         var member = await CreateUserAsync();
         var household = await CreateHouseholdAsync(member);
 
-        var response = await Client.PostAsJsonAsync($"/api/households/{household}/members", new { email = member.Email, role = "member" }, TestContext.Current.CancellationToken);
+        var response = await Client.PostAsJsonAsync($"/api/households/{household}/invitations", new { email = member.Email, role = "member" }, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }

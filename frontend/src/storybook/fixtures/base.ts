@@ -41,6 +41,11 @@ export const ids = {
   households: {
     family: uid("22222222", 1),
     garden: uid("22222222", 2),
+    friends: uid("22222222", 3),
+  },
+  invitations: {
+    grandmother: uid("22222222", 11),
+    friends: uid("22222222", 12),
   },
   accounts: {
     checking: uid("33333333", 1),

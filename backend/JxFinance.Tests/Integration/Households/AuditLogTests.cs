@@ -187,8 +187,9 @@ public sealed class AuditLogTests(PeopleFixture fixture) : IntegrationTestBase(f
         Assert.Equal(6, all.Total);
         Assert.True(all.Items.Zip(all.Items.Skip(1)).All(pair => pair.First.OccurredAt >= pair.Second.OccurredAt));
         Assert.Equal(["Row 2, 3.00 EUR", "Row 1, 2.00 EUR", "Row 0, 1.00 EUR"], all.Items.Take(3).Select(e => e.Description));
-        Assert.Equal(3, byMember.Total);
+        Assert.Equal(4, byMember.Total);
         Assert.All(byMember.Items, e => Assert.Equal(member.Id, e.ActorUserId));
+        Assert.Equal("memberAdded", byMember.Items[^1].Action);
         Assert.Equal("account", Assert.Single(byKind.Items).EntityKind);
         Assert.Equal(2, paged.Items.Count);
         Assert.Equal(6, paged.Total);

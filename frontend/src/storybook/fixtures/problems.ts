@@ -91,6 +91,13 @@ export const duplicateTagProblem = problemOf(
   { instance: "/api/tags" },
 );
 
+export const alreadyInvitedProblem = problemOf(
+  409,
+  "conflict.duplicate",
+  "That address is invited already.",
+  { instance: "/api/households/0190c4b5-1a00-7000-8000-000000000001/invitations" },
+);
+
 export const placeNameTooLongProblem = problemOf(
   400,
   "text.tooLong",

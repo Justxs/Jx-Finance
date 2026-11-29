@@ -7,9 +7,9 @@
  */
 import type { HouseholdRole } from "./householdRole";
 
-export interface AddMemberRequest {
+export interface InviteMemberRequest {
   /**
-   * Email address of an existing, active user.
+   * The email address to invite.
    * @minLength 1
    * @maxLength 256
    * @pattern ^[^@]+@[^@]+$

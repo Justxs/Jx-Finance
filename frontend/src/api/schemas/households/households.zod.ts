@@ -33,6 +33,16 @@ export const CreateHouseholdResponse = zod.object({
         .describe("Owner may manage the household and its members; Member may not."),
     }),
   ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
+    }),
+  ),
 });
 
 /**
@@ -55,8 +65,72 @@ export const HouseholdsResponseItem = zod.object({
         .describe("Owner may manage the household and its members; Member may not."),
     }),
   ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
+    }),
+  ),
 });
 export const HouseholdsResponse = zod.array(HouseholdsResponseItem);
+
+/**
+ * Lists the household invitations sent to the signed-in user's email address that are still waiting for an answer, oldest first. An invitation to a deleted household is left out until the household is restored.
+ * @summary List my invitations
+ */
+export const HouseholdInvitationsResponseItem = zod.object({
+  id: zod.uuid(),
+  householdId: zod.uuid(),
+  householdName: zod.string(),
+  invitedBy: zod.string(),
+  role: zod
+    .enum(["owner", "member"])
+    .describe("Owner may manage the household and its members; Member may not."),
+  invitedAt: zod.iso.datetime({ offset: true }),
+});
+export const HouseholdInvitationsResponse = zod.array(HouseholdInvitationsResponseItem);
+
+/**
+ * Joins the household with the role the invitation names. From that moment the signed-in user sees everything shared into the household and can share their own records into it.
+ * @summary Accept an invitation
+ */
+export const AcceptHouseholdInvitationResponse = zod.object({
+  id: zod.uuid(),
+  name: zod.string(),
+  myRole: zod
+    .enum(["owner", "member"])
+    .describe("Owner may manage the household and its members; Member may not."),
+  members: zod.array(
+    zod.object({
+      userId: zod.uuid(),
+      email: zod.string(),
+      displayName: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+    }),
+  ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
+    }),
+  ),
+});
+
+/**
+ * Turns the invitation down without joining. The household's owners stop seeing it as pending and can invite the same address again.
+ * @summary Decline an invitation
+ */
+export const DeclineHouseholdInvitationResponse = zod.void();
 
 /**
  * Disbands the household. Only an owner may do this. Every account, category and tag shared into it becomes personal to the member who owns it; the memberships are kept. Which rows were shared is recorded, so the deletion is listed in the trash and POST /api/trash/restore brings the household back and shares those rows into it again.
@@ -82,6 +156,16 @@ export const HouseholdResponse = zod.object({
       role: zod
         .enum(["owner", "member"])
         .describe("Owner may manage the household and its members; Member may not."),
+    }),
+  ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
     }),
   ),
 });
@@ -110,6 +194,16 @@ export const UpdateHouseholdResponse = zod.object({
       role: zod
         .enum(["owner", "member"])
         .describe("Owner may manage the household and its members; Member may not."),
+    }),
+  ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
     }),
   ),
 });
@@ -177,26 +271,26 @@ export const HouseholdAuditResponse = zod.object({
 });
 
 /**
- * Adds an existing user to the household by email address. From that moment they can see every shared account, category, and transaction of the household, so treat this as granting access to financial data rather than sending an invitation.
- * @summary Add a member
+ * Invites an email address to the household with the role they get on accepting. Nobody joins until the person signed in with that address accepts on their Households page, so the household sees none of their data and they see none of the household's before then. The answer is the same whether or not a user has that address, so an invitation never tells the owner who has an account.
+ * @summary Invite a member
  */
-export const addMemberBodyEmailMax = 256;
+export const inviteMemberBodyEmailMax = 256;
 
-export const addMemberBodyEmailRegExp = new RegExp("^[^@]+@[^@]+$");
+export const inviteMemberBodyEmailRegExp = new RegExp("^[^@]+@[^@]+$");
 
-export const AddMemberBody = zod.object({
+export const InviteMemberBody = zod.object({
   email: zod
     .email()
     .min(1)
-    .max(addMemberBodyEmailMax)
-    .regex(addMemberBodyEmailRegExp)
-    .describe("Email address of an existing, active user."),
+    .max(inviteMemberBodyEmailMax)
+    .regex(inviteMemberBodyEmailRegExp)
+    .describe("The email address to invite."),
   role: zod
     .enum(["owner", "member"])
     .describe("Owner may manage the household and its members; Member may not."),
 });
 
-export const AddMemberResponse = zod.object({
+export const InviteMemberResponse = zod.object({
   id: zod.uuid(),
   name: zod.string(),
   myRole: zod
@@ -212,7 +306,55 @@ export const AddMemberResponse = zod.object({
         .describe("Owner may manage the household and its members; Member may not."),
     }),
   ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
+    }),
+  ),
 });
+
+/**
+ * Withdraws an invitation nobody has answered yet, so the invited person can no longer accept it. The owner can invite the same address again.
+ * @summary Withdraw an invitation
+ */
+export const WithdrawInvitationResponse = zod.object({
+  id: zod.uuid(),
+  name: zod.string(),
+  myRole: zod
+    .enum(["owner", "member"])
+    .describe("Owner may manage the household and its members; Member may not."),
+  members: zod.array(
+    zod.object({
+      userId: zod.uuid(),
+      email: zod.string(),
+      displayName: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+    }),
+  ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
+    }),
+  ),
+});
+
+/**
+ * Takes the signed-in user out of the household, as an owner removing them would. Everything they shared into it becomes personal again and they stop seeing what the others shared. The last owner cannot leave: they make another member an owner or delete the household.
+ * @summary Leave a household
+ */
+export const LeaveHouseholdResponse = zod.void();
 
 /**
  * Revokes a member and with them their sight of the shared data. The last owner cannot be removed. Data the household owns stays with the household.
@@ -232,6 +374,16 @@ export const RemoveMemberResponse = zod.object({
       role: zod
         .enum(["owner", "member"])
         .describe("Owner may manage the household and its members; Member may not."),
+    }),
+  ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
     }),
   ),
 });
@@ -260,6 +412,16 @@ export const UpdateMemberRoleResponse = zod.object({
       role: zod
         .enum(["owner", "member"])
         .describe("Owner may manage the household and its members; Member may not."),
+    }),
+  ),
+  invitations: zod.array(
+    zod.object({
+      id: zod.uuid(),
+      email: zod.string(),
+      role: zod
+        .enum(["owner", "member"])
+        .describe("Owner may manage the household and its members; Member may not."),
+      invitedAt: zod.iso.datetime({ offset: true }),
     }),
   ),
 });

@@ -1,7 +1,12 @@
-import { History, ReceiptText } from "lucide-react";
+import { History, LogOut, ReceiptText } from "lucide-react";
 import { useState, useDeferredValue } from "react";
 import { useTranslation } from "react-i18next";
-import { useDeleteHousehold, useRemoveMember } from "@/api/generated";
+import {
+  useDeleteHousehold,
+  useLeaveHousehold,
+  useRemoveMember,
+  useWithdrawInvitation,
+} from "@/api/generated";
 import type { HouseholdResponse } from "@/api/generated/model";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog/confirm-delete-dialog";
 import { CreateDialog } from "@/components/create-dialog/create-dialog";
@@ -17,8 +22,9 @@ import { SettleUpSection, SettleUpSkeleton } from "@/features/households/settle-
 import { SharedExpenses } from "@/features/households/shared-expenses/shared-expenses";
 import { childDelete, useConfirmedDelete } from "@/hooks/use-confirmed-delete";
 import { userName } from "@/lib/user-name";
-import { useActiveHouseholdId } from "@/stores/active-household-store";
-import { AddMemberForm } from "./add-member-form";
+import { setActiveHousehold, useActiveHouseholdId } from "@/stores/active-household-store";
+import { InvitationRow } from "./invitation-row";
+import { InviteMemberForm } from "./invite-member-form";
 import { MemberRow } from "./member-row";
 
 interface Props {
@@ -35,6 +41,8 @@ export function HouseholdCard({ household }: Readonly<Props>) {
   const activityVisible = !activeHouseholdId || activeHouseholdId === household.id;
 
   const isOwner = household.myRole === "owner";
+  const canLeave =
+    !isOwner || household.members.filter((member) => member.role === "owner").length > 1;
 
   const deleteMutation = useDeleteHousehold();
   const remove = useConfirmedDelete(deleteMutation, [household], (item) => item.name, "household");
@@ -46,6 +54,32 @@ export function HouseholdCard({ household }: Readonly<Props>) {
     ),
     members.map((member) => ({ ...member, id: member.userId })),
     userName,
+  );
+  const withdraw = useConfirmedDelete(
+    childDelete(
+      useWithdrawInvitation(),
+      (invitationId) => ({ id: household.id, invitationId }),
+      (variables) => variables.invitationId,
+    ),
+    household.invitations,
+    (invitation) => invitation.email,
+  );
+  const leave = useConfirmedDelete(
+    childDelete(
+      useLeaveHousehold({
+        mutation: {
+          onSuccess: () => {
+            if (activeHouseholdId === household.id) {
+              setActiveHousehold(undefined);
+            }
+          },
+        },
+      }),
+      (id) => ({ id }),
+      (variables) => variables.id,
+    ),
+    [household],
+    (item) => item.name,
   );
 
   return (
@@ -81,6 +115,15 @@ export function HouseholdCard({ household }: Readonly<Props>) {
             removePending={removeMember.pendingId === member.userId}
             removeDisabled={removeMember.busy}
             onRemove={() => removeMember.request(member.userId)}
+          />
+        ))}
+        {household.invitations.map((invitation) => (
+          <InvitationRow
+            key={invitation.id}
+            invitation={invitation}
+            withdrawPending={withdraw.pendingId === invitation.id}
+            withdrawDisabled={withdraw.busy}
+            onWithdraw={() => withdraw.request(invitation.id)}
           />
         ))}
       </Rows>
@@ -119,13 +162,25 @@ export function HouseholdCard({ household }: Readonly<Props>) {
             {activityOpen ? t("audit.hide") : t("audit.show")}
           </Button>
         ) : null}
+        {canLeave ? (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-busy={leave.busy}
+            disabled={leave.busy}
+            onClick={() => leave.request(household.id)}
+          >
+            <LogOut />
+            {t("households.leave.action")}
+          </Button>
+        ) : null}
         {isOwner ? (
           <CreateDialog
             secondary
-            label={t("households.addMember")}
-            title={t("households.addMember")}
+            label={t("households.invite")}
+            title={t("households.inviteTitle")}
           >
-            {(close) => <AddMemberForm householdId={household.id} onClose={close} />}
+            {(close) => <InviteMemberForm householdId={household.id} onClose={close} />}
           </CreateDialog>
         ) : null}
       </div>
@@ -148,6 +203,18 @@ export function HouseholdCard({ household }: Readonly<Props>) {
         title={t("households.removeMember.title")}
         description={t("households.removeMember.description")}
         confirmLabel={t("households.removeMember.confirm")}
+      />
+      <ConfirmDeleteDialog
+        {...withdraw.dialogProps}
+        title={t("households.pendingInvitations.withdrawTitle")}
+        description={t("households.pendingInvitations.withdrawDescription")}
+        confirmLabel={t("households.pendingInvitations.withdraw")}
+      />
+      <ConfirmDeleteDialog
+        {...leave.dialogProps}
+        title={t("households.leave.title")}
+        description={t("households.leave.description")}
+        confirmLabel={t("households.leave.confirm")}
       />
     </Section>
   );

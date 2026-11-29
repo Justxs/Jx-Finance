@@ -8,6 +8,7 @@ import { Section, SectionHeader } from "@/components/ui/section/section";
 import { CreateHouseholdForm } from "@/features/households/create-household-form/create-household-form";
 import { HouseholdCard } from "@/features/households/household-card/household-card";
 import { PeopleSection, PeopleSkeleton } from "@/features/households/people-section/people-section";
+import { ReceivedInvitations } from "@/features/households/received-invitations/received-invitations";
 
 export function HouseholdsPage() {
   const { t } = useTranslation();
@@ -17,6 +18,10 @@ export function HouseholdsPage() {
 
   return (
     <SettingsLayout current="households">
+      <QueryBoundary fallback={null} errorSubject={t("households.received.title")}>
+        <ReceivedInvitations />
+      </QueryBoundary>
+
       <Section>
         <SectionHeader title={t("households.title")}>
           <CreateDialog secondary label={t("households.add")} title={t("households.add")}>

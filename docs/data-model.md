@@ -53,7 +53,9 @@ Accounts, Categories, Tags, Budgets, Goals, RecurringBills, Assets and Debts car
 
 A request can narrow that visibility to one household. No column stores the choice: `ICurrentUser` gained an `ActiveHouseholdId` that the HTTP implementation reads from the validated `X-Active-Household` header, defaults to "no household" everywhere else, and that the shareable query filter appends to as "the record is personal, or its household is the active one". Everything that hangs off an account — transactions, transfers, conversions, investment entries — narrows with it, because those filters already ask whether the account is visible. The filter narrows and never widens: the membership condition that was there before still has to hold, so a household the caller is not a member of stays invisible whatever the header says.
 
-Removing a household member soft-deletes the `HouseholdMemberships` row. The unique index on `(HouseholdId, UserId)` covers only rows that are not deleted, as the other unique indexes on soft-deleted tables do, so the owner can add a removed member again.
+Removing a household member soft-deletes the `HouseholdMemberships` row. The unique index on `(HouseholdId, UserId)` covers only rows that are not deleted, as the other unique indexes on soft-deleted tables do, so the owner can invite a removed member again, and leaving soft-deletes the row the same way.
+
+`HouseholdInvitations` holds an open invitation: the household, the address as typed and its upper-case `NormalizedEmail`, the role offered and who invited, with restricting foreign keys to the household and the inviter. Accepting, declining and withdrawing soft-delete the row, and a filtered unique index on `(HouseholdId, NormalizedEmail)` allows one open invitation per address and household. Its owner filter shows a row to the members of its household and to the user whose `NormalizedEmail` matches; the invitee's list reads the household's name past the household's owner filter with `IgnoreQueryFilters(QueryFilters.OwnerOnly)`, so a deleted household's invitations stay hidden. The member export leaves the table out.
 
 ## Net worth, goals and budgets
 

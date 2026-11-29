@@ -60,12 +60,19 @@ type SentenceKey =
   | "restoredHousehold"
   | "createdAttachment"
   | "deletedAttachment"
-  | "restoredAttachment";
+  | "restoredAttachment"
+  | "memberJoined"
+  | "memberLeft";
 
 const HOUSEHOLD_SENTENCES: Partial<Record<AuditEventResponse["action"], SentenceKey>> = {
   created: "createdHousehold",
   deleted: "deletedHousehold",
   restored: "restoredHousehold",
+};
+
+const OWN_MEMBERSHIP_SENTENCES: Partial<Record<AuditEventResponse["action"], SentenceKey>> = {
+  memberAdded: "memberJoined",
+  memberRemoved: "memberLeft",
 };
 
 const ATTACHMENT_SENTENCES: Partial<Record<AuditEventResponse["action"], SentenceKey>> = {
@@ -85,6 +92,13 @@ export function sentenceKey(event: AuditEventResponse): SentenceKey {
   const householdKey = event.entityKind === "household" ? HOUSEHOLD_SENTENCES[event.action] : null;
   if (householdKey) {
     return householdKey;
+  }
+  const ownMembershipKey =
+    event.entityKind === "member" && event.entityId === event.actorUserId
+      ? OWN_MEMBERSHIP_SENTENCES[event.action]
+      : null;
+  if (ownMembershipKey) {
+    return ownMembershipKey;
   }
   const attachmentKey =
     event.entityKind === "attachment" ? ATTACHMENT_SENTENCES[event.action] : null;

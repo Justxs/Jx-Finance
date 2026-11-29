@@ -11,13 +11,18 @@ public static class Seed
         return (await response.Content.ReadFromJsonAsync<T>(TestContext.Current.CancellationToken))!;
     }
 
-    public static async Task<Guid> HouseholdAsync(HttpClient owner, string? name = null, params TestUser[] members)
+    public static async Task<Guid> HouseholdAsync(HttpClient owner, string? name = null) =>
+        (await PostAsync<IdDto>(owner, "/api/households", new { name = name ?? $"Household {Guid.NewGuid():N}" })).Id;
+
+    public static async Task JoinHouseholdAsync(HttpClient owner, Guid household, TestUser member, HttpClient memberClient, string role = "member")
     {
-        var household = await PostAsync<IdDto>(owner, "/api/households", new { name = name ?? $"Household {Guid.NewGuid():N}" });
-        foreach (var member in members)
-            await PostAsync<IdDto>(owner, $"/api/households/{household.Id}/members", new { email = member.Email, role = "member" });
-        return household.Id;
+        await PostAsync<IdDto>(owner, $"/api/households/{household}/invitations", new { email = member.Email, role });
+        var invitations = await memberClient.GetFromJsonAsync<List<InvitationDto>>("/api/households/invitations", TestContext.Current.CancellationToken);
+        var invitation = Assert.Single(invitations!, i => i.HouseholdId == household);
+        await PostAsync<IdDto>(memberClient, $"/api/households/invitations/{invitation.Id}/accept", new { });
     }
+
+    private sealed record InvitationDto(Guid Id, Guid HouseholdId);
 
     public static async Task<Guid> CategoryAsync(HttpClient client, string name, string type = "expense") =>
         (await PostAsync<IdDto>(client, "/api/categories", new { name, type })).Id;

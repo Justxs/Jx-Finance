@@ -20,6 +20,13 @@ public static class HouseholdMapper
     public static HouseholdResponse ToResponse(
         this Household household,
         HouseholdRole myRole,
-        IReadOnlyList<HouseholdMemberResponse> members) =>
-        new(household.Id.Value, household.Name, myRole, members);
+        IReadOnlyList<HouseholdMemberResponse> members,
+        IReadOnlyList<HouseholdInvitationResponse> invitations) =>
+        new(household.Id.Value, household.Name, myRole, members, invitations);
+
+    public static HouseholdInvitationResponse ToResponse(this HouseholdInvitation invitation) => new(
+        invitation.Id.Value,
+        invitation.Email,
+        invitation.Role,
+        invitation.CreatedAt);
 }

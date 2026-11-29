@@ -169,11 +169,16 @@ Generated from `frontend/openapi.json` by `just gen`, one table per tag; `just c
 | --- | --- | --- |
 | GET | `/api/households` | List households |
 | POST | `/api/households` | Create a household |
+| GET | `/api/households/invitations` | List my invitations |
+| POST | `/api/households/invitations/{invitationId}/accept` | Accept an invitation |
+| POST | `/api/households/invitations/{invitationId}/decline` | Decline an invitation |
 | GET | `/api/households/{id}` | Get one household |
 | PUT | `/api/households/{id}` | Rename a household |
 | DELETE | `/api/households/{id}` | Delete a household |
 | GET | `/api/households/{id}/audit` | List what members changed in a household |
-| POST | `/api/households/{id}/members` | Add a member |
+| POST | `/api/households/{id}/invitations` | Invite a member |
+| DELETE | `/api/households/{id}/invitations/{invitationId}` | Withdraw an invitation |
+| POST | `/api/households/{id}/leave` | Leave a household |
 | PUT | `/api/households/{id}/members/{userId}` | Change a member role |
 | DELETE | `/api/households/{id}/members/{userId}` | Remove a member |
 | GET | `/api/households/{id}/settle-up` | Who owes whom in a household |

@@ -6,4 +6,5 @@ public sealed record HouseholdResponse(
     Guid Id,
     string Name,
     HouseholdRole MyRole,
-    IReadOnlyList<HouseholdMemberResponse> Members);
+    IReadOnlyList<HouseholdMemberResponse> Members,
+    IReadOnlyList<HouseholdInvitationResponse> Invitations);

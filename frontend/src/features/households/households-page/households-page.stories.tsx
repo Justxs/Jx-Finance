@@ -62,6 +62,7 @@ function createdHouseholdHandlers() {
         name,
         myRole: "owner",
         members: familyHousehold.members.slice(0, 1),
+        invitations: [],
       };
       created.push(household);
       return household;

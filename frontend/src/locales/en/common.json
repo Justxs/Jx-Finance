@@ -404,7 +404,7 @@
     "empty": "No rules yet.",
     "explainer": "A rule reads the description of a transaction and fills in a category, tags, or both. Rules are yours alone and nobody else sees them. They are tried from the top and the first one that matches decides the row, so keep the specific ones above the general ones.",
     "listTitle": "Rules in evaluation order",
-    "moved": "{{name}} moved to position {{position}} of {{total}}.",
+    "moved": "Order changed",
     "name": "Name",
     "namePlaceholder": "e.g. Groceries",
     "condition": "When the description",
@@ -441,7 +441,6 @@
     "testerNothing": "nothing yet",
     "positionLabel": "{{position}} of {{total}}",
     "orderHint": "Rules are tried from the top. The first one that matches decides the row and the rest are skipped.",
-    "moved": "Order changed",
     "onAccount": "on {{account}}",
     "amountRange": "{{from}} to {{to}}",
     "amountFrom": "from {{from}}",
@@ -2611,7 +2610,28 @@
     "add": "Create household",
     "namePlaceholder": "e.g. Our home",
     "empty": "You're not part of any household yet.",
-    "addMember": "Add",
+    "invite": "Invite",
+    "inviteTitle": "Invite a member",
+    "inviteHint": "They join once they accept the invitation on their Households page.",
+    "pendingInvitations": {
+      "waiting": "Waiting for an answer",
+      "withdrawTitle": "Withdraw this invitation?",
+      "withdrawDescription": "They can no longer accept it. You can invite them again later.",
+      "withdraw": "Withdraw"
+    },
+    "received": {
+      "title": "Invitations",
+      "invitedBy": "Invited by {{name}}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "joined": "You joined {{name}}."
+    },
+    "leave": {
+      "action": "Leave household",
+      "title": "Leave this household?",
+      "description": "You stop seeing what the others share in it, and everything you shared into it becomes personal again.",
+      "confirm": "Leave"
+    },
     "memberEmailPlaceholder": "Member's email",
     "removeMember": {
       "title": "Remove this member?",
@@ -2783,6 +2803,8 @@
       "memberAdded": "{{actor}} added {{description}} as a member",
       "memberRemoved": "{{actor}} removed {{description}} from the household",
       "memberRoleChanged": "{{actor}} changed the role of {{description}}",
+      "memberJoined": "{{actor}} joined the household",
+      "memberLeft": "{{actor}} left the household",
       "renamed": "{{actor}} renamed the household to {{description}}",
       "createdAttachment": "{{actor}} attached {{description}}",
       "deletedAttachment": "{{actor}} removed the file {{description}}",
