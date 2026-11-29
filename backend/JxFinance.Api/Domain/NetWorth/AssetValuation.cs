@@ -1,6 +1,6 @@
 namespace JxFinance.Domain.NetWorth;
 
-public sealed class AssetValuation
+public sealed class AssetValuation : IDatedValue
 {
     public const int NoteMaxLength = 200;
 

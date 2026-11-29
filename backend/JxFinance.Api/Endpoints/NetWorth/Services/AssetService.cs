@@ -45,7 +45,7 @@ public sealed class AssetService(
 
         var asset = request.ToEntity(rates.ReportingCurrency);
         db.Assets.Add(asset);
-        await AssetValuationBook.RecordAsync(db, asset, request.AsOf, request.CurrentValue!.Value, cancellationToken);
+        await DatedValueBooks.Assets.RecordAsync(db, asset, request.AsOf, request.CurrentValue!.Value, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         return ToResponse(asset);
@@ -69,7 +69,7 @@ public sealed class AssetService(
         request.ApplyTo(asset);
         if (request.CurrentValue != asset.CurrentValue.Amount || request.AsOf != asset.AsOf)
         {
-            await AssetValuationBook.RecordAsync(db, asset, request.AsOf, request.CurrentValue!.Value, cancellationToken);
+            await DatedValueBooks.Assets.RecordAsync(db, asset, request.AsOf, request.CurrentValue!.Value, cancellationToken);
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -84,12 +84,7 @@ public sealed class AssetService(
             return found.Error;
         }
 
-        var valuations = await db.AssetValuations
-            .AsNoTracking()
-            .Where(v => v.AssetId == asset.Id)
-            .OrderByDescending(v => v.Date)
-            .ToListAsync(cancellationToken);
-        return valuations.Select(v => v.ToResponse()).ToList();
+        return (await DatedValueBooks.Assets.ListAsync(db, asset, cancellationToken)).Select(v => v.ToResponse()).ToList();
     }
 
     public async Task<Result<AssetResponse>> SetValuationAsync(
@@ -102,9 +97,7 @@ public sealed class AssetService(
             return found.Error;
         }
 
-        var point = await AssetValuationBook.RecordAsync(db, asset, request.Date, request.Value!.Value, cancellationToken);
-        point.Note = OptionalText.Normalize(request.Note);
-        if (await db.SaveOrConflictAsync(new DomainError(ErrorCodes.ConflictBusy, "Someone else recorded a valuation for that date just now. Try again."), cancellationToken) is { } conflict)
+        if (await DatedValueBooks.Assets.SetAsync(db, asset, request.Date, request.Value!.Value, request.Note, cancellationToken) is { } conflict)
         {
             return conflict;
         }
@@ -112,34 +105,8 @@ public sealed class AssetService(
         return ToResponse(asset);
     }
 
-    public async Task<Result> DeleteValuationAsync(DeleteAssetValuationRequest request, CancellationToken cancellationToken)
-    {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.Id, cancellationToken);
-        var found = await FindAssetAsync(request.Id, cancellationToken);
-        if (!found.TryGetValue(out var asset))
-        {
-            return found.Error;
-        }
-
-        var point = await db.AssetValuations.FindOrNotFoundAsync(
-            v => v.AssetId == asset.Id && v.Date == request.Date,
-            EntityLookup.NotFound("No valuation is recorded for that date."),
-            cancellationToken);
-        if (!point.TryGetValue(out var valuation))
-        {
-            return point.Error;
-        }
-
-        var removed = await AssetValuationBook.RemoveAsync(db, asset, valuation, cancellationToken);
-        if (removed.IsSuccess)
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        }
-
-        return removed;
-    }
+    public Task<Result> DeleteValuationAsync(DeleteAssetValuationRequest request, CancellationToken cancellationToken) =>
+        DatedValueBooks.Assets.DeleteAsync(db, request.Id, request.Date, () => FindAssetAsync(request.Id, cancellationToken), cancellationToken);
 
     public async Task<Result<AssetValueHistoryResponse>> GetValueHistoryAsync(
         GetAssetValueHistoryRequest request,
