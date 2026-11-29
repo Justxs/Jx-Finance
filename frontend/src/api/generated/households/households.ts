@@ -24,17 +24,18 @@ import type {
 import { customFetch } from "../../client";
 import type { ErrorType } from "../../client";
 import type {
-  AddMemberRequest,
   CreateHouseholdRequest,
   CreateSettlementRequest,
   CreateSharedExpenseRequest,
   HouseholdAuditParams,
   HouseholdResponse,
   HouseholdSettlementResponse,
+  InviteMemberRequest,
   PagedResponseOfAuditEventResponse,
   PagedResponseOfHouseholdSettlementResponse,
   PagedResponseOfSharedExpenseResponse,
   ProblemDetails,
+  ReceivedInvitationResponse,
   SettleUpResponse,
   SettlementsParams,
   SharedExpenseResponse,
@@ -270,6 +271,298 @@ export function useHouseholdsSuspense<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getHouseholdInvitationsUrl = () => {
+  return `/api/households/invitations`;
+};
+
+/**
+ * Lists the household invitations sent to the signed-in user's email address that are still waiting for an answer, oldest first. An invitation to a deleted household is left out until the household is restored.
+ * @summary List my invitations
+ */
+export const householdInvitations = async (
+  options?: Parameters<typeof customFetch>[1],
+): Promise<ReceivedInvitationResponse[]> => {
+  return customFetch<ReceivedInvitationResponse[]>(getHouseholdInvitationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getHouseholdInvitationsQueryKey = () => {
+  return [`/api/households/invitations`] as const;
+};
+
+export const getHouseholdInvitationsSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof householdInvitations>>,
+  TError = ErrorType<ProblemDetails>,
+>(options?: {
+  query?: Partial<
+    UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdInvitations>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getHouseholdInvitationsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof householdInvitations>>> = ({ signal }) =>
+    householdInvitations({ signal, ...requestOptions });
+
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdInvitations>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
+
+export type HouseholdInvitationsSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof householdInvitations>>
+>;
+export type HouseholdInvitationsSuspenseQueryError = ErrorType<ProblemDetails>;
+
+export function useHouseholdInvitationsSuspense<
+  TData = Awaited<ReturnType<typeof householdInvitations>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdInvitations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useHouseholdInvitationsSuspense<
+  TData = Awaited<ReturnType<typeof householdInvitations>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdInvitations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useHouseholdInvitationsSuspense<
+  TData = Awaited<ReturnType<typeof householdInvitations>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdInvitations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List my invitations
+ */
+
+export function useHouseholdInvitationsSuspense<
+  TData = Awaited<ReturnType<typeof householdInvitations>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdInvitations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getHouseholdInvitationsSuspenseQueryOptions(options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAcceptHouseholdInvitationUrl = (invitationId: string) => {
+  return `/api/households/invitations/${invitationId}/accept`;
+};
+
+/**
+ * Joins the household with the role the invitation names. From that moment the signed-in user sees everything shared into the household and can share their own records into it.
+ * @summary Accept an invitation
+ */
+export const acceptHouseholdInvitation = async (
+  invitationId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<HouseholdResponse> => {
+  return customFetch<HouseholdResponse>(getAcceptHouseholdInvitationUrl(invitationId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getAcceptHouseholdInvitationMutationKey = () => ["acceptHouseholdInvitation"] as const;
+
+export const getAcceptHouseholdInvitationMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof acceptHouseholdInvitation>>,
+    TError,
+    AcceptHouseholdInvitationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof acceptHouseholdInvitation>>,
+  TError,
+  AcceptHouseholdInvitationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAcceptHouseholdInvitationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof acceptHouseholdInvitation>>,
+    AcceptHouseholdInvitationMutationVariables
+  > = (props) => {
+    const { invitationId } = props ?? {};
+
+    return acceptHouseholdInvitation(invitationId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AcceptHouseholdInvitationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof acceptHouseholdInvitation>>
+>;
+
+export type AcceptHouseholdInvitationMutationError = ErrorType<ProblemDetails>;
+export type AcceptHouseholdInvitationMutationVariables = { invitationId: string };
+
+/**
+ * @summary Accept an invitation
+ */
+export const useAcceptHouseholdInvitation = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof acceptHouseholdInvitation>>,
+      TError,
+      AcceptHouseholdInvitationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof acceptHouseholdInvitation>>,
+  TError,
+  AcceptHouseholdInvitationMutationVariables,
+  TContext
+> => {
+  return useMutation(getAcceptHouseholdInvitationMutationOptions(options), queryClient);
+};
+export const getDeclineHouseholdInvitationUrl = (invitationId: string) => {
+  return `/api/households/invitations/${invitationId}/decline`;
+};
+
+/**
+ * Turns the invitation down without joining. The household's owners stop seeing it as pending and can invite the same address again.
+ * @summary Decline an invitation
+ */
+export const declineHouseholdInvitation = async (
+  invitationId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<void> => {
+  return customFetch<void>(getDeclineHouseholdInvitationUrl(invitationId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getDeclineHouseholdInvitationMutationKey = () =>
+  ["declineHouseholdInvitation"] as const;
+
+export const getDeclineHouseholdInvitationMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof declineHouseholdInvitation>>,
+    TError,
+    DeclineHouseholdInvitationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof declineHouseholdInvitation>>,
+  TError,
+  DeclineHouseholdInvitationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeclineHouseholdInvitationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof declineHouseholdInvitation>>,
+    DeclineHouseholdInvitationMutationVariables
+  > = (props) => {
+    const { invitationId } = props ?? {};
+
+    return declineHouseholdInvitation(invitationId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeclineHouseholdInvitationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof declineHouseholdInvitation>>
+>;
+
+export type DeclineHouseholdInvitationMutationError = ErrorType<ProblemDetails>;
+export type DeclineHouseholdInvitationMutationVariables = { invitationId: string };
+
+/**
+ * @summary Decline an invitation
+ */
+export const useDeclineHouseholdInvitation = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof declineHouseholdInvitation>>,
+      TError,
+      DeclineHouseholdInvitationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof declineHouseholdInvitation>>,
+  TError,
+  DeclineHouseholdInvitationMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeclineHouseholdInvitationMutationOptions(options), queryClient);
+};
 export const getDeleteHouseholdUrl = (id: string) => {
   return `/api/households/${id}`;
 };
@@ -714,17 +1007,17 @@ export function useHouseholdAuditSuspense<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getAddMemberUrl = (id: string) => {
-  return `/api/households/${id}/members`;
+export const getInviteMemberUrl = (id: string) => {
+  return `/api/households/${id}/invitations`;
 };
 
 /**
- * Adds an existing user to the household by email address. From that moment they can see every shared account, category, and transaction of the household, so treat this as granting access to financial data rather than sending an invitation.
- * @summary Add a member
+ * Invites an email address to the household with the role they get on accepting. Nobody joins until the person signed in with that address accepts on their Households page, so the household sees none of their data and they see none of the household's before then. The answer is the same whether or not a user has that address, so an invitation never tells the owner who has an account.
+ * @summary Invite a member
  */
-export const addMember = async (
+export const inviteMember = async (
   id: string,
-  addMemberRequest: AddMemberRequest,
+  inviteMemberRequest: InviteMemberRequest,
   options?: Parameters<typeof customFetch>[1],
 ): Promise<HouseholdResponse> => {
   const getHeaders = (
@@ -746,34 +1039,34 @@ export const addMember = async (
     }
     return headers;
   };
-  return customFetch<HouseholdResponse>(getAddMemberUrl(id), {
+  return customFetch<HouseholdResponse>(getInviteMemberUrl(id), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(addMemberRequest),
+    body: JSON.stringify(inviteMemberRequest),
   });
 };
 
-export const getAddMemberMutationKey = () => ["addMember"] as const;
+export const getInviteMemberMutationKey = () => ["inviteMember"] as const;
 
-export const getAddMemberMutationOptions = <
+export const getInviteMemberMutationOptions = <
   TError = ErrorType<ProblemDetails>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof addMember>>,
+    Awaited<ReturnType<typeof inviteMember>>,
     TError,
-    AddMemberMutationVariables,
+    InviteMemberMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof addMember>>,
+  Awaited<ReturnType<typeof inviteMember>>,
   TError,
-  AddMemberMutationVariables,
+  InviteMemberMutationVariables,
   TContext
 > => {
-  const mutationKey = getAddMemberMutationKey();
+  const mutationKey = getInviteMemberMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
       ? options
@@ -781,43 +1074,212 @@ export const getAddMemberMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof addMember>>,
-    AddMemberMutationVariables
+    Awaited<ReturnType<typeof inviteMember>>,
+    InviteMemberMutationVariables
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return addMember(id, data, requestOptions);
+    return inviteMember(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type AddMemberMutationResult = NonNullable<Awaited<ReturnType<typeof addMember>>>;
-export type AddMemberMutationBody = AddMemberRequest;
-export type AddMemberMutationError = ErrorType<ProblemDetails>;
-export type AddMemberMutationVariables = { id: string; data: AddMemberRequest };
+export type InviteMemberMutationResult = NonNullable<Awaited<ReturnType<typeof inviteMember>>>;
+export type InviteMemberMutationBody = InviteMemberRequest;
+export type InviteMemberMutationError = ErrorType<ProblemDetails>;
+export type InviteMemberMutationVariables = { id: string; data: InviteMemberRequest };
 
 /**
- * @summary Add a member
+ * @summary Invite a member
  */
-export const useAddMember = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+export const useInviteMember = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof addMember>>,
+      Awaited<ReturnType<typeof inviteMember>>,
       TError,
-      AddMemberMutationVariables,
+      InviteMemberMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof addMember>>,
+  Awaited<ReturnType<typeof inviteMember>>,
   TError,
-  AddMemberMutationVariables,
+  InviteMemberMutationVariables,
   TContext
 > => {
-  return useMutation(getAddMemberMutationOptions(options), queryClient);
+  return useMutation(getInviteMemberMutationOptions(options), queryClient);
+};
+export const getWithdrawInvitationUrl = (id: string, invitationId: string) => {
+  return `/api/households/${id}/invitations/${invitationId}`;
+};
+
+/**
+ * Withdraws an invitation nobody has answered yet, so the invited person can no longer accept it. The owner can invite the same address again.
+ * @summary Withdraw an invitation
+ */
+export const withdrawInvitation = async (
+  id: string,
+  invitationId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<HouseholdResponse> => {
+  return customFetch<HouseholdResponse>(getWithdrawInvitationUrl(id, invitationId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getWithdrawInvitationMutationKey = () => ["withdrawInvitation"] as const;
+
+export const getWithdrawInvitationMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof withdrawInvitation>>,
+    TError,
+    WithdrawInvitationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof withdrawInvitation>>,
+  TError,
+  WithdrawInvitationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getWithdrawInvitationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof withdrawInvitation>>,
+    WithdrawInvitationMutationVariables
+  > = (props) => {
+    const { id, invitationId } = props ?? {};
+
+    return withdrawInvitation(id, invitationId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type WithdrawInvitationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof withdrawInvitation>>
+>;
+
+export type WithdrawInvitationMutationError = ErrorType<ProblemDetails>;
+export type WithdrawInvitationMutationVariables = { id: string; invitationId: string };
+
+/**
+ * @summary Withdraw an invitation
+ */
+export const useWithdrawInvitation = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof withdrawInvitation>>,
+      TError,
+      WithdrawInvitationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof withdrawInvitation>>,
+  TError,
+  WithdrawInvitationMutationVariables,
+  TContext
+> => {
+  return useMutation(getWithdrawInvitationMutationOptions(options), queryClient);
+};
+export const getLeaveHouseholdUrl = (id: string) => {
+  return `/api/households/${id}/leave`;
+};
+
+/**
+ * Takes the signed-in user out of the household, as an owner removing them would. Everything they shared into it becomes personal again and they stop seeing what the others shared. The last owner cannot leave: they make another member an owner or delete the household.
+ * @summary Leave a household
+ */
+export const leaveHousehold = async (
+  id: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<void> => {
+  return customFetch<void>(getLeaveHouseholdUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getLeaveHouseholdMutationKey = () => ["leaveHousehold"] as const;
+
+export const getLeaveHouseholdMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof leaveHousehold>>,
+    TError,
+    LeaveHouseholdMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof leaveHousehold>>,
+  TError,
+  LeaveHouseholdMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLeaveHouseholdMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof leaveHousehold>>,
+    LeaveHouseholdMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return leaveHousehold(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LeaveHouseholdMutationResult = NonNullable<Awaited<ReturnType<typeof leaveHousehold>>>;
+
+export type LeaveHouseholdMutationError = ErrorType<ProblemDetails>;
+export type LeaveHouseholdMutationVariables = { id: string };
+
+/**
+ * @summary Leave a household
+ */
+export const useLeaveHousehold = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof leaveHousehold>>,
+      TError,
+      LeaveHouseholdMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof leaveHousehold>>,
+  TError,
+  LeaveHouseholdMutationVariables,
+  TContext
+> => {
+  return useMutation(getLeaveHouseholdMutationOptions(options), queryClient);
 };
 export const getRemoveMemberUrl = (id: string, userId: string) => {
   return `/api/households/${id}/members/${userId}`;

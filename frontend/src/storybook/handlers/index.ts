@@ -28,6 +28,7 @@ import {
 } from "@/api/generated/dashboard/dashboard.msw";
 import { getGoalsMockHandler } from "@/api/generated/goals/goals.msw";
 import {
+  getHouseholdInvitationsMockHandler,
   getHouseholdsMockHandler,
   getSettleUpMockHandler,
   getSettlementsMockHandler,
@@ -198,6 +199,7 @@ export const emptyHandlers: RequestHandler[] = [
   getSuggestedRulesMockHandler([]),
   getDebtsMockHandler([]),
   getGoalsMockHandler([]),
+  getHouseholdInvitationsMockHandler([]),
   getHouseholdsMockHandler([]),
   getSettleUpMockHandler(evenSettleUp),
   getSharedExpensesMockHandler(emptyPage),

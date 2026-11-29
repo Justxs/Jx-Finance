@@ -72,6 +72,7 @@ public static class UserExportTables
         ["ImportInboxFiles"] = new Excluded("statements waiting in the import inbox, copies of files kept in its folder"),
         ["Households"] = new Excluded("belongs to every member of the household"),
         ["HouseholdMemberships"] = new Excluded("belongs to every member of the household"),
+        ["HouseholdInvitations"] = new Excluded("belongs to the household that sent it"),
         ["AuditEvents"] = new Excluded("belongs to every member of the household"),
         ["InstanceSettings"] = new Excluded("installation settings"),
         ["ExchangeRates"] = new Excluded("installation-wide market data"),

@@ -9,4212 +9,4276 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace JxFinance.Infrastructure.Data.Migrations
+namespace JxFinance.Infrastructure.Data.Migrations;
+
+[DbContext(typeof(AppDbContext))]
+partial class AppDbContextModelSnapshot : ModelSnapshot
 {
-    [DbContext(typeof(AppDbContext))]
-    partial class AppDbContextModelSnapshot : ModelSnapshot
+    // If you encounter a merge conflict in the line below, it means you need to
+    // discard one of the migration branches and recreate its migrations on top of
+    // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
+    public override string LastMigrationId => "20261129172340_AddHouseholdInvitations";
+
+    protected override void BuildModel(ModelBuilder modelBuilder)
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
-        {
 #pragma warning disable 612, 618
-            modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
-                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+        modelBuilder
+            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("JxFinance.Domain.Accounts.Account", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Accounts.Account", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Iban")
-                        .HasMaxLength(34)
-                        .HasColumnType("character varying(34)");
+                b.Property<string>("Iban")
+                    .HasMaxLength(34)
+                    .HasColumnType("character varying(34)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "StartingBalance", "JxFinance.Domain.Accounts.Account.StartingBalance#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.ComplexProperty(typeof(Dictionary<string, object>), "StartingBalance", "JxFinance.Domain.Accounts.Account.StartingBalance#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("StartingBalance");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("StartingBalance");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("HouseholdId");
+                b.HasIndex("HouseholdId");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("UserId");
 
-                    b.ToTable("Accounts");
-                });
+                b.ToTable("Accounts");
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Accounts.AccountReconciliation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Accounts.AccountReconciliation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("Balance")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<string>("Currency")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<int>("Source")
+                    .HasColumnType("integer");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Source")
-                        .HasColumnType("integer");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Balance", "JxFinance.Domain.Accounts.AccountReconciliation.Balance#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("Balance");
 
-                    b.HasKey("Id");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.HasIndex("UserId");
+                b.HasKey("Id");
 
-                    b.HasIndex("AccountId", "Currency", "Date")
-                        .IsUnique();
+                b.HasIndex("UserId");
 
-                    b.ToTable("AccountReconciliations");
-                });
+                b.HasIndex("AccountId", "Balance.Currency", "Date")
+                    .IsUnique();
 
-            modelBuilder.Entity("JxFinance.Domain.Audit.AuditEvent", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("AccountReconciliations");
+            });
 
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+        modelBuilder.Entity("JxFinance.Domain.Audit.AuditEvent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("ActorUserId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
 
-                    b.Property<int?>("Count")
-                        .HasColumnType("integer");
+                b.Property<Guid>("ActorUserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<int?>("Count")
+                    .HasColumnType("integer");
 
-                    b.Property<Guid?>("EntityId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<string>("EntityKind")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                b.Property<Guid?>("EntityId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<string>("EntityKind")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
 
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("ViaToken")
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                b.Property<DateTimeOffset>("OccurredAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ComplexCollection(typeof(List<Dictionary<string, object>>), "Changes", "JxFinance.Domain.Audit.AuditEvent.Changes#AuditChange", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<string>("ViaToken")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
 
-                            b1.Property<string>("Field")
-                                .IsRequired()
-                                .HasJsonPropertyName("field");
+                b.ComplexCollection(typeof(List<Dictionary<string, object>>), "Changes", "JxFinance.Domain.Audit.AuditEvent.Changes#AuditChange", b1 =>
+                    {
+                        b1.IsRequired();
 
-                            b1.Property<string>("From")
-                                .HasJsonPropertyName("from");
+                        b1.Property<string>("Field")
+                            .IsRequired()
+                            .HasJsonPropertyName("field");
 
-                            b1.Property<string>("To")
-                                .HasJsonPropertyName("to");
+                        b1.Property<string>("From")
+                            .HasJsonPropertyName("from");
 
-                            b1
-                                .ToJson("Changes")
-                                .HasColumnType("jsonb");
-                        });
+                        b1.Property<string>("To")
+                            .HasJsonPropertyName("to");
 
-                    b.HasKey("Id");
+                        b1
+                            .ToJson("Changes")
+                            .HasColumnType("jsonb");
+                    });
 
-                    b.HasIndex("ActorUserId");
+                b.HasKey("Id");
 
-                    b.HasIndex("OccurredAt");
+                b.HasIndex("ActorUserId");
 
-                    b.HasIndex("HouseholdId", "OccurredAt");
+                b.HasIndex("OccurredAt");
 
-                    b.ToTable("AuditEvents");
-                });
+                b.HasIndex("HouseholdId", "OccurredAt");
 
-            modelBuilder.Entity("JxFinance.Domain.Budgets.Budget", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("AuditEvents");
+            });
 
-                    b.Property<Guid?>("CategoryId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Budgets.Budget", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid?>("CategoryId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("LimitAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<int>("Period")
-                        .HasColumnType("integer");
+                b.Property<decimal>("LimitAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<bool>("RolloverEnabled")
-                        .HasColumnType("boolean");
+                b.Property<int>("Period")
+                    .HasColumnType("integer");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<bool>("RolloverEnabled")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid?>("TagId")
-                        .HasColumnType("uuid");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid?>("TagId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
-                    b.HasIndex("CategoryId");
+                b.HasKey("Id");
 
-                    b.HasIndex("HouseholdId");
+                b.HasIndex("CategoryId");
 
-                    b.HasIndex("TagId");
+                b.HasIndex("HouseholdId");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("TagId");
 
-                    b.ToTable("Budgets", t =>
-                        {
-                            t.HasCheckConstraint("CK_Budgets_CategoryOrTag", "(\"CategoryId\" IS NULL) <> (\"TagId\" IS NULL)");
-                        });
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("JxFinance.Domain.Categories.Category", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("Budgets", t =>
+                    {
+                        t.HasCheckConstraint("CK_Budgets_CategoryOrTag", "(\"CategoryId\" IS NULL) <> (\"TagId\" IS NULL)");
+                    });
+            });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Categories.Category", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Icon")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("boolean");
+                b.Property<string>("Icon")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<bool>("IsDefault")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid?>("ParentId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<Guid?>("ParentId")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("HouseholdId");
+                b.HasKey("Id");
 
-                    b.HasIndex("ParentId");
+                b.HasIndex("HouseholdId");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("ParentId");
 
-                    b.ToTable("Categories");
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRule", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("Categories");
+            });
 
-                    b.Property<Guid?>("AccountId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid?>("CategoryId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid?>("CategoryId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Match")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<decimal?>("MaxAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<string>("Match")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.Property<decimal?>("MinAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<decimal?>("MaxAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                b.Property<decimal?>("MinAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("Pattern")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
 
-                    b.Property<int>("Position")
-                        .HasColumnType("integer");
+                b.Property<string>("Pattern")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("AccountId");
+                b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                b.HasIndex("AccountId");
 
-                    b.HasIndex("UserId", "Position");
+                b.HasIndex("CategoryId");
 
-                    b.ToTable("CategorizationRules");
-                });
+                b.HasIndex("UserId", "Position");
 
-            modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRuleTag", b =>
-                {
-                    b.Property<Guid>("RuleId")
-                        .HasColumnType("uuid");
+                b.ToTable("CategorizationRules");
+            });
 
-                    b.Property<Guid>("TagId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRuleTag", b =>
+            {
+                b.Property<Guid>("RuleId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("RuleId", "TagId");
+                b.Property<Guid>("TagId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("TagId");
+                b.HasKey("RuleId", "TagId");
 
-                    b.ToTable("CategorizationRuleTags");
-                });
+                b.HasIndex("TagId");
 
-            modelBuilder.Entity("JxFinance.Domain.CategorizationRules.SuggestedRuleDismissal", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("CategorizationRuleTags");
+            });
 
-                    b.Property<Guid>("CategoryId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.CategorizationRules.SuggestedRuleDismissal", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("CategoryId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("CategoryId");
+                b.HasKey("Id");
 
-                    b.HasIndex("UserId", "Key", "CategoryId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.HasIndex("CategoryId");
 
-                    b.ToTable("SuggestedRuleDismissals");
-                });
+                b.HasIndex("UserId", "Key", "CategoryId")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.Contact", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("SuggestedRuleDismissals");
+            });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Contacts.Contact", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId");
+                b.HasKey("Id");
 
-                    b.ToTable("Contacts");
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.ContactPayment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("Contacts");
+            });
 
-                    b.Property<Guid>("ContactId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Contacts.ContactPayment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("ContactId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Direction")
-                        .HasColumnType("integer");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<int>("Direction")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Contacts.ContactPayment.Amount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("Amount");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Contacts.ContactPayment.Amount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("Amount");
 
-                    b.HasKey("Id");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.HasIndex("UserId");
+                b.HasKey("Id");
 
-                    b.HasIndex("ContactId", "Date");
+                b.HasIndex("UserId");
 
-                    b.ToTable("ContactPayments");
-                });
+                b.HasIndex("ContactId", "Date");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplit", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("ContactPayments");
+            });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplit", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<string>("Description")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<int>("Method")
-                        .HasColumnType("integer");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<decimal?>("OwnAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<int>("Method")
+                    .HasColumnType("integer");
 
-                    b.Property<int?>("OwnWeight")
-                        .HasColumnType("integer");
+                b.Property<decimal?>("OwnAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid");
+                b.Property<int?>("OwnWeight")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Contacts.ContactSplit.Amount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("Amount");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Contacts.ContactSplit.Amount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("Amount");
 
-                    b.HasKey("Id");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.HasIndex("TransactionId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("TransactionId")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.ToTable("ContactSplits");
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplitShare", b =>
-                {
-                    b.Property<Guid>("ContactSplitId")
-                        .HasColumnType("uuid");
+                b.ToTable("ContactSplits");
+            });
 
-                    b.Property<Guid>("ContactId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplitShare", b =>
+            {
+                b.Property<Guid>("ContactSplitId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<Guid>("ContactId")
+                    .HasColumnType("uuid");
 
-                    b.Property<int?>("Weight")
-                        .HasColumnType("integer");
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.HasKey("ContactSplitId", "ContactId");
+                b.Property<int?>("Weight")
+                    .HasColumnType("integer");
 
-                    b.HasIndex("ContactId");
+                b.HasKey("ContactSplitId", "ContactId");
 
-                    b.ToTable("ContactSplitShares");
-                });
+                b.HasIndex("ContactId");
 
-            modelBuilder.Entity("JxFinance.Domain.Conversions.CurrencyConversion", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("ContactSplitShares");
+            });
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Conversions.CurrencyConversion", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<Guid?>("FeeTransactionId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.Property<string>("ImportRef")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.Property<Guid?>("FeeTransactionId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<string>("ImportRef")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "FromAmount", "JxFinance.Domain.Conversions.CurrencyConversion.FromAmount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("FromAmount");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "FromAmount", "JxFinance.Domain.Conversions.CurrencyConversion.FromAmount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("FromCurrency");
-                        });
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("FromAmount");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "ToAmount", "JxFinance.Domain.Conversions.CurrencyConversion.ToAmount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("FromCurrency");
+                    });
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("ToAmount");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "ToAmount", "JxFinance.Domain.Conversions.CurrencyConversion.ToAmount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("ToCurrency");
-                        });
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("ToAmount");
 
-                    b.HasKey("Id");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("ToCurrency");
+                    });
 
-                    b.HasIndex("FeeTransactionId");
+                b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("FeeTransactionId");
 
-                    b.HasIndex("AccountId", "Date");
+                b.HasIndex("UserId");
 
-                    b.HasIndex("AccountId", "ImportRef")
-                        .IsUnique();
+                b.HasIndex("AccountId", "Date");
 
-                    b.ToTable("CurrencyConversions");
-                });
+                b.HasIndex("AccountId", "ImportRef")
+                    .IsUnique();
 
-            modelBuilder.Entity("JxFinance.Domain.Email.EmailMessage", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.ToTable("CurrencyConversions");
+            });
 
-                    b.Property<int>("Attempts")
-                        .HasColumnType("integer");
+        modelBuilder.Entity("JxFinance.Domain.Email.EmailMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Body")
-                        .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)");
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
 
-                    b.Property<string>("DedupeKey")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Kind")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                b.Property<string>("DedupeKey")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<string>("LastError")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
 
-                    b.Property<DateTimeOffset>("NextAttemptAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("LastError")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.Property<DateTimeOffset?>("SentAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Subject")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<DateTimeOffset?>("SentAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ToAddress")
-                        .IsRequired()
-                        .HasMaxLength(320)
-                        .HasColumnType("character varying(320)");
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<string>("ToName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<string>("ToAddress")
+                    .IsRequired()
+                    .HasMaxLength(320)
+                    .HasColumnType("character varying(320)");
 
-                    b.HasKey("Id");
+                b.Property<string>("ToName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.HasIndex("DedupeKey")
-                        .IsUnique()
-                        .HasFilter("\"DedupeKey\" IS NOT NULL");
+                b.HasKey("Id");
 
-                    b.HasIndex("SentAt", "NextAttemptAt");
+                b.HasIndex("DedupeKey")
+                    .IsUnique()
+                    .HasFilter("\"DedupeKey\" IS NOT NULL");
 
-                    b.ToTable("EmailMessages");
-                });
+                b.HasIndex("SentAt", "NextAttemptAt");
 
-            modelBuilder.Entity("JxFinance.Domain.ExchangeRates.ExchangeRate", b =>
-                {
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.ToTable("EmailMessages");
+            });
 
-                    b.Property<string>("Currency")
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+        modelBuilder.Entity("JxFinance.Domain.ExchangeRates.ExchangeRate", b =>
+            {
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<decimal>("Rate")
-                        .HasPrecision(18, 8)
-                        .HasColumnType("numeric(18,8)");
+                b.Property<string>("Currency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
 
-                    b.HasKey("Date", "Currency");
+                b.Property<decimal>("Rate")
+                    .HasPrecision(18, 8)
+                    .HasColumnType("numeric(18,8)");
 
-                    b.ToTable("ExchangeRates");
-                });
+                b.HasKey("Date", "Currency");
 
-            modelBuilder.Entity("JxFinance.Domain.ExchangeRates.ManualExchangeRate", b =>
-                {
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.ToTable("ExchangeRates");
+            });
 
-                    b.Property<string>("Currency")
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+        modelBuilder.Entity("JxFinance.Domain.ExchangeRates.ManualExchangeRate", b =>
+            {
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<decimal>("Rate")
-                        .HasPrecision(18, 8)
-                        .HasColumnType("numeric(18,8)");
+                b.Property<string>("Currency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
 
-                    b.HasKey("Date", "Currency");
+                b.Property<decimal>("Rate")
+                    .HasPrecision(18, 8)
+                    .HasColumnType("numeric(18,8)");
 
-                    b.ToTable("ManualExchangeRates");
-                });
+                b.HasKey("Date", "Currency");
 
-            modelBuilder.Entity("JxFinance.Domain.Goals.Goal", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("ManualExchangeRates");
+            });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Goals.Goal", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("CurrentAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Funding")
-                        .HasColumnType("integer");
+                b.Property<decimal>("CurrentAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<Guid?>("FundingAccountId")
-                        .HasColumnType("uuid");
+                b.Property<int>("Funding")
+                    .HasColumnType("integer");
 
-                    b.Property<int>("FundingSharePercent")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(100);
+                b.Property<Guid?>("FundingAccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<int>("FundingSharePercent")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(100);
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.Property<decimal>("TargetAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<DateOnly?>("TargetDate")
-                        .HasColumnType("date");
+                b.Property<decimal>("TargetAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateOnly?>("TargetDate")
+                    .HasColumnType("date");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
-                    b.HasIndex("FundingAccountId");
+                b.HasKey("Id");
 
-                    b.HasIndex("HouseholdId");
+                b.HasIndex("FundingAccountId");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("HouseholdId");
 
-                    b.ToTable("Goals");
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("JxFinance.Domain.Households.Household", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("Goals");
+            });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Households.Household", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.HasKey("Id");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ToTable("Households");
-                });
+                b.HasKey("Id");
 
-            modelBuilder.Entity("JxFinance.Domain.Households.HouseholdMembership", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("Households");
+            });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Households.HouseholdInvitation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("integer");
+                b.Property<Guid>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("InvitedByUserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.HasKey("Id");
+                b.Property<string>("NormalizedEmail")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.HasIndex("UserId");
+                b.Property<int>("Role")
+                    .HasColumnType("integer");
 
-                    b.HasIndex("HouseholdId", "UserId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ToTable("HouseholdMemberships");
-                });
+                b.HasKey("Id");
 
-            modelBuilder.Entity("JxFinance.Domain.Households.Settlement", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.HasIndex("InvitedByUserId");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("NormalizedEmail");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.HasIndex("HouseholdId", "NormalizedEmail")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.Property<Guid>("FromUserId")
-                        .HasColumnType("uuid");
+                b.ToTable("HouseholdInvitations");
+            });
 
-                    b.Property<Guid>("HouseholdId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Households.HouseholdMembership", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<Guid>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("ToUserId")
-                        .HasColumnType("uuid");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid?>("TransferId")
-                        .HasColumnType("uuid");
+                b.Property<int>("Role")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Households.Settlement.Amount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.HasKey("Id");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("Amount");
+                b.HasIndex("UserId");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                b.HasIndex("HouseholdId", "UserId")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.HasKey("Id");
+                b.ToTable("HouseholdMemberships");
+            });
 
-                    b.HasIndex("FromUserId");
+        modelBuilder.Entity("JxFinance.Domain.Households.Settlement", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("ToUserId");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("TransferId")
-                        .IsUnique()
-                        .HasFilter("\"TransferId\" IS NOT NULL AND \"IsDeleted\" = false");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.HasIndex("UserId");
+                b.Property<Guid>("FromUserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("HouseholdId", "Date");
+                b.Property<Guid>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.ToTable("Settlements");
-                });
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-            modelBuilder.Entity("JxFinance.Domain.Households.SharedExpense", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("ToUserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<Guid?>("TransferId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Households.Settlement.Amount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.Property<int>("Method")
-                        .HasColumnType("integer");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("Amount");
 
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasKey("Id");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.HasIndex("FromUserId");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Households.SharedExpense.Amount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.HasIndex("ToUserId");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("Amount");
+                b.HasIndex("TransferId")
+                    .IsUnique()
+                    .HasFilter("\"TransferId\" IS NOT NULL AND \"IsDeleted\" = false");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                b.HasIndex("UserId");
 
-                    b.HasKey("Id");
+                b.HasIndex("HouseholdId", "Date");
 
-                    b.HasIndex("TransactionId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.ToTable("Settlements");
+            });
 
-                    b.HasIndex("UserId");
+        modelBuilder.Entity("JxFinance.Domain.Households.SharedExpense", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("HouseholdId", "Date");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ToTable("SharedExpenses");
-                });
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-            modelBuilder.Entity("JxFinance.Domain.Households.SharedExpenseShare", b =>
-                {
-                    b.Property<Guid>("SharedExpenseId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Description")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<int?>("Weight")
-                        .HasColumnType("integer");
+                b.Property<int>("Method")
+                    .HasColumnType("integer");
 
-                    b.HasKey("SharedExpenseId", "UserId");
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ToTable("SharedExpenseShares");
-                });
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Imports.CsvImportMapping", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Households.SharedExpense.Amount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.Property<string>("AmountStyle")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("Amount");
 
-                    b.Property<string>("Columns")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasKey("Id");
 
-                    b.Property<string>("Currency")
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                b.HasIndex("TransactionId")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.Property<string>("DateFormat")
-                        .IsRequired()
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)");
+                b.HasIndex("UserId");
 
-                    b.Property<string>("DecimalSeparator")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
+                b.HasIndex("HouseholdId", "Date");
 
-                    b.Property<string>("Delimiter")
-                        .IsRequired()
-                        .HasMaxLength(1)
-                        .HasColumnType("character varying(1)");
+                b.ToTable("SharedExpenses");
+            });
 
-                    b.Property<string>("Encoding")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+        modelBuilder.Entity("JxFinance.Domain.Households.SharedExpenseShare", b =>
+            {
+                b.Property<Guid>("SharedExpenseId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<bool>("NoHeaderRow")
-                        .HasColumnType("boolean");
+                b.Property<int?>("Weight")
+                    .HasColumnType("integer");
 
-                    b.Property<int>("SkipLines")
-                        .HasColumnType("integer");
+                b.HasKey("SharedExpenseId", "UserId");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("UserId");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.ToTable("SharedExpenseShares");
+            });
 
-                    b.HasKey("Id");
+        modelBuilder.Entity("JxFinance.Domain.Imports.CsvImportMapping", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId", "Name")
-                        .HasFilter("\"IsDeleted\" = false");
+                b.Property<string>("AmountStyle")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
 
-                    b.ToTable("CsvImportMappings");
-                });
+                b.Property<string>("Columns")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
 
-            modelBuilder.Entity("JxFinance.Domain.Imports.ImportInboxFile", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Currency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
 
-                    b.Property<byte[]>("Content")
-                        .HasColumnType("bytea");
+                b.Property<string>("DateFormat")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("DecimalSeparator")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
 
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                b.Property<string>("Delimiter")
+                    .IsRequired()
+                    .HasMaxLength(1)
+                    .HasColumnType("character varying(1)");
 
-                    b.Property<string>("Format")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                b.Property<string>("Encoding")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid?>("MappingId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
 
-                    b.Property<string>("Sha256")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character(64)")
-                        .IsFixedLength();
+                b.Property<bool>("NoHeaderRow")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<int>("SkipLines")
+                    .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("AccountId");
+                b.HasKey("Id");
 
-                    b.HasIndex("MappingId");
+                b.HasIndex("UserId", "Name")
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.HasIndex("Sha256");
+                b.ToTable("CsvImportMappings");
+            });
 
-                    b.HasIndex("UserId");
+        modelBuilder.Entity("JxFinance.Domain.Imports.ImportInboxFile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.ToTable("ImportInboxFiles");
-                });
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.AllocationTarget", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<byte[]>("Content")
+                    .HasColumnType("bytea");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Dimension")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<string>("Format")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(36)
-                        .HasColumnType("character varying(36)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<decimal>("Share")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("numeric(5,2)");
+                b.Property<Guid?>("MappingId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Sha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character(64)")
+                    .IsFixedLength();
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId", "Key")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.HasKey("Id");
 
-                    b.ToTable("AllocationTargets");
-                });
+                b.HasIndex("AccountId");
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.BrokerConnection", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.HasIndex("MappingId");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+                b.HasIndex("Sha256");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("UserId");
 
-                    b.Property<Guid?>("FundingAccountId")
-                        .HasColumnType("uuid");
+                b.ToTable("ImportInboxFiles");
+            });
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+        modelBuilder.Entity("JxFinance.Domain.Investments.AllocationTarget", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsEnabled")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("LastError")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.Property<string>("Dimension")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.Property<DateTimeOffset?>("LastSyncAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("ProtectedToken")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("character varying(36)");
 
-                    b.Property<string>("QueryId")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                b.Property<decimal>("Share")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("AccountId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.HasIndex("UserId", "Key")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.HasIndex("FundingAccountId");
+                b.ToTable("AllocationTargets");
+            });
 
-                    b.HasIndex("UserId");
+        modelBuilder.Entity("JxFinance.Domain.Investments.BrokerConnection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.ToTable("BrokerConnections");
-                });
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.InvestmentTransaction", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("FundingAccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal?>("CostShare")
-                        .HasPrecision(9, 6)
-                        .HasColumnType("numeric(9,6)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<string>("LastError")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.Property<DateTimeOffset?>("LastSyncAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ExternalId")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.Property<string>("ProtectedToken")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
 
-                    b.Property<decimal>("Fee")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<string>("QueryId")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<decimal>("Price")
-                        .HasPrecision(20, 8)
-                        .HasColumnType("numeric(20,8)");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("Quantity")
-                        .HasPrecision(20, 8)
-                        .HasColumnType("numeric(20,8)");
+                b.HasKey("Id");
 
-                    b.Property<decimal>("RelatedQuantity")
-                        .HasPrecision(20, 8)
-                        .HasColumnType("numeric(20,8)");
+                b.HasIndex("AccountId")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.Property<Guid?>("RelatedSecurityId")
-                        .HasColumnType("uuid");
+                b.HasIndex("FundingAccountId");
 
-                    b.Property<decimal>("ReportingAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.HasIndex("UserId");
 
-                    b.Property<Guid?>("SecurityId")
-                        .HasColumnType("uuid");
+                b.ToTable("BrokerConnections");
+            });
 
-                    b.Property<int>("Source")
-                        .HasColumnType("integer");
+        modelBuilder.Entity("JxFinance.Domain.Investments.InvestmentTransaction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<decimal?>("CostShare")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "CashAmount", "JxFinance.Domain.Investments.InvestmentTransaction.CashAmount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("CashAmount");
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                b.Property<string>("ExternalId")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                    b.HasKey("Id");
+                b.Property<decimal>("Fee")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.HasIndex("RelatedSecurityId");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.HasIndex("SecurityId");
+                b.Property<decimal>("Price")
+                    .HasPrecision(20, 8)
+                    .HasColumnType("numeric(20,8)");
 
-                    b.HasIndex("UserId");
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(20, 8)
+                    .HasColumnType("numeric(20,8)");
 
-                    b.HasIndex("AccountId", "Date");
+                b.Property<decimal>("RelatedQuantity")
+                    .HasPrecision(20, 8)
+                    .HasColumnType("numeric(20,8)");
 
-                    b.HasIndex("AccountId", "ExternalId")
-                        .IsUnique();
+                b.Property<Guid?>("RelatedSecurityId")
+                    .HasColumnType("uuid");
 
-                    b.ToTable("InvestmentTransactions");
-                });
+                b.Property<decimal>("ReportingAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.Security", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("SecurityId")
+                    .HasColumnType("uuid");
 
-                    b.Property<long?>("BrokerContractId")
-                        .HasColumnType("bigint");
+                b.Property<int>("Source")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("Currency")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Exchange")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "CashAmount", "JxFinance.Domain.Investments.InvestmentTransaction.CashAmount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.Property<string>("Isin")
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("CashAmount");
 
-                    b.Property<decimal?>("LastPrice")
-                        .HasPrecision(18, 8)
-                        .HasColumnType("numeric(18,8)");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.Property<DateOnly?>("LastPriceDate")
-                        .HasColumnType("date");
+                b.HasKey("Id");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.HasIndex("RelatedSecurityId");
 
-                    b.Property<string>("PriceQuoteCurrency")
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                b.HasIndex("SecurityId");
 
-                    b.Property<string>("PriceSource")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasDefaultValue("None");
+                b.HasIndex("UserId");
 
-                    b.Property<string>("PriceSymbol")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                b.HasIndex("AccountId", "Date");
 
-                    b.Property<string>("PriceSyncError")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.HasIndex("AccountId", "ExternalId")
+                    .IsUnique();
 
-                    b.Property<DateTimeOffset?>("PriceSyncedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.ToTable("InvestmentTransactions");
+            });
 
-                    b.Property<string>("Symbol")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+        modelBuilder.Entity("JxFinance.Domain.Investments.Security", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.Property<long?>("BrokerContractId")
+                    .HasColumnType("bigint");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
 
-                    b.HasIndex("BrokerContractId");
+                b.Property<string>("Exchange")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
-                    b.HasIndex("Symbol", "Currency")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.ToTable("Securities", t =>
-                        {
-                            t.HasCheckConstraint("CK_Securities_PriceSymbol", "\"PriceSource\" = 'None' OR \"PriceSymbol\" IS NOT NULL");
-                        });
-                });
+                b.Property<string>("Isin")
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)");
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.SecurityPrice", b =>
-                {
-                    b.Property<Guid>("SecurityId")
-                        .HasColumnType("uuid");
+                b.Property<decimal?>("LastPrice")
+                    .HasPrecision(18, 8)
+                    .HasColumnType("numeric(18,8)");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<DateOnly?>("LastPriceDate")
+                    .HasColumnType("date");
 
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 8)
-                        .HasColumnType("numeric(18,8)");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<string>("Source")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasDefaultValue("Manual");
+                b.Property<string>("PriceQuoteCurrency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
 
-                    b.HasKey("SecurityId", "Date");
+                b.Property<string>("PriceSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("None");
 
-                    b.ToTable("SecurityPrices");
-                });
+                b.Property<string>("PriceSymbol")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
-            modelBuilder.Entity("JxFinance.Domain.MonthCloses.MonthClose", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<string>("PriceSyncError")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<DateTimeOffset>("ClosedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset?>("PriceSyncedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Symbol")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateOnly>("Month")
-                        .HasColumnType("date");
+                b.HasKey("Id");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                b.HasIndex("BrokerContractId");
 
-                    b.Property<string>("Snapshot")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
+                b.HasIndex("Symbol", "Currency")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.ToTable("Securities", t =>
+                    {
+                        t.HasCheckConstraint("CK_Securities_PriceSymbol", "\"PriceSource\" = 'None' OR \"PriceSymbol\" IS NOT NULL");
+                    });
+            });
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Investments.SecurityPrice", b =>
+            {
+                b.Property<Guid>("SecurityId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.HasIndex("HouseholdId");
+                b.Property<decimal>("Price")
+                    .HasPrecision(18, 8)
+                    .HasColumnType("numeric(18,8)");
 
-                    b.HasIndex("UserId", "Month", "HouseholdId")
-                        .IsUnique();
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasDefaultValue("Manual");
 
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("UserId", "Month", "HouseholdId"), false);
+                b.HasKey("SecurityId", "Date");
 
-                    b.ToTable("MonthCloses");
-                });
+                b.ToTable("SecurityPrices");
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.Asset", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.MonthCloses.MonthClose", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateOnly>("AsOf")
-                        .HasColumnType("date");
+                b.Property<DateTimeOffset>("ClosedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<DateOnly>("Month")
+                    .HasColumnType("date");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.Property<string>("Snapshot")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "CurrentValue", "JxFinance.Domain.NetWorth.Asset.CurrentValue#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.HasKey("Id");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("CurrentValue");
+                b.HasIndex("HouseholdId");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                var index = b.HasIndex("UserId", "Month", "HouseholdId")
+                    .IsUnique();
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Depreciation", "JxFinance.Domain.NetWorth.Asset.Depreciation#Depreciation", b1 =>
-                        {
-                            b1.Property<int>("LifeMonths")
-                                .HasColumnType("integer");
+                NpgsqlIndexBuilderExtensions.AreNullsDistinct(index, false);
 
-                            b1.Property<decimal>("ResidualValue")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)");
+                b.ToTable("MonthCloses");
+            });
 
-                            b1.Property<DateOnly>("StartDate")
-                                .HasColumnType("date");
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.Asset", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                            b1.Property<decimal>("StartValue")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)");
-                        });
+                b.Property<DateOnly>("AsOf")
+                    .HasColumnType("date");
 
-                    b.HasKey("Id");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("HouseholdId");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.ToTable("Assets");
-                });
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.AssetValuation", b =>
-                {
-                    b.Property<Guid>("AssetId")
-                        .HasColumnType("uuid");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<decimal>("Value")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("AssetId", "Date");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "CurrentValue", "JxFinance.Domain.NetWorth.Asset.CurrentValue#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.ToTable("AssetValuations");
-                });
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("CurrentValue");
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.Debt", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.Property<int>("AmortizationType")
-                        .HasColumnType("integer");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Depreciation", "JxFinance.Domain.NetWorth.Asset.Depreciation#Depreciation", b1 =>
+                    {
+                        b1.Property<int>("LifeMonths")
+                            .HasColumnType("integer");
 
-                    b.Property<DateOnly>("AsOf")
-                        .HasColumnType("date");
+                        b1.Property<decimal>("ResidualValue")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        b1.Property<DateOnly>("StartDate")
+                            .HasColumnType("date");
 
-                    b.Property<DateOnly?>("FirstPaymentDate")
-                        .HasColumnType("date");
+                        b1.Property<decimal>("StartValue")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)");
+                    });
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.Property<decimal?>("InterestRate")
-                        .HasPrecision(7, 4)
-                        .HasColumnType("numeric(7,4)");
+                b.HasIndex("HouseholdId");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.HasIndex("UserId");
 
-                    b.Property<decimal?>("LoanAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.ToTable("Assets");
+            });
 
-                    b.Property<decimal?>("MonthlyPayment")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.AssetValuation", b =>
+            {
+                b.Property<Guid>("AssetId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<int?>("TermMonths")
-                        .HasColumnType("integer");
+                b.Property<decimal>("Value")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<bool>("TracksPayments")
-                        .HasColumnType("boolean");
+                b.HasKey("AssetId", "Date");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.ToTable("AssetValuations");
+            });
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.Debt", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<int>("AmortizationType")
+                    .HasColumnType("integer");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "OutstandingAmount", "JxFinance.Domain.NetWorth.Debt.OutstandingAmount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<DateOnly>("AsOf")
+                    .HasColumnType("date");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("OutstandingAmount");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                b.Property<DateOnly?>("FirstPaymentDate")
+                    .HasColumnType("date");
 
-                    b.HasKey("Id");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("HouseholdId");
+                b.Property<decimal?>("InterestRate")
+                    .HasPrecision(7, 4)
+                    .HasColumnType("numeric(7,4)");
 
-                    b.HasIndex("UserId");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.ToTable("Debts");
-                });
+                b.Property<decimal?>("LoanAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtBalanceEntry", b =>
-                {
-                    b.Property<Guid>("DebtId")
-                        .HasColumnType("uuid");
+                b.Property<decimal?>("MonthlyPayment")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<int?>("TermMonths")
+                    .HasColumnType("integer");
 
-                    b.HasKey("DebtId", "Date");
+                b.Property<bool>("TracksPayments")
+                    .HasColumnType("boolean");
 
-                    b.ToTable("DebtBalanceEntries");
-                });
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtPayment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("DebtId")
-                        .HasColumnType("uuid");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "OutstandingAmount", "JxFinance.Domain.NetWorth.Debt.OutstandingAmount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("OutstandingAmount");
 
-                    b.Property<int>("Kind")
-                        .HasColumnType("integer");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.Property<decimal?>("Principal")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.HasKey("Id");
 
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid");
+                b.HasIndex("HouseholdId");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("UserId");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.ToTable("Debts");
+            });
 
-                    b.HasKey("Id");
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtBalanceEntry", b =>
+            {
+                b.Property<Guid>("DebtId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("DebtId");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.HasIndex("TransactionId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.HasIndex("UserId");
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.ToTable("DebtPayments");
-                });
+                b.HasKey("DebtId", "Date");
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.NetWorthSnapshot", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.ToTable("DebtBalanceEntries");
+            });
 
-                    b.Property<decimal>("Accounts")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtPayment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("Assets")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("DebtId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Currency")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<int>("Kind")
+                    .HasColumnType("integer");
 
-                    b.Property<decimal>("Debts")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<decimal?>("Principal")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("NetWorthValue")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.HasKey("Id");
+                b.HasIndex("DebtId");
 
-                    b.HasIndex("UserId", "Date")
-                        .IsUnique();
+                b.HasIndex("TransactionId")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.ToTable("NetWorthSnapshots");
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("JxFinance.Domain.Notifications.ChatMessage", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.ToTable("DebtPayments");
+            });
 
-                    b.Property<int>("Attempts")
-                        .HasColumnType("integer");
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.NetWorthSnapshot", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Channel")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                b.Property<decimal>("Accounts")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasMaxLength(4096)
-                        .HasColumnType("character varying(4096)");
+                b.Property<decimal>("Assets")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DedupeKey")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
 
-                    b.Property<string>("LastError")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<DateTimeOffset>("NextAttemptAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<decimal>("Debts")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("NotificationType")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset?>("SentAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<decimal>("NetWorthValue")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId");
+                b.HasKey("Id");
 
-                    b.HasIndex("Channel", "DedupeKey")
-                        .IsUnique()
-                        .HasFilter("\"DedupeKey\" IS NOT NULL");
+                b.HasIndex("UserId", "Date")
+                    .IsUnique();
 
-                    b.HasIndex("Channel", "SentAt", "NextAttemptAt");
+                b.ToTable("NetWorthSnapshots");
+            });
 
-                    b.ToTable("ChatMessages");
-                });
+        modelBuilder.Entity("JxFinance.Domain.Notifications.ChatMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Notifications.Notification", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
 
-                    b.Property<int>("Channel")
-                        .HasColumnType("integer");
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasMaxLength(4096)
+                    .HasColumnType("character varying(4096)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsRead")
-                        .HasColumnType("boolean");
+                b.Property<string>("DedupeKey")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<string>("Message")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                b.Property<string>("LastError")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.Property<string>("Payload")
-                        .HasColumnType("jsonb");
+                b.Property<DateTimeOffset>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("RelatedId")
-                        .HasColumnType("uuid");
+                b.Property<string>("NotificationType")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
 
-                    b.Property<string>("RelatedType")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                b.Property<DateTimeOffset?>("SentAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.HasKey("Id");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("UserId");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.HasIndex("Channel", "DedupeKey")
+                    .IsUnique()
+                    .HasFilter("\"DedupeKey\" IS NOT NULL");
 
-                    b.HasKey("Id");
+                b.HasIndex("Channel", "SentAt", "NextAttemptAt");
 
-                    b.HasIndex("UserId", "IsRead");
+                b.ToTable("ChatMessages");
+            });
 
-                    b.ToTable("Notifications");
-                });
+        modelBuilder.Entity("JxFinance.Domain.Notifications.Notification", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Payees.PayeeName", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<int>("Channel")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<bool>("IsRead")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("PayeeKey")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<string>("Message")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Payload")
+                    .HasColumnType("jsonb");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("RelatedId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.Property<string>("RelatedType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
 
-                    b.HasIndex("UserId", "PayeeKey")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.ToTable("PayeeNames");
-                });
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-            modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptItemCategory", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CategoryId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasKey("Id");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.HasIndex("UserId", "IsRead");
 
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.ToTable("Notifications");
+            });
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Payees.PayeeName", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.HasIndex("CategoryId");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.HasIndex("UserId", "Key")
-                        .IsUnique();
+                b.Property<string>("PayeeKey")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.ToTable("ReceiptItemCategories");
-                });
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-            modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptReading", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset?>("CompletedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasKey("Id");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("UserId", "PayeeKey")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.Property<string>("ErrorCode")
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                b.ToTable("PayeeNames");
+            });
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+        modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptItemCategory", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Result")
-                        .HasColumnType("jsonb");
+                b.Property<Guid>("CategoryId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Sha256")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character(64)")
-                        .IsFixedLength();
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId", "Sha256");
+                b.HasKey("Id");
 
-                    b.ToTable("ReceiptReadings");
-                });
+                b.HasIndex("CategoryId");
 
-            modelBuilder.Entity("JxFinance.Domain.RecurringBills.RecurringBill", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.HasIndex("UserId", "Key")
+                    .IsUnique();
 
-                    b.Property<Guid?>("AccountId")
-                        .HasColumnType("uuid");
+                b.ToTable("ReceiptItemCategories");
+            });
 
-                    b.Property<decimal?>("Amount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+        modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptReading", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("AnchorDay")
-                        .HasColumnType("integer");
+                b.Property<DateTimeOffset?>("CompletedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Cadence")
-                        .HasColumnType("integer");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("CategoryId")
-                        .HasColumnType("uuid");
+                b.Property<string>("ErrorCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid?>("DebtId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Result")
+                    .HasColumnType("jsonb");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Sha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character(64)")
+                    .IsFixedLength();
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Kind")
-                        .HasColumnType("integer");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("MatchKey")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.HasKey("Id");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.HasIndex("UserId", "Sha256");
 
-                    b.Property<DateOnly>("NextDueDate")
-                        .IsConcurrencyToken()
-                        .HasColumnType("date");
+                b.ToTable("ReceiptReadings");
+            });
 
-                    b.Property<int>("RemindDaysBefore")
-                        .HasColumnType("integer");
+        modelBuilder.Entity("JxFinance.Domain.RecurringBills.RecurringBill", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<Guid?>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Shape")
-                        .HasColumnType("integer");
+                b.Property<decimal?>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<int>("SpreadDirection")
-                        .HasColumnType("integer");
+                b.Property<int>("AnchorDay")
+                    .HasColumnType("integer");
 
-                    b.Property<short?>("SpreadMonths")
-                        .HasColumnType("smallint");
+                b.Property<int>("Cadence")
+                    .HasColumnType("integer");
 
-                    b.Property<Guid?>("ToAccountId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("CategoryId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("DebtId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("AccountId");
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
 
-                    b.HasIndex("CategoryId");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.HasIndex("DebtId");
+                b.Property<int>("Kind")
+                    .HasColumnType("integer");
 
-                    b.HasIndex("HouseholdId");
+                b.Property<string>("MatchKey")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.HasIndex("ToAccountId");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.HasIndex("UserId");
+                b.Property<DateOnly>("NextDueDate")
+                    .IsConcurrencyToken()
+                    .HasColumnType("date");
 
-                    b.ToTable("RecurringBills", t =>
-                        {
-                            t.HasCheckConstraint("CK_RecurringBills_SpreadMonths", "\"SpreadMonths\" IS NULL OR \"SpreadMonths\" BETWEEN 2 AND 36");
-                        });
-                });
+                b.Property<int>("RemindDaysBefore")
+                    .HasColumnType("integer");
 
-            modelBuilder.Entity("JxFinance.Domain.RecurringBills.SubscriptionDismissal", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+                b.Property<int>("Shape")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<int>("SpreadDirection")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<short?>("SpreadMonths")
+                    .HasColumnType("smallint");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<Guid?>("ToAccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("AccountId");
+                b.HasIndex("AccountId");
 
-                    b.HasIndex("UserId", "AccountId", "Description")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                b.HasIndex("CategoryId");
 
-                    b.ToTable("SubscriptionDismissals");
-                });
+                b.HasIndex("DebtId");
 
-            modelBuilder.Entity("JxFinance.Domain.Settings.InstanceSettings", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("integer");
+                b.HasIndex("HouseholdId");
 
-                    b.Property<Guid?>("DefaultAccountId")
-                        .HasColumnType("uuid");
+                b.HasIndex("ToAccountId");
 
-                    b.Property<string>("DefaultLanguage")
-                        .IsRequired()
-                        .HasMaxLength(5)
-                        .HasColumnType("character varying(5)");
+                b.HasIndex("UserId");
 
-                    b.Property<int>("DefaultPageSize")
-                        .HasColumnType("integer");
+                b.ToTable("RecurringBills", t =>
+                    {
+                        t.HasCheckConstraint("CK_RecurringBills_SpreadMonths", "\"SpreadMonths\" IS NULL OR \"SpreadMonths\" BETWEEN 2 AND 36");
+                    });
+            });
 
-                    b.Property<bool>("DemoData")
-                        .HasColumnType("boolean");
+        modelBuilder.Entity("JxFinance.Domain.RecurringBills.SubscriptionDismissal", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("EnabledCurrencyCodes")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("EodhdProtectedKey")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("ExchangeRateSyncEnabled")
-                        .HasColumnType("boolean");
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<string>("FirstDayOfWeek")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("InstanceName")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateOnly?>("PriceCallsDate")
-                        .HasColumnType("date");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("PriceCallsUsed")
-                        .HasColumnType("integer");
+                b.HasKey("Id");
 
-                    b.Property<bool>("PriceSyncEnabled")
-                        .HasColumnType("boolean");
+                b.HasIndex("AccountId");
 
-                    b.Property<DateTimeOffset?>("PriceSyncRunAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("UserId", "AccountId", "Description")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.Property<string>("ReportingCurrency")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                b.ToTable("SubscriptionDismissals");
+            });
 
-                    b.Property<bool>("SetupPending")
-                        .HasColumnType("boolean");
+        modelBuilder.Entity("JxFinance.Domain.Settings.InstanceSettings", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
 
-                    b.Property<bool>("SmtpEnabled")
-                        .HasColumnType("boolean");
+                b.Property<Guid?>("DefaultAccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("SmtpEncryption")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                b.Property<string>("DefaultLanguage")
+                    .IsRequired()
+                    .HasMaxLength(5)
+                    .HasColumnType("character varying(5)");
 
-                    b.Property<string>("SmtpFromAddress")
-                        .HasMaxLength(320)
-                        .HasColumnType("character varying(320)");
+                b.Property<int>("DefaultPageSize")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("SmtpFromName")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<bool>("DemoData")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("SmtpHost")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                b.Property<string>("EnabledCurrencyCodes")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<int>("SmtpPort")
-                        .HasColumnType("integer");
+                b.Property<string>("EodhdProtectedKey")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
 
-                    b.Property<string>("SmtpProtectedPassword")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                b.Property<bool>("ExchangeRateSyncEnabled")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("SmtpUserName")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                b.Property<string>("FirstDayOfWeek")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
 
-                    b.Property<bool>("SupportLinkEnabled")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
+                b.Property<string>("InstanceName")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
 
-                    b.Property<long?>("TelegramChatId")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
+                b.Property<DateOnly?>("PriceCallsDate")
+                    .HasColumnType("date");
 
-                    b.Property<string>("TimeZone")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.Property<int>("PriceCallsUsed")
+                    .HasColumnType("integer");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Discord", "JxFinance.Domain.Settings.InstanceSettings.Discord#ChatChannelSettings", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<bool>("PriceSyncEnabled")
+                    .HasColumnType("boolean");
 
-                            b1.Property<DateTimeOffset?>("DisabledByProviderAt")
-                                .HasColumnType("timestamp with time zone")
-                                .HasColumnName("DiscordDisabledByDiscordAt");
+                b.Property<DateTimeOffset?>("PriceSyncRunAt")
+                    .HasColumnType("timestamp with time zone");
 
-                            b1.Property<bool>("Enabled")
-                                .HasColumnType("boolean")
-                                .HasColumnName("DiscordEnabled");
+                b.Property<string>("ReportingCurrency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
 
-                            b1.Property<DateTimeOffset?>("LastDeliveredAt")
-                                .HasColumnType("timestamp with time zone")
-                                .HasColumnName("DiscordLastDeliveredAt");
+                b.Property<bool>("SetupPending")
+                    .HasColumnType("boolean");
 
-                            b1.Property<string>("LastError")
-                                .HasMaxLength(500)
-                                .HasColumnType("character varying(500)")
-                                .HasColumnName("DiscordLastError");
+                b.Property<bool>("SmtpEnabled")
+                    .HasColumnType("boolean");
 
-                            b1.Property<string>("ProtectedSecret")
-                                .IsConcurrencyToken()
-                                .IsRequired()
-                                .HasMaxLength(1000)
-                                .HasColumnType("character varying(1000)")
-                                .HasColumnName("DiscordProtectedUrl");
-                        });
+                b.Property<string>("SmtpEncryption")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Features", "JxFinance.Domain.Settings.InstanceSettings.Features#FeatureFlags", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<string>("SmtpFromAddress")
+                    .HasMaxLength(320)
+                    .HasColumnType("character varying(320)");
 
-                            b1.Property<bool>("ApiTokens")
-                                .HasColumnType("boolean");
+                b.Property<string>("SmtpFromName")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                            b1.Property<bool>("Investments")
-                                .HasColumnType("boolean");
+                b.Property<string>("SmtpHost")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
 
-                            b1.Property<bool>("LearnedCategories")
-                                .HasColumnType("boolean");
+                b.Property<int>("SmtpPort")
+                    .HasColumnType("integer");
 
-                            b1.Property<bool>("Locations")
-                                .HasColumnType("boolean");
+                b.Property<string>("SmtpProtectedPassword")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
 
-                            b1.Property<bool>("ReceiptReading")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-                        });
+                b.Property<string>("SmtpUserName")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Telegram", "JxFinance.Domain.Settings.InstanceSettings.Telegram#ChatChannelSettings", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<bool>("SupportLinkEnabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
 
-                            b1.Property<DateTimeOffset?>("DisabledByProviderAt")
-                                .HasColumnType("timestamp with time zone")
-                                .HasColumnName("TelegramDisabledByTelegramAt");
+                b.Property<long?>("TelegramChatId")
+                    .IsConcurrencyToken()
+                    .HasColumnType("bigint");
 
-                            b1.Property<bool>("Enabled")
-                                .HasColumnType("boolean")
-                                .HasColumnName("TelegramEnabled");
+                b.Property<string>("TimeZone")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                            b1.Property<DateTimeOffset?>("LastDeliveredAt")
-                                .HasColumnType("timestamp with time zone")
-                                .HasColumnName("TelegramLastDeliveredAt");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Discord", "JxFinance.Domain.Settings.InstanceSettings.Discord#ChatChannelSettings", b1 =>
+                    {
+                        b1.IsRequired();
 
-                            b1.Property<string>("LastError")
-                                .HasMaxLength(500)
-                                .HasColumnType("character varying(500)")
-                                .HasColumnName("TelegramLastError");
+                        b1.Property<DateTimeOffset?>("DisabledByProviderAt")
+                            .HasColumnType("timestamp with time zone")
+                            .HasColumnName("DiscordDisabledByDiscordAt");
 
-                            b1.Property<string>("ProtectedSecret")
-                                .IsConcurrencyToken()
-                                .IsRequired()
-                                .HasMaxLength(1000)
-                                .HasColumnType("character varying(1000)")
-                                .HasColumnName("TelegramProtectedToken");
-                        });
+                        b1.Property<bool>("Enabled")
+                            .HasColumnType("boolean")
+                            .HasColumnName("DiscordEnabled");
 
-                    b.HasKey("Id");
+                        b1.Property<DateTimeOffset?>("LastDeliveredAt")
+                            .HasColumnType("timestamp with time zone")
+                            .HasColumnName("DiscordLastDeliveredAt");
 
-                    b.ToTable("InstanceSettings");
-                });
+                        b1.Property<string>("LastError")
+                            .HasMaxLength(500)
+                            .HasColumnType("character varying(500)")
+                            .HasColumnName("DiscordLastError");
 
-            modelBuilder.Entity("JxFinance.Domain.Tags.Tag", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        b1.Property<string>("ProtectedSecret")
+                            .IsConcurrencyToken()
+                            .IsRequired()
+                            .HasMaxLength(1000)
+                            .HasColumnType("character varying(1000)")
+                            .HasColumnName("DiscordProtectedUrl");
+                    });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Features", "JxFinance.Domain.Settings.InstanceSettings.Features#FeatureFlags", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                        b1.Property<bool>("ApiTokens")
+                            .HasColumnType("boolean");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                        b1.Property<bool>("Investments")
+                            .HasColumnType("boolean");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        b1.Property<bool>("LearnedCategories")
+                            .HasColumnType("boolean");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                        b1.Property<bool>("Locations")
+                            .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        b1.Property<bool>("ReceiptReading")
+                            .ValueGeneratedOnAdd()
+                            .HasColumnType("boolean")
+                            .HasDefaultValue(true);
+                    });
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Telegram", "JxFinance.Domain.Settings.InstanceSettings.Telegram#ChatChannelSettings", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.HasKey("Id");
+                        b1.Property<DateTimeOffset?>("DisabledByProviderAt")
+                            .HasColumnType("timestamp with time zone")
+                            .HasColumnName("TelegramDisabledByTelegramAt");
 
-                    b.HasIndex("HouseholdId");
+                        b1.Property<bool>("Enabled")
+                            .HasColumnType("boolean")
+                            .HasColumnName("TelegramEnabled");
 
-                    b.HasIndex("UserId");
+                        b1.Property<DateTimeOffset?>("LastDeliveredAt")
+                            .HasColumnType("timestamp with time zone")
+                            .HasColumnName("TelegramLastDeliveredAt");
 
-                    b.HasIndex("UserId", "Name")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
+                        b1.Property<string>("LastError")
+                            .HasMaxLength(500)
+                            .HasColumnType("character varying(500)")
+                            .HasColumnName("TelegramLastError");
 
-                    b.ToTable("Tags");
-                });
+                        b1.Property<string>("ProtectedSecret")
+                            .IsConcurrencyToken()
+                            .IsRequired()
+                            .HasMaxLength(1000)
+                            .HasColumnType("character varying(1000)")
+                            .HasColumnName("TelegramProtectedToken");
+                    });
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.DuplicateDismissal", b =>
-                {
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.Property<Guid>("OtherTransactionId")
-                        .HasColumnType("uuid");
+                b.ToTable("InstanceSettings");
+            });
 
-                    b.HasKey("TransactionId", "OtherTransactionId");
+        modelBuilder.Entity("JxFinance.Domain.Tags.Tag", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("OtherTransactionId");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ToTable("DuplicateDismissals");
-                });
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.Transaction", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
 
-                    b.Property<Guid?>("CategoryId")
-                        .HasColumnType("uuid");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.HasKey("Id");
 
-                    b.Property<Guid?>("GroupId")
-                        .HasColumnType("uuid");
+                b.HasIndex("HouseholdId");
 
-                    b.Property<string>("ImportRef")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.HasIndex("UserId");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.HasIndex("UserId", "Name")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = false");
 
-                    b.Property<bool>("IsSplit")
-                        .HasColumnType("boolean");
+                b.ToTable("Tags");
+            });
 
-                    b.Property<decimal?>("Latitude")
-                        .HasPrecision(7, 5)
-                        .HasColumnType("numeric(7,5)");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.DuplicateDismissal", b =>
+            {
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal?>("Longitude")
-                        .HasPrecision(8, 5)
-                        .HasColumnType("numeric(8,5)");
+                b.Property<Guid>("OtherTransactionId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                b.HasKey("TransactionId", "OtherTransactionId");
 
-                    b.Property<string>("Payee")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.HasIndex("OtherTransactionId");
 
-                    b.Property<string>("PayeeKey")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.ToTable("DuplicateDismissals");
+            });
 
-                    b.Property<string>("Place")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.Transaction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid?>("RefundOfTransactionId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<decimal>("ReportingAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.Property<Guid?>("CategoryId")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Source")
-                        .HasColumnType("integer");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("SpreadDirection")
-                        .HasColumnType("integer");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.Property<DateOnly?>("SpreadFrom")
-                        .HasColumnType("date");
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.Property<short?>("SpreadMonths")
-                        .HasColumnType("smallint");
+                b.Property<Guid?>("GroupId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateOnly?>("SpreadUntil")
-                        .HasColumnType("date");
+                b.Property<string>("ImportRef")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset?>("UnusualCheckedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<bool>("IsSplit")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset?>("UnusualDismissedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<decimal?>("Latitude")
+                    .HasPrecision(7, 5)
+                    .HasColumnType("numeric(7,5)");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<decimal?>("Longitude")
+                    .HasPrecision(8, 5)
+                    .HasColumnType("numeric(8,5)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
 
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
+                b.Property<string>("Payee")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Transactions.Transaction.Amount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.Property<string>("PayeeKey")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("Amount");
+                b.Property<string>("Place")
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                b.Property<Guid?>("RefundOfTransactionId")
+                    .HasColumnType("uuid");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Unusual", "JxFinance.Domain.Transactions.Transaction.Unusual#UnusualVerdict", b1 =>
-                        {
-                            b1.Property<string>("Basis")
-                                .IsRequired()
-                                .HasMaxLength(20)
-                                .HasColumnType("character varying(20)")
-                                .HasColumnName("UnusualBasis");
+                b.Property<decimal>("ReportingAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                            b1.Property<decimal>("Factor")
-                                .HasPrecision(9, 2)
-                                .HasColumnType("numeric(9,2)")
-                                .HasColumnName("UnusualFactor");
+                b.Property<int>("Source")
+                    .HasColumnType("integer");
 
-                            b1.Property<int>("SampleSize")
-                                .HasColumnType("integer")
-                                .HasColumnName("UnusualSampleSize");
+                b.Property<int>("SpreadDirection")
+                    .HasColumnType("integer");
 
-                            b1.Property<decimal>("TypicalAmount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("UnusualTypicalAmount");
-                        });
+                b.Property<DateOnly?>("SpreadFrom")
+                    .HasColumnType("date");
 
-                    b.HasKey("Id");
+                b.Property<short?>("SpreadMonths")
+                    .HasColumnType("smallint");
 
-                    b.HasIndex("CategoryId");
+                b.Property<DateOnly?>("SpreadUntil")
+                    .HasColumnType("date");
 
-                    b.HasIndex("GroupId")
-                        .HasFilter("\"GroupId\" IS NOT NULL");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
-                    b.HasIndex("RefundOfTransactionId")
-                        .HasFilter("\"RefundOfTransactionId\" IS NOT NULL");
+                b.Property<DateTimeOffset?>("UnusualCheckedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("UnusualCheckedAt")
-                        .HasFilter("\"UnusualCheckedAt\" IS NULL");
+                b.Property<DateTimeOffset?>("UnusualDismissedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("AccountId", "Date");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("AccountId", "ImportRef")
-                        .IsUnique()
-                        .HasFilter("\"ImportRef\" IS NOT NULL");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId", "Date");
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
-                    b.HasIndex(new[] { "AccountId", "Place" }, "IX_Transactions_Place")
-                        .HasFilter("\"Place\" IS NOT NULL");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Transactions.Transaction.Amount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.HasIndex(new[] { "AccountId", "SpreadUntil" }, "IX_Transactions_Spread")
-                        .HasFilter("\"SpreadMonths\" IS NOT NULL");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("Amount");
 
-                    b.HasIndex(new[] { "AccountId", "Date" }, "IX_Transactions_Unusual")
-                        .HasFilter("\"UnusualBasis\" IS NOT NULL AND \"UnusualDismissedAt\" IS NULL");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.ToTable("Transactions", t =>
-                        {
-                            t.HasCheckConstraint("CK_Transactions_Coordinates", "(\"Latitude\" IS NULL) = (\"Longitude\" IS NULL)");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Unusual", "JxFinance.Domain.Transactions.Transaction.Unusual#UnusualVerdict", b1 =>
+                    {
+                        b1.Property<string>("Basis")
+                            .IsRequired()
+                            .HasMaxLength(20)
+                            .HasColumnType("character varying(20)")
+                            .HasColumnName("UnusualBasis");
 
-                            t.HasCheckConstraint("CK_Transactions_SpreadMonths", "\"SpreadMonths\" IS NULL OR \"SpreadMonths\" BETWEEN 2 AND 36");
+                        b1.Property<decimal>("Factor")
+                            .HasPrecision(9, 2)
+                            .HasColumnType("numeric(9,2)")
+                            .HasColumnName("UnusualFactor");
 
-                            t.HasCheckConstraint("CK_Transactions_SpreadUntil", "(\"SpreadMonths\" IS NULL) = (\"SpreadUntil\" IS NULL)");
-                        });
-                });
+                        b1.Property<int>("SampleSize")
+                            .HasColumnType("integer")
+                            .HasColumnName("UnusualSampleSize");
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionAttachment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        b1.Property<decimal>("TypicalAmount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("UnusualTypicalAmount");
+                    });
 
-                    b.Property<string>("ContentType")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                b.HasKey("Id");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("CategoryId");
 
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
+                b.HasIndex("GroupId")
+                    .HasFilter("\"GroupId\" IS NOT NULL");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.HasIndex("RefundOfTransactionId")
+                    .HasFilter("\"RefundOfTransactionId\" IS NOT NULL");
 
-                    b.Property<string>("Sha256")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character(64)")
-                        .IsFixedLength();
+                b.HasIndex("UnusualCheckedAt")
+                    .HasFilter("\"UnusualCheckedAt\" IS NULL");
 
-                    b.Property<long>("SizeBytes")
-                        .HasColumnType("bigint");
+                b.HasIndex("AccountId", "Date");
 
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid");
+                b.HasIndex("AccountId", "ImportRef")
+                    .IsUnique()
+                    .HasFilter("\"ImportRef\" IS NOT NULL");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("UserId", "Date");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.HasIndex(new[] { "AccountId", "Place" }, "IX_Transactions_Place")
+                    .HasFilter("\"Place\" IS NOT NULL");
 
-                    b.Property<DateOnly?>("WarrantyUntil")
-                        .HasColumnType("date");
+                b.HasIndex(new[] { "AccountId", "SpreadUntil" }, "IX_Transactions_Spread")
+                    .HasFilter("\"SpreadMonths\" IS NOT NULL");
 
-                    b.HasKey("Id");
+                b.HasIndex(new[] { "AccountId", "Date" }, "IX_Transactions_Unusual")
+                    .HasFilter("\"UnusualBasis\" IS NOT NULL AND \"UnusualDismissedAt\" IS NULL");
 
-                    b.HasIndex("UserId");
+                b.ToTable("Transactions", t =>
+                    {
+                        t.HasCheckConstraint("CK_Transactions_Coordinates", "(\"Latitude\" IS NULL) = (\"Longitude\" IS NULL)");
 
-                    b.HasIndex("TransactionId", "CreatedAt");
+                        t.HasCheckConstraint("CK_Transactions_SpreadMonths", "\"SpreadMonths\" IS NULL OR \"SpreadMonths\" BETWEEN 2 AND 36");
 
-                    b.ToTable("TransactionAttachments");
-                });
+                        t.HasCheckConstraint("CK_Transactions_SpreadUntil", "(\"SpreadMonths\" IS NULL) = (\"SpreadUntil\" IS NULL)");
+                    });
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionGroup", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionAttachment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
 
-                    b.Property<Guid?>("HouseholdId")
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<int>("Scope")
-                        .HasColumnType("integer");
+                b.Property<string>("Sha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character(64)")
+                    .IsFixedLength();
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<long>("SizeBytes")
+                    .HasColumnType("bigint");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("HouseholdId");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId");
+                b.Property<DateOnly?>("WarrantyUntil")
+                    .HasColumnType("date");
 
-                    b.ToTable("TransactionGroups");
-                });
+                b.HasKey("Id");
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionLine", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.HasIndex("UserId");
 
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                b.HasIndex("TransactionId", "CreatedAt");
 
-                    b.Property<Guid?>("CategoryId")
-                        .HasColumnType("uuid");
+                b.ToTable("TransactionAttachments");
+            });
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionGroup", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<int>("Position")
-                        .HasColumnType("integer");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid");
+                b.Property<Guid?>("HouseholdId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.HasKey("Id");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
 
-                    b.HasIndex("CategoryId");
+                b.Property<int>("Scope")
+                    .HasColumnType("integer");
 
-                    b.HasIndex("TransactionId");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.ToTable("TransactionLines");
-                });
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionTag", b =>
-                {
-                    b.Property<Guid>("TransactionId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.Property<Guid>("TagId")
-                        .HasColumnType("uuid");
+                b.HasIndex("HouseholdId");
 
-                    b.HasKey("TransactionId", "TagId");
+                b.HasIndex("UserId");
 
-                    b.HasIndex("TagId", "TransactionId");
+                b.ToTable("TransactionGroups");
+            });
 
-                    b.ToTable("TransactionTags");
-                });
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionLine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Transfers.Transfer", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid?>("CategoryId")
+                    .HasColumnType("uuid");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
 
-                    b.Property<Guid>("FromAccountId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("ToAccountId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("CategoryId");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.HasIndex("TransactionId");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Transfers.Transfer.Amount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.ToTable("TransactionLines");
+            });
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("Amount");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionTag", b =>
+            {
+                b.Property<Guid>("TransactionId")
+                    .HasColumnType("uuid");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("Currency");
-                        });
+                b.Property<Guid>("TagId")
+                    .HasColumnType("uuid");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "ReceivedAmount", "JxFinance.Domain.Transfers.Transfer.ReceivedAmount#Money", b1 =>
-                        {
-                            b1.IsRequired();
+                b.HasKey("TransactionId", "TagId");
 
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)")
-                                .HasColumnName("ReceivedAmount");
+                b.HasIndex("TagId", "TransactionId");
 
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .HasColumnType("character varying(3)")
-                                .HasColumnName("ReceivedCurrency");
-                        });
+                b.ToTable("TransactionTags");
+            });
 
-                    b.HasKey("Id");
+        modelBuilder.Entity("JxFinance.Domain.Transfers.Transfer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("FromAccountId");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("ToAccountId");
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
 
-                    b.HasIndex("UserId", "Date");
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
 
-                    b.ToTable("Transfers");
-                });
+                b.Property<Guid>("FromAccountId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Transfers.TransferImport", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("ToAccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("ImportRef")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("TransferId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "JxFinance.Domain.Transfers.Transfer.Amount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-                    b.HasIndex("TransferId");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("Amount");
 
-                    b.HasIndex("AccountId", "ImportRef")
-                        .IsUnique();
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("Currency");
+                    });
 
-                    b.ToTable("TransferImports");
-                });
+                b.ComplexProperty(typeof(Dictionary<string, object>), "ReceivedAmount", "JxFinance.Domain.Transfers.Transfer.ReceivedAmount#Money", b1 =>
+                    {
+                        b1.IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Trash.DeletionChange", b =>
-                {
-                    b.Property<Guid>("DeletionEntryId")
-                        .HasColumnType("uuid");
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("numeric(18,2)")
+                            .HasColumnName("ReceivedAmount");
 
-                    b.Property<string>("Kind")
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("character varying(3)")
+                            .HasColumnName("ReceivedCurrency");
+                    });
 
-                    b.Property<Guid>("RowId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.HasKey("DeletionEntryId", "Kind", "RowId");
+                b.HasIndex("FromAccountId");
 
-                    b.ToTable("DeletionChanges");
-                });
+                b.HasIndex("ToAccountId");
 
-            modelBuilder.Entity("JxFinance.Domain.Trash.DeletionEntry", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                b.HasIndex("UserId", "Date");
 
-                    b.Property<Guid?>("CompanionId")
-                        .HasColumnType("uuid");
+                b.ToTable("Transfers");
+            });
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Domain.Transfers.TransferImport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                b.Property<string>("ImportRef")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                    b.Property<Guid>("EntityId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("TransferId")
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                b.HasKey("Id");
 
-                    b.Property<string>("Kind")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                b.HasIndex("TransferId");
 
-                    b.Property<DateTimeOffset?>("RestoredAt")
-                        .HasColumnType("timestamp with time zone");
+                b.HasIndex("AccountId", "ImportRef")
+                    .IsUnique();
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.ToTable("TransferImports");
+            });
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Trash.DeletionChange", b =>
+            {
+                b.Property<Guid>("DeletionEntryId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.Property<string>("Kind")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
 
-                    b.HasIndex("Kind", "EntityId");
+                b.Property<Guid>("RowId")
+                    .HasColumnType("uuid");
 
-                    b.HasIndex("UserId", "DeletedAt");
+                b.HasKey("DeletionEntryId", "Kind", "RowId");
 
-                    b.ToTable("DeletionEntries");
-                });
+                b.ToTable("DeletionChanges");
+            });
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.ApiIdempotencyKey", b =>
-                {
-                    b.Property<Guid>("TokenId")
-                        .HasColumnType("uuid");
+        modelBuilder.Entity("JxFinance.Domain.Trash.DeletionEntry", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Key")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.Property<Guid?>("CompanionId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Body")
-                        .HasColumnType("jsonb");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("DeletedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Location")
-                        .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
-                    b.Property<string>("RequestHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character(64)")
-                        .IsFixedLength();
+                b.Property<Guid>("EntityId")
+                    .HasColumnType("uuid");
 
-                    b.Property<int?>("StatusCode")
-                        .HasColumnType("integer");
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("boolean");
 
-                    b.HasKey("TokenId", "Key");
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
 
-                    b.ToTable("ApiIdempotencyKeys");
-                });
+                b.Property<DateTimeOffset?>("RestoredAt")
+                    .HasColumnType("timestamp with time zone");
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.AppRole", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.HasKey("Id");
 
-                    b.Property<string>("NormalizedName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.HasIndex("Kind", "EntityId");
 
-                    b.HasKey("Id");
+                b.HasIndex("UserId", "DeletedAt");
 
-                    b.HasIndex("NormalizedName")
-                        .IsUnique()
-                        .HasDatabaseName("RoleNameIndex");
+                b.ToTable("DeletionEntries");
+            });
 
-                    b.ToTable("AspNetRoles", (string)null);
-                });
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.ApiIdempotencyKey", b =>
+            {
+                b.Property<Guid>("TokenId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.AppUser", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.Property<string>("Key")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                    b.Property<int>("AccessFailedCount")
-                        .HasColumnType("integer");
+                b.Property<string>("Body")
+                    .HasColumnType("jsonb");
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("CountOpenBalancesInNetWorth")
-                        .HasColumnType("boolean");
+                b.Property<string>("Location")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
 
-                    b.Property<string>("DiscordNotificationTypes")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("jsonb")
-                        .HasDefaultValueSql("'[]'::jsonb");
+                b.Property<string>("RequestHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character(64)")
+                    .IsFixedLength();
 
-                    b.Property<string>("DisplayName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                b.Property<int?>("StatusCode")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.HasKey("TokenId", "Key");
 
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("boolean");
+                b.ToTable("ApiIdempotencyKeys");
+            });
 
-                    b.Property<string>("EmailNotificationTypes")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("jsonb")
-                        .HasDefaultValueSql("'[]'::jsonb");
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.AppRole", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Language")
-                        .HasMaxLength(5)
-                        .HasColumnType("character varying(5)");
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .HasColumnType("text");
 
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("boolean");
+                b.Property<string>("Name")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("NormalizedName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<bool>("MonthlyDigestEverything")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
+                b.HasKey("Id");
 
-                    b.PrimitiveCollection<List<Guid>>("MonthlyDigestHouseholdIds")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid[]")
-                        .HasDefaultValueSql("'{}'::uuid[]");
+                b.HasIndex("NormalizedName")
+                    .IsUnique()
+                    .HasDatabaseName("RoleNameIndex");
 
-                    b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.ToTable("AspNetRoles");
+            });
 
-                    b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.AppUser", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("text");
+                b.Property<int>("AccessFailedCount")
+                    .HasColumnType("integer");
 
-                    b.Property<string>("PhoneNumber")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .HasColumnType("text");
 
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("boolean");
+                b.Property<bool>("CountOpenBalancesInNetWorth")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("text");
+                b.Property<string>("DiscordNotificationTypes")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("jsonb")
+                    .HasDefaultValueSql("'[]'::jsonb");
 
-                    b.Property<string>("TelegramNotificationTypes")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("jsonb")
-                        .HasDefaultValueSql("'[]'::jsonb");
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("boolean");
+                b.Property<string>("Email")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.Property<bool>("EmailConfirmed")
+                    .HasColumnType("boolean");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "DashboardLayout", "JxFinance.Infrastructure.Auth.AppUser.DashboardLayout#DashboardLayout", b1 =>
-                        {
-                            b1.PrimitiveCollection<string>("Hidden")
-                                .IsRequired()
-                                .HasJsonPropertyName("hidden");
+                b.Property<string>("EmailNotificationTypes")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("jsonb")
+                    .HasDefaultValueSql("'[]'::jsonb");
 
-                            b1.PrimitiveCollection<string>("Order")
-                                .IsRequired()
-                                .HasJsonPropertyName("order");
+                b.Property<string>("Language")
+                    .HasMaxLength(5)
+                    .HasColumnType("character varying(5)");
 
-                            b1
-                                .ToJson("DashboardLayout")
-                                .HasColumnType("jsonb");
-                        });
+                b.Property<bool>("LockoutEnabled")
+                    .HasColumnType("boolean");
 
-                    b.HasKey("Id");
+                b.Property<DateTimeOffset?>("LockoutEnd")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                b.Property<bool>("MonthlyDigestEverything")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
 
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("UserNameIndex");
+                b.Property<List<Guid>>("MonthlyDigestHouseholdIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid[]")
+                    .HasDefaultValueSql("'{}'::uuid[]");
 
-                    b.ToTable("AspNetUsers", (string)null);
-                });
+                b.Property<string>("NormalizedEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.PersonalApiToken", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.Property<string>("NormalizedUserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<string>("Access")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasDefaultValue("Read");
+                b.Property<string>("PasswordHash")
+                    .HasColumnType("text");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("PhoneNumber")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<bool>("PhoneNumberConfirmed")
+                    .HasColumnType("boolean");
 
-                    b.Property<DateTimeOffset?>("LastUsedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<string>("SecurityStamp")
+                    .HasColumnType("text");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                b.Property<string>("TelegramNotificationTypes")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("jsonb")
+                    .HasDefaultValueSql("'[]'::jsonb");
 
-                    b.Property<string>("Prefix")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("character(8)")
-                        .IsFixedLength();
+                b.Property<bool>("TwoFactorEnabled")
+                    .HasColumnType("boolean");
 
-                    b.Property<string>("SecretHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character(64)")
-                        .IsFixedLength();
+                b.Property<string>("UserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.ComplexProperty(typeof(Dictionary<string, object>), "DashboardLayout", "JxFinance.Infrastructure.Auth.AppUser.DashboardLayout#DashboardLayout", b1 =>
+                    {
+                        b1.Property<string>("Hidden")
+                            .IsRequired()
+                            .HasJsonPropertyName("hidden");
 
-                    b.HasKey("Id");
+                        b1.Property<string>("Order")
+                            .IsRequired()
+                            .HasJsonPropertyName("order");
 
-                    b.HasIndex("Prefix")
-                        .IsUnique();
+                        b1
+                            .ToJson("DashboardLayout")
+                            .HasColumnType("jsonb");
+                    });
 
-                    b.HasIndex("UserId");
+                b.HasKey("Id");
 
-                    b.ToTable("PersonalApiTokens");
-                });
+                b.HasIndex("NormalizedEmail")
+                    .HasDatabaseName("EmailIndex");
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.UserSession", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                b.HasIndex("NormalizedUserName")
+                    .IsUnique()
+                    .HasDatabaseName("UserNameIndex");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.ToTable("AspNetUsers");
+            });
 
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.PersonalApiToken", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-                    b.Property<bool>("IsPersistent")
-                        .HasColumnType("boolean");
+                b.Property<string>("Access")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Read");
 
-                    b.Property<DateTimeOffset>("LastSeenAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("PreviousTokenHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset?>("RotatedAt")
-                        .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset?>("LastUsedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("SecurityStamp")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
 
-                    b.Property<string>("TokenHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                b.Property<string>("Prefix")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("character(8)")
+                    .IsFixedLength();
 
-                    b.Property<string>("UserAgent")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                b.Property<string>("SecretHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character(64)")
+                    .IsFixedLength();
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("Prefix")
+                    .IsUnique();
 
-                    b.ToTable("UserSessions");
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                b.ToTable("PersonalApiTokens");
+            });
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.UserSession", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("ClaimType")
-                        .HasColumnType("text");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ClaimValue")
-                        .HasColumnType("text");
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid");
+                b.Property<bool>("IsPersistent")
+                    .HasColumnType("boolean");
 
-                    b.HasKey("Id");
+                b.Property<DateTimeOffset>("LastSeenAt")
+                    .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("RoleId");
+                b.Property<string>("PreviousTokenHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                    b.ToTable("AspNetRoleClaims", (string)null);
-                });
+                b.Property<DateTimeOffset?>("RotatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                b.Property<string>("SecurityStamp")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
-                    b.Property<string>("ClaimType")
-                        .HasColumnType("text");
+                b.Property<string>("UserAgent")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
-                    b.Property<string>("ClaimValue")
-                        .HasColumnType("text");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.HasKey("Id");
+                b.HasIndex("UserId");
 
-                    b.HasIndex("UserId");
+                b.ToTable("UserSessions");
+            });
 
-                    b.ToTable("AspNetUserClaims", (string)null);
-                });
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
-                {
-                    b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
-                    b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                b.Property<string>("ClaimType")
+                    .HasColumnType("text");
 
-                    b.Property<string>("ProviderDisplayName")
-                        .HasColumnType("text");
+                b.Property<string>("ClaimValue")
+                    .HasColumnType("text");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<Guid>("RoleId")
+                    .HasColumnType("uuid");
 
-                    b.HasKey("LoginProvider", "ProviderKey");
+                b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserLogins", (string)null);
-                });
+                b.ToTable("AspNetRoleClaims");
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<System.Guid>", b =>
-                {
-                    b.Property<byte[]>("CredentialId")
-                        .HasMaxLength(1024)
-                        .HasColumnType("bytea");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
-                    b.HasKey("CredentialId");
+                b.Property<string>("ClaimType")
+                    .HasColumnType("text");
 
-                    b.HasIndex("UserId");
+                b.Property<string>("ClaimValue")
+                    .HasColumnType("text");
 
-                    b.ToTable("AspNetUserPasskeys", (string)null);
-                });
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.HasKey("Id");
 
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid");
+                b.HasIndex("UserId");
 
-                    b.HasKey("UserId", "RoleId");
+                b.ToTable("AspNetUserClaims");
+            });
 
-                    b.HasIndex("RoleId");
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
+            {
+                b.Property<string>("LoginProvider")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
-                });
+                b.Property<string>("ProviderKey")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                b.Property<string>("ProviderDisplayName")
+                    .HasColumnType("text");
 
-                    b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.Property<string>("Name")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                b.HasKey("LoginProvider", "ProviderKey");
 
-                    b.Property<string>("Value")
-                        .HasColumnType("text");
+                b.HasIndex("UserId");
 
-                    b.HasKey("UserId", "LoginProvider", "Name");
+                b.ToTable("AspNetUserLogins");
+            });
 
-                    b.ToTable("AspNetUserTokens", (string)null);
-                });
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<System.Guid>", b =>
+            {
+                b.Property<byte[]>("CredentialId")
+                    .HasMaxLength(1024)
+                    .HasColumnType("bytea");
 
-            modelBuilder.Entity("JxFinance.Domain.Accounts.Account", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "Microsoft.AspNetCore.Identity.IdentityUserPasskey<System.Guid>.Data#IdentityPasskeyData", b1 =>
+                    {
+                        b1.IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Accounts.AccountReconciliation", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        b1.Property<byte[]>("Aaguid");
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                        b1.Property<byte[]>("AttestationObject")
+                            .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Audit.AuditEvent", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("ActorUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        b1.Property<byte[]>("ClientDataJson")
+                            .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                        b1.Property<DateTimeOffset>("CreatedAt");
 
-            modelBuilder.Entity("JxFinance.Domain.Budgets.Budget", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        b1.Property<bool>("IsBackedUp");
 
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        b1.Property<bool>("IsBackupEligible");
 
-                    b.HasOne("JxFinance.Domain.Tags.Tag", null)
-                        .WithMany()
-                        .HasForeignKey("TagId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        b1.Property<bool>("IsUserVerified");
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                        b1.Property<string>("Name");
 
-            modelBuilder.Entity("JxFinance.Domain.Categories.Category", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        b1.Property<byte[]>("PublicKey")
+                            .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        b1.Property<long>("SignCount");
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                        b1.PrimitiveCollection<string>("Transports");
 
-            modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRule", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        b1
+                            .ToJson("Data")
+                            .HasColumnType("jsonb");
+                    });
 
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                b.HasKey("CredentialId");
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasIndex("UserId");
 
-            modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRuleTag", b =>
-                {
-                    b.HasOne("JxFinance.Domain.CategorizationRules.CategorizationRule", null)
-                        .WithMany()
-                        .HasForeignKey("RuleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.ToTable("AspNetUserPasskeys");
+            });
 
-                    b.HasOne("JxFinance.Domain.Tags.Tag", null)
-                        .WithMany()
-                        .HasForeignKey("TagId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.CategorizationRules.SuggestedRuleDismissal", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.Property<Guid>("RoleId")
+                    .HasColumnType("uuid");
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasKey("UserId", "RoleId");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.Contact", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasIndex("RoleId");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.ContactPayment", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Contacts.Contact", null)
-                        .WithMany()
-                        .HasForeignKey("ContactId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.ToTable("AspNetUserRoles");
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplit", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.Property<string>("LoginProvider")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.Property<string>("Name")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
-            modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplitShare", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Contacts.Contact", null)
-                        .WithMany()
-                        .HasForeignKey("ContactId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.Property<string>("Value")
+                    .HasColumnType("text");
 
-                    b.HasOne("JxFinance.Domain.Contacts.ContactSplit", null)
-                        .WithMany()
-                        .HasForeignKey("ContactSplitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasKey("UserId", "LoginProvider", "Name");
 
-            modelBuilder.Entity("JxFinance.Domain.Conversions.CurrencyConversion", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.ToTable("AspNetUserTokens");
+            });
 
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("FeeTransactionId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Accounts.Account", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Goals.Goal", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("FundingAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Accounts.AccountReconciliation", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Audit.AuditEvent", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("ActorUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Households.HouseholdMembership", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Budgets.Budget", b =>
+            {
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.Households.Settlement", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("FromUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Domain.Tags.Tag", null)
+                    .WithMany()
+                    .HasForeignKey("TagId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("ToUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Transfers.Transfer", null)
-                        .WithMany()
-                        .HasForeignKey("TransferId")
-                        .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity("JxFinance.Domain.Categories.Category", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.Households.SharedExpense", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRule", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.Households.SharedExpenseShare", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.SharedExpense", null)
-                        .WithMany()
-                        .HasForeignKey("SharedExpenseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.CategorizationRules.CategorizationRuleTag", b =>
+            {
+                b.HasOne("JxFinance.Domain.CategorizationRules.CategorizationRule", null)
+                    .WithMany()
+                    .HasForeignKey("RuleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Imports.CsvImportMapping", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Tags.Tag", null)
+                    .WithMany()
+                    .HasForeignKey("TagId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Imports.ImportInboxFile", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.CategorizationRules.SuggestedRuleDismissal", b =>
+            {
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.Imports.CsvImportMapping", null)
-                        .WithMany()
-                        .HasForeignKey("MappingId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Contacts.Contact", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.AllocationTarget", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Contacts.ContactPayment", b =>
+            {
+                b.HasOne("JxFinance.Domain.Contacts.Contact", null)
+                    .WithMany()
+                    .HasForeignKey("ContactId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.BrokerConnection", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("FundingAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplit", b =>
+            {
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.InvestmentTransaction", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Contacts.ContactSplitShare", b =>
+            {
+                b.HasOne("JxFinance.Domain.Contacts.Contact", null)
+                    .WithMany()
+                    .HasForeignKey("ContactId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.Investments.Security", null)
-                        .WithMany()
-                        .HasForeignKey("RelatedSecurityId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                b.HasOne("JxFinance.Domain.Contacts.ContactSplit", null)
+                    .WithMany()
+                    .HasForeignKey("ContactSplitId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Investments.Security", null)
-                        .WithMany()
-                        .HasForeignKey("SecurityId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Conversions.CurrencyConversion", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("FeeTransactionId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.Investments.SecurityPrice", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Investments.Security", null)
-                        .WithMany()
-                        .HasForeignKey("SecurityId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.MonthCloses.MonthClose", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Goals.Goal", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("FundingAccountId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.Asset", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Households.HouseholdInvitation", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.AssetValuation", b =>
-                {
-                    b.HasOne("JxFinance.Domain.NetWorth.Asset", null)
-                        .WithMany()
-                        .HasForeignKey("AssetId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("InvitedByUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.Debt", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Households.HouseholdMembership", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtBalanceEntry", b =>
-                {
-                    b.HasOne("JxFinance.Domain.NetWorth.Debt", null)
-                        .WithMany()
-                        .HasForeignKey("DebtId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Households.Settlement", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("FromUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtPayment", b =>
-                {
-                    b.HasOne("JxFinance.Domain.NetWorth.Debt", null)
-                        .WithMany()
-                        .HasForeignKey("DebtId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("ToUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Transfers.Transfer", null)
+                    .WithMany()
+                    .HasForeignKey("TransferId")
+                    .OnDelete(DeleteBehavior.SetNull);
 
-            modelBuilder.Entity("JxFinance.Domain.NetWorth.NetWorthSnapshot", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Notifications.Notification", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Households.SharedExpense", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Payees.PayeeName", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptItemCategory", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Households.SharedExpenseShare", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.SharedExpense", null)
+                    .WithMany()
+                    .HasForeignKey("SharedExpenseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptReading", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.RecurringBills.RecurringBill", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Imports.CsvImportMapping", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Imports.ImportInboxFile", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.NetWorth.Debt", null)
-                        .WithMany()
-                        .HasForeignKey("DebtId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                b.HasOne("JxFinance.Domain.Imports.CsvImportMapping", null)
+                    .WithMany()
+                    .HasForeignKey("MappingId")
+                    .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("ToAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Investments.AllocationTarget", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Investments.BrokerConnection", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.RecurringBills.SubscriptionDismissal", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("FundingAccountId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Tags.Tag", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.Investments.InvestmentTransaction", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Investments.Security", null)
+                    .WithMany()
+                    .HasForeignKey("RelatedSecurityId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.DuplicateDismissal", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("OtherTransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasOne("JxFinance.Domain.Investments.Security", null)
+                    .WithMany()
+                    .HasForeignKey("SecurityId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.Transaction", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Investments.SecurityPrice", b =>
+            {
+                b.HasOne("JxFinance.Domain.Investments.Security", null)
+                    .WithMany()
+                    .HasForeignKey("SecurityId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.MonthCloses.MonthClose", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Domain.Transactions.TransactionGroup", null)
-                        .WithMany()
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("RefundOfTransactionId")
-                        .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.Asset", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionAttachment", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.AssetValuation", b =>
+            {
+                b.HasOne("JxFinance.Domain.NetWorth.Asset", null)
+                    .WithMany()
+                    .HasForeignKey("AssetId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.Debt", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionGroup", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Households.Household", null)
-                        .WithMany()
-                        .HasForeignKey("HouseholdId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtBalanceEntry", b =>
+            {
+                b.HasOne("JxFinance.Domain.NetWorth.Debt", null)
+                    .WithMany()
+                    .HasForeignKey("DebtId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionLine", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Categories.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.DebtPayment", b =>
+            {
+                b.HasOne("JxFinance.Domain.NetWorth.Debt", null)
+                    .WithMany()
+                    .HasForeignKey("DebtId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany()
-                        .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionTag", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Tags.Tag", null)
-                        .WithMany()
-                        .HasForeignKey("TagId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
-                        .WithMany("Tags")
-                        .HasForeignKey("TransactionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.NetWorth.NetWorthSnapshot", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Transfers.Transfer", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("FromAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Notifications.Notification", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("ToAccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Payees.PayeeName", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptItemCategory", b =>
+            {
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Transfers.TransferImport", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Accounts.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                    b.HasOne("JxFinance.Domain.Transfers.Transfer", null)
-                        .WithMany()
-                        .HasForeignKey("TransferId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.Receipts.ReceiptReading", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Trash.DeletionChange", b =>
-                {
-                    b.HasOne("JxFinance.Domain.Trash.DeletionEntry", null)
-                        .WithMany("Changes")
-                        .HasForeignKey("DeletionEntryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.RecurringBills.RecurringBill", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Domain.Trash.DeletionEntry", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.ApiIdempotencyKey", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.PersonalApiToken", null)
-                        .WithMany()
-                        .HasForeignKey("TokenId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.NetWorth.Debt", null)
+                    .WithMany()
+                    .HasForeignKey("DebtId")
+                    .OnDelete(DeleteBehavior.SetNull);
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.PersonalApiToken", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("JxFinance.Infrastructure.Auth.UserSession", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("ToAccountId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppRole", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+        modelBuilder.Entity("JxFinance.Domain.RecurringBills.SubscriptionDismissal", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<System.Guid>", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Tags.Tag", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                    b.OwnsOne("Microsoft.AspNetCore.Identity.IdentityPasskeyData", "Data", b1 =>
-                        {
-                            b1.Property<byte[]>("IdentityUserPasskeyCredentialId");
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                            b1.Property<byte[]>("AttestationObject")
-                                .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Transactions.DuplicateDismissal", b =>
+            {
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("OtherTransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                            b1.Property<byte[]>("ClientDataJson")
-                                .IsRequired();
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                            b1.Property<DateTimeOffset>("CreatedAt");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.Transaction", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                            b1.Property<bool>("IsBackedUp");
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                            b1.Property<bool>("IsBackupEligible");
+                b.HasOne("JxFinance.Domain.Transactions.TransactionGroup", null)
+                    .WithMany()
+                    .HasForeignKey("GroupId")
+                    .OnDelete(DeleteBehavior.SetNull);
 
-                            b1.Property<bool>("IsUserVerified");
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("RefundOfTransactionId")
+                    .OnDelete(DeleteBehavior.SetNull);
 
-                            b1.Property<string>("Name");
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                            b1.Property<byte[]>("PublicKey")
-                                .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionAttachment", b =>
+            {
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                            b1.Property<long>("SignCount");
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                            b1.PrimitiveCollection<string>("Transports");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionGroup", b =>
+            {
+                b.HasOne("JxFinance.Domain.Households.Household", null)
+                    .WithMany()
+                    .HasForeignKey("HouseholdId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                            b1.HasKey("IdentityUserPasskeyCredentialId");
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-                            b1.ToTable("AspNetUserPasskeys");
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionLine", b =>
+            {
+                b.HasOne("JxFinance.Domain.Categories.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
-                            b1
-                                .ToJson("Data")
-                                .HasColumnType("jsonb");
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-                            b1.WithOwner()
-                                .HasForeignKey("IdentityUserPasskeyCredentialId");
-                        });
+        modelBuilder.Entity("JxFinance.Domain.Transactions.TransactionTag", b =>
+            {
+                b.HasOne("JxFinance.Domain.Tags.Tag", null)
+                    .WithMany()
+                    .HasForeignKey("TagId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.Navigation("Data")
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Transactions.Transaction", null)
+                    .WithMany("Tags")
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppRole", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+        modelBuilder.Entity("JxFinance.Domain.Transfers.Transfer", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("FromAccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("ToAccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
-                {
-                    b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
 
-            modelBuilder.Entity("JxFinance.Domain.Transactions.Transaction", b =>
-                {
-                    b.Navigation("Tags");
-                });
+        modelBuilder.Entity("JxFinance.Domain.Transfers.TransferImport", b =>
+            {
+                b.HasOne("JxFinance.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-            modelBuilder.Entity("JxFinance.Domain.Trash.DeletionEntry", b =>
-                {
-                    b.Navigation("Changes");
-                });
+                b.HasOne("JxFinance.Domain.Transfers.Transfer", null)
+                    .WithMany()
+                    .HasForeignKey("TransferId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("JxFinance.Domain.Trash.DeletionChange", b =>
+            {
+                b.HasOne("JxFinance.Domain.Trash.DeletionEntry", null)
+                    .WithMany("Changes")
+                    .HasForeignKey("DeletionEntryId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("JxFinance.Domain.Trash.DeletionEntry", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.ApiIdempotencyKey", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.PersonalApiToken", null)
+                    .WithMany()
+                    .HasForeignKey("TokenId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.PersonalApiToken", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("JxFinance.Infrastructure.Auth.UserSession", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppRole", null)
+                    .WithMany()
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<System.Guid>", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppRole", null)
+                    .WithMany()
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
+            {
+                b.HasOne("JxFinance.Infrastructure.Auth.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("JxFinance.Domain.Transactions.Transaction", b =>
+            {
+                b.Navigation("Tags");
+            });
+
+        modelBuilder.Entity("JxFinance.Domain.Trash.DeletionEntry", b =>
+            {
+                b.Navigation("Changes");
+            });
 #pragma warning restore 612, 618
-        }
     }
 }

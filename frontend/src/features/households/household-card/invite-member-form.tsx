@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { useAddMember } from "@/api/generated";
+import { useInviteMember } from "@/api/generated";
 import { HouseholdRole } from "@/api/generated/model";
-import { addMemberBodyEmailMax } from "@/api/schemas/households/households.zod";
+import { inviteMemberBodyEmailMax } from "@/api/schemas/households/households.zod";
 import { useServerForm } from "@/components/form";
 import { FormError } from "@/components/form-error/form-error";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
@@ -20,15 +20,15 @@ interface Props {
   onClose: () => void;
 }
 
-export function AddMemberForm({ householdId, onClose }: Readonly<Props>) {
+export function InviteMemberForm({ householdId, onClose }: Readonly<Props>) {
   const { t } = useTranslation();
 
   const schema = z.object({
-    email: requiredEmail(t, addMemberBodyEmailMax),
+    email: requiredEmail(t, inviteMemberBodyEmailMax),
     role: z.enum(HouseholdRole),
   });
 
-  const addMutation = useAddMember({ mutation: { ...silentMutation, onSuccess: onClose } });
+  const inviteMutation = useInviteMember({ mutation: { ...silentMutation, onSuccess: onClose } });
 
   const defaultValues: FormValues = { email: "", role: "member" };
 
@@ -36,7 +36,7 @@ export function AddMemberForm({ householdId, onClose }: Readonly<Props>) {
     defaultValues,
     schema,
     submit: (value) =>
-      addMutation.mutateAsync({
+      inviteMutation.mutateAsync({
         id: householdId,
         data: { email: value.email.trim(), role: value.role },
       }),
@@ -68,11 +68,13 @@ export function AddMemberForm({ householdId, onClose }: Readonly<Props>) {
           </form.Field>
         </FormGrid>
 
-        <FormError error={addMutation.error} />
+        <p className="text-sm text-muted-foreground">{t("households.inviteHint")}</p>
+
+        <FormError error={inviteMutation.error} />
 
         <form.FormActions
-          pending={addMutation.isPending}
-          submitLabel={t("households.addMember")}
+          pending={inviteMutation.isPending}
+          submitLabel={t("households.invite")}
           onCancel={onClose}
         />
       </form.FormShell>

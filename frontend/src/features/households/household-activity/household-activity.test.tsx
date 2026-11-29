@@ -77,6 +77,17 @@ test("the sentence depends on the kind for households, archived accounts and bul
   expect(sentenceKey({ ...base, action: "shared", entityKind: "account" })).toBe("shared");
 });
 
+test("a member joining or leaving by themselves reads as joined or left", () => {
+  const base = { ...eventAt(0), entityKind: "member" as const };
+  const self = { ...base, entityId: base.actorUserId };
+
+  expect(sentenceKey({ ...self, action: "memberAdded" })).toBe("memberJoined");
+  expect(sentenceKey({ ...self, action: "memberRemoved" })).toBe("memberLeft");
+  expect(sentenceKey({ ...base, action: "memberRemoved", entityId: crypto.randomUUID() })).toBe(
+    "memberRemoved",
+  );
+});
+
 test("a file added, removed and restored reads as attached, removed and restored", () => {
   const base = eventAt(0);
 

@@ -106,14 +106,30 @@ public abstract class IntegrationTestBase(ApiFixture fixture)
     }
 
     protected Task<Guid> CreateHouseholdAsync(params TestUser[] members) =>
-        Seed.HouseholdAsync(Client, null, members);
+        CreateHouseholdAsync(Client, null, members);
+
+    protected async Task<Guid> CreateHouseholdAsync(HttpClient owner, string? name, params TestUser[] members)
+    {
+        var household = await Seed.HouseholdAsync(owner, name);
+        foreach (var member in members)
+        {
+            using var memberClient = await LoginAsync(member);
+            await Seed.JoinHouseholdAsync(owner, household, member, memberClient);
+        }
+
+        return household;
+    }
 
     protected async Task<HouseholdPair> CreateHouseholdPairAsync()
     {
         var owner = await CreateUserAsync();
         var partner = await CreateUserAsync();
-        var household = await CreateHouseholdAsync(owner, partner);
-        return new HouseholdPair(owner, partner, await LoginAsync(owner), await LoginAsync(partner), household);
+        var ownerClient = await LoginAsync(owner);
+        var partnerClient = await LoginAsync(partner);
+        var household = await Seed.HouseholdAsync(Client);
+        await Seed.JoinHouseholdAsync(Client, household, owner, ownerClient);
+        await Seed.JoinHouseholdAsync(Client, household, partner, partnerClient);
+        return new HouseholdPair(owner, partner, ownerClient, partnerClient, household);
     }
 
     protected async Task<string> CurrentBalanceAsync(Guid accountId, HttpClient? client = null) =>

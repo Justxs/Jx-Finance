@@ -2710,7 +2710,28 @@
     "add": "Sukurti namų ūkį",
     "namePlaceholder": "pvz., Mūsų namai",
     "empty": "Kol kas nepriklausote nė vienam namų ūkiui.",
-    "addMember": "Pridėti",
+    "invite": "Pakviesti",
+    "inviteTitle": "Pakviesti narį",
+    "inviteHint": "Narys prisijungs, kai priims kvietimą savo puslapyje „Namų ūkiai“.",
+    "pendingInvitations": {
+      "waiting": "Laukia atsakymo",
+      "withdrawTitle": "Atšaukti šį kvietimą?",
+      "withdrawDescription": "Jo nebebus galima priimti. Vėliau galėsite pakviesti dar kartą.",
+      "withdraw": "Atšaukti kvietimą"
+    },
+    "received": {
+      "title": "Kvietimai",
+      "invitedBy": "Pakvietė {{name}}",
+      "accept": "Priimti",
+      "decline": "Atmesti",
+      "joined": "Prisijungėte prie namų ūkio „{{name}}“."
+    },
+    "leave": {
+      "action": "Palikti namų ūkį",
+      "title": "Palikti šį namų ūkį?",
+      "description": "Nebematysite to, kuo jame dalijasi kiti, o viskas, kuo dalijotės jūs, vėl taps asmeniniu.",
+      "confirm": "Palikti"
+    },
     "memberEmailPlaceholder": "Nario el. paštas",
     "removeMember": {
       "title": "Pašalinti šį narį?",
@@ -2882,6 +2903,8 @@
       "memberAdded": "{{actor}} pridėjo narį {{description}}",
       "memberRemoved": "{{actor}} pašalino narį {{description}}",
       "memberRoleChanged": "{{actor}} pakeitė nario {{description}} vaidmenį",
+      "memberJoined": "{{actor}} prisijungė prie namų ūkio",
+      "memberLeft": "{{actor}} paliko namų ūkį",
       "renamed": "{{actor}} pervadino namų ūkį: {{description}}",
       "createdAttachment": "{{actor}} pridėjo failą {{description}}",
       "deletedAttachment": "{{actor}} pašalino failą {{description}}",

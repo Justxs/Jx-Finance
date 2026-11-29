@@ -1,5 +1,5 @@
-using JxFinance.Endpoints.Households.AddMember;
 using JxFinance.Endpoints.Households.CreateHousehold;
+using JxFinance.Endpoints.Households.InviteMember;
 using JxFinance.Endpoints.Households.Shared;
 using JxFinance.Endpoints.Households.UpdateHousehold;
 using JxFinance.Endpoints.Households.UpdateMemberRole;
@@ -18,7 +18,12 @@ public interface IHouseholdService
 
     Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<Result<HouseholdResponse>> AddMemberAsync(AddMemberRequest request, CancellationToken cancellationToken);
+    Task<Result<HouseholdResponse>> InviteAsync(InviteMemberRequest request, CancellationToken cancellationToken);
+
+    Task<Result<HouseholdResponse>> WithdrawInvitationAsync(
+        Guid householdId,
+        Guid invitationId,
+        CancellationToken cancellationToken);
 
     Task<Result<HouseholdResponse>> UpdateMemberRoleAsync(
         UpdateMemberRoleRequest request,
@@ -28,4 +33,6 @@ public interface IHouseholdService
         Guid householdId,
         Guid userId,
         CancellationToken cancellationToken);
+
+    Task<Result<Guid>> LeaveAsync(Guid householdId, CancellationToken cancellationToken);
 }

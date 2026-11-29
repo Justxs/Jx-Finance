@@ -137,7 +137,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var housemate = await CreateUserAsync();
         using var ownerClient = await LoginAsync(owner);
         using var housemateClient = await LoginAsync(housemate);
-        var household = await Seed.HouseholdAsync(ownerClient, null, housemate);
+        var household = await CreateHouseholdAsync(ownerClient, null, housemate);
         var shared = await PostAsync<IdDto>(
             ownerClient,
             "/api/categories",
@@ -301,7 +301,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var housemate = await CreateUserAsync();
         using var ownerClient = await LoginAsync(owner);
         using var housemateClient = await LoginAsync(housemate);
-        var household = await Seed.HouseholdAsync(ownerClient, "Šeima", housemate);
+        var household = await CreateHouseholdAsync(ownerClient, "Šeima", housemate);
         var ownerAccount = await CreateAccountAsync(householdId: household, client: ownerClient);
         var housemateAccount = await CreateAccountAsync(householdId: household, client: housemateClient);
         var category = await PostAsync<IdDto>(
@@ -337,7 +337,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var housemate = await CreateUserAsync();
         using var ownerClient = await LoginAsync(owner);
         using var housemateClient = await LoginAsync(housemate);
-        var household = await Seed.HouseholdAsync(ownerClient, null, housemate);
+        var household = await CreateHouseholdAsync(ownerClient, null, housemate);
         var archived = await CreateAccountAsync(householdId: household, client: ownerClient);
         var moved = await CreateAccountAsync(householdId: household, client: housemateClient);
 
@@ -362,7 +362,7 @@ public sealed class RecordedChangesTrashTests(NetWorthFixture fixture) : Integra
         var housemate = await CreateUserAsync();
         using var ownerClient = await LoginAsync(owner);
         using var housemateClient = await LoginAsync(housemate);
-        var household = await Seed.HouseholdAsync(ownerClient, null, housemate);
+        var household = await CreateHouseholdAsync(ownerClient, null, housemate);
 
         await ownerClient.DeleteAsync($"/api/households/{household}", TestContext.Current.CancellationToken);
         var byHousemate = await RestoreAsync(housemateClient, "household", household);

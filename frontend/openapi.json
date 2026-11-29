@@ -9057,6 +9057,218 @@
         ]
       }
     },
+    "/api/households/invitations": {
+      "get": {
+        "tags": [
+          "Households"
+        ],
+        "summary": "List my invitations",
+        "description": "Lists the household invitations sent to the signed-in user's email address that are still waiting for an answer, oldest first. An invitation to a deleted household is left out until the household is restored.",
+        "operationId": "GetHouseholdInvitations",
+        "responses": {
+          "200": {
+            "description": "The open invitations, possibly none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReceivedInvitationResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Cookie": [ ]
+          },
+          {
+            "PersonalApiToken": [ ]
+          }
+        ]
+      }
+    },
+    "/api/households/invitations/{invitationId}/accept": {
+      "post": {
+        "tags": [
+          "Households"
+        ],
+        "summary": "Accept an invitation",
+        "description": "Joins the household with the role the invitation names. From that moment the signed-in user sees everything shared into the household and can share their own records into it.",
+        "operationId": "AcceptHouseholdInvitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "description": "The id of an invitation sent to the signed-in user's email address.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The household the signed-in user has joined.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No open invitation with that id for the signed-in user's email address.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/households/invitations/{invitationId}/decline": {
+      "post": {
+        "tags": [
+          "Households"
+        ],
+        "summary": "Decline an invitation",
+        "description": "Turns the invitation down without joining. The household's owners stop seeing it as pending and can invite the same address again.",
+        "operationId": "DeclineHouseholdInvitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "description": "The id of an invitation sent to the signed-in user's email address.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The invitation is declined."
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No open invitation with that id for the signed-in user's email address.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Cookie": [ ]
+          }
+        ]
+      }
+    },
     "/api/households/{id}": {
       "delete": {
         "tags": [
@@ -9464,14 +9676,14 @@
         ]
       }
     },
-    "/api/households/{id}/members": {
+    "/api/households/{id}/invitations": {
       "post": {
         "tags": [
           "Households"
         ],
-        "summary": "Add a member",
-        "description": "Adds an existing user to the household by email address. From that moment they can see every shared account, category, and transaction of the household, so treat this as granting access to financial data rather than sending an invitation.",
-        "operationId": "AddMember",
+        "summary": "Invite a member",
+        "description": "Invites an email address to the household with the role they get on accepting. Nobody joins until the person signed in with that address accepts on their Households page, so the household sees none of their data and they see none of the household's before then. The answer is the same whether or not a user has that address, so an invitation never tells the owner who has an account.",
+        "operationId": "InviteMember",
         "parameters": [
           {
             "name": "id",
@@ -9489,7 +9701,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddMemberRequest"
+                "$ref": "#/components/schemas/InviteMemberRequest"
               },
               "example": {
                 "email": "partner@example.com",
@@ -9501,7 +9713,7 @@
         },
         "responses": {
           "200": {
-            "description": "The household with the new member included.",
+            "description": "The household with the new invitation among its pending invitations.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9511,7 +9723,7 @@
             }
           },
           "400": {
-            "description": "No such user, or they are already a member.",
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9532,6 +9744,184 @@
           },
           "403": {
             "description": "The signed-in user is a member but not an owner.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such household, or the signed-in user is not a member.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "That address belongs to a member already, or has an open invitation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/households/{id}/invitations/{invitationId}": {
+      "delete": {
+        "tags": [
+          "Households"
+        ],
+        "summary": "Withdraw an invitation",
+        "description": "Withdraws an invitation nobody has answered yet, so the invited person can no longer accept it. The owner can invite the same address again.",
+        "operationId": "WithdrawInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The household id.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "description": "The id of the invitation to withdraw.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The household without that invitation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The signed-in user is a member but not an owner.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such household or invitation, or the signed-in user is not a member.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/households/{id}/leave": {
+      "post": {
+        "tags": [
+          "Households"
+        ],
+        "summary": "Leave a household",
+        "description": "Takes the signed-in user out of the household, as an owner removing them would. Everything they shared into it becomes personal again and they stop seeing what the others shared. The last owner cannot leave: they make another member an owner or delete the household.",
+        "operationId": "LeaveHousehold",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The household id.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The signed-in user is no longer a member."
+          },
+          "400": {
+            "description": "The signed-in user is the household's only owner.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -23869,26 +24259,6 @@
         "type": "string",
         "description": "checking, savings, cash, other, investment or creditCard. A credit card's balance is normally negative: the money owed."
       },
-      "AddMemberRequest": {
-        "required": [
-          "email",
-          "role"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "maxLength": 256,
-            "minLength": 1,
-            "pattern": "^[^@]+@[^@]+$",
-            "type": "string",
-            "description": "Email address of an existing, active user.",
-            "format": "email"
-          },
-          "role": {
-            "$ref": "#/components/schemas/HouseholdRole"
-          }
-        }
-      },
       "AddPasskeyRequest": {
         "required": [
           "credentialJson",
@@ -28777,6 +29147,31 @@
           }
         }
       },
+      "HouseholdInvitationResponse": {
+        "required": [
+          "id",
+          "email",
+          "role",
+          "invitedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/HouseholdRole"
+          },
+          "invitedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "HouseholdMemberResponse": {
         "required": [
           "userId",
@@ -28806,7 +29201,8 @@
           "id",
           "name",
           "myRole",
-          "members"
+          "members",
+          "invitations"
         ],
         "type": "object",
         "properties": {
@@ -28824,6 +29220,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HouseholdMemberResponse"
+            }
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseholdInvitationResponse"
             }
           }
         }
@@ -29827,6 +30229,26 @@
           "spinOff"
         ],
         "type": "string"
+      },
+      "InviteMemberRequest": {
+        "required": [
+          "email",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[^@]+@[^@]+$",
+            "type": "string",
+            "description": "The email address to invite.",
+            "format": "email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/HouseholdRole"
+          }
+        }
       },
       "LedgerItemKind": {
         "enum": [
@@ -32242,6 +32664,40 @@
                 "$ref": "#/components/schemas/NullableOfDateOnly"
               }
             ]
+          }
+        }
+      },
+      "ReceivedInvitationResponse": {
+        "required": [
+          "id",
+          "householdId",
+          "householdName",
+          "invitedBy",
+          "role",
+          "invitedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "householdId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "householdName": {
+            "type": "string"
+          },
+          "invitedBy": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/HouseholdRole"
+          },
+          "invitedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

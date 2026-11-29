@@ -46,6 +46,7 @@ public sealed class McpToolTests
         "get_goals",
         "get_household",
         "get_household_audit",
+        "get_household_invitations",
         "get_households",
         "get_investment_transactions",
         "get_ledger",

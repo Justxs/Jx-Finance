@@ -94,6 +94,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
     public DbSet<MonthClose> MonthCloses => Set<MonthClose>();
     public DbSet<Household> Households => Set<Household>();
     public DbSet<HouseholdMembership> HouseholdMemberships => Set<HouseholdMembership>();
+    public DbSet<HouseholdInvitation> HouseholdInvitations => Set<HouseholdInvitation>();
     public DbSet<SharedExpense> SharedExpenses => Set<SharedExpense>();
     public DbSet<SharedExpenseShare> SharedExpenseShares => Set<SharedExpenseShare>();
     public DbSet<Settlement> Settlements => Set<Settlement>();
@@ -347,6 +348,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
             return HouseholdMembershipFilter();
         }
 
+        if (clrType == typeof(HouseholdInvitation))
+        {
+            return HouseholdInvitationFilter();
+        }
+
         if (typeof(IHouseholdScoped).IsAssignableFrom(clrType))
         {
             return (LambdaExpression)householdScopedFilterFactory.MakeGenericMethod(clrType).Invoke(this, null)!;
@@ -399,4 +405,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
 
     private Expression<Func<HouseholdMembership, bool>> HouseholdMembershipFilter() =>
         m => HouseholdMemberships.Any(m2 => m2.HouseholdId == m.HouseholdId && m2.UserId == CurrentUserId);
+
+    private Expression<Func<HouseholdInvitation, bool>> HouseholdInvitationFilter() =>
+        i => HouseholdMemberships.Any(m => m.HouseholdId == i.HouseholdId && m.UserId == CurrentUserId)
+            || Users.Any(u => u.Id == CurrentUserId && u.NormalizedEmail == i.NormalizedEmail);
 }

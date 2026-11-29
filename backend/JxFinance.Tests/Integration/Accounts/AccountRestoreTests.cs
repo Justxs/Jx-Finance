@@ -91,7 +91,7 @@ public sealed class AccountRestoreTests(InvestmentsFixture fixture) : Integratio
         var memberUser = await CreateUserAsync();
         using var owner = await LoginAsync(ownerUser);
         using var member = await LoginAsync(memberUser);
-        var household = await Seed.HouseholdAsync(owner, null, memberUser);
+        var household = await CreateHouseholdAsync(owner, null, memberUser);
         var accountId = await CreateAccountAsync("10.00", householdId: household, client: owner);
         await owner.DeleteAsync($"/api/accounts/{accountId}", TestContext.Current.CancellationToken);
 
@@ -138,7 +138,7 @@ public sealed class AccountRestoreTests(InvestmentsFixture fixture) : Integratio
         var memberUser = await CreateUserAsync();
         using var owner = await CreateUserClientAsync();
         using var member = await LoginAsync(memberUser);
-        var household = await Seed.HouseholdAsync(owner, null, memberUser);
+        var household = await CreateHouseholdAsync(owner, null, memberUser);
         var accountId = await CreateAccountAsync("10.00", householdId: household, client: owner);
         await owner.DeleteAsync($"/api/accounts/{accountId}", TestContext.Current.CancellationToken);
         var before = Assert.Single(await ArchivedAsync(owner), a => a.Id == accountId);
@@ -162,7 +162,7 @@ public sealed class AccountRestoreTests(InvestmentsFixture fixture) : Integratio
         var ownerUser = await CreateUserAsync();
         using var householdOwner = await CreateUserClientAsync();
         using var owner = await LoginAsync(ownerUser);
-        var household = await Seed.HouseholdAsync(householdOwner, null, ownerUser);
+        var household = await CreateHouseholdAsync(householdOwner, null, ownerUser);
         var accountId = await CreateAccountAsync("10.00", householdId: household, client: owner);
         await owner.DeleteAsync($"/api/accounts/{accountId}", TestContext.Current.CancellationToken);
 

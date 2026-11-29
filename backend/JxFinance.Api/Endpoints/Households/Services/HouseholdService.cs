@@ -2,9 +2,9 @@ using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Trash;
-using JxFinance.Endpoints.Households.AddMember;
 using JxFinance.Endpoints.Households.CreateHousehold;
 using JxFinance.Endpoints.Households.Interfaces;
+using JxFinance.Endpoints.Households.InviteMember;
 using JxFinance.Endpoints.Households.Mappers;
 using JxFinance.Endpoints.Households.Shared;
 using JxFinance.Endpoints.Households.UpdateHousehold;
@@ -22,6 +22,8 @@ public sealed class HouseholdService(
     IDeletionRecorder deletions) : IHouseholdService
 {
     private static readonly DomainError MembershipNotFound = EntityLookup.NotFound("Membership not found.");
+
+    private static readonly DomainError InvitationNotFound = EntityLookup.NotFound("Invitation not found.");
 
     private static readonly DomainError LastOwner = new(ErrorCodes.HouseholdLastOwner, "A household needs at least one owner.");
 
@@ -79,13 +81,14 @@ public sealed class HouseholdService(
 
     public async Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.LockAsync(id, cancellationToken);
         var owned = await FindOwnedAsync(id, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
             return owned.Error;
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await RecordDeletionAsync(household, cancellationToken);
         await MakePersonalAsync(household.Id, null, cancellationToken);
         db.Households.Remove(household);
@@ -95,37 +98,73 @@ public sealed class HouseholdService(
         return id;
     }
 
-    public async Task<Result<HouseholdResponse>> AddMemberAsync(
-        AddMemberRequest request,
+    public async Task<Result<HouseholdResponse>> InviteAsync(
+        InviteMemberRequest request,
         CancellationToken cancellationToken)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.LockAsync(request.Id, cancellationToken);
         var owned = await FindOwnedAsync(request.Id, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
             return owned.Error;
         }
 
-        var normalizedEmail = request.Email.Trim().ToUpperInvariant();
-        var user = await db.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken);
-        if (user is null)
+        var email = request.Email.Trim();
+        var normalizedEmail = email.ToUpperInvariant();
+        var isMember = await db.HouseholdMemberships
+            .Where(m => m.HouseholdId == household.Id)
+            .Join(db.Users, m => m.UserId, u => u.Id, (_, user) => user.NormalizedEmail)
+            .AnyAsync(e => e == normalizedEmail, cancellationToken);
+        if (isMember)
         {
-            return new DomainError(ErrorCodes.ReferenceNotFound, "No user with that email exists.");
+            return new DomainError(ErrorCodes.ConflictDuplicate, "That address belongs to a member already.");
         }
 
-        var alreadyMember = await db.HouseholdMemberships
-            .AnyAsync(m => m.HouseholdId == household.Id && m.UserId == user.Id, cancellationToken);
-        if (alreadyMember)
+        var isInvited = await db.HouseholdInvitations
+            .AnyAsync(i => i.HouseholdId == household.Id && i.NormalizedEmail == normalizedEmail, cancellationToken);
+        if (isInvited)
         {
-            return new DomainError(ErrorCodes.ConflictDuplicate, "That user is already a member.");
+            return new DomainError(ErrorCodes.ConflictDuplicate, "That address is invited already.");
         }
 
-        db.HouseholdMemberships.Add(new HouseholdMembership
+        db.HouseholdInvitations.Add(new HouseholdInvitation
         {
             HouseholdId = household.Id,
-            UserId = user.Id,
+            Email = email,
+            NormalizedEmail = normalizedEmail,
             Role = request.Role,
+            InvitedByUserId = currentUser.Id,
         });
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return await ToResponseAsync(household, cancellationToken);
+    }
+
+    public async Task<Result<HouseholdResponse>> WithdrawInvitationAsync(
+        Guid householdId,
+        Guid invitationId,
+        CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.LockAsync(householdId, cancellationToken);
+        var owned = await FindOwnedAsync(householdId, cancellationToken);
+        if (!owned.TryGetValue(out var household))
+        {
+            return owned.Error;
+        }
+
+        var id = new HouseholdInvitationId(invitationId);
+        if (await db.HouseholdInvitations.FirstOrDefaultAsync(i => i.Id == id && i.HouseholdId == household.Id, cancellationToken)
+            is not { } invitation)
+        {
+            return InvitationNotFound;
+        }
+
+        db.HouseholdInvitations.Remove(invitation);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return await ToResponseAsync(household, cancellationToken);
     }
@@ -179,18 +218,56 @@ public sealed class HouseholdService(
             return MembershipNotFound;
         }
 
+        var removed = await RemoveAsync(membership, cancellationToken);
+        if (removed.IsFailure)
+        {
+            return removed.Error;
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+
+        return await ToResponseAsync(household, cancellationToken);
+    }
+
+    public async Task<Result<Guid>> LeaveAsync(Guid householdId, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.LockAsync(householdId, cancellationToken);
+        var found = await FindAsync(householdId, cancellationToken);
+        if (!found.TryGetValue(out var household))
+        {
+            return found.Error;
+        }
+
+        if (await FindMemberAsync(household.Id, currentUser.Id, cancellationToken) is not { } membership)
+        {
+            return MembershipNotFound;
+        }
+
+        var removed = await RemoveAsync(membership, cancellationToken);
+        if (removed.IsFailure)
+        {
+            return removed.Error;
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+
+        return householdId;
+    }
+
+    private async Task<Result> RemoveAsync(HouseholdMembership membership, CancellationToken cancellationToken)
+    {
         if (membership.Role == HouseholdRole.Owner
-            && !await HasAnotherOwnerAsync(household.Id, membership.UserId, cancellationToken))
+            && !await HasAnotherOwnerAsync(membership.HouseholdId, membership.UserId, cancellationToken))
         {
             return LastOwner;
         }
 
-        await MakePersonalAsync(household.Id, membership.UserId, cancellationToken);
+        await MakePersonalAsync(membership.HouseholdId, membership.UserId, cancellationToken);
         db.HouseholdMemberships.Remove(membership);
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
 
-        return await ToResponseAsync(household, cancellationToken);
+        return Result.Success();
     }
 
     private async Task RecordDeletionAsync(Household household, CancellationToken cancellationToken)
@@ -281,6 +358,16 @@ public sealed class HouseholdService(
         var byHousehold = rows
             .GroupBy(row => row.Membership.HouseholdId)
             .ToDictionary(group => group.Key, group => group.ToList());
+        var owned = rows
+            .Where(row => row.Membership.UserId == currentUser.Id && row.Membership.Role == HouseholdRole.Owner)
+            .Select(row => row.Membership.HouseholdId)
+            .ToList();
+        var invitations = (await db.HouseholdInvitations
+            .Where(i => owned.Contains(i.HouseholdId))
+            .OrderBy(i => i.CreatedAt)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken))
+            .ToLookup(i => i.HouseholdId);
 
         return [.. households
             .Select(household =>
@@ -289,7 +376,10 @@ public sealed class HouseholdService(
                 var myRole = members
                     .Find(row => row.Membership.UserId == currentUser.Id)?
                     .Membership.Role ?? HouseholdRole.Member;
-                return household.ToResponse(myRole, [.. members.Select(row => row.Membership.ToResponse(row.Email, row.DisplayName))]);
+                return household.ToResponse(
+                    myRole,
+                    [.. members.Select(row => row.Membership.ToResponse(row.Email, row.DisplayName))],
+                    [.. invitations[household.Id].Select(i => i.ToResponse())]);
             })];
     }
 }

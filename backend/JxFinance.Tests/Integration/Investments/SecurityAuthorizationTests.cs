@@ -81,7 +81,7 @@ public sealed class SecurityAuthorizationTests(InvestmentsFixture fixture) : Int
         var partner = await CreateUserAsync();
         using var ownerClient = await LoginAsync(owner);
         using var partnerClient = await LoginAsync(partner);
-        var household = await Seed.HouseholdAsync(ownerClient, null, partner);
+        var household = await CreateHouseholdAsync(ownerClient, null, partner);
         var (id, _) = await CreateSharedSecurityAsync(ownerClient);
         await BuyAsync(ownerClient, id, household);
 
