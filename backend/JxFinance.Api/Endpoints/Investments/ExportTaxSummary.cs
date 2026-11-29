@@ -48,19 +48,19 @@ public sealed class ExportTaxSummaryEndpoint(ITaxSummaryService taxSummaryServic
         var reporting = summary.ReportingCurrency.ToCode();
 
         await using var writer = HttpContext.StartCsv($"jx-finance-investment-tax-summary-{summary.Year}.csv");
-        await writer.WriteLineAsync(Header);
+        await writer.WriteLineAsync(Header.AsMemory(), ct);
         foreach (var disposal in summary.Disposals)
         {
-            await writer.WriteLineAsync(DisposalRow(disposal, accounts, reporting));
+            await writer.WriteLineAsync(DisposalRow(disposal, accounts, reporting).AsMemory(), ct);
             foreach (var lot in disposal.Lots)
             {
-                await writer.WriteLineAsync(LotRow(disposal, lot, accounts, reporting));
+                await writer.WriteLineAsync(LotRow(disposal, lot, accounts, reporting).AsMemory(), ct);
             }
         }
 
         foreach (var entry in summary.CashEntries)
         {
-            await writer.WriteLineAsync(CashRow(entry, accounts, reporting));
+            await writer.WriteLineAsync(CashRow(entry, accounts, reporting).AsMemory(), ct);
         }
 
         await writer.FlushAsync(ct);

@@ -9,7 +9,7 @@ public sealed record RestoreBackupRequest(Guid Id, string Password)
 {
     private bool PrintMembers(StringBuilder builder)
     {
-        builder.Append(CultureInfo.InvariantCulture, $"Id = {Id}, Password = {SecretText.Hidden}");
+        builder.Append(CultureInfo.InvariantCulture, $"Id = {Id}, {nameof(Password)} = {SecretText.Hidden}");
         return true;
     }
 }

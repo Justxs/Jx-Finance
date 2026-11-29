@@ -10,7 +10,7 @@ public sealed record CreateUserRequest(string Email, string DisplayName, string 
 {
     private bool PrintMembers(StringBuilder builder)
     {
-        builder.Append(CultureInfo.InvariantCulture, $"Email = {Email}, DisplayName = {DisplayName}, Role = {Role}, Password = {SecretText.Hidden}");
+        builder.Append(CultureInfo.InvariantCulture, $"Email = {Email}, DisplayName = {DisplayName}, Role = {Role}, {nameof(Password)} = {SecretText.Hidden}");
         return true;
     }
 }

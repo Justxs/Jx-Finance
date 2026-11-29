@@ -81,7 +81,7 @@ function oneFile(parts) {
       for (const line of head.split("\n").filter(Boolean)) usings.add(line);
       return body.trimEnd();
     });
-  const header = usings.size > 0 ? `${[...usings].sort().join("\n")}\n\n` : "";
+  const header = usings.size > 0 ? `${[...usings].sort((a, b) => (a < b ? -1 : 1)).join("\n")}\n\n` : "";
   return `${header}namespace ${namespace};\n\n${bodies.join("\n\n")}\n`;
 }
 
