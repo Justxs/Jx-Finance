@@ -28,15 +28,12 @@ public sealed class HouseholdInvitationService(
 
     public async Task<Result<HouseholdResponse>> AcceptAsync(Guid invitationId, CancellationToken cancellationToken)
     {
-        var id = new HouseholdInvitationId(invitationId);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        if (await Received().Select(row => row.Invitation).FirstOrDefaultAsync(i => i.Id == id, cancellationToken)
-            is not { } invitation)
+        if (await FindLockedAsync(invitationId, cancellationToken) is not { } invitation)
         {
             return InvitationNotFound;
         }
 
-        await db.Database.LockAsync(invitation.HouseholdId.Value, cancellationToken);
         var isMember = await db.HouseholdMemberships
             .AnyAsync(m => m.HouseholdId == invitation.HouseholdId && m.UserId == currentUser.Id, cancellationToken);
         if (!isMember)
@@ -58,17 +55,30 @@ public sealed class HouseholdInvitationService(
 
     public async Task<Result> DeclineAsync(Guid invitationId, CancellationToken cancellationToken)
     {
-        var id = new HouseholdInvitationId(invitationId);
-        if (await Received().Select(row => row.Invitation).FirstOrDefaultAsync(i => i.Id == id, cancellationToken)
-            is not { } invitation)
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (await FindLockedAsync(invitationId, cancellationToken) is not { } invitation)
         {
             return InvitationNotFound;
         }
 
         db.HouseholdInvitations.Remove(invitation);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return Result.Success();
+    }
+
+    private async Task<HouseholdInvitation?> FindLockedAsync(Guid invitationId, CancellationToken cancellationToken)
+    {
+        var id = new HouseholdInvitationId(invitationId);
+        if (await Received().Select(row => row.Invitation).FirstOrDefaultAsync(i => i.Id == id, cancellationToken)
+            is not { } invitation)
+        {
+            return null;
+        }
+
+        await db.Database.LockAsync(invitation.HouseholdId.Value, cancellationToken);
+        return await db.HouseholdInvitations.AnyAsync(i => i.Id == id, cancellationToken) ? invitation : null;
     }
 
     private IQueryable<ReceivedRow> Received() =>

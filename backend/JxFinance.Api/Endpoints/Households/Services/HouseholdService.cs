@@ -101,6 +101,8 @@ public sealed class HouseholdService(
         InviteMemberRequest request,
         CancellationToken cancellationToken)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.LockAsync(request.Id, cancellationToken);
         var owned = await FindOwnedAsync(request.Id, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
@@ -134,6 +136,7 @@ public sealed class HouseholdService(
             InvitedByUserId = currentUser.Id,
         });
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return await ToResponseAsync(household, cancellationToken);
     }
@@ -143,6 +146,8 @@ public sealed class HouseholdService(
         Guid invitationId,
         CancellationToken cancellationToken)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.Database.LockAsync(householdId, cancellationToken);
         var owned = await FindOwnedAsync(householdId, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
@@ -158,6 +163,7 @@ public sealed class HouseholdService(
 
         db.HouseholdInvitations.Remove(invitation);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return await ToResponseAsync(household, cancellationToken);
     }
