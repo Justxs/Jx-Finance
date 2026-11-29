@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.RecurringBills.GetBillsCalendar;
 using JxFinance.Endpoints.RecurringBills.GetRecurringTotals;
 

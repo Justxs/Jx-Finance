@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Receipts.GetReceiptItems;
 
 public sealed class GetReceiptItemsValidator : Validator<GetReceiptItemsRequest>

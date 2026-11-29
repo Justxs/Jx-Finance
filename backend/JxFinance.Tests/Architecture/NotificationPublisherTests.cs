@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Architecture;
 

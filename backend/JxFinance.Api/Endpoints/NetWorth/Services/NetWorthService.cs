@@ -1,9 +1,5 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Assets;
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Common.Validation;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Endpoints.Accounts.Interfaces;
 using JxFinance.Endpoints.Contacts.Interfaces;

@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

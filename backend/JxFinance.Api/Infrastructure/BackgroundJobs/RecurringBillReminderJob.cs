@@ -1,6 +1,4 @@
-using JxFinance.Common;
 using JxFinance.Common.Notifications;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

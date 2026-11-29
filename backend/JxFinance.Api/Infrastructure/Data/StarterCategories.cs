@@ -1,5 +1,4 @@
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Infrastructure.Data;

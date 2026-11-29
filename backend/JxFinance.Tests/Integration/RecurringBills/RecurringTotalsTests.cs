@@ -1,7 +1,5 @@
 using System.Globalization;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.RecurringBills;
-using JxFinance.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.RecurringBills;

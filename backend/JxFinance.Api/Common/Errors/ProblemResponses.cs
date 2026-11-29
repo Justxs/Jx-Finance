@@ -1,9 +1,7 @@
 using System.Text.Json;
-using FastEndpoints;
 using FluentValidation;
 using FluentValidation.Results;
 using JxFinance.Common.Json;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common.Errors;
 

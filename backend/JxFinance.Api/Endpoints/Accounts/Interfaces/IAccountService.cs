@@ -1,5 +1,4 @@
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Accounts.CreateAccount;
 using JxFinance.Endpoints.Accounts.GetAccounts;
 using JxFinance.Endpoints.Accounts.Shared;

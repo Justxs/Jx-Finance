@@ -2,9 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using CsvHelper;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Formats;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 
 namespace JxFinance.Infrastructure.Brokers.TradeCsv;

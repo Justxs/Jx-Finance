@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using JxFinance.Common.Formats;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 
 namespace JxFinance.Infrastructure.MarketPrices;

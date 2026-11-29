@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace JxFinance.Infrastructure.Data;

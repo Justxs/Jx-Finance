@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Budgets.GetBudgetSuggestions;
 
 public sealed class GetBudgetSuggestionsSummary : Summary<GetBudgetSuggestionsEndpoint, GetBudgetSuggestionsRequest>

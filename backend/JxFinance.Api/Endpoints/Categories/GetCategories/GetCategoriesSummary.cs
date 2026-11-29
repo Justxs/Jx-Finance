@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Categories.GetCategories;
 
 public sealed class GetCategoriesSummary : Summary<GetCategoriesEndpoint>

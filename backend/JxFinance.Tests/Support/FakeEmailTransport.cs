@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using JxFinance.Common.Email;
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Tests.Support;
 

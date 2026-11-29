@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Auth.Login;
 
 public sealed class LoginValidator : Validator<LoginRequest>

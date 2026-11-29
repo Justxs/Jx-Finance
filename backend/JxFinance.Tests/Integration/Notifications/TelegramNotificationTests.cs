@@ -1,11 +1,8 @@
-using System.Net;
 using System.Text.Json;
 using JxFinance.Common.Errors;
 using JxFinance.Common.Telegram;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

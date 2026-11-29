@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 

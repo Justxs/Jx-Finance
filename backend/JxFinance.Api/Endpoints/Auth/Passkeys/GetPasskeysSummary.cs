@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Passkeys;
 
 public sealed class GetPasskeysSummary : Summary<GetPasskeysEndpoint>

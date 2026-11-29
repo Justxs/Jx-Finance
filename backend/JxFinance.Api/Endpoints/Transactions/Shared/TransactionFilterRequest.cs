@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Transactions.Shared;
 
 public abstract class TransactionFilterRequest

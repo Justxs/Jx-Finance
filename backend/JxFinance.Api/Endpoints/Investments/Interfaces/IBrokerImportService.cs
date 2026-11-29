@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Investments.SaveBrokerConnection;
 using JxFinance.Endpoints.Investments.Shared;
 

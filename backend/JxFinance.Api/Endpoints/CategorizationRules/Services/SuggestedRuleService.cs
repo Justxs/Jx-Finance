@@ -1,13 +1,9 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.CategorizationRules;
-using JxFinance.Common.Errors;
 using JxFinance.Common.References;
 using JxFinance.Common.Subscriptions;
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.CategorizationRules;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.CategorizationRules.DismissSuggestedRule;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
 using JxFinance.Endpoints.CategorizationRules.Shared;

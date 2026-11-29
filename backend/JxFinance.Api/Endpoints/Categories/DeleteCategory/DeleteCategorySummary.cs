@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Categories.DeleteCategory;
 
 public sealed class DeleteCategorySummary : Summary<DeleteCategoryEndpoint>

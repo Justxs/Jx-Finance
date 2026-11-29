@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Receipts.ForgetReceiptItemCategory;
 
 public sealed class ForgetReceiptItemCategorySummary : Summary<ForgetReceiptItemCategoryEndpoint>

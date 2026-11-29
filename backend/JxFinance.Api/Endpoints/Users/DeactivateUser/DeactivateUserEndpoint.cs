@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Users.Interfaces;
 using JxFinance.Infrastructure.Auth;
 

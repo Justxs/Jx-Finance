@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Ping.GetPing;
 
 public sealed class GetPingSummary : Summary<GetPingEndpoint>

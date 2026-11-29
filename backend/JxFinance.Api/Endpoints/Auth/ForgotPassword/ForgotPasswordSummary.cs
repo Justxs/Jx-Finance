@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.ForgotPassword;
 
 public sealed class ForgotPasswordSummary : Summary<ForgotPasswordEndpoint, ForgotPasswordRequest>

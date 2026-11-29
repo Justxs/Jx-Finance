@@ -1,6 +1,4 @@
-using System.Net;
 using JxFinance.Infrastructure.Auth;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Email;

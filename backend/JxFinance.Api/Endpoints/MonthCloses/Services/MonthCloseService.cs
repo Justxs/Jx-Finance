@@ -1,11 +1,7 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.InvestmentCashFlows;
 using JxFinance.Common.Settings;
 using JxFinance.Common.SettleUp;
 using JxFinance.Common.Spreads;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.MonthCloses;
 using JxFinance.Domain.Settings;

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.DeleteSecurityPrice;
 
 public sealed class DeleteSecurityPriceSummary : Summary<DeleteSecurityPriceEndpoint, DeleteSecurityPriceRequest>

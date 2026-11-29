@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.UnlinkDebtPayment;
 
 public sealed class UnlinkDebtPaymentSummary : Summary<UnlinkDebtPaymentEndpoint, UnlinkDebtPaymentRequest>

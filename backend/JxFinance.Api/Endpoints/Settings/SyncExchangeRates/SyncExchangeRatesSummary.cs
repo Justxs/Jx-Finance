@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.SyncExchangeRates;
 
 public sealed class SyncExchangeRatesSummary : Summary<SyncExchangeRatesEndpoint>

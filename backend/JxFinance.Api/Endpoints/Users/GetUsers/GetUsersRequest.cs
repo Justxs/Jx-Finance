@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Users.GetUsers;
 
 public sealed class GetUsersRequest

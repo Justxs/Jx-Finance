@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Goals.GetGoals;
 
 public sealed class GetGoalsSummary : Summary<GetGoalsEndpoint>

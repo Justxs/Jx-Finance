@@ -83,14 +83,10 @@ const target = service();
 const routeCode = routeExpression();
 const creates = verb === "Post" && name.startsWith("Create");
 const injected = target ? `(${target.name} ${target.field})` : "";
-const serviceUsing = target ? `using JxFinance.Endpoints.${tag}.Interfaces;\n` : "";
+const serviceUsing = target ? `using JxFinance.Endpoints.${tag}.Interfaces;\n\n` : "";
 
 const deleteFiles = {
-  [`${name}Endpoint.cs`]: `using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
-${serviceUsing}
-namespace ${namespace};
+  [`${name}Endpoint.cs`]: `${serviceUsing}namespace ${namespace};
 
 public sealed class ${name}Endpoint${injected} : DeleteEndpoint
 {
@@ -105,9 +101,7 @@ public sealed class ${name}Endpoint${injected} : DeleteEndpoint
         ${target ? `${target.field}.${name}Async(id, ct)` : "Task.FromResult<Result<Guid>>(id)"};
 }
 `,
-  [`${name}Summary.cs`]: `using FastEndpoints;
-
-namespace ${namespace};
+  [`${name}Summary.cs`]: `namespace ${namespace};
 
 public sealed class ${name}Summary : Summary<${name}Endpoint>
 {
@@ -140,10 +134,7 @@ public sealed record ${name}Request(Guid Id);
 
 public sealed record ${name}Response(Guid Id);
 `,
-  [`${name}Validator.cs`]: `using FastEndpoints;
-using JxFinance.Common.Validation;
-
-namespace ${namespace};
+  [`${name}Validator.cs`]: `namespace ${namespace};
 
 public sealed class ${name}Validator : Validator<${name}Request>
 {
@@ -153,10 +144,7 @@ public sealed class ${name}Validator : Validator<${name}Request>
     }
 }
 `,
-  [`${name}Endpoint.cs`]: `using FastEndpoints;
-using JxFinance.Common;
-${target ? "" : "using JxFinance.Domain.Common;\n"}${serviceUsing}
-namespace ${namespace};
+  [`${name}Endpoint.cs`]: `${serviceUsing}namespace ${namespace};
 
 public sealed class ${name}Endpoint${injected} : Endpoint<${name}Request, ${name}Response>
 {
@@ -169,9 +157,7 @@ public sealed class ${name}Endpoint${injected} : Endpoint<${name}Request, ${name
     public override async Task HandleAsync(${name}Request req, CancellationToken ct)${handler}
 }
 `,
-  [`${name}Summary.cs`]: `using FastEndpoints;
-
-namespace ${namespace};
+  [`${name}Summary.cs`]: `namespace ${namespace};
 
 public sealed class ${name}Summary : Summary<${name}Endpoint, ${name}Request>
 {
@@ -191,7 +177,7 @@ scaffold(join(tagFolder, name), verb === "Delete" ? deleteFiles : requestFiles);
 if (target) {
   const signature = verb === "Delete" ? `Task<Result<Guid>> ${name}Async(Guid id, CancellationToken cancellationToken)` : `Task<Result<${name}Response>> ${name}Async(${name}Request request, CancellationToken cancellationToken)`;
   const body = verb === "Delete" ? "Task.FromResult<Result<Guid>>(id)" : `Task.FromResult<Result<${name}Response>>(new ${name}Response(request.Id))`;
-  const usings = verb === "Delete" ? ["JxFinance.Domain.Common"] : ["JxFinance.Domain.Common", namespace];
+  const usings = verb === "Delete" ? [] : [namespace];
   append(target.file, `    ${signature};`, usings);
   append(target.implementation, `    public ${signature} =>\n        ${body};`, usings);
   console.log(`Added ${name}Async to ${target.name} and its implementation.`);
@@ -203,10 +189,7 @@ const status = verb === "Delete" ? "NoContent" : creates ? "Created" : "OK";
 mkdirSync(testFolder, { recursive: true });
 writeFileSync(
   testFile,
-  `using System.Net;
-${["Get", "Delete"].includes(verb) ? "" : "using System.Net.Http.Json;\n"}using JxFinance.Tests.Support;
-
-namespace JxFinance.Tests.Integration.${tag};
+  `namespace JxFinance.Tests.Integration.${tag};
 
 [Collection<${testCollection}Collection>]
 public sealed class ${name}Tests(${testCollection}Fixture fixture) : IntegrationTestBase(fixture)

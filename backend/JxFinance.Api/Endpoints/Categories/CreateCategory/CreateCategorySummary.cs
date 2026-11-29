@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Categories.CreateCategory;
 
 public sealed class CreateCategorySummary : Summary<CreateCategoryEndpoint, CreateCategoryRequest>

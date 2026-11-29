@@ -1,5 +1,4 @@
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Auth;

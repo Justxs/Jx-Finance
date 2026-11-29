@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Sessions;
 
 public sealed class GetSessionsSummary : Summary<GetSessionsEndpoint>

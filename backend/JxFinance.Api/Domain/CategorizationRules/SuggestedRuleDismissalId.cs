@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.CategorizationRules;
 
 public readonly record struct SuggestedRuleDismissalId(Guid Value) : IStronglyTypedId<SuggestedRuleDismissalId>

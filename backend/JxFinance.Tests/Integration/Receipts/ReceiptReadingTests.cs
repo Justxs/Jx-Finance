@@ -1,15 +1,12 @@
-using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using ImageMagick;
 using JxFinance.Common.Attachments;
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Receipts;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.Attachments;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

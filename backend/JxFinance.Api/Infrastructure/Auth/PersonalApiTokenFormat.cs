@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using JxFinance.Common;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace JxFinance.Infrastructure.Auth;

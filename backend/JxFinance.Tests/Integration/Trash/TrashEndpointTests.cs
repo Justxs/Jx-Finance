@@ -1,6 +1,4 @@
-using System.Net;
 using JxFinance.Domain.Transactions;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

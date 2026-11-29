@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.Households;
 using JxFinance.Endpoints.Contacts.Shared;
 

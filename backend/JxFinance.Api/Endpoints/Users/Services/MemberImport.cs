@@ -1,4 +1,3 @@
-using JxFinance.Common.Errors;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Backups.Interfaces;
 using JxFinance.Endpoints.Backups.Shared;

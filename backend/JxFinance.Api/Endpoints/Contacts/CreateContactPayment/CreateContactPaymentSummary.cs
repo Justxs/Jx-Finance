@@ -1,6 +1,4 @@
-using FastEndpoints;
 using JxFinance.Common.OpenApi;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Contacts;
 using JxFinance.Endpoints.Contacts.Shared;
 

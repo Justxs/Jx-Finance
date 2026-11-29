@@ -1,5 +1,4 @@
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;

@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using Microsoft.AspNetCore.Identity;
 
 namespace JxFinance.Common.Errors;

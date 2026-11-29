@@ -1,6 +1,4 @@
-using JxFinance.Common;
 using JxFinance.Common.RecurringBills;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.RecurringBills;
 using JxFinance.Endpoints.Accounts.GetCashFlowForecast;
 

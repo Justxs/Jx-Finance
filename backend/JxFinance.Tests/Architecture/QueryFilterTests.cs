@@ -14,7 +14,6 @@ using JxFinance.Domain.Transfers;
 using JxFinance.Domain.Trash;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
-using JxFinance.Tests.Support;
 using JxFinance.Tests.Unit;
 using Microsoft.AspNetCore.Identity;
 

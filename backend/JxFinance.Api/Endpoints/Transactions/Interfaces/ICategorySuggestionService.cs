@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Transactions.GetUncategorizedSuggestions;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Endpoints.Transactions.SuggestCategory;

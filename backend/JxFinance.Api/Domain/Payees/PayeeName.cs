@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Payees;
 
 public sealed class PayeeName : OwnableEntity

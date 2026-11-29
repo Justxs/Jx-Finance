@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.RecurringBills.Interfaces;
 
 namespace JxFinance.Endpoints.RecurringBills.GetRecurringTotals;

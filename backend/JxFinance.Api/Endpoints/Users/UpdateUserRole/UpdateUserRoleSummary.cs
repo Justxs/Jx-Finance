@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Infrastructure.Auth;
 
 namespace JxFinance.Endpoints.Users.UpdateUserRole;

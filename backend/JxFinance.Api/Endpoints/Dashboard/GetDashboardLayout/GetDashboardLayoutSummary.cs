@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Dashboard.GetDashboardLayout;
 
 public sealed class GetDashboardLayoutSummary : Summary<GetDashboardLayoutEndpoint>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Notifications.GetNotifications;
 
 public sealed class GetNotificationsSummary : Summary<GetNotificationsEndpoint, GetNotificationsRequest>

@@ -2,7 +2,6 @@ using System.Globalization;
 using JxFinance.Domain.Investments;
 using JxFinance.Infrastructure.BackgroundJobs;
 using JxFinance.Infrastructure.MarketPrices;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

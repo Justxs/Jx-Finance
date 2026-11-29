@@ -1,6 +1,5 @@
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.CategorizationRules;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common.CategorizationRules;
 

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Me;
 
 public sealed class MeSummary : Summary<MeEndpoint>

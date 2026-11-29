@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Receipts;
 
 public sealed class ReceiptReading : OwnableEntity

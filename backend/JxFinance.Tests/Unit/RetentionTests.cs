@@ -3,7 +3,6 @@ using JxFinance.Domain.Trash;
 using JxFinance.Infrastructure.Attachments;
 using JxFinance.Infrastructure.BackgroundJobs;
 using JxFinance.Infrastructure.Configuration;
-using JxFinance.Tests.Support;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting.Internal;
 

@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.NetWorth.CreateAsset;
 using JxFinance.Endpoints.NetWorth.DeleteAssetValuation;
 using JxFinance.Endpoints.NetWorth.GetAssetValueHistory;

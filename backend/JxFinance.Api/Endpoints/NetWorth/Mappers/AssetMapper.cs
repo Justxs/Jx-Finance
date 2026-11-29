@@ -1,6 +1,5 @@
 using JxFinance.Common.Assets;
 using JxFinance.Common.Sharing;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Endpoints.NetWorth.CreateAsset;
 using JxFinance.Endpoints.NetWorth.Shared;

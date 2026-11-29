@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using Microsoft.EntityFrameworkCore;
 

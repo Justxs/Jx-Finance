@@ -2,7 +2,6 @@ using System.Text;
 using JxFinance.Common.Attachments;
 using JxFinance.Common.Errors;
 using JxFinance.Infrastructure.Receipts;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 

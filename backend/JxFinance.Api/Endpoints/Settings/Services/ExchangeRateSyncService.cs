@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Endpoints.Settings.Shared;

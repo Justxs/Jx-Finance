@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Attachments;
 using JxFinance.Endpoints.Attachments.Interfaces;
 using Microsoft.Net.Http.Headers;

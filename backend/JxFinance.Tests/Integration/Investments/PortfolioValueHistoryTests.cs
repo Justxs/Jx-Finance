@@ -1,5 +1,3 @@
-using JxFinance.Tests.Support;
-
 namespace JxFinance.Tests.Integration.Investments;
 
 [Collection<InvestmentsCollection>]

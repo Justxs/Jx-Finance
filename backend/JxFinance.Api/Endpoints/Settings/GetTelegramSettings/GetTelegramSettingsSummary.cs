@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.GetTelegramSettings;
 
 public sealed class GetTelegramSettingsSummary : Summary<GetTelegramSettingsEndpoint>

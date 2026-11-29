@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Categories.Interfaces;
 
 namespace JxFinance.Endpoints.Categories.DeleteCategory;

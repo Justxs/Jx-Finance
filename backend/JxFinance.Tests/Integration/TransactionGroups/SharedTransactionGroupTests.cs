@@ -1,7 +1,5 @@
 using System.IO.Compression;
-using System.Net;
 using JxFinance.Endpoints.Users.Services;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.TransactionGroups;
 

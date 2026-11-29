@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.GetTaxSummary;
 
 public sealed class GetTaxSummarySummary : Summary<GetTaxSummaryEndpoint, GetTaxSummaryRequest>

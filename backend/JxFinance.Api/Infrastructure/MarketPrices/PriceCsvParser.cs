@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Text;
 using CsvHelper;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Formats;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.MarketPrices;
 

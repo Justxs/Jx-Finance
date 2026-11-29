@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.Trash;
 using JxFinance.Infrastructure.Data;
 

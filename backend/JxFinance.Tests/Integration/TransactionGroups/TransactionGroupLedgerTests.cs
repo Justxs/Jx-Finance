@@ -1,5 +1,4 @@
 using System.Globalization;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.TransactionGroups;
 

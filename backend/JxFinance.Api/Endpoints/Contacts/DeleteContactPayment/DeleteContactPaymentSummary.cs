@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Contacts.DeleteContactPayment;
 
 public sealed class DeleteContactPaymentSummary : Summary<DeleteContactPaymentEndpoint>

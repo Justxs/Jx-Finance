@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Domain.NetWorth;
 
 namespace JxFinance.Common.Amortization;

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Notifications;
 
 public sealed record MonthlyDigestPayload(

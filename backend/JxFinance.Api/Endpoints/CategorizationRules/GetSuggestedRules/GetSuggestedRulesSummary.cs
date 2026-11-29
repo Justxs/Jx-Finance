@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.CategorizationRules.GetSuggestedRules;
 
 public sealed class GetSuggestedRulesSummary : Summary<GetSuggestedRulesEndpoint, GetSuggestedRulesRequest>

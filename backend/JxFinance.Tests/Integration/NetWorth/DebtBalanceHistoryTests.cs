@@ -1,8 +1,6 @@
-using System.Net;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.Trash;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 

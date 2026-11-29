@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.RecurringBills.DismissSubscriptionCandidate;
 
 public sealed class DismissSubscriptionCandidateSummary : Summary<DismissSubscriptionCandidateEndpoint>

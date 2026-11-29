@@ -1,5 +1,3 @@
-using JxFinance.Common;
-
 namespace JxFinance.Endpoints.Reports.Shared;
 
 public static class ComparisonWindow

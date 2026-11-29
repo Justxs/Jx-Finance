@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Receipts;
 using JxFinance.Endpoints.Transactions.Services;
 using Microsoft.EntityFrameworkCore;

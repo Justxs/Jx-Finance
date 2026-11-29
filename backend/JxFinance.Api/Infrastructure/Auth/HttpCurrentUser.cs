@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 
 namespace JxFinance.Infrastructure.Auth;

@@ -1,7 +1,6 @@
 using System.Globalization;
 using JxFinance.Common.Assets;
 using JxFinance.Domain.NetWorth;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 

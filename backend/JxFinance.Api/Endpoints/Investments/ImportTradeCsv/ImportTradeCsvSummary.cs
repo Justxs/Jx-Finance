@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.ImportTradeCsv;
 
 public sealed class ImportTradeCsvSummary : Summary<ImportTradeCsvEndpoint, ImportTradeCsvRequest>

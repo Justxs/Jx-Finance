@@ -1,11 +1,7 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Amortization;
-using JxFinance.Common.Errors;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.Transactions;

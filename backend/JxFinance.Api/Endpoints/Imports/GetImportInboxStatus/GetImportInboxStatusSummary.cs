@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Imports.GetImportInboxStatus;
 
 public sealed class GetImportInboxStatusSummary : Summary<GetImportInboxStatusEndpoint>

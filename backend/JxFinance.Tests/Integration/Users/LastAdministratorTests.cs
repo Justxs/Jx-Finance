@@ -1,9 +1,7 @@
-using System.Net;
 using JxFinance.Common.Errors;
 using JxFinance.Endpoints.Users.Services;
 using JxFinance.Endpoints.Users.UpdateUserRole;
 using JxFinance.Infrastructure.Auth;
-using JxFinance.Tests.Support;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

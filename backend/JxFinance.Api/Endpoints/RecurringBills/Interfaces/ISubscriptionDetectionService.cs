@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.RecurringBills.DismissSubscriptionCandidate;
 using JxFinance.Endpoints.RecurringBills.Shared;
 

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Contacts.UpdateContactSplit;
 
 public sealed class UpdateContactSplitSummary : Summary<UpdateContactSplitEndpoint, UpdateContactSplitRequest>

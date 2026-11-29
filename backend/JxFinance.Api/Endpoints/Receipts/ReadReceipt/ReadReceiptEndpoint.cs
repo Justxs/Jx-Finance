@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Attachments.Shared;
 using JxFinance.Endpoints.Attachments.UploadAttachment;
 using JxFinance.Endpoints.Receipts.Interfaces;

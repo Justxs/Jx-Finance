@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Accounts.GetAccounts;
 
 public sealed class GetAccountsSummary : Summary<GetAccountsEndpoint, GetAccountsRequest>

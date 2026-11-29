@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Payees.Interfaces;
 using JxFinance.Endpoints.Payees.Shared;
 

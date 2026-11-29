@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Endpoints.NetWorth.Interfaces;
 using JxFinance.Infrastructure.Auth;
 

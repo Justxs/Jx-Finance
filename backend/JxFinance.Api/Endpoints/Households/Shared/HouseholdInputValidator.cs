@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Households.Shared;
 
 public abstract class HouseholdInputValidator<TRequest> : Validator<TRequest>

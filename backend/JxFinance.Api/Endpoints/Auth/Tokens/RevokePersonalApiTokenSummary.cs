@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Tokens;
 
 public sealed class RevokePersonalApiTokenSummary : Summary<RevokePersonalApiTokenEndpoint>

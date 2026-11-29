@@ -1,6 +1,4 @@
-using JxFinance.Common;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transfers;
 using JxFinance.Endpoints.Transfers.CreateTransfer;
 using JxFinance.Endpoints.Transfers.Shared;

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Attachments.DownloadAttachment;
 
 public sealed class DownloadAttachmentSummary : Summary<DownloadAttachmentEndpoint>

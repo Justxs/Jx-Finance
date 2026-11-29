@@ -1,5 +1,4 @@
 using System.Text.Encodings.Web;
-using FastEndpoints;
 using JxFinance.Infrastructure.Configuration;
 using Microsoft.Extensions.Options;
 

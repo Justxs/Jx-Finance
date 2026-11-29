@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Users.ReactivateUser;
 
 public sealed class ReactivateUserSummary : Summary<ReactivateUserEndpoint>

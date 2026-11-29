@@ -1,8 +1,5 @@
-using System.Net;
 using System.Net.Http.Headers;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Receipts;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Receipts;
 

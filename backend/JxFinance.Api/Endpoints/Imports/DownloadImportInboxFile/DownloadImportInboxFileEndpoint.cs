@@ -1,6 +1,4 @@
 using System.Net.Mime;
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Imports.Interfaces;
 
 namespace JxFinance.Endpoints.Imports.DownloadImportInboxFile;

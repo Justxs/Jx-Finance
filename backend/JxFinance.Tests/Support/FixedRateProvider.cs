@@ -1,5 +1,4 @@
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.ExchangeRates;
 
 namespace JxFinance.Tests.Support;

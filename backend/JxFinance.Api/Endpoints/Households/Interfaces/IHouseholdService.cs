@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Households.AddMember;
 using JxFinance.Endpoints.Households.CreateHousehold;
 using JxFinance.Endpoints.Households.Shared;

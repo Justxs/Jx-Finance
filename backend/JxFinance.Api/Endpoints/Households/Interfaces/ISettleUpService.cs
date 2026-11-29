@@ -1,5 +1,3 @@
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Households.CreateSettlement;
 using JxFinance.Endpoints.Households.CreateSharedExpense;
 using JxFinance.Endpoints.Households.GetSettlements;

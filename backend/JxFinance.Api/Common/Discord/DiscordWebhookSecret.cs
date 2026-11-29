@@ -1,5 +1,3 @@
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using Microsoft.AspNetCore.DataProtection;
 
 namespace JxFinance.Common.Discord;

@@ -1,5 +1,4 @@
 using System.Globalization;
-using JxFinance.Common;
 using JxFinance.Common.Notifications;
 
 namespace JxFinance.Infrastructure.BackgroundJobs;

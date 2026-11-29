@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Imports.DeleteCsvMapping;
 
 public sealed class DeleteCsvMappingSummary : Summary<DeleteCsvMappingEndpoint>

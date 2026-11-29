@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Currencies.GetExchangeRate;
 
 public sealed class GetExchangeRateRequest

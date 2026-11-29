@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Common.OpenApi;
 
 namespace JxFinance.Endpoints.NetWorth.GetAssetValueHistory;

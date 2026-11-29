@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Goals.DeleteGoal;
 
 public sealed class DeleteGoalSummary : Summary<DeleteGoalEndpoint>

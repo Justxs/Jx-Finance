@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Transactions.BulkCategorizeTransactions;
 using JxFinance.Endpoints.Transactions.BulkDeleteTransactions;
 using JxFinance.Endpoints.Transactions.BulkMoveTransactions;

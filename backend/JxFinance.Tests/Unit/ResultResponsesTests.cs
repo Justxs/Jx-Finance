@@ -4,7 +4,6 @@ using FluentValidation;
 using FluentValidation.Results;
 using JxFinance.Common;
 using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using Microsoft.AspNetCore.Http;
 
 namespace JxFinance.Tests.Unit;

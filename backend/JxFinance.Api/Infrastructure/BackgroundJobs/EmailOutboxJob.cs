@@ -1,6 +1,4 @@
-using JxFinance.Common;
 using JxFinance.Common.Email;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Email;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;

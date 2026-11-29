@@ -1,8 +1,5 @@
 using System.Globalization;
 using CsvHelper;
-using JxFinance.Common.Errors;
-using JxFinance.Common.Validation;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Imports;
 
 namespace JxFinance.Endpoints.Imports.Parsing;

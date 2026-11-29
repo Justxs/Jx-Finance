@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Imports.InspectCsv;
 
 public sealed class InspectCsvSummary : Summary<InspectCsvEndpoint, InspectCsvRequest>

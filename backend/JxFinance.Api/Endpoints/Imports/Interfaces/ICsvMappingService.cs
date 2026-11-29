@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Imports.CreateCsvMapping;
 using JxFinance.Endpoints.Imports.Shared;
 using JxFinance.Endpoints.Imports.UpdateCsvMapping;

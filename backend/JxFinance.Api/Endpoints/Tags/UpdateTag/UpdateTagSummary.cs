@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Tags.UpdateTag;
 
 public sealed class UpdateTagSummary : Summary<UpdateTagEndpoint, UpdateTagRequest>

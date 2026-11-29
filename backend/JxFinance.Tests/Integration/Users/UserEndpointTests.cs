@@ -1,6 +1,3 @@
-using System.Net;
-using JxFinance.Tests.Support;
-
 namespace JxFinance.Tests.Integration.Users;
 
 [Collection<PeopleCollection>]

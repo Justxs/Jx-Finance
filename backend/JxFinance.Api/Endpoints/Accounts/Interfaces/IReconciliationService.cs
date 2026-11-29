@@ -1,5 +1,4 @@
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Accounts.GetReconciliationPreview;
 using JxFinance.Endpoints.Accounts.Shared;
 

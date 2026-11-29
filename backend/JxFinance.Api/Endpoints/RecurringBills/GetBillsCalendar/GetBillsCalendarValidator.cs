@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.RecurringBills.GetBillsCalendar;
 
 public sealed class GetBillsCalendarValidator : Validator<GetBillsCalendarRequest>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Contacts.GetContacts;
 
 public sealed class GetContactsSummary : Summary<GetContactsEndpoint>

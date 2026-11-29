@@ -1,10 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Telegram;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.Telegram;
 

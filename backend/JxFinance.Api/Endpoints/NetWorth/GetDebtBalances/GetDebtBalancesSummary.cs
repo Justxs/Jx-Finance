@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.GetDebtBalances;
 
 public sealed class GetDebtBalancesSummary : Summary<GetDebtBalancesEndpoint, GetDebtBalancesRequest>

@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Investments.DeleteSecurityPrice;
 using JxFinance.Endpoints.Investments.GetSecurityPrices;
 using JxFinance.Endpoints.Investments.GetValueHistory;

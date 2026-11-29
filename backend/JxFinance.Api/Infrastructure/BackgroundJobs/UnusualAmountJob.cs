@@ -1,11 +1,9 @@
 using System.Globalization;
-using JxFinance.Common;
 using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.RecurringBills;
 using JxFinance.Domain.Transactions;

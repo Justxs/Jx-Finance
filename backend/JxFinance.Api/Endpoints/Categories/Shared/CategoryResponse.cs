@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Categories.Shared;
 
 public sealed record CategoryResponse(

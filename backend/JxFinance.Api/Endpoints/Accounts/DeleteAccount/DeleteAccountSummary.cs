@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Accounts.DeleteAccount;
 
 public sealed class DeleteAccountSummary : Summary<DeleteAccountEndpoint>

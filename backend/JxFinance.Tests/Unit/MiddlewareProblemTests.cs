@@ -6,10 +6,8 @@ using JxFinance.Common;
 using JxFinance.Common.Errors;
 using JxFinance.Common.Middleware;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Auth;
-using JxFinance.Tests.Support;
 using Microsoft.AspNetCore.Http;
 
 namespace JxFinance.Tests.Unit;

@@ -1,5 +1,4 @@
 using FastEndpoints.OpenApi;
-using JxFinance.Common;
 using JxFinance.Extensions;
 using JxFinance.Infrastructure;
 using JxFinance.Infrastructure.Auth;

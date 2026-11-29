@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.ImportBrokerReport;
 
 public sealed class ImportBrokerReportSummary : Summary<ImportBrokerReportEndpoint, ImportBrokerReportRequest>

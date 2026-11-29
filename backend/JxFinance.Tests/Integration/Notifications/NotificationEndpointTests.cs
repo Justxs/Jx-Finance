@@ -1,6 +1,4 @@
-using System.Net;
 using JxFinance.Domain.Notifications;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Notifications;
 

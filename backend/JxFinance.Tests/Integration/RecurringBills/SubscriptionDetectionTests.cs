@@ -1,7 +1,5 @@
 using System.Globalization;
-using System.Net;
 using JxFinance.Common.Subscriptions;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.RecurringBills;
 

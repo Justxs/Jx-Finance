@@ -1,5 +1,4 @@
 using FluentValidation;
-using JxFinance.Common.Validation;
 using JxFinance.Domain.Contacts;
 
 namespace JxFinance.Endpoints.Contacts.Shared;

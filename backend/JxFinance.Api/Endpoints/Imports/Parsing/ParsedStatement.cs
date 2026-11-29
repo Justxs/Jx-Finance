@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Imports.Parsing;
 
 public sealed record ParsedStatement(

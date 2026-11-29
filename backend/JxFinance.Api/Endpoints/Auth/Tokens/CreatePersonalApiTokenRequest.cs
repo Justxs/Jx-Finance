@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using JxFinance.Common;
 using JxFinance.Infrastructure.Auth;
 
 namespace JxFinance.Endpoints.Auth.Tokens;

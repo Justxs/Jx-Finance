@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Investments;
 
 public readonly record struct AllocationTargetId(Guid Value) : IStronglyTypedId<AllocationTargetId>

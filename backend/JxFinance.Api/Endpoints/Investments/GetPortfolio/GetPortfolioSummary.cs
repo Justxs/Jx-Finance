@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.GetPortfolio;
 
 public sealed class GetPortfolioSummary : Summary<GetPortfolioEndpoint, GetPortfolioRequest>

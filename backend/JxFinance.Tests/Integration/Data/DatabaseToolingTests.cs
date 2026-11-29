@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Data;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Data;

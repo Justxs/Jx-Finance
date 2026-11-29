@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.GetAssets;
 
 public sealed class GetAssetsSummary : Summary<GetAssetsEndpoint>

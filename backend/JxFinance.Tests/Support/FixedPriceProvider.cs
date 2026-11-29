@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Infrastructure.MarketPrices;
 

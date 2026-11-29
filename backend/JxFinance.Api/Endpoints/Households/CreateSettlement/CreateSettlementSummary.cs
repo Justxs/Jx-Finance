@@ -1,6 +1,4 @@
-using FastEndpoints;
 using JxFinance.Common.OpenApi;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Households.Shared;
 
 namespace JxFinance.Endpoints.Households.CreateSettlement;

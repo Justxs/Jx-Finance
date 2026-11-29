@@ -1,8 +1,5 @@
 using System.Linq.Expressions;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Telegram;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Auth;

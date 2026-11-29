@@ -1,7 +1,6 @@
 using JxFinance.Common;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Settings;
-using JxFinance.Tests.Support;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 

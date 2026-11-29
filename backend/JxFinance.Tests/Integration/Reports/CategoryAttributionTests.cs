@@ -1,8 +1,6 @@
 using JxFinance.Common;
 using JxFinance.Common.CategoryAttributions;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Data;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Reports;

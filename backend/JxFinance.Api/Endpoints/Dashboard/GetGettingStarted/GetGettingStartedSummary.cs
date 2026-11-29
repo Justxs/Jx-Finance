@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Dashboard.GetGettingStarted;
 
 public sealed class GetGettingStartedSummary : Summary<GetGettingStartedEndpoint>

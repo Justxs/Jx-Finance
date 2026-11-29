@@ -1,5 +1,3 @@
-using JxFinance.Tests.Support;
-
 namespace JxFinance.Tests.Integration.MonthCloses;
 
 [Collection<ReportsCollection>]

@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using JxFinance.Common;
 using JxFinance.Infrastructure.Configuration;
 
 namespace JxFinance.Infrastructure.Auth;

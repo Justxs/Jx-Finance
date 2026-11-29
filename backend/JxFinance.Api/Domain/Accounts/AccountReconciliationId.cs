@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Accounts;
 
 public readonly record struct AccountReconciliationId(Guid Value) : IStronglyTypedId<AccountReconciliationId>

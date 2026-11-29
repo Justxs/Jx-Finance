@@ -1,5 +1,3 @@
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Contacts.CreateContact;
 using JxFinance.Endpoints.Contacts.CreateContactPayment;
 using JxFinance.Endpoints.Contacts.CreateContactSplit;

@@ -1,7 +1,6 @@
 using JxFinance.Common.LearnedCategories;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Tests.Unit;
 

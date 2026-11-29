@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Passkeys;
 
 public sealed class RenamePasskeySummary : Summary<RenamePasskeyEndpoint, RenamePasskeyRequest>

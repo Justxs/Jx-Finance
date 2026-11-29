@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Auth.Login;
 using JxFinance.Endpoints.Auth.Shared;
 using JxFinance.Infrastructure.Auth;

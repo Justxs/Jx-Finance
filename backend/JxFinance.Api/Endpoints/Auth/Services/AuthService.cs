@@ -1,8 +1,4 @@
 using System.Text.Encodings.Web;
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Auth.Login;
 using JxFinance.Endpoints.Auth.Shared;

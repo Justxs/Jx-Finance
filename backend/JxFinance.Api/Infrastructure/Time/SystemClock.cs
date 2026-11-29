@@ -1,5 +1,4 @@
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.Time;
 

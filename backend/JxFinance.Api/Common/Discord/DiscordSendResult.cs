@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Common.Discord;
 
 public sealed record DiscordSendResult(DomainError? Error, TimeSpan? RetryAfter = null)

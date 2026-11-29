@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using JxFinance.Common;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Discord;
 using JxFinance.Infrastructure.MarketPrices;

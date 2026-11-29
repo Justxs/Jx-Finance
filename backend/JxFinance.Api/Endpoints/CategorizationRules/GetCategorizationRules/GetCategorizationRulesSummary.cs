@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.CategorizationRules.GetCategorizationRules;
 
 public sealed class GetCategorizationRulesSummary : Summary<GetCategorizationRulesEndpoint>

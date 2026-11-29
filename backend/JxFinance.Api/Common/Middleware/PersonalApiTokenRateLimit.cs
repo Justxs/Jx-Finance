@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Auth;
 using Microsoft.AspNetCore.RateLimiting;
 

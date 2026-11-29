@@ -1,4 +1,3 @@
-using JxFinance.Common;
 using JxFinance.Common.Sharing;
 using JxFinance.Domain.Categories;
 using JxFinance.Endpoints.Categories.CreateCategory;

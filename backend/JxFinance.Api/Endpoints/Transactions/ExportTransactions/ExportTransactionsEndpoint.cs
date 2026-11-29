@@ -1,6 +1,4 @@
 using System.Net.Mime;
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Transactions.GetTransactions;
 using JxFinance.Endpoints.Transactions.Interfaces;
 using JxFinance.Endpoints.Transactions.Shared;

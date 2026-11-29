@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Imports.DismissImportInboxFile;
 
 public sealed class DismissImportInboxFileSummary : Summary<DismissImportInboxFileEndpoint>

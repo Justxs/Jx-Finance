@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using FastEndpoints;
 
 namespace JxFinance.Common.OpenApi;
 

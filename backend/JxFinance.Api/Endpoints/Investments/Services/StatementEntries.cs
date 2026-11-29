@@ -1,8 +1,6 @@
-using JxFinance.Common;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Transfers;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Conversions;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Transactions;

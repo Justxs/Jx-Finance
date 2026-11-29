@@ -1,8 +1,6 @@
-using System.Net;
 using JxFinance.Domain.Audit;
 using JxFinance.Domain.Households;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Households;

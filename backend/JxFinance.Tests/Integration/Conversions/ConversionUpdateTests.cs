@@ -1,7 +1,5 @@
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Conversions;
 

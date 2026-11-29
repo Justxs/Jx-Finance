@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Refresh;
 
 public sealed class RefreshSummary : Summary<RefreshEndpoint>

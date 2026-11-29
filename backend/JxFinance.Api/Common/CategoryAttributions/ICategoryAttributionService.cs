@@ -1,5 +1,4 @@
 using JxFinance.Common.Spreads;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 
 namespace JxFinance.Common.CategoryAttributions;

@@ -1,10 +1,7 @@
 using System.Linq.Expressions;
-using JxFinance.Common;
 using JxFinance.Common.Discord;
 using JxFinance.Common.Email;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Auth;

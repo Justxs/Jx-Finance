@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Receipts.Interfaces;
 
 namespace JxFinance.Endpoints.Receipts.GetReceiptItems;

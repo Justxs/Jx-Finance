@@ -1,8 +1,6 @@
 using ImageMagick;
 using JxFinance.Common.Attachments;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Receipts;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Attachments;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;

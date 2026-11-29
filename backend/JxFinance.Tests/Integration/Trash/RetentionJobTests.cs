@@ -1,9 +1,7 @@
-using System.Net;
 using JxFinance.Domain.Goals;
 using JxFinance.Domain.Trash;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 

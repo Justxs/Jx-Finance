@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Households;
 
 public readonly record struct HouseholdMembershipId(Guid Value) : IStronglyTypedId<HouseholdMembershipId>

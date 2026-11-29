@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.TransactionGroups.Interfaces;
 
 namespace JxFinance.Endpoints.TransactionGroups.UngroupTransactionGroup;

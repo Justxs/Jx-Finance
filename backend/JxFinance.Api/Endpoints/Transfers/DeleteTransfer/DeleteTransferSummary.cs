@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transfers.DeleteTransfer;
 
 public sealed class DeleteTransferSummary : Summary<DeleteTransferEndpoint>

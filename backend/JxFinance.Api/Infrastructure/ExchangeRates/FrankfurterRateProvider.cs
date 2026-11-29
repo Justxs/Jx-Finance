@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Formats;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.ExchangeRates;
 
 namespace JxFinance.Infrastructure.ExchangeRates;

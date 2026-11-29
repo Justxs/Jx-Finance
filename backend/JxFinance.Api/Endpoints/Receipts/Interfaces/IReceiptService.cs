@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Receipts.Shared;
 using JxFinance.Endpoints.Receipts.UpdateReceiptCategories;
 

@@ -1,7 +1,5 @@
-using JxFinance.Common;
 using JxFinance.Common.CategoryAttributions;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Endpoints.Dashboard.Shared;
 

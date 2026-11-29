@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using JxFinance.Common.Receipts;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.Receipts;
 

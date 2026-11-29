@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Tags.GetTags;
 
 public sealed class GetTagsSummary : Summary<GetTagsEndpoint>

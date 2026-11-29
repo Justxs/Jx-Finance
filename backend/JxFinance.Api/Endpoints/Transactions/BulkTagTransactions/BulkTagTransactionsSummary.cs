@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.BulkTagTransactions;
 
 public sealed class BulkTagTransactionsSummary

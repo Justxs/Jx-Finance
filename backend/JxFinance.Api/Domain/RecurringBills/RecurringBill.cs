@@ -1,6 +1,5 @@
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.Transactions;

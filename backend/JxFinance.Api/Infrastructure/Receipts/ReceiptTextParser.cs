@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using JxFinance.Common;
 using JxFinance.Common.Receipts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Receipts;
 
 namespace JxFinance.Infrastructure.Receipts;

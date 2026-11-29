@@ -1,5 +1,4 @@
 using JxFinance.Domain.Audit;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Imports;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.Transactions;

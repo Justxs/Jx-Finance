@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.SendTestTelegram;
 
 public sealed class SendTestTelegramSummary : Summary<SendTestTelegramEndpoint>

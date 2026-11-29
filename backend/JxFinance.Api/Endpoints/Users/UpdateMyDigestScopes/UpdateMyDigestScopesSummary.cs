@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Users.UpdateMyDigestScopes;
 
 public sealed class UpdateMyDigestScopesSummary : Summary<UpdateMyDigestScopesEndpoint, UpdateMyDigestScopesRequest>

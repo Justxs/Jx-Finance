@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Dashboard.GetCategoryBreakdown;
 
 public sealed class GetCategoryBreakdownSummary : Summary<GetCategoryBreakdownEndpoint, GetCategoryBreakdownRequest>

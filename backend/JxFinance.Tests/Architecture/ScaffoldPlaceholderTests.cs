@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using FastEndpoints;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Architecture;
 

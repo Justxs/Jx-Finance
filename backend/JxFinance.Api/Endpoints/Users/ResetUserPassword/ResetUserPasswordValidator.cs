@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Users.ResetUserPassword;
 
 public sealed class ResetUserPasswordValidator : Validator<ResetUserPasswordRequest>

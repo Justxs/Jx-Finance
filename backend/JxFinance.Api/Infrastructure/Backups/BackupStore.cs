@@ -1,5 +1,4 @@
 using System.Text.Json;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Configuration;
 
 namespace JxFinance.Infrastructure.Backups;

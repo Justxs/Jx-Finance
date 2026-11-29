@@ -1,8 +1,5 @@
 using System.Globalization;
 using System.Net.Mime;
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Investments.GetTaxSummary;
 using JxFinance.Endpoints.Investments.Interfaces;

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Dashboard.GetMonthlyTrend;
 
 public sealed class GetMonthlyTrendSummary : Summary<GetMonthlyTrendEndpoint, GetMonthlyTrendRequest>

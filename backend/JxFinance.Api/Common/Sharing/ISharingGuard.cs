@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Common.Sharing;
 
 public interface ISharingGuard

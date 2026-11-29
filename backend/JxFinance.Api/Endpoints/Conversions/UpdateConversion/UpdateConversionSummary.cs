@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Conversions.UpdateConversion;
 
 public sealed class UpdateConversionSummary : Summary<UpdateConversionEndpoint, UpdateConversionRequest>

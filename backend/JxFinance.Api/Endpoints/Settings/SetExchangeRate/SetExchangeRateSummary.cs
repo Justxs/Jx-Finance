@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.SetExchangeRate;
 
 public sealed class SetExchangeRateSummary : Summary<SetExchangeRateEndpoint, SetExchangeRateRequest>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.GetDebtPaymentCandidates;
 
 public sealed class GetDebtPaymentCandidatesSummary : Summary<GetDebtPaymentCandidatesEndpoint, GetDebtPaymentCandidatesRequest>

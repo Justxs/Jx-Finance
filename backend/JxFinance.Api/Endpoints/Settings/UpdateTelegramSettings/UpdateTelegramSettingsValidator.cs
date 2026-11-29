@@ -1,6 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Telegram;
 
 namespace JxFinance.Endpoints.Settings.UpdateTelegramSettings;

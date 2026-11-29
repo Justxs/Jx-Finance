@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using FluentValidation;
-using JxFinance.Common.Errors;
 
 namespace JxFinance.Common.Validation;
 

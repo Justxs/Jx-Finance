@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Common.SettleUp;
 
 public sealed record Owed(Guid Creditor, Guid Debtor, Currency Currency, decimal Amount);

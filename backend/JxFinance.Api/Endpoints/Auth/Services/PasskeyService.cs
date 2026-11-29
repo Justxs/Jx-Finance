@@ -1,8 +1,4 @@
 using System.Security.Claims;
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Auth.Login;
 using JxFinance.Endpoints.Auth.Passkeys;

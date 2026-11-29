@@ -1,5 +1,3 @@
-using JxFinance.Common;
-
 namespace JxFinance.Infrastructure.Auth;
 
 public static class ActiveHousehold

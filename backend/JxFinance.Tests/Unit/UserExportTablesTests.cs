@@ -4,7 +4,6 @@ using JxFinance.Endpoints.Users.Services;
 using JxFinance.Infrastructure;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
-using JxFinance.Tests.Support;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

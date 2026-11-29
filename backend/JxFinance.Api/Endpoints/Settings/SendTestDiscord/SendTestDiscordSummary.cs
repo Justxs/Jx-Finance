@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.SendTestDiscord;
 
 public sealed class SendTestDiscordSummary : Summary<SendTestDiscordEndpoint>

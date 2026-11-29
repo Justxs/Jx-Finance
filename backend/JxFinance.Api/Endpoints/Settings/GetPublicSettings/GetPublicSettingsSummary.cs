@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.GetPublicSettings;
 
 public sealed class GetPublicSettingsSummary : Summary<GetPublicSettingsEndpoint>

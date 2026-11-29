@@ -1,6 +1,4 @@
-using JxFinance.Common;
 using JxFinance.Common.Unusual;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.RecurringBills;
 using JxFinance.Endpoints.RecurringBills.Mappers;
 using JxFinance.Endpoints.RecurringBills.Shared;

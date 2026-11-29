@@ -40,6 +40,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="FastEndpoints" />
+    <Using Include="JxFinance.Common" />
+    <Using Include="JxFinance.Common.Errors" />
+    <Using Include="JxFinance.Common.Validation" />
+    <Using Include="JxFinance.Domain.Common" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Infrastructure/Pdf/brand-mark.png" LogicalName="JxFinance.Pdf.BrandMark.png" />
     <EmbeddedResource Include="Infrastructure/Email/email-mark.png" LogicalName="JxFinance.Email.Mark.png" />
     <EmbeddedResource Include="Infrastructure/Pdf/Fonts/SourceSerif4-Regular.ttf" LogicalName="JxFinance.Pdf.SourceSerif4-Regular.ttf" />

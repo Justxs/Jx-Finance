@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common.Validation;
-
 namespace JxFinance.Endpoints.Transactions.SuggestCategory;
 
 public sealed class SuggestCategoryValidator : Validator<SuggestCategoryRequest>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Backups.RestoreBackup;
 
 public sealed class RestoreBackupSummary : Summary<RestoreBackupEndpoint, RestoreBackupRequest>

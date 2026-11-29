@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.RecurringBills.DeleteRecurringBill;
 
 public sealed class DeleteRecurringBillSummary : Summary<DeleteRecurringBillEndpoint>

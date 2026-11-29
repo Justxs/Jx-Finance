@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Payees;
 
 public readonly record struct PayeeNameId(Guid Value) : IStronglyTypedId<PayeeNameId>

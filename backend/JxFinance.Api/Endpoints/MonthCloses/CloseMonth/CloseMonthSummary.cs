@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.MonthCloses.CloseMonth;
 
 public sealed class CloseMonthSummary : Summary<CloseMonthEndpoint, CloseMonthRequest>

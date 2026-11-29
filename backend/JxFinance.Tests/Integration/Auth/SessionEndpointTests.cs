@@ -1,8 +1,6 @@
-using System.Net;
 using System.Security.Claims;
 using FastEndpoints.Security;
 using JxFinance.Infrastructure.Auth;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.Setup;
 
 public sealed class SetupSummary : Summary<SetupEndpoint, SetupRequest>

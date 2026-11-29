@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Users.GetUsers;
 
 public sealed class GetUsersSummary : Summary<GetUsersEndpoint, GetUsersRequest>

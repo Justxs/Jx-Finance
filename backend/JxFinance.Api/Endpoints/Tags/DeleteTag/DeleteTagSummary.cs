@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Tags.DeleteTag;
 
 public sealed class DeleteTagSummary : Summary<DeleteTagEndpoint>

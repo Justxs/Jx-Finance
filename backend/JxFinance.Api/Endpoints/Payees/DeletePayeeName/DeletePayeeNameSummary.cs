@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Payees.DeletePayeeName;
 
 public sealed class DeletePayeeNameSummary : Summary<DeletePayeeNameEndpoint>

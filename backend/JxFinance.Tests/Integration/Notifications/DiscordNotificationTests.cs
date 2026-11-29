@@ -1,11 +1,9 @@
 using System.Globalization;
-using System.Net;
 using System.Text.Json;
 using JxFinance.Common.Discord;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.BackgroundJobs;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

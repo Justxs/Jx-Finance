@@ -1,5 +1,4 @@
 using JxFinance.Common.Trash;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common.SettleUp;
 

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.RestoreUnusualAmount;
 
 public sealed class RestoreUnusualAmountSummary : Summary<RestoreUnusualAmountEndpoint>

@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using FastEndpoints.Security;
-using JxFinance.Domain.Common;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

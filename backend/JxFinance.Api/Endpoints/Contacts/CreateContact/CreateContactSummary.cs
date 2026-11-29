@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Contacts.CreateContact;
 
 public sealed class CreateContactSummary : Summary<CreateContactEndpoint, CreateContactRequest>

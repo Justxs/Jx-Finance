@@ -1,5 +1,4 @@
 using System.Text.Json;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Domain.Investments;
 

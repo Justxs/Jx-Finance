@@ -1,7 +1,5 @@
-using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Investments;
 

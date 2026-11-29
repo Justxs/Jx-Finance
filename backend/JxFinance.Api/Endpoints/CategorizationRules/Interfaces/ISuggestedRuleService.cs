@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.CategorizationRules.DismissSuggestedRule;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.SetSecurityPrice;
 
 public sealed class SetSecurityPriceSummary : Summary<SetSecurityPriceEndpoint, SetSecurityPriceRequest>

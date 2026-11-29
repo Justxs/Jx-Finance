@@ -1,10 +1,8 @@
-using System.Net;
 using System.Net.Http.Headers;
 using ImageMagick;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.Receipts;
-using JxFinance.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.Receipts;

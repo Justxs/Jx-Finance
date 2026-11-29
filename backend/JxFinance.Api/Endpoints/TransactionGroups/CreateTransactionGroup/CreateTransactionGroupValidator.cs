@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Common.Sharing;
 using JxFinance.Endpoints.TransactionGroups.Shared;
 using JxFinance.Endpoints.Transactions.Shared;

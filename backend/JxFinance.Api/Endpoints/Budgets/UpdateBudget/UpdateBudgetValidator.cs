@@ -1,4 +1,3 @@
-using JxFinance.Common.Validation;
 using JxFinance.Endpoints.Budgets.Shared;
 
 namespace JxFinance.Endpoints.Budgets.UpdateBudget;

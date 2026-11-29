@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;

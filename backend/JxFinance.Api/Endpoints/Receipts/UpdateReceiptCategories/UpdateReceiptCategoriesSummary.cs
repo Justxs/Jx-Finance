@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Receipts.UpdateReceiptCategories;
 
 public sealed class UpdateReceiptCategoriesSummary : Summary<UpdateReceiptCategoriesEndpoint, UpdateReceiptCategoriesRequest>

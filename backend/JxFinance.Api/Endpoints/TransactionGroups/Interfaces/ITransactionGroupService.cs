@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.TransactionGroups.AddToTransactionGroup;
 using JxFinance.Endpoints.TransactionGroups.CreateTransactionGroup;
 using JxFinance.Endpoints.TransactionGroups.GetTransactionGroupMembers;

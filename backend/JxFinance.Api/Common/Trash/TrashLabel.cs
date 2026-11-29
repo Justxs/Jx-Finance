@@ -1,6 +1,5 @@
 using System.Globalization;
 using JxFinance.Common.Formats;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 
 namespace JxFinance.Common.Trash;

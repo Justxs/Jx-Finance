@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.Investments;
 
 namespace JxFinance.Endpoints.Investments.UpdateInvestmentTransaction;

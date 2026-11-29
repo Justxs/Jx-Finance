@@ -1,6 +1,4 @@
-using System.Net;
 using System.Net.Http.Headers;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Imports;
 

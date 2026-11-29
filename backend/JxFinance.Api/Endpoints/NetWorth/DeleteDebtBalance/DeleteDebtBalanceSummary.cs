@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.NetWorth.DeleteDebtBalance;
 
 public sealed class DeleteDebtBalanceSummary : Summary<DeleteDebtBalanceEndpoint, DeleteDebtBalanceRequest>

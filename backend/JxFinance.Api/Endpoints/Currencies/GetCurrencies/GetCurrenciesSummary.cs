@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Currencies.GetCurrencies;
 
 public sealed class GetCurrenciesSummary : Summary<GetCurrenciesEndpoint>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Imports.ListImportInbox;
 
 public sealed class ListImportInboxSummary : Summary<ListImportInboxEndpoint>

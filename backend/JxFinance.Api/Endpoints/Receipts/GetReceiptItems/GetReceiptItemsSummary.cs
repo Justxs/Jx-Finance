@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Receipts.GetReceiptItems;
 
 public sealed class GetReceiptItemsSummary : Summary<GetReceiptItemsEndpoint, GetReceiptItemsRequest>

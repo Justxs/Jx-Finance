@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Email;
 
 public sealed class EmailMessage : OutboxMessage

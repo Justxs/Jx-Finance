@@ -1,8 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common.Errors;
-using JxFinance.Common.Validation;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Endpoints.Settings.SetExchangeRate;
 

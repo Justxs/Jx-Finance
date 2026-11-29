@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.GetBrokerConnections;
 
 public sealed class GetBrokerConnectionsSummary : Summary<GetBrokerConnectionsEndpoint>

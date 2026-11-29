@@ -1,6 +1,4 @@
-using FastEndpoints;
 using JxFinance.Common.Subscriptions;
-using JxFinance.Common.Validation;
 
 namespace JxFinance.Endpoints.RecurringBills.DismissSubscriptionCandidate;
 

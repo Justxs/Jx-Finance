@@ -1,6 +1,4 @@
-using System.Net;
 using System.Security.Cryptography;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Integration.Investments;
 

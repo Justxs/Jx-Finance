@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Settings.GetExchangeRateEntries;
 
 public sealed class GetExchangeRateEntriesSummary : Summary<GetExchangeRateEntriesEndpoint, GetExchangeRateEntriesRequest>

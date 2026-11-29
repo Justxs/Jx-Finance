@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Architecture;
 

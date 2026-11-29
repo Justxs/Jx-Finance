@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Categories.UpdateCategory;
 
 public sealed class UpdateCategorySummary : Summary<UpdateCategoryEndpoint, UpdateCategoryRequest>

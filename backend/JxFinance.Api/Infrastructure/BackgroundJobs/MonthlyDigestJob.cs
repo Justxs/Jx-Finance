@@ -1,7 +1,5 @@
-using JxFinance.Common;
 using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Notifications;
 using JxFinance.Endpoints.MonthCloses.Interfaces;

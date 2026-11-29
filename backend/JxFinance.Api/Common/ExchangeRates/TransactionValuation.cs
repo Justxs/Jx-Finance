@@ -1,8 +1,5 @@
-using FastEndpoints;
-using JxFinance.Common.Errors;
 using JxFinance.Common.References;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Common.ExchangeRates;
 

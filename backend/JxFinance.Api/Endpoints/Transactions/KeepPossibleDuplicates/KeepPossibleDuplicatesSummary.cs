@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.KeepPossibleDuplicates;
 
 public sealed class KeepPossibleDuplicatesSummary : Summary<KeepPossibleDuplicatesEndpoint>

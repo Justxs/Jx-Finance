@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.Contacts;
 
 public sealed class ContactPayment : OwnableEntity

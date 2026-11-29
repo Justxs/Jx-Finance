@@ -1,5 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Endpoints.Notifications.Interfaces;
 using JxFinance.Endpoints.Notifications.Shared;
 

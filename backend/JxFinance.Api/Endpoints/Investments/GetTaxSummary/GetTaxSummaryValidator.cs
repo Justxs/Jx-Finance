@@ -1,7 +1,4 @@
-using FastEndpoints;
 using FluentValidation;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 
 namespace JxFinance.Endpoints.Investments.GetTaxSummary;
 

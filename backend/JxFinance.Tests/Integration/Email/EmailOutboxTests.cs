@@ -1,6 +1,4 @@
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Email;
-using JxFinance.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Email;

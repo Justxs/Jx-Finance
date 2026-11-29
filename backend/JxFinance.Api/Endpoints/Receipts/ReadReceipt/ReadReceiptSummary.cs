@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Receipts.ReadReceipt;
 
 public sealed class ReadReceiptSummary : Summary<ReadReceiptEndpoint, ReadReceiptRequest>

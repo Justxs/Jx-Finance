@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Backups.UploadBackup;
 
 public sealed class UploadBackupSummary : Summary<UploadBackupEndpoint, UploadBackupRequest>

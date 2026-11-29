@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Formats;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 

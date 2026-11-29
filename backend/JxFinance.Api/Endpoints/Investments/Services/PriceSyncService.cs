@@ -1,10 +1,6 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Holdings;
 using JxFinance.Common.MarketPrices;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Investments.Interfaces;

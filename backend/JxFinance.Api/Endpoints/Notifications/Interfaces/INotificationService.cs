@@ -1,4 +1,3 @@
-using JxFinance.Domain.Common;
 using JxFinance.Endpoints.Notifications.Shared;
 
 namespace JxFinance.Endpoints.Notifications.Interfaces;

@@ -1,16 +1,13 @@
 using System.Globalization;
 using System.IO.Compression;
-using System.Net;
 using System.Text;
 using JxFinance.Common.Journal;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Users.Services;
 using JxFinance.Infrastructure.Data;
-using JxFinance.Tests.Support;
 using JxFinance.Tests.Support.Journal;
 
 namespace JxFinance.Tests.Integration.Users;

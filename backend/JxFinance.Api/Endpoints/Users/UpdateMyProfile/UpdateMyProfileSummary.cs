@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Users.UpdateMyProfile;
 
 public sealed class UpdateMyProfileSummary : Summary<UpdateMyProfileEndpoint, UpdateMyProfileRequest>

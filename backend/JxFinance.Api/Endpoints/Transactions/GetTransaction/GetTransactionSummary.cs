@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Transactions.GetTransaction;
 
 public sealed class GetTransactionSummary : Summary<GetTransactionEndpoint>

@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Auth.ResetPassword;
 
 public sealed class ResetPasswordSummary : Summary<ResetPasswordEndpoint, ResetPasswordRequest>

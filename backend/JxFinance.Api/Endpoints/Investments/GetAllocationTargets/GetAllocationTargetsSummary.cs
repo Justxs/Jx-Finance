@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Investments.GetAllocationTargets;
 
 public sealed class GetAllocationTargetsSummary : Summary<GetAllocationTargetsEndpoint>

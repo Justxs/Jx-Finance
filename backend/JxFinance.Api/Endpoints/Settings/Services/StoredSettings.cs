@@ -1,6 +1,4 @@
-using JxFinance.Common;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

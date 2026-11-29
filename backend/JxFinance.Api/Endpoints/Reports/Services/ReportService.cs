@@ -1,6 +1,4 @@
 using System.Linq.Expressions;
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.CategoryAttributions;
 using JxFinance.Common.InvestmentCashFlows;
 using JxFinance.Common.Payees;
@@ -8,7 +6,6 @@ using JxFinance.Common.Places;
 using JxFinance.Common.Settings;
 using JxFinance.Common.SettleUp;
 using JxFinance.Common.Spreads;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Dashboard.Shared;

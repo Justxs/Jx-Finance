@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.MonthCloses.ReopenMonth;
 
 public sealed class ReopenMonthSummary : Summary<ReopenMonthEndpoint>

@@ -1,7 +1,6 @@
 using JxFinance.Common.Subscriptions;
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.RecurringBills;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

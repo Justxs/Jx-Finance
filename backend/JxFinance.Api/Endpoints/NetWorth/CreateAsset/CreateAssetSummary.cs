@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Common.OpenApi;
 using JxFinance.Domain.NetWorth;
 

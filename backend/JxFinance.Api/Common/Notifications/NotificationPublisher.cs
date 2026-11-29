@@ -1,8 +1,6 @@
 using System.Globalization;
-using FastEndpoints;
 using JxFinance.Common.Email;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Email;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.Auth;

@@ -1,5 +1,3 @@
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Domain.RecurringBills;
 
 public readonly record struct SubscriptionDismissalId(Guid Value) : IStronglyTypedId<SubscriptionDismissalId>

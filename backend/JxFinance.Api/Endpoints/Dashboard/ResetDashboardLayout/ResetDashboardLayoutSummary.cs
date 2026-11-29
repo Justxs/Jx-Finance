@@ -1,5 +1,3 @@
-using FastEndpoints;
-
 namespace JxFinance.Endpoints.Dashboard.ResetDashboardLayout;
 
 public sealed class ResetDashboardLayoutSummary : Summary<ResetDashboardLayoutEndpoint>

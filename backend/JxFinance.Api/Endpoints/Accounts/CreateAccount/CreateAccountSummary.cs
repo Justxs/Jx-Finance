@@ -1,6 +1,4 @@
-using FastEndpoints;
 using JxFinance.Domain.Accounts;
-using JxFinance.Domain.Common;
 
 namespace JxFinance.Endpoints.Accounts.CreateAccount;
 

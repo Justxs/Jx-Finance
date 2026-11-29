@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Common;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Imports;
 using JxFinance.Endpoints.Imports.GetImportInboxStatus;
 using JxFinance.Endpoints.Imports.Interfaces;

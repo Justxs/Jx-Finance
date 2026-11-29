@@ -1,4 +1,3 @@
-using FastEndpoints;
 using JxFinance.Domain.RecurringBills;
 
 namespace JxFinance.Endpoints.RecurringBills.UpdateRecurringBill;

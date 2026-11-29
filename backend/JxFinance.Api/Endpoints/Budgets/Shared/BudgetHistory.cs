@@ -1,5 +1,3 @@
-using JxFinance.Common;
-
 namespace JxFinance.Endpoints.Budgets.Shared;
 
 public static class BudgetHistory

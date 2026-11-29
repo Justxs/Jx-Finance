@@ -1,6 +1,3 @@
-using FastEndpoints;
-using JxFinance.Domain.Common;
-
 namespace JxFinance.Endpoints.Transactions.SuggestCategory;
 
 public sealed class SuggestCategorySummary : Summary<SuggestCategoryEndpoint, SuggestCategoryRequest>

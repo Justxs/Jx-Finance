@@ -1,7 +1,6 @@
 using JxFinance.Common.CategorizationRules;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.CategorizationRules;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Transactions;
 
 namespace JxFinance.Tests.Unit;

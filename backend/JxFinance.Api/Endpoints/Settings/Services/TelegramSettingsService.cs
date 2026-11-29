@@ -1,11 +1,7 @@
-using FastEndpoints;
-using JxFinance.Common;
 using JxFinance.Common.Email;
-using JxFinance.Common.Errors;
 using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
 using JxFinance.Common.Telegram;
-using JxFinance.Domain.Common;
 using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Settings.Interfaces;
