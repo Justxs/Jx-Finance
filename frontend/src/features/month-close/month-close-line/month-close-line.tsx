@@ -7,7 +7,6 @@ import { TextLink } from "@/components/ui/text-link/text-link";
 import { openLineCount } from "@/features/month-close/close-checklist/close-checklist";
 import { monthTitleKey, statusMarkers, useStatusLine } from "@/features/month-close/status-markers";
 import { useMonthName } from "@/hooks/use-formatters";
-import { useFeature } from "@/hooks/use-settings";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -50,12 +49,6 @@ export function MonthCloseLineSkeleton() {
 }
 
 export function MonthCloseLine({ month }: Readonly<Props>) {
-  const enabled = useFeature("monthClose");
-
-  if (!enabled) {
-    return null;
-  }
-
   return (
     <QueryBoundary fallback={<MonthCloseLineSkeleton />} error={null}>
       <Line month={month} />

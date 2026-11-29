@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net;
 using System.Net.Http.Json;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.RecurringBills;
@@ -116,17 +115,6 @@ public sealed class RecurringTotalsTests(ImportsFixture fixture) : IntegrationTe
         Assert.Equal("400.00", partner.MonthlyOut);
         Assert.Equal("0.00", narrowed.MonthlyOut);
         Assert.Equal("4800.00", household.YearlyOut);
-    }
-
-    [Fact]
-    public async Task The_totals_are_gone_while_recurring_entries_are_off()
-    {
-        using var client = await CreateUserClientAsync();
-        await using var off = await FeatureOffAsync("recurringBills");
-
-        var response = await client.GetAsync(Url, TestContext.Current.CancellationToken);
-
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "feature.disabled");
     }
 
     private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

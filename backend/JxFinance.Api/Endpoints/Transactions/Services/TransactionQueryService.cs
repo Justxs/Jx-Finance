@@ -289,14 +289,13 @@ public sealed class TransactionQueryService(
             var pattern = LikePattern.Contains(request.Search);
             var searchesPlace = settings.LocationsEnabled();
             var searchesReceipts = settings.ReceiptItemsEnabled();
-            var searchesNames = settings.PayeeNamesEnabled();
             var receiptFiles = ReceiptItemSearch.MatchingFiles(db, currentUser.Id, request.Search);
             query = query.Where(t =>
                 (t.Description != null && EF.Functions.ILike(t.Description, pattern, LikePattern.Escape))
                 || (t.Note != null && EF.Functions.ILike(t.Note, pattern, LikePattern.Escape))
                 || (t.Payee != null && EF.Functions.ILike(t.Payee, pattern, LikePattern.Escape))
                 || (searchesPlace && t.Place != null && EF.Functions.ILike(t.Place, pattern, LikePattern.Escape))
-                || (searchesNames && db.PayeeNames.Any(p => p.PayeeKey == t.PayeeKey && EF.Functions.ILike(p.Name, pattern, LikePattern.Escape)))
+                || (db.PayeeNames.Any(p => p.PayeeKey == t.PayeeKey && EF.Functions.ILike(p.Name, pattern, LikePattern.Escape)))
                 || (searchesReceipts && db.TransactionAttachments.Any(a => a.TransactionId == t.Id && receiptFiles.Contains(a.Sha256))));
         }
 
@@ -339,7 +338,7 @@ public sealed class TransactionQueryService(
             query = query.Where(t => Math.Abs(t.Amount.Amount) <= amountMax);
         }
 
-        if (request.Unusual == true && settings.UnusualEnabled())
+        if (request.Unusual == true)
         {
             query = query.Where(t => t.Unusual != null && t.UnusualDismissedAt == null);
         }

@@ -2,17 +2,11 @@ import { Scale } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCountOpenBalances, useNetWorthSuspense } from "@/api/generated";
 import { Button } from "@/components/ui/button/button";
-import { useFeature } from "@/hooks/use-settings";
 
 export function OpenBalancesToggle() {
   const { t } = useTranslation();
-  const householdsEnabled = useFeature("households");
   const counted = useNetWorthSuspense().data.countsOpenBalances;
   const mutation = useCountOpenBalances();
-
-  if (!householdsEnabled) {
-    return null;
-  }
 
   return (
     <Button

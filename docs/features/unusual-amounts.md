@@ -6,7 +6,7 @@ Backend `Common/Unusual` (`UnusualAmountRule`, `UnusualAmountService`, `PriceRis
 
 An expense far above what its payee or its category usually costs gets a small rising-arrow badge in the ledger, on the dashboard's recent transactions and in the import preview, with a sentence such as "3.1× the usual €41.50 for this payee". A newly flagged row raises a notification, the ledger can show unusual rows only, and a row can be marked "Not unusual" so it stays quiet. The same pass watches subscriptions: when a bank charge that pays a recurring entry costs more than the entry expects, the recurring entries page says so, a notification is raised, and for a fixed entry one button updates the expected amount.
 
-It is a feature switch, `Feature.UnusualAmounts`, on by default (`HasDefaultValue(true)` on the column `Features_UnusualAmounts`), because it runs a job and raises notifications and an installation should be able to stop both. It gates two routes; everything else it adds is fields on existing requests and responses, which read as empty while it is off.
+It is always on since 2026-11-29. It adds two routes; everything else is fields on existing requests and responses.
 
 ```mermaid
 sequenceDiagram
@@ -24,7 +24,7 @@ sequenceDiagram
             Eval-->>Job: a verdict or null per candidate
             Job->>Db: one UPDATE per page from unnest: UnusualCheckedAt and the verdict columns,<br/>only where UpdatedAt still matches
         end
-        Job->>Db: while RecurringBills is on: active expense entries<br/>on those accounts and their earlier charges
+        Job->>Db: active expense entries<br/>on those accounts and their earlier charges
     end
     Note over Job: only rows changed after the backfill start can notify
     Job->>Db: drop rows and rises that were already notified
@@ -93,13 +93,13 @@ The four verdict columns are one optional EF complex property, `Transaction.Unus
 
 ## The job
 
-`UnusualAmountJob` is a `PeriodicJob` that runs every 15 minutes with `RequiredFeature = UnusualAmounts`. A pass runs in one transaction holding `AppLock.UnusualAmounts` (`738192441`) from start to end; nothing leaves the server, so there is no reason to split it the way the outbox jobs do.
+`UnusualAmountJob` is a `PeriodicJob` that runs every 15 minutes. A pass runs in one transaction holding `AppLock.UnusualAmounts` (`738192441`) from start to end; nothing leaves the server, so there is no reason to split it the way the outbox jobs do.
 
 1. It reads the **backfill start**, the earliest `UnusualCheckedAt` of any transaction, deleted or not. When none has been checked, this pass starts the backfill and all of it is silent: verdicts are stored, nothing is notified and no price is compared. In later passes a row is part of the backfill when its `UpdatedAt` is not after the backfill start, which means it has not been written since the backfill began, and such a row stays silent too. That covers the upgrade, since the migration leaves every row unchecked, and the first import of a new installation, however many passes the backfill takes.
 2. It pages 500 unchecked non-split expenses at a time in id order, ignoring the owner filter but not soft deletion, joined to their account for the owner, for at most 40 pages (20,000 rows); the rest wait for the next pass.
 3. Per account owner it evaluates the page's rows through `IUnusualAmountService` resolved from a user scope for that owner, so the category history is what that owner can see: their own accounts and the accounts shared into any of their households, without an active household. The service makes one bounded query for all the candidates, the non-split expenses from 12 months before the earliest candidate to the latest one on the candidates' accounts or in their categories, newest 5000 (`MaxHistoryRows`), with their stored `PayeeKey`, groups them in memory by account and payee key and by category, and leaves each candidate out of its own history.
 4. It stores the result in one statement per page, which also clears any old verdict of a row that is usual now.
-5. While `RecurringBills` is on, it compares the page's charges with the recurring entries, described under Price rises below.
+5. It compares the page's charges with the recurring entries, described under Price rises below.
 
 A flagged row is notified only when all of these hold:
 
@@ -119,9 +119,9 @@ Three kinds, appended to `NotificationType`, all written through `INotificationP
 
 | Kind | Title | Payload | Related row | Link |
 | --- | --- | --- | --- | --- |
-| `unusualAmount` | The transaction's description, or "—" | `transactionId`, `amount`, `typicalAmount`, `factor`, `currency` (the reporting currency) | the transaction | `/transactions?unusual=true`, while `UnusualAmounts` is on |
-| `unusualAmounts` | Up to three distinct descriptions, then "…" when there were more | `count` | none | `/transactions?unusual=true`, while `UnusualAmounts` is on |
-| `recurringPriceRise` | The recurring entry's name | `billId`, `transactionId`, `amount` (charged), `typicalAmount` (expected), `currency` (the account's) | the recurring entry | `/recurring-bills`, while `RecurringBills` is on |
+| `unusualAmount` | The transaction's description, or "—" | `transactionId`, `amount`, `typicalAmount`, `factor`, `currency` (the reporting currency) | the transaction | `/transactions?unusual=true` |
+| `unusualAmounts` | Up to three distinct descriptions, then "…" when there were more | `count` | none | `/transactions?unusual=true` |
+| `recurringPriceRise` | The recurring entry's name | `billId`, `transactionId`, `amount` (charged), `typicalAmount` (expected), `currency` (the account's) | the recurring entry | `/recurring-bills` |
 
 The payload carries the currency so the bell and Discord format each amount in the currency it was computed in; a price rise is in the account's currency, not the reporting currency. Titles are clipped to 200 characters.
 
@@ -143,13 +143,13 @@ A recurring entry and a bank charge are linked by text, not by a foreign key: im
 - **The expected amount** is the entry's `Amount` for a fixed entry, otherwise the median of the earlier matching charges in the 13 months (`PriceRiseRule.LookBackMonths`) before the charge. A variable entry with no earlier charge has nothing to compare.
 - **A rise** is `charged > expected × 1.03` and `charged − expected > 0.50` (`MinimumRatio`, `MinimumExcess`), with a positive expected amount.
 
-The job compares, per page, the charges that are not part of the backfill by the same rule, are dated within the last 45 days and carry a description, and raises one `RecurringPriceRise` for the entry's owner per entry and charge. The earlier charges come from `PriceRiseMatcher.LoadChargesAsync` narrowed in SQL to the matched entries' keys, as on the recurring entries page, so other payees on the same accounts no longer count against its 5000-row cap; a charge already named in a rise notification of that entry is skipped. It needs both switches: the job only runs while `UnusualAmounts` is on, and it only compares while `RecurringBills` is on.
+The job compares, per page, the charges that are not part of the backfill by the same rule, are dated within the last 45 days and carry a description, and raises one `RecurringPriceRise` for the entry's owner per entry and charge. The earlier charges come from `PriceRiseMatcher.LoadChargesAsync` narrowed in SQL to the matched entries' keys, as on the recurring entries page, so other payees on the same accounts no longer count against its 5000-row cap; a charge already named in a rise notification of that entry is skipped.
 
 `RecurringBill.MatchKey` is filled when an entry is created from a subscription suggestion, because `SubscriptionCandidateResponse.description` is already the normalized key, and it can be edited as "Matches bank text" in the form, shown for every shape since the [cash-flow forecast](cash-flow-forecast.md) estimates variable income and transfers from it, with the hint that an empty field matches the name. The server normalizes it again on save, stores null for an empty result and refuses more than 200 characters. Subscription detection now checks coverage through the same `KeyOf`, so a suggestion turned into an entry stays covered after the entry is renamed. Detection's 15% amount tolerance still absorbs a rise into the same group; this is the separate check that reports it.
 
 ### On the recurring entries page
 
-`GET /api/recurring-bills` answers `matchKey` and `latestMatch` on each entry: `date`, `amount` in the account's currency, a nullable `expected` and `isPriceRise`. It is computed only while `UnusualAmounts` is on, with one query over the listed entries' accounts for the last 13 months, narrowed in SQL to rows whose stored `PayeeKey` is one of the entries' keys, newest first, at most 5000 rows; the latest matching charge is compared with the ones before it by the same rule. The single-entry answers (get, create, update and confirm) fill it the same way for their one entry.
+`GET /api/recurring-bills` answers `matchKey` and `latestMatch` on each entry: `date`, `amount` in the account's currency, a nullable `expected` and `isPriceRise`. It is computed with one query over the listed entries' accounts for the last 13 months, narrowed in SQL to rows whose stored `PayeeKey` is one of the entries' keys, newest first, at most 5000 rows; the latest matching charge is compared with the ones before it by the same rule. The single-entry answers (get, create, update and confirm) fill it the same way for their one entry.
 
 When `isPriceRise` is true the row adds a line with the rising arrow, "Charged €27.99 on 3 Sep, expected €24.99". A fixed entry also gets "Update expected amount", which sends the ordinary `PUT /api/recurring-bills/{id}` with the entry unchanged except the amount, set to the charge; there is no new write path. A variable entry shows the line without the button, because its expected amount is the median of its own history.
 
@@ -157,18 +157,18 @@ When `isPriceRise` is true the row adds a line with the rising arrow, "Charged �
 
 `TransactionResponse` gained `unusual` (`basis`, `typicalAmount` in the reporting currency, `factor`, `sampleSize`), null when the row is usual, and `unusualDismissed`, true only for a flagged row that was marked "Not unusual".
 
-`UnusualAmountBadge` sits beside the paperclip in the table's description cell, in the phone list and in the dashboard's recent transactions. It renders nothing while the feature is off or the row has no verdict. It is a button showing a lucide `TrendingUp` icon whose accessible name and title are the sentence, "{factor}× the usual {typical} for this payee" or "… in this category", with "Marked as not unusual." added when it is dismissed, so the meaning is carried by text and not by colour; a dismissed badge is muted. The button opens a popover with the sentence and one action:
+`UnusualAmountBadge` sits beside the paperclip in the table's description cell, in the phone list and in the dashboard's recent transactions. It renders nothing when the row has no verdict. It is a button showing a lucide `TrendingUp` icon whose accessible name and title are the sentence, "{factor}× the usual {typical} for this payee" or "… in this category", with "Marked as not unusual." added when it is dismissed, so the meaning is carried by text and not by colour; a dismissed badge is muted. The button opens a popover with the sentence and one action:
 
 - **Not unusual** posts the dismissal, closes the popover and shows a toast with Undo, which deletes it again.
 - **Mark as unusual again** deletes the dismissal and confirms with a toast.
 
 The actions live in the badge because that is where the reason is shown; the row menu stays as it was. Both mutations refresh the transaction list and summary.
 
-`unusual=true` keeps the rows that are flagged and not dismissed. It is on `TransactionFilterRequest`, which the list, the summary and both exports share through `Filtered`, so the rows, the totals line, the CSV and the PDF agree; it is ignored while the feature is off. On the table the amount column's filter becomes a small form with the income or expense select and an "Unusual only" checkbox while the feature is on; the phone filters dialog has the same checkbox. The value is the `unusual` search param, counts as an active filter, travels in the export links and in a saved filter, and a saved filter written before it parses without it. The two unusual notification kinds open the ledger with it set.
+`unusual=true` keeps the rows that are flagged and not dismissed. It is on `TransactionFilterRequest`, which the list, the summary and both exports share through `Filtered`, so the rows, the totals line, the CSV and the PDF agree. On the table the amount column's filter becomes a small form with the income or expense select and an "Unusual only" checkbox; the phone filters dialog has the same checkbox. The value is the `unusual` search param, counts as an active filter, travels in the export links and in a saved filter, and a saved filter written before it parses without it. The two unusual notification kinds open the ledger with it set.
 
 ## In the import preview
 
-`ImportPreviewRow` gained `unusual` in the same shape. While the feature is on, `ImportPreviewService.PreviewAsync` makes, for either statement format, one batch call to `IUnusualAmountService.EvaluateAsync` over the expense rows, valued through `ITransactionValuation` at the rate for each row's date; a row that cannot be valued gets no verdict. The category a row is judged in is the one its categorization rule suggests, because the client's recall of the latest matching description happens after the preview is answered. The call runs as the caller through the request's context, so a narrowed household scope narrows the category history too.
+`ImportPreviewRow` gained `unusual` in the same shape. `ImportPreviewService.PreviewAsync` makes, for either statement format, one batch call to `IUnusualAmountService.EvaluateAsync` over the expense rows, valued through `ITransactionValuation` at the rate for each row's date; a row that cannot be valued gets no verdict. The category a row is judged in is the one its categorization rule suggests, because the client's recall of the latest matching description happens after the preview is answered. The call runs as the caller through the request's context, so a narrowed household scope narrows the category history too.
 
 Nothing is stored. Confirmed rows arrive unchecked and the job evaluates them, so the stored flag has one source; for a payee baseline the two agree, which a test asserts. The screen shows an "Unusual amount" mark with the sentence in its tooltip among the marks under the row's description, never on a duplicate row, since that one cannot be imported.
 
@@ -176,7 +176,7 @@ Nothing is stored. Confirmed rows arrive unchecked and the job evaluates them, s
 
 | Route | What it does |
 | --- | --- |
-| `POST /api/transactions/{id}/unusual/dismiss` | Sets `UnusualDismissedAt` to now and answers 204; 404 `resource.notFound` when the transaction is not visible, 404 `feature.disabled` while the feature is off |
+| `POST /api/transactions/{id}/unusual/dismiss` | Sets `UnusualDismissedAt` to now and answers 204; 404 `resource.notFound` when the transaction is not visible |
 | `DELETE /api/transactions/{id}/unusual/dismiss` | Clears it and answers 204, with the same 404s |
 | `GET /api/transactions`, `/summary`, `/export`, `/export/pdf` | Take `unusual` |
 | `GET /api/transactions`, `GET /api/transactions/{id}` | Answer `unusual` and `unusualDismissed` |
@@ -184,14 +184,7 @@ Nothing is stored. Confirmed rows arrive unchecked and the job evaluates them, s
 | `GET /api/recurring-bills`, `GET /api/recurring-bills/{id}`, create, update and confirm | Answer `matchKey` and `latestMatch` |
 | `POST` and `PUT /api/recurring-bills` | Take `matchKey` |
 
-The two routes sit in `TransactionsGroup`, which belongs to no feature, and each declares `RequiresFeature(Feature.UnusualAmounts)` on itself through `Options`. `FeatureGateTests` lists `/api/transactions/{id}/unusual` as a gated prefix, and the longest matching prefix now decides, so the rest of `/api/transactions` stays ungated. The dismissal is a mark on the transaction, not a per-user preference: anyone who can see the row can set or clear it. There are no new error codes.
-
-## Switching it off
-
-- The job does not run. Rows written meanwhile stay unchecked and are evaluated, and may be notified, on the first pass after it is switched back on.
-- The list and the single-transaction read answer `unusual` null and `unusualDismissed` false; the stored columns are kept, so switching back on shows them again.
-- `unusual=true` is ignored, the two routes answer `feature.disabled`, the preview carries no verdicts and the recurring entries carry no `latestMatch`.
-- The badge and the filter checkbox disappear on the client, and the unusual notifications already raised stay listed but lose their link, like every other kind whose feature is off.
+The two routes sit in `TransactionsGroup`. `FeatureGateTests` lists `/api/transactions/{id}/unusual` as a gated prefix, and the longest matching prefix now decides, so the rest of `/api/transactions` stays ungated. The dismissal is a mark on the transaction, not a per-user preference: anyone who can see the row can set or clear it. There are no new error codes.
 
 ## Backup and restore
 
@@ -203,4 +196,4 @@ The constants are the ones the plan chose. The plan's last step, running the job
 
 ## Tests
 
-`StatisticsTests` cover the median of an even count and the spread. `UnusualAmountRuleTests` are the unit tests: too little history, three times the usual amount with its factor, a flat history, a noisy history, the 10-unit floor at its boundary, a median that is zero or negative, the price-rise boundaries at 3% and 0.50, and the median a variable entry expects. `PayeeKeyQueryTests` capture the SQL without a database and check that the history, the price-rise charges and subscription detection read the stored `PayeeKey` and never the description. `UnusualAmountTests` covers a payee baseline, a category baseline when the payee is new, too little history, income, split rows and transfers never flagged, an edit back to normal clearing the flag while a dismissal survives, a tag change asking for no new check, a silent backfill, a row left over from the backfill staying silent in a later pass, more than three flags making one summary and a second run notifying nothing, a single flag, the ledger filter with paging, a household partner seeing the flag on a shared account, the preview agreeing with the job, and the feature switched off. `PriceRiseTests` covers a fixed entry matched through its bank text, a variable entry matched through its name, a charge at the expected amount and a charge in another currency. `FeatureGateTests` knows the new gated prefix and `NotificationTextsTests` fails for a kind without text. The badge, the recurring entry row and the bell have stories for each state.
+`StatisticsTests` cover the median of an even count and the spread. `UnusualAmountRuleTests` are the unit tests: too little history, three times the usual amount with its factor, a flat history, a noisy history, the 10-unit floor at its boundary, a median that is zero or negative, the price-rise boundaries at 3% and 0.50, and the median a variable entry expects. `PayeeKeyQueryTests` capture the SQL without a database and check that the history, the price-rise charges and subscription detection read the stored `PayeeKey` and never the description. `UnusualAmountTests` covers a payee baseline, a category baseline when the payee is new, too little history, income, split rows and transfers never flagged, an edit back to normal clearing the flag while a dismissal survives, a tag change asking for no new check, a silent backfill, a row left over from the backfill staying silent in a later pass, more than three flags making one summary and a second run notifying nothing, a single flag, the ledger filter with paging, a household partner seeing the flag on a shared account, the preview agreeing with the job. `PriceRiseTests` covers a fixed entry matched through its bank text, a variable entry matched through its name, a charge at the expected amount and a charge in another currency. `FeatureGateTests` knows the new gated prefix and `NotificationTextsTests` fails for a kind without text. The badge, the recurring entry row and the bell have stories for each state.

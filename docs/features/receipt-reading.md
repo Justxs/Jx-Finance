@@ -135,7 +135,7 @@ Since 2026-10-01, while the [`Locations`](transaction-locations.md#receipts) swi
 Each item gets, in order:
 
 1. the category the person filed an item of that name under before (`ReceiptItemCategory`, tagged "Remembered" in the review), when that category is still a visible expense category;
-2. otherwise the category of the person's first categorization rule, in rule order, that matches the item's name and amount and has no account of its own (`ICategorizationRuleService.SuggestAsync` with no account), while the `CategorizationRules` switch is on; a rule for an income category never matches;
+2. otherwise the category of the person's first categorization rule, in rule order, that matches the item's name and amount and has no account of its own (`ICategorizationRuleService.SuggestAsync` with no account); a rule for an income category never matches;
 3. otherwise none.
 
 The review lets the person pick any expense category for any item. "Use these lines" sends every item's category to `PUT /api/receipts/{id}/categories`. The service checks each category with `IReferenceGuard` as an expense category the caller can see, stores the choices in the reading and keeps one `ReceiptItemCategory` per item name. `ReceiptItemKey.Normalize` lowercases the name, drops diacritics, digits, units (g, kg, l, ml, vnt and the like) and punctuation, so `PIENAS 2,5% 1L`, `Pienas 2.5 % 1 l`, `Sūris DŽIUGAS` and the OCR's `SURIS DZIUGAS` meet on the same key. An item set back to no category forgets its name. The dictionary keeps at most 5000 names per person and drops the least recently used first. A remembered category that was deleted or is no longer visible is ignored, and comes back when the category is restored.

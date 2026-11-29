@@ -11,7 +11,6 @@ using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Imports;
-using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Accounts.Shared;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
@@ -260,11 +259,6 @@ public sealed class ImportPreviewService(
         IReadOnlyList<ParsedRow> parsedRows,
         CancellationToken cancellationToken)
     {
-        if (!settings.Current.IsEnabled(Feature.CategorizationRules))
-        {
-            return parsedRows.Select(_ => (RuleSuggestion?)null).ToList();
-        }
-
         var candidates = parsedRows
             .Select(r => new RuleCandidate(r.Description, r.Amount, r.Type))
             .ToList();
@@ -305,7 +299,7 @@ public sealed class ImportPreviewService(
             .Select((row, index) => (Row: row, Index: index))
             .Where(entry => entry.Row.Type == FlowType.Expense)
             .ToList();
-        if (!settings.Current.IsEnabled(Feature.UnusualAmounts) || expenses.Count == 0)
+        if (expenses.Count == 0)
         {
             return verdicts;
         }

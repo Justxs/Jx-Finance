@@ -88,12 +88,10 @@ describe("key map", () => {
 
 describe("visibleShortcuts", () => {
   test("hides shortcuts of disabled features and keeps the rest", () => {
-    const disabled = new Set<FeatureKey>(["budgets", "investments"]);
-    const visible = visibleShortcuts((feature) => !disabled.has(feature)).map(
+    const visible = visibleShortcuts((feature) => feature !== "investments").map(
       (shortcut) => shortcut.id,
     );
 
-    expect(visible).not.toContain("go-b");
     expect(visible).not.toContain("go-v");
     expect(visible).toEqual(expect.arrayContaining(["new-transaction", "search", "help", "go-d"]));
     expect(visibleShortcuts(() => true)).toHaveLength(shortcuts.length);
@@ -215,9 +213,9 @@ describe("registerShortcuts", () => {
   });
 
   test("go-to shortcuts of disabled features do nothing", async () => {
-    const { navigate, user } = setup({ isFeatureEnabled: (feature) => feature !== "budgets" });
+    const { navigate, user } = setup({ isFeatureEnabled: (feature) => feature !== "investments" });
 
-    await user.keyboard("gb");
+    await user.keyboard("gv");
     expect(navigate).not.toHaveBeenCalled();
 
     await user.keyboard("gt");

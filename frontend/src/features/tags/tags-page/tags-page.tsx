@@ -24,7 +24,6 @@ import { optimisticRemoval } from "@/lib/optimistic";
 
 export function TagsPage() {
   const { t } = useTranslation();
-  const payeeNamesEnabled = useFeature("payeeNames");
   const locationsEnabled = useFeature("locations");
   const tags = useEditableList(
     useTagsSuspense().data,
@@ -62,18 +61,16 @@ export function TagsPage() {
         ))}
       </ListSection>
 
-      {payeeNamesEnabled ? (
-        <QueryBoundary
-          fallback={
-            <ListSectionSkeleton description>
-              <NamedRowsSkeleton rows={2} />
-            </ListSectionSkeleton>
-          }
-          errorSubject={t("payees.title")}
-        >
-          <PayeeNamesSection />
-        </QueryBoundary>
-      ) : null}
+      <QueryBoundary
+        fallback={
+          <ListSectionSkeleton description>
+            <NamedRowsSkeleton rows={2} />
+          </ListSectionSkeleton>
+        }
+        errorSubject={t("payees.title")}
+      >
+        <PayeeNamesSection />
+      </QueryBoundary>
 
       {locationsEnabled ? (
         <QueryBoundary

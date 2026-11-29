@@ -29,7 +29,7 @@ import {
   spreadShape,
   spreadValues,
 } from "@/components/spread-fields/spread-choice";
-import { useFeature, useToday } from "@/hooks/use-settings";
+import { useToday } from "@/hooks/use-settings";
 import type { Translate } from "@/lib/i18n";
 import { silentMutation, upsert } from "@/lib/mutations";
 import {
@@ -146,8 +146,7 @@ interface Options {
 export function useRecurringBillForm({ initial, draft, onClose }: Readonly<Options>) {
   const { t } = useTranslation();
   const today = useToday();
-  const netWorth = useFeature("netWorth");
-  const debtsQuery = useQuery({ ...getDebtsSuspenseQueryOptions(), enabled: netWorth });
+  const debtsQuery = useQuery(getDebtsSuspenseQueryOptions());
   const debts = debtsQuery.data ?? [];
   const sharing = useSharingDefaults(useHouseholdsSuspense().data, initial);
 
@@ -171,7 +170,7 @@ export function useRecurringBillForm({ initial, draft, onClose }: Readonly<Optio
     isActive: seed.isActive ?? true,
     matchKey: seed.matchKey ?? "",
     debtId:
-      netWorth && debtsQuery.isSuccess && !debts.some((debt) => debt.id === seed.debtId)
+      debtsQuery.isSuccess && !debts.some((debt) => debt.id === seed.debtId)
         ? ""
         : (seed.debtId ?? ""),
     ...sharing,

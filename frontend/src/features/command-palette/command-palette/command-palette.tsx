@@ -76,11 +76,7 @@ function CommandPaletteContent({ onClose }: Readonly<ContentProps>) {
   const accounts = useQuery({ ...getAccountsSuspenseQueryOptions(), ...listQuery });
   const categories = useQuery({ ...getCategoriesSuspenseQueryOptions(), ...listQuery });
   const tags = useQuery({ ...getTagsSuspenseQueryOptions(), ...listQuery });
-  const households = useQuery({
-    ...getHouseholdsSuspenseQueryOptions(),
-    ...listQuery,
-    enabled: features.households,
-  });
+  const households = useQuery({ ...getHouseholdsSuspenseQueryOptions(), ...listQuery });
 
   const logoutMutation = useLogout({
     mutation: {
@@ -122,7 +118,7 @@ function CommandPaletteContent({ onClose }: Readonly<ContentProps>) {
   const results = searchTransactions ? [...typed, searchTransactions] : typed;
 
   async function startQuickAdd(draft: QuickAddDraft) {
-    const categoryId = await quickAddCategoryId(queryClient, draft, categoryList, features);
+    const categoryId = await quickAddCategoryId(queryClient, draft, categoryList);
     await navigate({
       to: "/transactions",
       search: { new: true },

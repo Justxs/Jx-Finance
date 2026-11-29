@@ -328,7 +328,7 @@ public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBas
     }
 
     [Fact]
-    public async Task With_investments_and_net_worth_off_the_journal_still_holds_them()
+    public async Task With_investments_off_the_journal_still_holds_them()
     {
         using var client = await CreateUserClientAsync();
         var broker = await CreateAccountAsync("1000.00", type: "investment", client: client);
@@ -340,7 +340,6 @@ public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBas
 
         string text;
         await using (await FeatureOffAsync("investments"))
-        await using (await FeatureOffAsync("netWorth"))
         {
             text = await JournalAsync(client);
         }

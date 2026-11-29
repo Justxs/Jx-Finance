@@ -11,7 +11,6 @@ import {
   defaultDashboardLayout,
   hiddenCardsDashboardLayout,
   serverErrorProblem,
-  settings,
 } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import type { Canvas } from "@/storybook/interactions";
@@ -23,7 +22,6 @@ const meta = {
   decorators: [withWidth("wide")],
   args: {
     layout: defaultDashboardLayout,
-    features: settings.features,
     onDone: fn(),
   },
 } satisfies Meta<typeof DashboardCustomiser>;
@@ -68,16 +66,6 @@ export const HiddenCards: Story = {
     await expect(
       canvas.getByRole("checkbox", { name: /total balance|bendras likutis/i }),
     ).toBeChecked();
-  },
-};
-
-export const FeatureSwitchedOff: Story = {
-  args: {
-    features: { ...settings.features, budgets: false, netWorth: false, reports: false },
-  },
-  play: async ({ canvas }) => {
-    await expect(canvas.getAllByRole("checkbox")).toHaveLength(9);
-    await expect(canvas.getByText(/switched off|išjungė/i)).toBeInTheDocument();
   },
 };
 

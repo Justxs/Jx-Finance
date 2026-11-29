@@ -254,24 +254,6 @@ public sealed class SubscriptionDetectionTests(ImportsFixture fixture) : Integra
         await AssertRejectedAsync(response, "reference.notFound");
     }
 
-    [Fact]
-    public async Task Suggestions_follow_the_recurring_entries_switch()
-    {
-        using var member = await CreateUserClientAsync();
-        await using (await FeatureOffAsync("recurringBills"))
-        {
-            var list = await member.GetAsync("/api/recurring-bills/suggestions", TestContext.Current.CancellationToken);
-            var dismissal = await member.PostAsJsonAsync(
-                "/api/recurring-bills/suggestions/dismiss",
-                new { accountId = Guid.NewGuid(), description = "netflix com" }, TestContext.Current.CancellationToken);
-
-            await AssertProblemAsync(list, HttpStatusCode.NotFound, "feature.disabled");
-            await AssertProblemAsync(dismissal, HttpStatusCode.NotFound, "feature.disabled");
-        }
-
-        (await member.GetAsync("/api/recurring-bills/suggestions", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-    }
-
     private static string UniqueName() => "Subscription " + new string(
         Guid.NewGuid().ToString("N")[..12]
             .Select(character => (char)('a' + Convert.ToInt32(character.ToString(), 16)))

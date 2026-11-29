@@ -20,15 +20,13 @@ import {
 import type {
   DashboardCard,
   DashboardLayoutResponse,
-  FeatureFlags,
   SettingsResponse,
   SpendingShare,
 } from "@/api/generated/model";
 import { FORECAST_DAYS } from "@/components/cash-flow-forecast/forecast-series";
 import { latestEndedMonth, currentMonthKey } from "@/lib/calendar";
-import { type MoveDirection, adjacentIndex, swapItems } from "@/lib/reorder";
+import { type MoveDirection, swapAdjacent } from "@/lib/reorder";
 import { todayDateIn, warm, warmWithSettings } from "@/lib/route-prefetch";
-import type { FeatureKey } from "@/lib/settings";
 import { readShare, withShare } from "@/stores/my-share-store";
 import {
   asOfParams,
@@ -43,48 +41,17 @@ export interface LayoutDraft {
   hidden: DashboardCard[];
 }
 
-const cardFeature: Partial<Record<DashboardCard, FeatureKey>> = {
-  spendingPace: "reports",
-  budgets: "budgets",
-  netWorth: "netWorth",
-  upcomingBills: "recurringBills",
-  cashFlow: "cashFlowForecast",
-  goals: "goals",
-};
-
-function isCardAvailable(card: DashboardCard, features: FeatureFlags): boolean {
-  const feature = cardFeature[card];
-  return feature === undefined || features[feature];
-}
-
-export function availableCards(
-  layout: LayoutDraft | DashboardLayoutResponse,
-  features: FeatureFlags,
-): DashboardCard[] {
-  return layout.order.filter((card) => isCardAvailable(card, features));
-}
-
-export function shownCards(
-  layout: LayoutDraft | DashboardLayoutResponse,
-  features: FeatureFlags,
-): DashboardCard[] {
-  return availableCards(layout, features).filter((card) => !layout.hidden.includes(card));
+export function shownCards(layout: LayoutDraft | DashboardLayoutResponse): DashboardCard[] {
+  return layout.order.filter((card) => !layout.hidden.includes(card));
 }
 
 export function moveCard(
   draft: LayoutDraft,
   card: DashboardCard,
   direction: MoveDirection,
-  features: FeatureFlags,
 ): LayoutDraft {
-  const available = availableCards(draft, features);
-  const position = available.indexOf(card);
-  const neighbour = available[adjacentIndex(position, direction)];
-  if (position < 0 || neighbour === undefined) {
-    return draft;
-  }
-  const order = swapItems(draft.order, draft.order.indexOf(card), draft.order.indexOf(neighbour));
-  return { ...draft, order: order ?? draft.order };
+  const order = swapAdjacent(draft.order, draft.order.indexOf(card), direction);
+  return order ? { ...draft, order } : draft;
 }
 
 export function setCardShown(draft: LayoutDraft, card: DashboardCard, shown: boolean): LayoutDraft {
@@ -167,8 +134,8 @@ function warmShownCards(
   settings: SettingsResponse,
   month: string,
 ) {
-  for (const card of shownCards(layout, settings.features)) {
-    warmCard(queryClient, card, month, todayDateIn(settings), readShare(settings.features));
+  for (const card of shownCards(layout)) {
+    warmCard(queryClient, card, month, todayDateIn(settings), readShare());
   }
 }
 
@@ -181,10 +148,8 @@ export function warmDashboard(queryClient: QueryClient, month: string | undefine
     const today = todayDateIn(settings);
     const current = currentMonthKey(today);
     const shown = month ?? current;
-    if (settings.features.monthClose) {
-      const reviewed = shown === current ? latestEndedMonth(today) : shown;
-      warm(queryClient, getMonthReviewSuspenseQueryOptions(reviewed));
-    }
+    const reviewed = shown === current ? latestEndedMonth(today) : shown;
+    warm(queryClient, getMonthReviewSuspenseQueryOptions(reviewed));
     void layout.then((loaded) => warmShownCards(queryClient, loaded, settings, shown), noop);
   });
   void layout.catch(noop);

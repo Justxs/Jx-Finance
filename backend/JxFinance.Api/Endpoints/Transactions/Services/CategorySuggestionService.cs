@@ -1,10 +1,8 @@
 using FastEndpoints;
 using JxFinance.Common.LearnedCategories;
 using JxFinance.Common.References;
-using JxFinance.Common.Settings;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Common;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 using JxFinance.Endpoints.Transactions.GetUncategorizedSuggestions;
@@ -19,8 +17,7 @@ public sealed class CategorySuggestionService(
     ICategorizationRuleService rules,
     ILearnedCategoryService learned,
     ITransactionQueryService transactions,
-    IReferenceGuard references,
-    IInstanceSettingsStore settings) : ICategorySuggestionService
+    IReferenceGuard references) : ICategorySuggestionService
 {
     public async Task<Result<CategorySuggestionResponse>> SuggestAsync(
         SuggestCategoryRequest request,
@@ -99,7 +96,5 @@ public sealed class CategorySuggestionService(
         AccountId accountId,
         IReadOnlyList<RuleCandidate> candidates,
         CancellationToken cancellationToken) =>
-        settings.Current.IsEnabled(Feature.CategorizationRules)
-            ? await rules.SuggestAsync(accountId, candidates, cancellationToken)
-            : candidates.Select(_ => (RuleSuggestion?)null).ToList();
+        await rules.SuggestAsync(accountId, candidates, cancellationToken);
 }

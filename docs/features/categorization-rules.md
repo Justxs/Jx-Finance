@@ -6,7 +6,7 @@ Backend `CategorizationRules`, page `/categorization-rules`, and the rule parts 
 
 A rule never acts on its own. It suggests in the [bank statement import preview](bank-statement-import.md) and it writes to the ledger only when somebody asks for a run and then presses apply.
 
-Rules are behind the `CategorizationRules` feature switch. Unlike [Tags](tags.md), which are an attribute a transaction carries, a rule is a screen and a route of its own, and turning it off takes nothing away from the rows it already filled: their category and their tags are ordinary values on ordinary transactions. The import preview keeps working with the switch off; it simply stops suggesting.
+Rules have no switch. Unlike [Tags](tags.md), which are an attribute a transaction carries, a rule is a screen and a route of its own, and deleting one takes nothing away from the rows it already filled: their category and their tags are ordinary values on ordinary transactions.
 
 ## The model
 
@@ -194,7 +194,7 @@ flowchart TD
 
 **Dismissing.** `POST /api/categorization-rules/suggested/dismiss` stores a `SuggestedRuleDismissal` holding the normalized key and the category, the same shape as a subscription dismissal, so it holds on every device and later rows of the payee do not bring it back. Dismissing twice writes nothing the second time. Two dismissals of the same pair at the same moment both find no row; the unique index on `(UserId, Key, CategoryId)` takes the first and the save goes through `SaveOrConflictAsync`, so the other answers 409 `conflict.duplicate` instead of a server error. It is not a deletion and has no trash entry.
 
-A suggested rule, once created, is an ordinary rule: it goes last, suggests in the import preview and touches old rows only through **Run over existing transactions**. When the caller already has 100 rules the list is empty, because the create would be refused. Both routes sit in the `CategorizationRules` group and answer `feature.disabled` while the switch is off.
+A suggested rule, once created, is an ordinary rule: it goes last, suggests in the import preview and touches old rows only through **Run over existing transactions**. When the caller already has 100 rules the list is empty, because the create would be refused. Both routes sit in the `CategorizationRules` group.
 
 Suggestions read only rows with a positive amount: a [refund](transactions.md#refunds) is never evidence for a rule, and never a conflicting row. A rule with an amount range never matches a refund, because the range is compared with the signed amount; a rule without one can file an uncategorized refund like any expense.
 

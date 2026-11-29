@@ -16,7 +16,7 @@ import { MonthClosePrompt } from "@/features/month-close/month-close-prompt/mont
 import { useDebouncedDraft } from "@/hooks/use-debounced-draft";
 import { useDeferredParams } from "@/hooks/use-deferred-params";
 import { useMonthName } from "@/hooks/use-formatters";
-import { useSettingsSuspense, useTodayDate } from "@/hooks/use-settings";
+import { useTodayDate } from "@/hooks/use-settings";
 import { shiftMonth, currentMonthKey } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 import { DashboardSkeleton, dashboardGrid } from "./dashboard-pending";
@@ -30,8 +30,7 @@ interface ContentProps {
 function DashboardContent({ month }: Readonly<ContentProps>) {
   const { t } = useTranslation();
   const layout = useDashboardLayoutSuspense().data;
-  const { features } = useSettingsSuspense();
-  const cards = shownCards(layout, features);
+  const cards = shownCards(layout);
 
   if (cards.length === 0) {
     return (

@@ -2,7 +2,7 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/reports.md).
 
-Backend `Reports`, page `/reports`, the Overview tab of the Reports hub. While `MonthClose` is on the hub has a second tab, Month (`/reports/month`), the bookkeeping session of one month described in [Month-end close](month-end-close.md#screens); with it off, or with `Reports` off, the hub shows its one remaining page under that page's own name and without tabs. One endpoint, `GET /api/reports/summary`, for any date range; the year presets use the same report. The same endpoint can answer a second, earlier period beside the chosen one; see [Comparing with an earlier period](#comparing-with-an-earlier-period).
+Backend `Reports`, page `/reports`, the Overview tab of the Reports hub. The hub has a second tab, Month (`/reports/month`), the bookkeeping session of one month described in [Month-end close](month-end-close.md#screens). One endpoint, `GET /api/reports/summary`, for any date range; the year presets use the same report. The same endpoint can answer a second, earlier period beside the chosen one; see [Comparing with an earlier period](#comparing-with-an-earlier-period).
 
 ```mermaid
 flowchart LR
@@ -114,7 +114,7 @@ The list covers expenses only. Tags in practice mark spending themes, the untagg
 
 ## Expense by payee
 
-`expenseByPayee` answers "how much went to Maxima this year" for whatever range and comparison the page shows. It holds one `PayeeBreakdownItem` per payee, with `payeeKey`, `label`, `amount`, `comparisonAmount` and `count`, and the page shows it as "Expense by payee" under the tag breakdown, behind the same `Reports` switch.
+`expenseByPayee` answers "how much went to Maxima this year" for whatever range and comparison the page shows. It holds one `PayeeBreakdownItem` per payee, with `payeeKey`, `label`, `amount`, `comparisonAmount` and `count`, and the page shows it as "Expense by payee" under the tag breakdown.
 
 **What a payee is.** `SubscriptionDescription.Normalize` of the statement's payee on a row imported since 2026-10-01 that carries one, otherwise of the description (see [The statement's payee](bank-statement-import.md#the-statements-payee)); the key unusual amounts, subscription detection and suggested rules already group by: lowercase words, punctuation gone, and any token that is all digits or carries three or more of them dropped. "MAXIMA LT, UAB 20260302" and "Maxima LT UAB 20260320" are one payee, `maxima lt uab`, so reference numbers and dates on card lines do not split one shop into many rows. The key is stored on every transaction as `PayeeKey` (see [Data model](../data-model.md#payee-key)), which makes the report one grouped query like the tag breakdown and lets the ledger filter on exactly the same key. A chain whose shops print different texts, such as "maxima x vilnius" and "maxima kaunas", stays several payees; the ledger's text search and its totals answer "all of Maxima" (see [decisions](../decisions/reports.md)).
 

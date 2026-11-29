@@ -127,7 +127,7 @@ export function useFilterSummaries(
       clear: fields.amountRange.clear,
     });
   }
-  if (fields.unusual.enabled && fields.unusual.value) {
+  if (fields.unusual.value) {
     summaries.push({
       key: "unusual",
       label: columnLabels.amount,

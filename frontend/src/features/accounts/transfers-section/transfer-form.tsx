@@ -6,7 +6,7 @@ import { createTransferBodyDescriptionMax } from "@/api/schemas/transfers/transf
 import { MoneyPairField, useServerForm } from "@/components/form";
 import { FormError } from "@/components/form-error/form-error";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
-import { useFeature, useToday } from "@/hooks/use-settings";
+import { useToday } from "@/hooks/use-settings";
 import { DEFAULT_CURRENCY } from "@/lib/currency";
 import { heldCurrencies } from "@/lib/held-currencies";
 import { silentMutation, upsert } from "@/lib/mutations";
@@ -54,7 +54,6 @@ function valuesOf(transfer: TransferResponse): FormValues {
 export function TransferForm({ accounts, transfer, onClose }: Readonly<Props>) {
   const { t } = useTranslation();
   const today = useToday();
-  const multiCurrency = useFeature("multiCurrency");
   const fromLocked = transfer?.fromAccountImported === true;
   const toLocked = transfer?.toAccountImported === true;
   const anyLocked = fromLocked || toLocked;
@@ -195,23 +194,21 @@ export function TransferForm({ accounts, transfer, onClose }: Readonly<Props>) {
             ] as const
           }
         >
-          {([currency, receivedCurrency, toAccountId]) =>
-            multiCurrency || currency !== receivedCurrency ? (
-              <MoneyPairField
-                form={form}
-                fields={{ amount: "receivedAmount", currency: "receivedCurrency" }}
-                id="transfer-received"
-                label={t("transfers.received")}
-                currencyLabel={t("transfers.receivedCurrency")}
-                placeholder={currency === receivedCurrency ? t("transfers.sameAsSent") : undefined}
-                hint={toLocked && currency !== receivedCurrency ? lockedHint : undefined}
-                disabled={toLocked || currency === receivedCurrency}
-                blankWhenDisabled={currency === receivedCurrency}
-                touchedOnly
-                preferred={heldBy(toAccountId)}
-              />
-            ) : null
-          }
+          {([currency, receivedCurrency, toAccountId]) => (
+            <MoneyPairField
+              form={form}
+              fields={{ amount: "receivedAmount", currency: "receivedCurrency" }}
+              id="transfer-received"
+              label={t("transfers.received")}
+              currencyLabel={t("transfers.receivedCurrency")}
+              placeholder={currency === receivedCurrency ? t("transfers.sameAsSent") : undefined}
+              hint={toLocked && currency !== receivedCurrency ? lockedHint : undefined}
+              disabled={toLocked || currency === receivedCurrency}
+              blankWhenDisabled={currency === receivedCurrency}
+              touchedOnly
+              preferred={heldBy(toAccountId)}
+            />
+          )}
         </form.Subscribe>
 
         <form.Field name="date">

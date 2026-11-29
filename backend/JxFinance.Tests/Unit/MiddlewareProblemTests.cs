@@ -27,15 +27,15 @@ public sealed class MiddlewareProblemTests
     [Fact]
     public async Task A_disabled_feature_answers_the_problem_an_endpoint_would_send()
     {
-        var context = CreateContext(ApiRoutes.BudgetsPath, Feature.Budgets);
+        var context = CreateContext(ApiRoutes.InvestmentsPath, Feature.Investments);
         var calledNext = false;
-        var middleware = new FeatureGateMiddleware(_ => { calledNext = true; return Task.CompletedTask; }, Settings(Feature.Budgets));
+        var middleware = new FeatureGateMiddleware(_ => { calledNext = true; return Task.CompletedTask; }, Settings(Feature.Investments));
 
         await middleware.InvokeAsync(context);
 
         var expected = await EndpointProblemAsync(
-            ApiRoutes.BudgetsPath,
-            new DomainError(ErrorCodes.FeatureDisabled, "The Budgets feature is turned off for this installation."));
+            ApiRoutes.InvestmentsPath,
+            new DomainError(ErrorCodes.FeatureDisabled, "The Investments feature is turned off for this installation."));
         Assert.False(calledNext);
         Assert.Equal(StatusCodes.Status404NotFound, context.Response.StatusCode);
         Assert.Equal(expected.ContentType, context.Response.ContentType);
@@ -46,26 +46,15 @@ public sealed class MiddlewareProblemTests
     [Fact]
     public async Task An_enabled_feature_or_an_ungated_endpoint_passes_through()
     {
-        var enabled = CreateContext(ApiRoutes.BudgetsPath, Feature.Budgets);
+        var enabled = CreateContext(ApiRoutes.InvestmentsPath, Feature.Investments);
         var ungated = CreateContext(ApiRoutes.AccountsPath, feature: null);
         var passed = 0;
         RequestDelegate next = _ => { passed++; return Task.CompletedTask; };
 
         await new FeatureGateMiddleware(next, Settings()).InvokeAsync(enabled);
-        await new FeatureGateMiddleware(next, Settings(Feature.Budgets, Feature.Households)).InvokeAsync(ungated);
+        await new FeatureGateMiddleware(next, Settings(Feature.Investments, Feature.ReceiptReading)).InvokeAsync(ungated);
 
         Assert.Equal(2, passed);
-    }
-
-    [Fact]
-    public async Task The_household_list_answers_empty_while_households_are_off()
-    {
-        var context = CreateContext(ApiRoutes.HouseholdsPath, Feature.Households, EmptyWhenFeatureOff.Instance);
-
-        await new FeatureGateMiddleware(_ => Task.CompletedTask, Settings(Feature.Households)).InvokeAsync(context);
-
-        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
-        Assert.Equal("[]", BodyOf(context));
     }
 
     [Fact]
@@ -76,7 +65,7 @@ public sealed class MiddlewareProblemTests
         context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "probe")], "probe"));
         context.Request.Headers[ActiveHousehold.HeaderName] = Guid.NewGuid().ToString();
         context.Request.QueryString = QueryString.Create(ActiveHousehold.QueryName, Guid.NewGuid().ToString());
-        var middleware = new ActiveHouseholdMiddleware(_ => Task.CompletedTask, Settings());
+        var middleware = new ActiveHouseholdMiddleware(_ => Task.CompletedTask);
 
         await middleware.InvokeAsync(context, null!, null!);
 
@@ -147,8 +136,8 @@ public sealed class MiddlewareProblemTests
     {
         var features = FeatureFlags.All with
         {
-            Budgets = !disabled.Contains(Feature.Budgets),
-            Households = !disabled.Contains(Feature.Households),
+            Investments = !disabled.Contains(Feature.Investments),
+            ReceiptReading = !disabled.Contains(Feature.ReceiptReading),
         };
         return new FixedSettings(new InstanceSettings { Features = features });
     }

@@ -20,13 +20,11 @@ import { TransfersSection } from "@/features/accounts/transfers-section/transfer
 import { ImportDialog } from "@/features/imports/import-dialog/import-dialog";
 import { useConfirmedDelete } from "@/hooks/use-confirmed-delete";
 import { useDeferredParams } from "@/hooks/use-deferred-params";
-import { useSettings } from "@/hooks/use-settings";
 import { notify } from "@/lib/mutations";
 import { MovementsSkeleton } from "./accounts-page-pending";
 
 export function AccountsPage() {
   const { t } = useTranslation();
-  const { features } = useSettings();
 
   const { new: creating, reconcile, ...filters } = useSearch({ from: "/accounts" });
   const navigate = useNavigate({ from: "/accounts" });
@@ -90,8 +88,8 @@ export function AccountsPage() {
           onEdit={setEditingId}
           deletingId={remove.pendingId}
           onDelete={remove.request}
-          onConvert={features.multiCurrency ? setConvertAccountId : undefined}
-          onImport={features.import ? setImportAccountId : undefined}
+          onConvert={setConvertAccountId}
+          onImport={setImportAccountId}
           onReconcile={setReconcileId}
           onCreate={() => setCreateOpen(true)}
           positiveTotal={allAccountList.reduce(
@@ -101,7 +99,7 @@ export function AccountsPage() {
         />
       </Section>
 
-      {features.cashFlowForecast ? <CashFlowForecast /> : null}
+      <CashFlowForecast />
 
       <QueryBoundary fallback={null} errorSubject={t("accounts.archivedList.label")}>
         <ArchivedAccounts />
@@ -115,28 +113,24 @@ export function AccountsPage() {
         />
       </QueryBoundary>
 
-      {features.multiCurrency ? (
-        <QueryBoundary fallback={<MovementsSkeleton />} errorSubject={t("conversions.heading")}>
-          <ConversionsSection
-            accounts={allAccountList}
-            convertAccountId={convertAccountId}
-            onConvertAccountChange={setConvertAccountId}
-          />
-        </QueryBoundary>
-      ) : null}
-
-      {features.import ? (
-        <ImportDialog
-          open={importAccountId !== null}
-          onOpenChange={(open) => {
-            if (!open) {
-              setImportAccountId(null);
-            }
-          }}
+      <QueryBoundary fallback={<MovementsSkeleton />} errorSubject={t("conversions.heading")}>
+        <ConversionsSection
           accounts={allAccountList}
-          initialAccountId={importAccountId ?? undefined}
+          convertAccountId={convertAccountId}
+          onConvertAccountChange={setConvertAccountId}
         />
-      ) : null}
+      </QueryBoundary>
+
+      <ImportDialog
+        open={importAccountId !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setImportAccountId(null);
+          }
+        }}
+        accounts={allAccountList}
+        initialAccountId={importAccountId ?? undefined}
+      />
 
       <ReconcileDialog
         account={allAccountList.find((account) => account.id === reconcile) ?? null}

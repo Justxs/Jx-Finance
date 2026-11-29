@@ -1,16 +1,13 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { getTransactionsSuspenseQueryOptions, suggestCategory } from "@/api/generated";
-import type { CategoryResponse, FeatureFlags } from "@/api/generated/model";
+import type { CategoryResponse } from "@/api/generated/model";
 import { recallCategoryId, recallParams } from "@/lib/category-recall";
 import { silentQuery } from "@/lib/query-client";
 import { type QuickAddDraft, chooseQuickAddCategory } from "./quick-add";
 
 const RECALL_STALE_MS = 5 * 60 * 1000;
 
-function suggestionFor(draft: QuickAddDraft, features: FeatureFlags) {
-  if (!features.categorizationRules && !features.learnedCategories) {
-    return Promise.resolve(null);
-  }
+function suggestionFor(draft: QuickAddDraft) {
   return suggestCategory({
     accountId: draft.accountId,
     type: "expense",
@@ -44,10 +41,9 @@ export async function quickAddCategoryId(
   queryClient: QueryClient,
   draft: QuickAddDraft,
   categories: CategoryResponse[],
-  features: FeatureFlags,
 ) {
   const [suggestion, recalled] = await Promise.all([
-    suggestionFor(draft, features),
+    suggestionFor(draft),
     recalledFor(queryClient, draft, categories),
   ]);
   return chooseQuickAddCategory(suggestion, recalled);

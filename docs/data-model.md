@@ -105,7 +105,7 @@ For the [market prices](features/live-prices.md) the row holds `PriceSyncEnabled
 
 `SupportLinkEnabled`, a boolean with a database default of true, decides whether every user's sidebar shows the Ko-fi support link. It is part of `SettingsResponse` and `UpdateSettingsRequest`; see [Installation settings](features/installation-settings.md#the-ko-fi-support-link).
 
-`FeatureFlags` is one boolean column per switch, named `Features_<Switch>`, such as `Features_ReceiptReading`. `InstanceSettingsConfiguration` gives `CategorizationRules`, `UnusualAmounts`, `MonthClose`, `ReceiptReading`, `Attachments`, `PayeeNames`, `People` and `CashFlowForecast` a database default of true; the other columns have none. A new row takes every switch from `FeatureFlags.Default`, which has all of them on except `ApiTokens`, `Locations` and `LearnedCategories`. The [learned categorizer](features/learned-categories.md) has no table: its model is computed per request and never stored.
+`FeatureFlags` is one boolean column per switch, named `Features_<Switch>`, such as `Features_ReceiptReading`. Since 2026-11-29 there are five: `Investments`, `ReceiptReading`, `ApiTokens`, `Locations` and `LearnedCategories`. `InstanceSettingsConfiguration` gives `ReceiptReading` a database default of true; the other columns have none. A new row takes every switch from `FeatureFlags.Default`, which has all of them on except `ApiTokens`, `Locations` and `LearnedCategories`. The [learned categorizer](features/learned-categories.md) has no table: its model is computed per request and never stored.
 
 ## Email
 

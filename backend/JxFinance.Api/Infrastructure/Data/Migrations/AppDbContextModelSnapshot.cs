@@ -2326,33 +2326,6 @@ namespace JxFinance.Infrastructure.Data.Migrations
                             b1.Property<bool>("ApiTokens")
                                 .HasColumnType("boolean");
 
-                            b1.Property<bool>("Attachments")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-
-                            b1.Property<bool>("Budgets")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("CashFlowForecast")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-
-                            b1.Property<bool>("CategorizationRules")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-
-                            b1.Property<bool>("Goals")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("Households")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("Import")
-                                .HasColumnType("boolean");
-
                             b1.Property<bool>("Investments")
                                 .HasColumnType("boolean");
 
@@ -2362,39 +2335,7 @@ namespace JxFinance.Infrastructure.Data.Migrations
                             b1.Property<bool>("Locations")
                                 .HasColumnType("boolean");
 
-                            b1.Property<bool>("MonthClose")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-
-                            b1.Property<bool>("MultiCurrency")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("NetWorth")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("PayeeNames")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-
-                            b1.Property<bool>("People")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-
                             b1.Property<bool>("ReceiptReading")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("boolean")
-                                .HasDefaultValue(true);
-
-                            b1.Property<bool>("RecurringBills")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("Reports")
-                                .HasColumnType("boolean");
-
-                            b1.Property<bool>("UnusualAmounts")
                                 .ValueGeneratedOnAdd()
                                 .HasColumnType("boolean")
                                 .HasDefaultValue(true);

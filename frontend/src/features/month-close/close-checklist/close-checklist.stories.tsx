@@ -1,14 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
-import {
-  clearOpenMonthReview,
-  emptyMonthReview,
-  ids,
-  openMonthReview,
-  settingsWith,
-} from "@/storybook/fixtures";
-import { withHandlers } from "@/storybook/handlers";
+import { clearOpenMonthReview, emptyMonthReview, ids, openMonthReview } from "@/storybook/fixtures";
 import { CloseChecklist } from "./close-checklist";
 
 const meta = {
@@ -137,15 +129,6 @@ export const AccountStates: Story = {
       expect.stringContaining(`reconcile=${ids.accounts.savings}`),
     );
     await expect(canvas.getAllByRole("link", { name: "Import" })).toHaveLength(1);
-  },
-};
-
-export const AccountStatesWithoutImport: Story = {
-  args: { checklist: accountStates },
-  parameters: withHandlers(getSettingsMockHandler(settingsWith({ features: { import: false } }))),
-  play: async ({ canvas }) => {
-    await expect(await canvas.findAllByRole("link", { name: "Reconcile" })).toHaveLength(2);
-    await expect(canvas.queryByRole("link", { name: "Import" })).toBeNull();
   },
 };
 

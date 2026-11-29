@@ -8,7 +8,6 @@ import { TitledSection } from "@/components/ui/section/section";
 import { ButtonSkeleton } from "@/components/ui/skeleton/skeleton";
 import { TextLink } from "@/components/ui/text-link/text-link";
 import { ImportDialog } from "@/features/imports/import-dialog/import-dialog";
-import { useSettings } from "@/hooks/use-settings";
 
 function ImportActions() {
   const { t } = useTranslation();
@@ -41,12 +40,6 @@ function ImportActions() {
 
 export function ImportDataSection() {
   const { t } = useTranslation();
-  const settings = useSettings();
-
-  if (!settings.features.import) {
-    return null;
-  }
-
   return (
     <TitledSection title={t("imports.sectionTitle")} description={t("imports.sectionDescription")}>
       <QueryBoundary

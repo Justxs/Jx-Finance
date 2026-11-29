@@ -38,7 +38,7 @@ Spending by category compares each category with the previous month. `category-b
 
 Spending pace compares the shown month's cumulative spending by day with the average of the three months before it, one `GET /api/reports/summary` per month (four in all, since the report's daily buckets stop at 62 days), each counted to the shown month's length. A month with no spending at all is left out of the average, so a ledger started two months ago averages those two; with none, only the shown month is drawn. An average smooths the day a large bill such as rent falls on, which made a single previous month misleading.
 
-On the current month a dashed "Projected" line in the month's colour continues from today's total to the month's last day (`pace-projection.ts`). Two parts make it up. Upcoming bills: every active expense recurring bill with an amount whose next due date falls after today and in this month, a weekly one repeated every seven days to the month end, added on its day; a bill due today or overdue is left out, since today's total may already hold it. Everyday spending: what the average still adds between today and the month end, minus those bills, since the average already contains the bills of earlier months, spread along the average's own curve. When the bills exceed what the average still adds, the everyday part is zero rather than negative. With no average and no bills there is no projection, and on the last day there is nothing left to project. The bills come from `GET /api/recurring-bills` (the Upcoming bills card's query) only while `RecurringBills` is on, through a non-suspense query, so the chart does not wait for them and the projection updates once they arrive.
+On the current month a dashed "Projected" line in the month's colour continues from today's total to the month's last day (`pace-projection.ts`). Two parts make it up. Upcoming bills: every active expense recurring bill with an amount whose next due date falls after today and in this month, a weekly one repeated every seven days to the month end, added on its day; a bill due today or overdue is left out, since today's total may already hold it. Everyday spending: what the average still adds between today and the month end, minus those bills, since the average already contains the bills of earlier months, spread along the average's own curve. When the bills exceed what the average still adds, the everyday part is zero rather than negative. With no average and no bills there is no projection, and on the last day there is nothing left to project. The bills come from `GET /api/recurring-bills` (the Upcoming bills card's query) through a non-suspense query, so the chart does not wait for them and the projection updates once they arrive.
 
 Net worth, above its chart, gives the change over the shown month: the latest snapshot on or before the month's end (today on the current month) minus the last snapshot before the month began, labelled "so far this month" on the current month and "over the month" otherwise. When there is no snapshot before the month, or none in it, the line is left out rather than showing a change from nothing. It reads the same history query as the chart.
 
@@ -52,7 +52,7 @@ A transaction [spread over months](transactions.md#spreading-over-months) counts
 
 The month's expenses, the trend and the category breakdown are net of [refund](transactions.md#refunds)s, which are expenses with a negative amount; a category whose refunds exceed its spending in the month shows its negative net last with an empty bar (or inside Other, past the first five), and the ledger's recent rows show a refund as "+" money back with a Refund tag.
 
-Since 2026-10-02, with [My share](household-settle-up.md#my-share) chosen in Settings › Personal › Appearance while `Households` is on, the summary's income, expenses and net, the monthly trend, the category breakdown, the spending pace and the budgets card ask with `share=mine` and count a split expense at the member's own share; the total balance, the accounts, net worth and the other cards are unchanged.
+Since 2026-10-02, with [My share](household-settle-up.md#my-share) chosen in Settings › Personal › Appearance, the summary's income, expenses and net, the monthly trend, the category breakdown, the spending pace and the budgets card ask with `share=mine` and count a split expense at the member's own share; the total balance, the accounts, net worth and the other cards are unchanged.
 
 ## Goals
 
@@ -60,7 +60,7 @@ Since 2026-10-02, with [My share](household-settle-up.md#my-share) chosen in Set
 
 ## Month-end close
 
-Since 2026-10-02 a month is closed on its own page, the [Month tab of Reports](month-end-close.md#screens) at `/reports/month`, and the dashboard only points there. While `MonthClose` is on, one of two pieces sits above the cards, inside the same `StaleRegion` so it dims with them while the month changes:
+Since 2026-10-02 a month is closed on its own page, the [Month tab of Reports](month-end-close.md#screens) at `/reports/month`, and the dashboard only points there. One of two pieces sits above the cards, inside the same `StaleRegion` so it dims with them while the month changes:
 
 - **On the current month**, `MonthClosePrompt` (`features/month-close/month-close-prompt`) shows a panel when the latest ended month is open or changed after closing: the month's status, its open checklist items with their action links, its net and the share of income kept labelled with the month ("August 2026 net", "Income kept in August 2026"), so they are not read as the current month's, "Review month", a link to the Month page on that month, and, for an open month, "Close August 2026". "Review month" is the primary button while anything needs attention or the month changed after closing; "Close August 2026" is primary only once the month is ready to close. "Not now" hides it for that month in this browser. It renders nothing while it loads or when the load fails.
 - **On any other month**, `MonthCloseLine` (`features/month-close/month-close-line`) shows one ruled line: the status icon, the headline ("August 2026 has ended", "… is closed", "… changed after closing"), the status line ("N lines still open.", "Closed on …") and "Review month", a link to the Month page on that month. It renders nothing when its load fails, and `DashboardPending` shows its skeleton while the URL names a month.
@@ -78,32 +78,32 @@ Since 2026-10-02 a month is closed on its own page, the [Month tab of Reports](m
 | `addAccount` | the caller sees an account | always |
 | `addTransaction` | the caller sees a transaction | always |
 | `sortSpending` | there is a transaction and none dated in the last 30 days is uncategorized | always |
-| `planAhead` | a budget or a goal exists among the switched-on ones | while `Budgets` or `Goals` is on |
-| `addRecurring` | a recurring entry exists | while `RecurringBills` is on |
+| `planAhead` | a budget or a goal exists | always |
+| `addRecurring` | a recurring entry exists | always |
 | `secureSignIn` | the caller has two-factor authentication or a passkey | always |
 | `inviteMember` | another user exists | administrators |
 | `setUpEmail` | the mail server is configured | administrators |
 | `takeBackup` | a backup is stored | administrators |
-| `closeMonth` | a month is closed | while `MonthClose` is on |
+| `closeMonth` | a month is closed | always |
 
 ## Choosing and ordering the cards
 
 Each user decides which of the twelve cards the dashboard shows and in what order. The layout belongs to the person, not to a household or a browser: it is stored on the user row, so it follows them to every browser and device, and two members of one household each keep their own. Backend `Dashboard` (`GetDashboardLayout`, `SaveDashboardLayout`, `ResetDashboardLayout`, `DashboardLayoutService`) and `Domain/Dashboard`; frontend `dashboard-layout.ts`, `dashboard-card`, `dashboard-customiser` and the page.
 
-| Card id | Card | Feature switch |
-| --- | --- | --- |
-| `gettingStarted` | Getting started, added 2026-10-03, first in the default order and appended to saved layouts; shown only while a step is open, and its own "Hide card" hides it too | always on |
-| `summary` | Total balance and the month figures | always on |
-| `monthlyTrend` | Income vs. expenses | always on |
-| `spendingByCategory` | Spending by category | always on |
-| `spendingPace` | Spending pace | `Reports` |
-| `budgets` | Budgets in their window | `Budgets` |
-| `netWorth` | Net worth | `NetWorth` |
-| `accounts` | Balance by account | always on |
-| `recentTransactions` | Recent transactions | always on |
-| `upcomingBills` | Upcoming bills | `RecurringBills` |
-| `cashFlow` | Cash flow, added 2026-09-29 and appended to saved layouts, shown | `RecurringBills` |
-| `goals` | Goals, added 2026-10-01 and appended to saved layouts, shown | `Goals` |
+| Card id | Card |
+| --- | --- |
+| `gettingStarted` | Getting started, added 2026-10-03, first in the default order and appended to saved layouts; shown only while a step is open, and its own "Hide card" hides it too |
+| `summary` | Total balance and the month figures |
+| `monthlyTrend` | Income vs. expenses |
+| `spendingByCategory` | Spending by category |
+| `spendingPace` | Spending pace |
+| `budgets` | Budgets in their window |
+| `netWorth` | Net worth |
+| `accounts` | Balance by account |
+| `recentTransactions` | Recent transactions |
+| `upcomingBills` | Upcoming bills |
+| `cashFlow` | Cash flow, added 2026-09-29 and appended to saved layouts |
+| `goals` | Goals, added 2026-10-01 and appended to saved layouts |
 
 The table order is the default. The ids are the published `DashboardCard` enum.
 
@@ -114,7 +114,7 @@ flowchart TD
     L --> Stored[("AspNetUsers.DashboardLayout, jsonb, null means default")]
     Stored --> Resolve["DashboardLayout.ResolvedOrder: known saved ids first,<br/>unknown ids dropped, unmentioned cards appended in default order"]
     Resolve --> Resp["order, hidden, isDefault"]
-    Resp --> Shown["shownCards: order minus hidden minus cards whose feature is off"]
+    Resp --> Shown["shownCards: order minus hidden"]
     S --> Shown
     Shown --> Warm["warm only the queries of shown cards"]
     Shown --> Grid["DashboardCard per shown card, each in its own QueryBoundary"]
@@ -125,7 +125,7 @@ flowchart TD
 
 `AspNetUsers` gained a nullable `jsonb` column `DashboardLayout` holding `{ "order": [...], "hidden": [...] }` as card id strings. Null means the user never saved one, and `GET` answers the default order, nothing hidden and `isDefault: true`. The ids are stored as strings, not as the enum's numbers, so a layout written by a newer version with a card this version does not know, or by an older one with a card that has since gone, still reads: unknown ids are dropped, a repeated id counts once, and every known card the saved order does not mention is appended after the saved ones in its default position relative to the others. A card added in a later release therefore appears at the end of an existing custom layout and is shown, so the user notices it and can move it; it is never slipped between cards the user placed on purpose. A saved layout is stored already resolved, so it always lists every card this version knows.
 
-Feature switches are not applied on the server. A card whose switch is off keeps its place in the stored order and its hidden flag, and comes back exactly there when an administrator switches the feature on again. The client leaves it out of the grid, out of the customiser and out of the warmed queries.
+Every card belongs to an always-on feature since 2026-11-29, so the stored order and the hidden list are all the client reads.
 
 ### Saving and validation
 
@@ -152,7 +152,7 @@ sequenceDiagram
     participant Cust as DashboardCustomiser
     participant Api as /api/users/me/dashboard-layout
     User->>Page: open the Dashboard section
-    Page->>Cust: layout and feature flags
+    Page->>Cust: layout
     Cust->>Cust: draft copy of order and hidden
     User->>Cust: tick a card off, Move up or Move down
     Cust->>Cust: swap with the nearest listed neighbour, focus kept on the pressed button, position announced
@@ -169,8 +169,8 @@ sequenceDiagram
     end
 ```
 
-The customiser is the Dashboard section of the Personal settings (`/profile?section=dashboard`, `DashboardLayoutSection`); the dashboard itself has no customise mode and no Customise button. When every card is hidden the dashboard shows one line and a "Choose cards" link to that section. In settings the customiser has no Cancel: leaving the section drops the draft, and a save or reset copies the answered layout into it. Each card is a row with a checkbox named by the card's title and two icon buttons, "Move up" and "Move down", named with the card too; there is no drag and drop, so reordering works the same with a keyboard, a pointer or a screen reader. Moving swaps a card with the nearest neighbour that is listed, stepping over cards whose feature is off so their stored position is left alone. After a move the focus stays on the pressed button, or moves to the opposite one when the card reached the end of the list, and a polite status region says the card's new position. On a phone the rows keep one line per card, the buttons grow to the 44-pixel touch size and the action row wraps; the grid itself is one column below the `lg` breakpoint, as before.
+The customiser is the Dashboard section of the Personal settings (`/profile?section=dashboard`, `DashboardLayoutSection`); the dashboard itself has no customise mode and no Customise button. When every card is hidden the dashboard shows one line and a "Choose cards" link to that section. In settings the customiser has no Cancel: leaving the section drops the draft, and a save or reset copies the answered layout into it. Each card is a row with a checkbox named by the card's title and two icon buttons, "Move up" and "Move down", named with the card too; there is no drag and drop, so reordering works the same with a keyboard, a pointer or a screen reader. Moving swaps a card with its neighbour. After a move the focus stays on the pressed button, or moves to the opposite one when the card reached the end of the list, and a polite status region says the card's new position. On a phone the rows keep one line per card, the buttons grow to the 44-pixel touch size and the action row wraps; the grid itself is one column below the `lg` breakpoint, as before.
 
-The grid places cards in the chosen order with their usual widths. One exception fills the most common gap: when Spending pace is not shown (hidden, or `Reports` switched off), Spending by category takes the wide span, so with the default order it and Budgets still fill a row. It does not pack them densely, because a visual order that differs from the reading and focus order is worse than a gap at the end of a row.
+The grid places cards in the chosen order with their usual widths. One exception fills the most common gap: when Spending pace is not shown (hidden), Spending by category takes the wide span, so with the default order it and Budgets still fill a row. It does not pack them densely, because a visual order that differs from the reading and focus order is worse than a gap at the end of a row.
 
 "Reset to default" deletes the saved layout at once rather than resetting the draft, so the user goes back to having no layout and later cards take their default positions. Nothing about the layout is in the trash or the household audit log: it is a personal preference, not a record. It is part of every backup, because the backup copies every column of `AspNetUsers`.

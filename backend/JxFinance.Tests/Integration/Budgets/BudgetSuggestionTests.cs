@@ -136,7 +136,7 @@ public sealed class BudgetSuggestionTests(NetWorthFixture fixture) : Integration
     }
 
     [Fact]
-    public async Task A_malformed_period_is_rejected_and_the_switch_hides_the_route()
+    public async Task A_malformed_period_is_rejected()
     {
         using var client = await CreateUserClientAsync();
 
@@ -146,12 +146,6 @@ public sealed class BudgetSuggestionTests(NetWorthFixture fixture) : Integration
 
         var empty = await SuggestionsAsync(client, "monthly");
         Assert.Empty(empty.Categories);
-
-        await using (await FeatureOffAsync("budgets"))
-        {
-            var off = await client.GetAsync("/api/budgets/suggestions?period=monthly", TestContext.Current.CancellationToken);
-            await AssertProblemAsync(off, HttpStatusCode.NotFound, "feature.disabled");
-        }
     }
 
     private DateOnly MonthStart(int offset) => new DateOnly(Today.Year, Today.Month, 1).AddMonths(offset);

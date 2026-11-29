@@ -14,18 +14,15 @@ import { Button } from "@/components/ui/button/button";
 import { Section, SectionTitle } from "@/components/ui/section/section";
 import { TextLink } from "@/components/ui/text-link/text-link";
 import { setCardShown } from "@/features/dashboard/dashboard-layout";
-import { useFeature } from "@/hooks/use-settings";
 import { notify } from "@/lib/mutations";
 import { cn } from "@/lib/utils";
 
 function useStepLinks() {
-  const budgets = useFeature("budgets");
-
   return {
     addAccount: linkOptions({ to: "/accounts", search: { new: "account" } }),
     addTransaction: linkOptions({ to: "/transactions", search: { new: true } }),
     sortSpending: linkOptions({ to: "/transactions" }),
-    planAhead: budgets ? linkOptions({ to: "/budgets" }) : linkOptions({ to: "/goals" }),
+    planAhead: linkOptions({ to: "/budgets" }),
     addRecurring: linkOptions({ to: "/recurring-bills" }),
     secureSignIn: linkOptions({ to: "/profile", search: { section: "security" } }),
     inviteMember: linkOptions({ to: "/users" }),

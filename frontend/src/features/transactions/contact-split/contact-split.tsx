@@ -12,17 +12,14 @@ import { EditModal } from "@/components/modal";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import type { RowAction } from "@/components/row-actions/row-actions";
 import { TextSkeleton } from "@/components/ui/skeleton/skeleton";
-import { useSettings } from "@/hooks/use-settings";
 import { isOptimistic, isPurchase } from "@/lib/transaction-row";
 import { ContactSplitForm } from "./contact-split-form";
 
 export function useContactSplits() {
   const { t } = useTranslation();
-  const { features } = useSettings();
-  const enabled = features.households && features.people;
-  const contacts = useQuery({ ...getContactsSuspenseQueryOptions(), enabled }).data ?? [];
-  const accounts = useQuery({ ...getAccountsSuspenseQueryOptions(), enabled }).data ?? [];
-  const me = useQuery({ ...getMeQueryOptions(), enabled }).data;
+  const contacts = useQuery(getContactsSuspenseQueryOptions()).data ?? [];
+  const accounts = useQuery(getAccountsSuspenseQueryOptions()).data ?? [];
+  const me = useQuery(getMeQueryOptions()).data;
   const [splitting, setSplitting] = useState<TransactionResponse | null>(null);
 
   function title(transaction: TransactionResponse) {

@@ -320,28 +320,6 @@ public sealed class TrashEndpointTests(NetWorthFixture fixture) : IntegrationTes
     }
 
     [Fact]
-    public async Task A_kind_whose_feature_is_switched_off_leaves_the_trash_and_cannot_be_restored()
-    {
-        using var member = await CreateUserClientAsync();
-        var goal = await PostAsync<IdDto>(
-            member,
-            "/api/goals",
-            new { name = "Isjungta", targetAmount = "100.00", currentAmount = "0.00" });
-        await member.DeleteAsync($"/api/goals/{goal.Id}", TestContext.Current.CancellationToken);
-
-        await using (await FeatureOffAsync("goals"))
-        {
-            var listed = await TrashAsync(member);
-            var restore = await RestoreAsync(member, "goal", goal.Id);
-
-            Assert.DoesNotContain(listed.Items, row => row.EntityId == goal.Id);
-            await AssertProblemAsync(restore, HttpStatusCode.NotFound, "feature.disabled");
-        }
-
-        Assert.Contains((await TrashAsync(member)).Items, row => row.EntityId == goal.Id);
-    }
-
-    [Fact]
     public async Task Restoring_something_that_was_never_deleted_answers_not_found()
     {
         using var member = await CreateUserClientAsync();

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net;
 using System.Net.Http.Json;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.Transactions;
@@ -295,33 +294,6 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         Assert.Equal(row.Unusual.Basis, stored.Unusual?.Basis);
         Assert.Equal(row.Unusual.TypicalAmount, stored.Unusual?.TypicalAmount);
         Assert.Equal(row.Unusual.Factor, stored.Unusual?.Factor);
-    }
-
-    [Fact]
-    public async Task Switching_the_feature_off_stops_the_job_and_hides_the_flags()
-    {
-        using var member = await CreateUserClientAsync();
-        var account = await CreateAccountAsync("5000.00", client: member);
-        await HistoryAsync(member, account, "Toys", 10m, 12m, 11m, 10m);
-        var flagged = await SpendAsync(member, account, "Toys", "200.00", Today.AddDays(-1));
-        await ScanAsync();
-
-        await using (await FeatureOffAsync("unusualAmounts"))
-        {
-            var later = await SpendAsync(member, account, "Toys", "250.00", Today);
-            await ScanAsync();
-
-            Assert.Null(await CheckedAtAsync(later));
-            var hidden = await GetAsync(member, flagged);
-            Assert.Null(hidden.Unusual);
-            Assert.False(hidden.UnusualDismissed);
-            var unfiltered = await ListAsync(member, $"accountId={account}&unusual=true");
-            Assert.True(unfiltered.Total > 1);
-            var dismiss = await member.PostAsync($"/api/transactions/{flagged}/unusual/dismiss", null, TestContext.Current.CancellationToken);
-            Assert.Equal(HttpStatusCode.NotFound, dismiss.StatusCode);
-        }
-
-        Assert.NotNull((await GetAsync(member, flagged)).Unusual);
     }
 
     private async Task EnsureNotBackfillAsync(HttpClient member, Guid account)

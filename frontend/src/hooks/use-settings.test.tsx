@@ -41,8 +41,12 @@ describe("derived settings", () => {
   test("useFeature reads one flag", () => {
     const { Wrapper } = createQueryWrapper({ settings: settingsFixture() });
 
-    expect(renderHook(() => useFeature("budgets"), { wrapper: Wrapper }).result.current).toBe(true);
-    expect(renderHook(() => useFeature("goals"), { wrapper: Wrapper }).result.current).toBe(false);
+    expect(renderHook(() => useFeature("investments"), { wrapper: Wrapper }).result.current).toBe(
+      true,
+    );
+    expect(renderHook(() => useFeature("locations"), { wrapper: Wrapper }).result.current).toBe(
+      false,
+    );
   });
 
   test.each([

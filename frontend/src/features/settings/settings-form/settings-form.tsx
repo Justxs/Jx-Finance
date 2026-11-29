@@ -150,7 +150,6 @@ export function SettingsForm({ section, settings, accounts, exchangeRates }: Rea
           <CurrenciesFields
             form={form}
             fields={{
-              multiCurrency: "features.multiCurrency",
               reportingCurrency: "reportingCurrency",
               enabledCurrencies: "enabledCurrencies",
             }}

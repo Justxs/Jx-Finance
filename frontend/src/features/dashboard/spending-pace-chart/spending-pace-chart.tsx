@@ -14,7 +14,7 @@ import {
 import { EmptyText } from "@/components/ui/empty-text/empty-text";
 import { spendingPaceRanges } from "@/features/dashboard/dashboard-queries";
 import { useShortMonth } from "@/hooks/use-formatters";
-import { useSettingsSuspense, useTodayDate } from "@/hooks/use-settings";
+import { useTodayDate } from "@/hooks/use-settings";
 import { monthDate, shiftMonth, parseIso, currentMonthKey } from "@/lib/calendar";
 import { useShare } from "@/stores/my-share-store";
 import { billsDueAfter, projectedTotals } from "./pace-projection";
@@ -60,7 +60,6 @@ export function SpendingPaceChart({ month }: Readonly<Props>) {
   const { t } = useTranslation();
   const monthFormat = useShortMonth();
   const today = useTodayDate();
-  const { features } = useSettingsSuspense();
   const isCurrent = month === currentMonthKey(today);
   const ranges = spendingPaceRanges(month, useShare());
   const current = useReportSummarySuspense(ranges.current);
@@ -69,7 +68,7 @@ export function SpendingPaceChart({ month }: Readonly<Props>) {
   });
   const bills = useQuery({
     ...getRecurringBillsSuspenseQueryOptions(),
-    enabled: isCurrent && features.recurringBills,
+    enabled: isCurrent,
   });
 
   const daysInMonth = lastDayOf(ranges.current.dateTo);

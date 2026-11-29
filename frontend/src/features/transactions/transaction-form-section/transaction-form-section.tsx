@@ -21,7 +21,6 @@ import {
 } from "@/features/transactions/transaction-form/transaction-form";
 import { transactionTemplates } from "@/features/transactions/transaction-views";
 import type { useTransactionMutations } from "@/features/transactions/transactions-page/use-transaction-mutations";
-import { useFeature } from "@/hooks/use-settings";
 import { hasServerErrorCode } from "@/lib/form-server-errors";
 import { byId } from "@/lib/options";
 import type { TransactionDraft } from "@/lib/transaction-draft";
@@ -51,7 +50,6 @@ export function useTransactionFormSection({
   const navigate = useNavigate({ from: "/transactions" });
   const createOpen = useSearch({ from: "/transactions", select: (search) => search.new ?? false });
   const handedDraft = useLocation({ select: (location) => location.state.transactionDraft });
-  const attachmentsEnabled = useFeature("attachments");
   const [prefill, setPrefill] = useState<{ key: string; draft: TransactionDraft } | null>(null);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [editing, setEditing] = useState<TransactionResponse | null>(null);
@@ -119,7 +117,7 @@ export function useTransactionFormSection({
   }
 
   async function splitCandidate({ candidateId, draft, file }: ReceiptCandidateSplit) {
-    if (file && attachmentsEnabled) {
+    if (file) {
       await attachReceipt(candidateId, file);
     }
     const candidate = await queryClient.query(getTransactionSuspenseQueryOptions(candidateId));
@@ -168,7 +166,7 @@ export function useTransactionFormSection({
           onSubmitAndAddAnother={handleCreateAnother}
           onSaveAsTemplate={saveAsTemplate}
           onCancel={() => setCreateOpen(false)}
-          onReceiptFile={attachmentsEnabled ? setReceiptFile : undefined}
+          onReceiptFile={setReceiptFile}
           onSplitCandidate={splitCandidate}
         />
       </Modal>
@@ -195,12 +193,10 @@ export function useTransactionFormSection({
               onSubmit={(values) => handleUpdate(transaction, values)}
               onCancel={close}
             />
-            {attachmentsEnabled ? (
-              <TransactionAttachments
-                transactionId={transaction.id}
-                className="mt-6 border-t border-border pt-4"
-              />
-            ) : null}
+            <TransactionAttachments
+              transactionId={transaction.id}
+              className="mt-6 border-t border-border pt-4"
+            />
           </>
         )}
       </EditModal>

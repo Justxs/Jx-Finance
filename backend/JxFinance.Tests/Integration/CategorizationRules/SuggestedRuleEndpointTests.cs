@@ -199,21 +199,6 @@ public sealed class SuggestedRuleEndpointTests(ImportsFixture fixture) : Integra
         Assert.Empty(await SuggestedAsync(member));
     }
 
-    [Fact]
-    public async Task Both_routes_answer_feature_disabled_while_the_switch_is_off()
-    {
-        using var member = await CreateUserClientAsync();
-        var groceries = await CreateCategoryAsync(client: member);
-        await using (await FeatureOffAsync("categorizationRules"))
-        {
-            var list = await member.GetAsync(Suggested, TestContext.Current.CancellationToken);
-            var dismiss = await DismissAsync(member, "maxima", groceries);
-
-            await AssertProblemAsync(list, HttpStatusCode.NotFound, "feature.disabled");
-            await AssertProblemAsync(dismiss, HttpStatusCode.NotFound, "feature.disabled");
-        }
-    }
-
     private string Day(int daysAgo) => Today.AddDays(-daysAgo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private async Task<List<Guid>> FileAsync(HttpClient client, Guid account, Guid category, params string[] descriptions)

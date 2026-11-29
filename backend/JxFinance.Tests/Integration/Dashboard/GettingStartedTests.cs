@@ -53,19 +53,6 @@ public sealed class GettingStartedTests(ReportsFixture fixture) : IntegrationTes
     }
 
     [Fact]
-    public async Task Steps_of_switched_off_features_are_left_out()
-    {
-        await using var budgets = await FeatureOffAsync("budgets");
-        await using var goals = await FeatureOffAsync("goals");
-        await using var monthClose = await FeatureOffAsync("monthClose");
-        using var client = await CreateUserClientAsync();
-
-        var steps = await StepsAsync(client);
-
-        Assert.DoesNotContain(steps, s => s.Step is "planAhead" or "closeMonth");
-    }
-
-    [Fact]
     public async Task An_administrator_also_gets_the_installation_steps()
     {
         await CreateUserAsync();

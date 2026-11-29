@@ -30,15 +30,11 @@ export const Lithuanian: Story = { globals: { locale: "lt" } };
 export const Customized: Story = {
   parameters: withSettings({
     instanceName: "Pranauskai",
-    features: { goals: false, households: false },
+    features: { investments: false, apiTokens: true },
     enabledCurrencies: ["eur", "usd"],
     firstDayOfWeek: "sunday",
     defaultPageSize: 50,
   }),
-};
-
-export const MultiCurrencyOff: Story = {
-  parameters: withSettings({ features: { multiCurrency: false } }),
 };
 
 export const NoRatesYet: Story = {

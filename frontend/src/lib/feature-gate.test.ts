@@ -7,8 +7,8 @@ import { settingsQueryOptions } from "./settings";
 
 const gateArgs = { context: { queryClient } };
 
-function settingsWith(budgets: boolean) {
-  return settingsFixture({ features: { budgets } });
+function settingsWith(investments: boolean) {
+  return settingsFixture({ features: { investments } });
 }
 
 async function thrownBy(run: () => Promise<void>): Promise<unknown> {
@@ -27,13 +27,13 @@ afterEach(() => {
 test("an enabled feature loads", async () => {
   queryClient.setQueryData(settingsQueryOptions().queryKey, settingsWith(true));
 
-  await expect(requireFeature("budgets")(gateArgs)).resolves.toBeUndefined();
+  await expect(requireFeature("investments")(gateArgs)).resolves.toBeUndefined();
 });
 
 test("a disabled feature redirects home", async () => {
   queryClient.setQueryData(settingsQueryOptions().queryKey, settingsWith(false));
 
-  const thrown = await thrownBy(() => requireFeature("budgets")(gateArgs));
+  const thrown = await thrownBy(() => requireFeature("investments")(gateArgs));
 
   expect(isRedirect(thrown)).toBe(true);
   expect(thrown).toMatchObject({ options: { to: "/dashboard" } });
@@ -45,5 +45,5 @@ test("settings that fail to load let the page through", async () => {
     vi.fn(() => Promise.resolve(new Response(null, { status: 500 }))),
   );
 
-  await expect(requireFeature("budgets")(gateArgs)).resolves.toBeUndefined();
+  await expect(requireFeature("investments")(gateArgs)).resolves.toBeUndefined();
 });

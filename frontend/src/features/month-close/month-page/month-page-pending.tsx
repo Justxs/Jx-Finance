@@ -12,7 +12,6 @@ import {
   TextSkeleton,
 } from "@/components/ui/skeleton/skeleton";
 import { SplitColumns } from "@/components/ui/split-columns/split-columns";
-import { useFeature } from "@/hooks/use-settings";
 
 function StepperSkeleton() {
   return (
@@ -25,8 +24,6 @@ function StepperSkeleton() {
 }
 
 export function MonthBodySkeleton() {
-  const billsShown = useFeature("recurringBills");
-
   return (
     <>
       <Section aria-hidden="true" className="flex flex-wrap items-start gap-x-4 gap-y-3">
@@ -45,11 +42,9 @@ export function MonthBodySkeleton() {
       <SectionSkeleton>
         <RowsSkeleton rows={3} />
       </SectionSkeleton>
-      {billsShown ? (
-        <SectionSkeleton>
-          <RowsSkeleton rows={1} />
-        </SectionSkeleton>
-      ) : null}
+      <SectionSkeleton>
+        <RowsSkeleton rows={1} />
+      </SectionSkeleton>
       <SectionSkeleton>
         <RowsSkeleton rows={2} />
       </SectionSkeleton>

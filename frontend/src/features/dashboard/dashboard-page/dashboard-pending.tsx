@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/skeleton/skeleton";
 import { shownCards } from "@/features/dashboard/dashboard-layout";
 import { MonthCloseLineSkeleton } from "@/features/month-close/month-close-line/month-close-line";
-import { useFeature, useSettings } from "@/hooks/use-settings";
 import { cn } from "@/lib/utils";
 
 export const dashboardGrid = "grid gap-4 lg:grid-cols-6 xl:grid-cols-12 xl:gap-5";
@@ -145,8 +144,7 @@ export function DashboardSkeleton() {
   const layout = useQueryClient().getQueryData<DashboardLayoutResponse>(
     getDashboardLayoutQueryKey(),
   );
-  const { features } = useSettings();
-  const cards = layout ? shownCards(layout, features) : defaultSkeletonCards;
+  const cards = layout ? shownCards(layout) : defaultSkeletonCards;
 
   return (
     <div className={dashboardGrid} aria-hidden="true">
@@ -172,7 +170,7 @@ function MonthHeaderSkeleton() {
 
 export function DashboardPending() {
   const month = useSearch({ strict: false, select: (search) => search.month });
-  const reviewing = useFeature("monthClose") && month !== undefined;
+  const reviewing = month !== undefined;
 
   return (
     <PagePending className="space-y-6" header={<MonthHeaderSkeleton />}>

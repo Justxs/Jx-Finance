@@ -8,7 +8,6 @@ using JxFinance.Domain.Categories;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Notifications;
 using JxFinance.Domain.RecurringBills;
-using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +28,6 @@ public sealed class UnusualAmountJob(
 
     protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromMinutes(15));
 
-    protected override Feature? RequiredFeature => Feature.UnusualAmounts;
 
     protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
     {
@@ -66,10 +64,7 @@ public sealed class UnusualAmountJob(
                 await pass.StoreAsync(owner.ToList(), verdicts, ct);
             }
 
-            if (settings.IsEnabled(Feature.RecurringBills))
-            {
-                await pass.ComparePricesAsync(rows, ct);
-            }
+            await pass.ComparePricesAsync(rows, ct);
         }
 
         await PublishAsync(db, services, pass, settings.ReportingCurrency, ct);

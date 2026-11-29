@@ -5,16 +5,14 @@ import type { TransactionResponse } from "@/api/generated/model";
 import { EditModal } from "@/components/modal";
 import { PayeeNameForm } from "@/components/payee-name-form/payee-name-form";
 import type { RowAction } from "@/components/row-actions/row-actions";
-import { useFeature } from "@/hooks/use-settings";
 import { isOptimistic } from "@/lib/transaction-row";
 
 export function usePayeeNaming() {
   const { t } = useTranslation();
   const [naming, setNaming] = useState<TransactionResponse | null>(null);
-  const enabled = useFeature("payeeNames");
 
   function actionFor(transaction: TransactionResponse): RowAction | undefined {
-    if (!enabled || !bankPayee(transaction)) {
+    if (!bankPayee(transaction)) {
       return undefined;
     }
     return {

@@ -9,12 +9,12 @@ namespace JxFinance.Tests.Integration.Settings;
 public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]
-    public async Task Defaults_enable_every_feature()
+    public async Task Defaults_enable_investments_and_receipt_reading()
     {
         var settings = await ReadAsync();
 
-        Assert.True(settings.Features.Budgets);
-        Assert.True(settings.Features.MultiCurrency);
+        Assert.True(settings.Features.Investments);
+        Assert.True(settings.Features.ReceiptReading);
         Assert.Equal("eur", settings.ReportingCurrency);
         Assert.Equal(20, settings.DefaultPageSize);
         Assert.True(settings.SupportLinkEnabled);
@@ -39,19 +39,19 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
         var original = await ReadAsync();
         try
         {
-            await SaveAsync(original with { Features = original.Features with { Budgets = false } });
+            await SaveAsync(original with { Features = original.Features with { Investments = false } });
 
-            var blocked = await Client.GetAsync("/api/budgets", TestContext.Current.CancellationToken);
+            var blocked = await Client.GetAsync("/api/investments/allocation-targets", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.NotFound, blocked.StatusCode);
             Assert.Equal("application/problem+json", blocked.Content.Headers.ContentType?.MediaType);
             var problem = await blocked.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
             Assert.Equal(404, problem.GetProperty("status").GetInt32());
-            Assert.Equal("/api/budgets", problem.GetProperty("instance").GetString());
+            Assert.Equal("/api/investments/allocation-targets", problem.GetProperty("instance").GetString());
             var error = Assert.Single(problem.GetProperty("errors").EnumerateArray());
             Assert.Equal("generalErrors", error.GetProperty("name").GetString());
             Assert.Equal("feature.disabled", error.GetProperty("code").GetString());
 
-            var untouched = await Client.GetAsync("/api/goals", TestContext.Current.CancellationToken);
+            var untouched = await Client.GetAsync("/api/budgets", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, untouched.StatusCode);
         }
         finally
@@ -59,29 +59,8 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
             await SaveAsync(original);
         }
 
-        var restored = await Client.GetAsync("/api/budgets", TestContext.Current.CancellationToken);
+        var restored = await Client.GetAsync("/api/investments/allocation-targets", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
-    }
-
-    [Fact]
-    public async Task Households_off_lists_nothing_and_blocks_changes()
-    {
-        var original = await ReadAsync();
-        try
-        {
-            await SaveAsync(original with { Features = original.Features with { Households = false } });
-
-            var list = await Client.GetAsync("/api/households", TestContext.Current.CancellationToken);
-            Assert.Equal(HttpStatusCode.OK, list.StatusCode);
-            Assert.Equal("[]", await list.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-
-            var create = await Client.PostAsJsonAsync("/api/households", new { name = "Blocked" }, TestContext.Current.CancellationToken);
-            Assert.Equal(HttpStatusCode.NotFound, create.StatusCode);
-        }
-        finally
-        {
-            await SaveAsync(original);
-        }
     }
 
     [Fact]
@@ -99,25 +78,6 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
             Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
             var accepted = await CreateAccountInAsync("Dollars allowed", "usd");
             Assert.Equal(HttpStatusCode.Created, accepted.StatusCode);
-        }
-        finally
-        {
-            await SaveAsync(original);
-        }
-    }
-
-    [Fact]
-    public async Task Turning_multi_currency_off_leaves_only_the_reporting_currency()
-    {
-        var original = await ReadAsync();
-        try
-        {
-            await SaveAsync(original with { Features = original.Features with { MultiCurrency = false } });
-
-            var currencies = await Client.GetFromJsonAsync<CurrenciesDto>("/api/currencies", TestContext.Current.CancellationToken);
-            Assert.Equal(["eur"], currencies!.Currencies);
-            Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync("/api/conversions", TestContext.Current.CancellationToken)).StatusCode);
-            Assert.Equal(HttpStatusCode.BadRequest, (await CreateAccountInAsync("Dollars refused", "usd")).StatusCode);
         }
         finally
         {
@@ -371,26 +331,11 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
         Client.PostAsJsonAsync("/api/accounts", new { name, type = "other", startingBalance = "0.00", currency });
 
     private sealed record FeaturesDto(
-        bool Budgets,
-        bool Goals,
-        bool RecurringBills,
-        bool NetWorth,
-        bool Reports,
-        bool Import,
-        bool Households,
-        bool MultiCurrency,
         bool Investments,
-        bool CategorizationRules,
-        bool UnusualAmounts,
-        bool MonthClose,
         bool ReceiptReading,
         bool ApiTokens,
         bool Locations,
-        bool LearnedCategories,
-        bool Attachments,
-        bool PayeeNames,
-        bool People,
-        bool CashFlowForecast);
+        bool LearnedCategories);
 
     private sealed record SettingsDto(
         string? InstanceName,

@@ -28,14 +28,12 @@ import { YearReview } from "@/features/reports/year-review/year-review";
 import { useDeferredParams } from "@/hooks/use-deferred-params";
 import { useExportUrl } from "@/hooks/use-export-url";
 import { useIsoDate } from "@/hooks/use-formatters";
-import { useFeature, useSettings, useTodayDate } from "@/hooks/use-settings";
+import { useFeature, useTodayDate } from "@/hooks/use-settings";
 import { useShare, withShare } from "@/stores/my-share-store";
 
 export function ReportsPage() {
   const { t } = useTranslation();
-  const netWorthEnabled = useFeature("netWorth");
-  const { features } = useSettings();
-  const receiptsEnabled = features.receiptReading && features.attachments;
+  const receiptsEnabled = useFeature("receiptReading");
   const locationsEnabled = useFeature("locations");
   const navigate = useNavigate({ from: "/reports" });
   const search = useSearch({ from: "/reports" });
@@ -98,9 +96,7 @@ export function ReportsPage() {
             comparison={against}
           />
 
-          {netWorthEnabled && wholeYear && (
-            <NetWorthChangeCard dateFrom={dateFrom} dateTo={dateTo} />
-          )}
+          {wholeYear && <NetWorthChangeCard dateFrom={dateFrom} dateTo={dateTo} />}
 
           {wholeYear ? (
             <YearReview

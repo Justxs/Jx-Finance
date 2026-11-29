@@ -28,15 +28,15 @@ test("the basics are saved with the settings the wizard does not show, then feat
   });
 });
 
-test("a preset sets the features that are saved", async () => {
+test("a feature chip sets the features that are saved", async () => {
   renderInApp(<SetupWizard step="features" />, { path: "/setup" });
 
-  fireEvent.click(await screen.findByRole("radio", { name: "Track spending" }));
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Investments" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
   await waitFor(() => expect(api.sent("PUT", "/api/settings")).toHaveLength(1));
   expect(await api.lastBody("PUT", "/api/settings")).toMatchObject({
-    features: { import: true, reports: true, budgets: false, investments: false },
+    features: { investments: false, receiptReading: true },
   });
 });
 

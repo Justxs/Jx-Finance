@@ -4,7 +4,6 @@ import {
   getDashboardLayoutMockHandler,
   getMonthlyTrendMockHandler,
 } from "@/api/generated/dashboard/dashboard.msw";
-import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { savePreferences } from "@/stores/preferences";
 import { withPageFrame } from "@/storybook/decorators";
 import {
@@ -13,7 +12,6 @@ import {
   hiddenCardsDashboardLayout,
   MONTH_CLOSE_MONTH,
   serverErrorProblem,
-  settingsWith,
 } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -40,7 +38,6 @@ type Story = StoryObj<typeof meta>;
 
 const trendTitle = /^(income vs\. expenses|pajamos ir išlaidos)$/i;
 const accountsTitle = /^(balance by account|likutis pagal sąskaitą)$/i;
-const budgetsTitle = /^(budgets in their window|biudžetai savo lange)$/i;
 
 async function cardHeadings(canvas: Canvas) {
   await canvas.findAllByRole("heading", { level: 2 });
@@ -115,14 +112,6 @@ export const AllHidden: Story = {
     await expect(
       canvas.getByRole("link", { name: /choose cards|pasirinkti korteles/i }),
     ).toHaveAttribute("href", "/profile?section=dashboard");
-  },
-};
-
-export const FeatureSwitchedOff: Story = {
-  parameters: withHandlers(getSettingsMockHandler(settingsWith({ features: { budgets: false } }))),
-  play: async ({ canvas }) => {
-    await canvas.findByRole("heading", { level: 2, name: accountsTitle });
-    await expect(canvas.queryByRole("heading", { name: budgetsTitle })).not.toBeInTheDocument();
   },
 };
 

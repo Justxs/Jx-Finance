@@ -10,7 +10,7 @@ import {
   useResetDashboardLayout,
   useSaveDashboardLayout,
 } from "@/api/generated";
-import type { DashboardCard, DashboardLayoutResponse, FeatureFlags } from "@/api/generated/model";
+import type { DashboardCard, DashboardLayoutResponse } from "@/api/generated/model";
 import { FormError } from "@/components/form-error/form-error";
 import { MoveButtons } from "@/components/move-buttons/move-buttons";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
@@ -19,24 +19,17 @@ import { Checkbox } from "@/components/ui/checkbox/checkbox";
 import { Rows } from "@/components/ui/rows/rows";
 import { Section, SectionTitle } from "@/components/ui/section/section";
 import { dashboardCardTitle } from "@/features/dashboard/dashboard-card/dashboard-card";
-import {
-  type LayoutDraft,
-  availableCards,
-  moveCard,
-  setCardShown,
-} from "@/features/dashboard/dashboard-layout";
-import { useSettingsSuspense } from "@/hooks/use-settings";
+import { type LayoutDraft, moveCard, setCardShown } from "@/features/dashboard/dashboard-layout";
 import { silentMutation } from "@/lib/mutations";
 import type { MoveDirection } from "@/lib/reorder";
 import { DashboardLayoutSkeleton } from "./dashboard-layout-skeleton";
 
 interface Props {
   layout: DashboardLayoutResponse;
-  features: FeatureFlags;
   onDone?: () => void;
 }
 
-export function DashboardCustomiser({ layout, features, onDone }: Readonly<Props>) {
+export function DashboardCustomiser({ layout, onDone }: Readonly<Props>) {
   const { t } = useTranslation();
   const titleId = useId();
   const queryClient = useQueryClient();
@@ -64,12 +57,11 @@ export function DashboardCustomiser({ layout, features, onDone }: Readonly<Props
   });
   const busy = saveMutation.isPending || resetMutation.isPending;
 
-  const cards = availableCards(draft, features);
-  const someSwitchedOff = cards.length < draft.order.length;
+  const cards = draft.order;
 
   function move(card: DashboardCard, direction: MoveDirection) {
-    const next = moveCard(draft, card, direction, features);
-    const nextCards = availableCards(next, features);
+    const next = moveCard(draft, card, direction);
+    const nextCards = next.order;
     const position = nextCards.indexOf(card);
     const atEdge = direction === "up" ? position === 0 : position === nextCards.length - 1;
     flushSync(() => setDraft(next));
@@ -128,10 +120,6 @@ export function DashboardCustomiser({ layout, features, onDone }: Readonly<Props
         {announcement}
       </p>
 
-      {someSwitchedOff ? (
-        <p className="mt-3 text-xs text-muted-foreground">{t("dashboard.layout.switchedOff")}</p>
-      ) : null}
-
       <FormError error={saveMutation.error ?? resetMutation.error} className="mt-4" />
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
@@ -161,9 +149,8 @@ export function DashboardCustomiser({ layout, features, onDone }: Readonly<Props
 
 function SavedLayoutCustomiser() {
   const layout = useDashboardLayoutSuspense().data;
-  const { features } = useSettingsSuspense();
 
-  return <DashboardCustomiser layout={layout} features={features} />;
+  return <DashboardCustomiser layout={layout} />;
 }
 
 export function DashboardLayoutSection() {

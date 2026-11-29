@@ -25,7 +25,6 @@ import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Button } from "@/components/ui/button/button";
 import { Card } from "@/components/ui/card/card";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
-import { SegmentedControl } from "@/components/ui/segmented-control/segmented-control";
 import { NotificationProviderTabs } from "@/features/settings/notification-providers-section/notification-providers-section";
 import { FeatureChips } from "@/features/settings/settings-form/features-fields";
 import { RegionalFields } from "@/features/settings/settings-form/regional-fields";
@@ -37,7 +36,6 @@ import { silentQuery } from "@/lib/query-client";
 import type { FeatureKey } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { optionalText, requiredValue } from "@/lib/validation";
-import { applyPreset, matchingPreset, presetNames } from "./feature-presets";
 import { StartStep } from "./start-step";
 import { TourPanels } from "./tour-panels";
 
@@ -273,25 +271,7 @@ export function SetupWizard({ step }: Readonly<Props>) {
                   />
                 </>
               ) : (
-                <>
-                  <form.Subscribe selector={(state) => state.values.features}>
-                    {(features) => (
-                      <SegmentedControl
-                        className="mt-6"
-                        aria-label={t("settings.setupWizard.features.presets")}
-                        value={matchingPreset(features) ?? null}
-                        onChange={(preset) =>
-                          form.setFieldValue("features", applyPreset(features, preset))
-                        }
-                        options={presetNames.map((preset) => ({
-                          value: preset,
-                          label: t(`settings.setupWizard.features.preset.${preset}`),
-                        }))}
-                      />
-                    )}
-                  </form.Subscribe>
-                  <FeatureChips form={form} fields={{ features: "features" }} notes={notes} />
-                </>
+                <FeatureChips form={form} fields={{ features: "features" }} notes={notes} />
               )}
 
               <FormError error={updateMutation.error ?? finishMutation.error} />

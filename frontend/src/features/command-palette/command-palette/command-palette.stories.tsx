@@ -12,9 +12,7 @@ import { CommandPalette } from "./command-palette";
 
 const memberHandlers = [
   getMeMockHandler(memberUser),
-  getSettingsMockHandler(
-    settingsWith({ features: { investments: false, categorizationRules: false } }),
-  ),
+  getSettingsMockHandler(settingsWith({ features: { investments: false } })),
   ...handlers,
 ];
 

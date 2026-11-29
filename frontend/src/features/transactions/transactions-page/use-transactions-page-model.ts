@@ -50,7 +50,7 @@ import { useTransactionSelection } from "./use-transaction-selection";
 
 export function useTransactionsPageModel() {
   const { t } = useTranslation();
-  const { defaultPageSize, features } = useSettingsSuspense();
+  const { defaultPageSize } = useSettingsSuspense();
   const pageSize = usePreferences().pageSize ?? defaultPageSize;
   const money = useMoney();
   const formatDate = useIsoDate();
@@ -153,7 +153,6 @@ export function useTransactionsPageModel() {
   }
 
   return {
-    features,
     accounts,
     categories,
     tags,

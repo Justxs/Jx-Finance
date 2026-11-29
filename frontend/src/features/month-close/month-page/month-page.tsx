@@ -25,7 +25,7 @@ import { monthTitleKey, statusMarkers, useStatusLine } from "@/features/month-cl
 import { useDebouncedDraft } from "@/hooks/use-debounced-draft";
 import { useDeferredParams } from "@/hooks/use-deferred-params";
 import { useMonthName } from "@/hooks/use-formatters";
-import { useFeature, useTodayDate } from "@/hooks/use-settings";
+import { useTodayDate } from "@/hooks/use-settings";
 import { currentMonthKey, latestEndedMonth, shiftMonth } from "@/lib/calendar";
 import { isClosedStatus } from "@/lib/month-close";
 import { EXPENSE_TONE } from "@/lib/tone";
@@ -146,7 +146,6 @@ function MonthBody({ month }: Readonly<{ month: string }>) {
   const { t } = useTranslation();
   const review = useMonthReviewSuspense(month).data;
   const accounts = useAccountsSuspense().data;
-  const importEnabled = useFeature("import");
   const lines = useRef<HTMLDivElement>(null);
   const [importing, setImporting] = useState<ImportTarget | null>(null);
   const [reconcileId, setReconcileId] = useState<string | null>(null);
@@ -159,7 +158,7 @@ function MonthBody({ month }: Readonly<{ month: string }>) {
       <MonthStatus
         month={month}
         review={review}
-        onImport={importEnabled && !closed ? () => setImporting({}) : undefined}
+        onImport={closed ? undefined : () => setImporting({})}
       />
 
       {closed ? null : (
@@ -196,18 +195,16 @@ function MonthBody({ month }: Readonly<{ month: string }>) {
         <DriftPanel drift={review.drift} figures={review.figures} />
       ) : null}
 
-      {importEnabled ? (
-        <ImportDialog
-          open={importing !== null}
-          onOpenChange={(open) => {
-            if (!open) {
-              setImporting(null);
-            }
-          }}
-          accounts={accounts}
-          initialAccountId={importing?.accountId}
-        />
-      ) : null}
+      <ImportDialog
+        open={importing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setImporting(null);
+          }
+        }}
+        accounts={accounts}
+        initialAccountId={importing?.accountId}
+      />
       <ReconcileDialog
         account={accounts.find((account) => account.id === reconcileId) ?? null}
         onClose={() => setReconcileId(null)}

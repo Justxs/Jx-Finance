@@ -2,7 +2,6 @@ using FastEndpoints;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Common;
 using JxFinance.Domain.Dashboard;
-using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Dashboard.Interfaces;
 using JxFinance.Endpoints.Dashboard.Shared;
 using JxFinance.Infrastructure.Backups;
@@ -35,19 +34,8 @@ public sealed class GettingStartedService(
         steps.Add(new(GettingStartedStep.AddTransaction, hasTransactions));
         steps.Add(new(GettingStartedStep.SortSpending, hasTransactions && !await HasRecentUncategorizedAsync(cancellationToken)));
 
-        var budgets = current.IsEnabled(Feature.Budgets);
-        var goals = current.IsEnabled(Feature.Goals);
-        if (budgets || goals)
-        {
-            var planned = (budgets && await db.Budgets.AnyAsync(cancellationToken))
-                || (goals && await db.Goals.AnyAsync(cancellationToken));
-            steps.Add(new(GettingStartedStep.PlanAhead, planned));
-        }
-
-        if (current.IsEnabled(Feature.RecurringBills))
-        {
-            steps.Add(new(GettingStartedStep.AddRecurring, await db.RecurringBills.AnyAsync(cancellationToken)));
-        }
+        steps.Add(new(GettingStartedStep.PlanAhead, await db.Budgets.AnyAsync(cancellationToken) || await db.Goals.AnyAsync(cancellationToken)));
+        steps.Add(new(GettingStartedStep.AddRecurring, await db.RecurringBills.AnyAsync(cancellationToken)));
 
         steps.Add(new(GettingStartedStep.SecureSignIn, await HasSecondFactorAsync(userId, cancellationToken)));
 
@@ -58,10 +46,7 @@ public sealed class GettingStartedService(
             steps.Add(new(GettingStartedStep.TakeBackup, (await backups.ListAsync(cancellationToken)).Count > 0));
         }
 
-        if (current.IsEnabled(Feature.MonthClose))
-        {
-            steps.Add(new(GettingStartedStep.CloseMonth, await db.MonthCloses.AnyAsync(cancellationToken)));
-        }
+        steps.Add(new(GettingStartedStep.CloseMonth, await db.MonthCloses.AnyAsync(cancellationToken)));
 
         return steps;
     }

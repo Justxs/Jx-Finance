@@ -193,7 +193,7 @@ export function FillFromReceipt({
   const { t } = useTranslation();
   const usableCurrencies = useUsableCurrencies();
   const locationsEnabled = useFeature("locations");
-  const attachedTo = useFeature("attachments") ? transactionId : undefined;
+  const attachedTo = transactionId;
   const abort = useRef<AbortController | null>(null);
   const [source, setSource] = useState<ReceiptSource | null>(null);
   const [reading, setReading] = useState<ReceiptReadingResponse | null>(null);

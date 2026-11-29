@@ -15,7 +15,6 @@ public static class ShareSlices
         SpendingShare share,
         DateWindow window,
         DateWindow? comparison,
-        bool withPeople,
         CancellationToken cancellationToken)
     {
         if (share == SpendingShare.Full)
@@ -23,11 +22,9 @@ public static class ShareSlices
             return [];
         }
 
-        var people = withPeople
-            ? await db.ContactSplits
-                .Select(s => new { s.TransactionId, s.Date, Share = s.OwnAmount ?? 0m })
-                .ToListAsync(cancellationToken)
-            : [];
+        var people = await db.ContactSplits
+            .Select(s => new { s.TransactionId, s.Date, Share = s.OwnAmount ?? 0m })
+            .ToListAsync(cancellationToken);
         var parts = (await db.SharedExpenses
                 .Select(e => new
                 {
