@@ -136,7 +136,7 @@ sequenceDiagram
     Api->>Db: one history query for the expense rows,<br/>judged against their payee or the rule's category
     Api->>Db: accounts with IBANs, ledger balance on the closing date
     Api->>Db: hand-entered transactions without a reference, within three days of the rows
-    Api-->>Dlg: rows with isDuplicate, looksLikeTransfer, suggestedTransferAccountId,<br/>isReversal, suggestedCategoryId, categorySource, suggestedTagIds, matchedRuleName,<br/>learnedConfidence, unusual, matchedTransaction; statement summary
+    Api-->>Dlg: rows with isDuplicate, looksLikeTransfer, suggestedTransferAccountId,<br/>isReversal, suggestedCategoryId, categorySource, suggestedTagIds, matchedRuleName,<br/>learnedConfidence, unusual, matchedTransaction, statement summary
     Dlg->>Dlg: duplicates never selected, suspected transfers start unselected,<br/>rows matching your own entry start selected and linked
     User->>Dlg: per row: income or expense with category and tags,<br/>new transfer with another account,<br/>match an existing transfer, or link your own entry
     Dlg->>Api: POST /api/import/confirm with format, selected rows only,<br/>and the closing balance as statement
