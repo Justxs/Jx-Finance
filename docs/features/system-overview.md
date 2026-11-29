@@ -5,7 +5,7 @@ Back to the [feature walkthrough](README.md). See also [architecture overview](.
 ```mermaid
 flowchart LR
     Browser["Browser<br/>React 19, TanStack Router, Query, Form"]
-    Client["Script or AI client<br/>personal API token, /api/mcp"]
+    Client["Script<br/>personal API token;<br/>/api/mcp not yet reachable with one"]
     Caddy["Caddy<br/>static site, security headers, /api proxy"]
     Maps[["maps volume<br/>lithuania.pmtiles, read only"]]
     Api["ASP.NET Core API<br/>FastEndpoints, background jobs, Tesseract"]
@@ -42,7 +42,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Req["HTTP request /api/..."] --> Cross{"A change sent from another site?<br/>Sec-Fetch-Site not same-origin"}
+    Req["HTTP request /api/..."] --> Cross{"Not GET, HEAD or OPTIONS, and Sec-Fetch-Site<br/>set to anything but same-origin or none?"}
     Cross -->|"yes"| R403X["403 access.forbidden"]
     Cross -->|"no"| Auth["Authentication: jx_access cookie,<br/>or a personal API token in Authorization"]
     Auth --> Rate{"Token over 60 requests a minute?"}
@@ -57,7 +57,7 @@ flowchart TD
     Gate -->|"feature off"| R404F["404 problem+json, errors[].code feature.disabled"]
     Gate --> Scope["ActiveHouseholdMiddleware<br/>X-Active-Household narrows the query filters"]
     Scope -->|"header and query disagree"| R400S["400 household.scopeMismatch"]
-    Scope --> Idem["IdempotencyMiddleware<br/>a token write with Idempotency-Key replays its stored answer"]
+    Scope --> Idem["IdempotencyMiddleware<br/>a token POST or PATCH with Idempotency-Key<br/>replays the stored answer of the same request within a day"]
     Idem --> Throttle{"Endpoint throttled?"}
     Throttle -->|"limit hit"| R429["429"]
     Throttle -->|"ok"| Bind["Binding and FluentValidation"]

@@ -132,17 +132,17 @@ Outside the pages, the command palette, quick add and the keyboard shortcuts rea
 
 ## How money enters the ledger
 
-Every transaction carries where it came from: `Manual`, `Imported` or `Api`. Whatever the way in, the same chain suggests a category and the same rules value it in the reporting currency.
+Every transaction carries where it came from: `Manual`, `Imported` or `Api`. The bank import and quick add run the category suggestion chain, and the transaction form does too while LearnedCategories is on; a confirmed recurring entry and a write through a token bring their own category. Every way in is valued in the reporting currency by the same rules.
 
 ```mermaid
 flowchart LR
     subgraph In["Ways in"]
         direction TB
-        Form["Transaction form and quick add"]
+        Form["Transaction form and quick add;<br/>the form asks only while LearnedCategories is on"]
         Receipt["Fill from receipt<br/>Tesseract in the API container,<br/>needs ReceiptReading"]
         Bill["Confirm a recurring entry"]
         Import["Bank statement import<br/>Swedbank, camt.053, CSV, OFX, MT940;<br/>uploaded or dropped in the import inbox"]
-        Token["Script or AI client<br/>read and write API token, needs ApiTokens"]
+        Token["Script<br/>read and write API token, needs ApiTokens"]
         Split["Split with the household<br/>or with a person"]
     end
     subgraph Enrich["On the way in"]
@@ -264,7 +264,7 @@ flowchart LR
     end
     SInv --> FInv["Investments page, tax summary,<br/>investment cash flow on the dashboard,<br/>BrokerSyncJob, PriceSyncJob"]
     SRec --> FRec["Fill from receipt"]
-    STok --> FTok["Personal API tokens and the MCP tools"]
+    STok --> FTok["Personal API tokens;<br/>the MCP tools, not yet reachable with a token"]
     SLoc --> FLoc["Places on transactions, place filter,<br/>expense by place and its map"]
     SLearn --> FLearn["Learned category guesses in the import,<br/>the form and Suggest categories"]
 
@@ -359,7 +359,7 @@ flowchart LR
         Folder[("import inbox folder")]
     end
     Member["Member in a browser"] -->|"cookie session"| Jx
-    Script["Script or AI client over MCP"] -->|"personal API token"| Jx
+    Script["Script, or later an AI client over MCP"] -->|"personal API token"| Jx
     Bank["Bank statement exports"] -.->|"files, uploaded or dropped"| Folder
     Folder --> Jx
     Jx -->|"multi-currency"| Frank

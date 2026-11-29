@@ -9,8 +9,10 @@ Rules cover payees whose text is stable, and the recall covers exact repeats amo
 ```mermaid
 flowchart TD
     Import["Import preview row, not a duplicate"] --> Chain
-    Form["Transaction form: description loses focus,<br/>category empty, not split, not a refund"] --> Chain
-    Ledger["Suggest categories: newest 200 uncategorized,<br/>unsplit rows matching the ledger filters"] --> Chain
+    Form["Transaction form: description loses focus,<br/>category empty, not split, not a refund"] --> UiSwitch{"LearnedCategories on?"}
+    Ledger["Suggest categories: newest 200 uncategorized,<br/>unsplit rows matching the ledger filters"] --> UiSwitch
+    UiSwitch -->|"yes"| Chain
+    UiSwitch -->|"no, the form asks nothing<br/>and the button is hidden"| Nothing
     Chain{"Category suggestion chain"} --> Rule{"A rule of the caller matches<br/>and sets a category?"}
     Rule -->|"yes"| FromRule["source rule"]
     Rule -->|"no"| Recall{"Same description among<br/>the newest 200 rows?"}
@@ -62,7 +64,7 @@ The form shows the answer under the category as a chip, "Suggested: Groceries", 
 
 ## In the ledger
 
-With the Uncategorized filter on and the switch on, the transactions toolbar shows **Suggest categories**. It opens a dialog that reads `GET /api/transactions/uncategorized-suggestions` with the ledger's current filters. The server takes the newest `BulkRules.MaxTransactions` (200) transactions matching them that have no category and are not split, asks the caller's rules per account and then the learned service for the rest, and answers only the rows that got a suggestion, each with the whole transaction, the category, the source and the rule's name or the confidence.
+With the Uncategorized filter on and the switch on, the transactions toolbar shows **Suggest categories**. It opens a dialog that reads `GET /api/transactions/uncategorized-suggestions` with the ledger's current filters. The server takes the newest `BulkRules.MaxTransactions` (200) transactions matching them that have no category and are not split, asks the caller's rules per account, then the recall of the newest 200 rows for the rest, then the learned service for what is still open, and answers only the rows that got a suggestion, each with the whole transaction, the category, the source and the rule's name or the confidence.
 
 The dialog groups them by category and source: one group per category the model suggested, labelled "From your history", and one per rule, labelled with the rule, each with its count, a checkbox and its rows (date, payee or description, amount, and the confidence of a learned row). **Apply** sends one `POST /api/transactions/bulk-category` per ticked group with `onlyUncategorized: true` and toasts the total of the `updated` counts. With `onlyUncategorized` the bulk call changes only the listed rows that still have no category, so a row somebody categorized between the review and the apply keeps its category, and `updated` counts only the rows that changed. The suggestions query is made stale by every mutation that refreshes the ledger.
 

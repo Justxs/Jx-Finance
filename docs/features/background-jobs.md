@@ -30,9 +30,9 @@ flowchart LR
     I --> Inbox["Settled statement files in the inbox folder:<br/>a waiting review for the account their IBAN names,<br/>then done/, or failed/ with a reason file"]
     A --> Pub
     W --> Pub
-    W --> Low["A lowBalance per account and crossing date<br/>where the 30-day forecast ends below zero"]
+    W --> Low["A lowBalance per member, account and date:<br/>the first day in the next 30 that the forecast closes below zero"]
     Y --> Pub
-    Y --> Warranty["A warrantyExpiring per attachment and date,<br/>30 days before the warranty ends"]
+    Y --> Warranty["A warrantyExpiring per attachment and date,<br/>once the warranty ends within the next 30 days"]
     U --> Pub
     U --> Verdict["Verdicts on unchecked expenses, written one page per statement;<br/>silent for rows not written since the backfill began,<br/>otherwise new flags within 45 days<br/>and price rises of recurring entries"]
     C --> Pub
