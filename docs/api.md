@@ -27,12 +27,12 @@ Endpoints/Accounts/
   Services/                     AccountService
   Mappers/                      AccountMapper
   Shared/                       AccountResponse, Iban — anything two operations need
-  CreateAccount/                endpoint, request, validator, summary
-  GetAccount/  GetAccounts/  UpdateAccount/  DeleteAccount/
-  GetArchivedAccounts/  RestoreAccount/
+  CreateAccount.cs              request, response, validator, summary, endpoint
+  GetAccount.cs  GetAccounts.cs  UpdateAccount.cs  DeleteAccount.cs
+  GetArchivedAccounts.cs  RestoreAccount.cs
 ```
 
-Everything specific to one operation stays in that operation's folder; the moment a second operation needs it, it belongs in `Shared/`. Features without a mapper (Dashboard, Reports, Imports, Ping, Users) simply have no `Mappers/` folder.
+Everything specific to one operation stays in that operation's file; the moment a second operation needs it, it belongs in `Shared/`. A feature has a `Mappers/` folder when it has entities it creates and updates from requests; a response computed from several records (a report, a forecast, a settings view) is built in the service, so Attachments, Auth, Backups, Contacts, Currencies, Dashboard, MonthCloses, Payees, Ping, Reports, Settings, TransactionGroups and Users have none.
 
 Every operation is one file, `Endpoints/<Feature>/<Operation>.cs`, holding its request DTO, its response when it has its own, its FluentValidation validator, its documentation class and the FastEndpoints class, in that order, in the namespace `JxFinance.Endpoints.<Feature>.<Operation>`. A folder that groups several operations, such as `Auth/Passkeys`, keeps one such file per operation and a file for each type they share. Endpoints hold no data access; they call a feature service and translate its result. Create and update requests that share fields implement one `I<Entity>Input` interface in the feature's `Shared/` folder, and their validators derive from the abstract `<Entity>InputValidator<TRequest>` beside it, so a rule is written once; the request records stay separate types, which keeps the schema names in the contract. The delete endpoints derive from `Common/DeleteEndpoint.cs` and keep only their route, group and service call. Paged list requests implement `IPagedRequest`, and `ToPageAsync` in `Common/Paging.cs` clamps the page, caps the page size at 200, counts and slices. Texts that several summaries repeat come from `Common/OpenApi/SummaryText.cs`, with `DescribePaging()` and `DescribeTransactionFilter()` for the parameter blocks.
 
