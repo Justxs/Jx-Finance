@@ -18,7 +18,7 @@ public sealed record SmtpDelivery(
         builder.Append(
             CultureInfo.InvariantCulture,
             $"Host = {Host}, Port = {Port}, Encryption = {Encryption}, UserName = {UserName}, "
-            + $"{nameof(Password)} = {SecretText.Hidden}, FromAddress = {FromAddress}, FromName = {FromName}");
+            + $"Password = {SecretText.Hidden}, FromAddress = {FromAddress}, FromName = {FromName}");
         return true;
     }
 }

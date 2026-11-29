@@ -9,7 +9,7 @@ public sealed record SetupRequest(string Email, string Password, string DisplayN
 {
     private bool PrintMembers(StringBuilder builder)
     {
-        builder.Append(CultureInfo.InvariantCulture, $"Email = {Email}, {nameof(Password)} = {SecretText.Hidden}, DisplayName = {DisplayName}");
+        builder.Append(CultureInfo.InvariantCulture, $"Email = {Email}, Password = {SecretText.Hidden}, DisplayName = {DisplayName}");
         return true;
     }
 }

@@ -24,7 +24,7 @@ public sealed record UpdateSmtpSettingsRequest(
         builder.Append(
             CultureInfo.InvariantCulture,
             $"Enabled = {Enabled}, Host = {Host}, Port = {Port}, Encryption = {Encryption}, UserName = {UserName}, "
-            + $"{nameof(Password)} = {SecretText.Hidden}, FromAddress = {FromAddress}, FromName = {FromName}");
+            + $"Password = {SecretText.Hidden}, FromAddress = {FromAddress}, FromName = {FromName}");
         return true;
     }
 }

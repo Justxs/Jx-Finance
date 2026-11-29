@@ -11,7 +11,7 @@ public sealed record LoginRequest(string Email, string Password, bool RememberMe
     {
         builder.Append(
             CultureInfo.InvariantCulture,
-            $"Email = {Email}, {nameof(Password)} = {SecretText.Hidden}, RememberMe = {RememberMe}, "
+            $"Email = {Email}, Password = {SecretText.Hidden}, RememberMe = {RememberMe}, "
             + $"TwoFactorCode = {SecretText.Hidden}");
         return true;
     }
