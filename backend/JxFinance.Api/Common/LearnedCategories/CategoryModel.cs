@@ -84,7 +84,7 @@ public sealed class CategoryModel
             .Select(token => counts.Tokens.GetValueOrDefault(token))
             .DefaultIfEmpty()
             .Max();
-        var confidence = (decimal)best.Probability;
+        var confidence = decimal.Round((decimal)best.Probability, 4);
 
         return confidence >= minimumConfidence && support >= MinimumSupport
             ? new LearnedGuess(best.CategoryId, confidence, support)

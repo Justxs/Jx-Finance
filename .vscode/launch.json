@@ -6,7 +6,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build api",
-      "program": "${workspaceFolder}/backend/JxFinance.Api/bin/Debug/net10.0/JxFinance.Api.dll",
+      "program": "${workspaceFolder}/backend/JxFinance.Api/bin/Debug/net11.0/JxFinance.Api.dll",
       "cwd": "${workspaceFolder}/backend/JxFinance.Api",
       "envFile": "${workspaceFolder}/.local/api-debug.env",
       "env": {

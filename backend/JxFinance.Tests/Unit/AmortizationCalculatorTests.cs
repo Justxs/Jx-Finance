@@ -1,6 +1,7 @@
 using JxFinance.Common.Amortization;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.NetWorth;
+using JxFinance.Tests.Support;
 
 namespace JxFinance.Tests.Unit;
 
@@ -9,14 +10,14 @@ public sealed class AmortizationCalculatorTests
     private static readonly DateOnly First = new(2026, 1, 15);
 
     [Theory]
-    [InlineData(100000, 5, 360, 536.82)]
-    [InlineData(200000, 6, 360, 1199.10)]
-    [InlineData(10000, 7, 60, 198.01)]
-    [InlineData(150000, 4.5, 180, 1147.49)]
-    [InlineData(1200, 0, 12, 100.00)]
-    [InlineData(1000, 12, 1, 1010.00)]
-    public void Level_payment_matches_the_known_annuity_values(decimal principal, decimal rate, int term, decimal expected) =>
-        Assert.Equal(expected, AmortizationCalculator.LevelPayment(principal, rate, term));
+    [InlineData(100000, "5", 360, "536.82")]
+    [InlineData(200000, "6", 360, "1199.10")]
+    [InlineData(10000, "7", 60, "198.01")]
+    [InlineData(150000, "4.5", 180, "1147.49")]
+    [InlineData(1200, "0", 12, "100.00")]
+    [InlineData(1000, "12", 1, "1010.00")]
+    public void Level_payment_matches_the_known_annuity_values(decimal principal, string rate, int term, string expected) =>
+        Assert.Equal(Decimals.Of(expected), AmortizationCalculator.LevelPayment(principal, Decimals.Of(rate), term));
 
     [Fact]
     public void A_thirty_year_mortgage_splits_each_payment_and_repays_exactly_the_principal()

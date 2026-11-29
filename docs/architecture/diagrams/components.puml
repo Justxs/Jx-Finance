@@ -10,7 +10,7 @@ package "Frontend SPA, React 19" {
   component "api/generated\nOrval, TanStack Query" as client
 }
 
-package "Backend API, ASP.NET Core 10" {
+package "Backend API, ASP.NET Core 11" {
   interface "/api JSON" as apiif
   component "Common/Middleware\nauth, active household,\nfeature gate, idempotency" as mw
   component "Endpoints\nFastEndpoints,\nFluentValidation" as endpoints
