@@ -176,7 +176,7 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
                 var parent = BackupDatabase.Quote(key.PrincipalTable.Name);
                 var fk = BackupDatabase.Quote(column.Name);
                 var pk = BackupDatabase.Quote(key.PrincipalColumns[0].Name);
-                var missing = $"{child}.{fk} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {parent} WHERE {parent}.{pk} = {child}.{fk})";
+                var missing = $"{child}.{fk} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {parent} AS principal WHERE principal.{pk} = {child}.{fk})";
                 var nullable = column.IsNullable && !DeleteWhenMissing.Contains((table.Name, column.Name));
                 changed += await ExecuteAsync(
                     nullable ? $"UPDATE {child} SET {fk} = NULL WHERE {missing}" : $"DELETE FROM {child} WHERE {missing}",

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Jx Finance is a self-hosted household ledger: a React 19 + TypeScript SPA built with Vite+ (`frontend/`), an ASP.NET Core 10 API on FastEndpoints and EF Core (`backend/`), and PostgreSQL 16, shipped with Docker Compose. It never connects to a bank or moves money. One developer owns the project and it is not released yet.
+Jx Finance is a self-hosted household ledger: a React 19 + TypeScript SPA built with Vite+ (`frontend/`), an ASP.NET Core 11 API on FastEndpoints and EF Core (`backend/`), and PostgreSQL 16, shipped with Docker Compose. It never connects to a bank or moves money. One developer owns the project and it is not released yet.
 
 ## Read first
 

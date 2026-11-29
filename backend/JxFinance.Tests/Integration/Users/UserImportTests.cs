@@ -335,6 +335,24 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
             balances);
     }
 
+    [Fact]
+    public async Task A_subcategory_keeps_its_parent_after_the_move()
+    {
+        using var source = await CreateUserClientAsync();
+        var parent = await PostAsync<IdDto>(source, "/api/categories", new { name = "Moved transport", type = "expense", scope = "personal" });
+        await PostAsync<IdDto>(source, "/api/categories", new { name = "Moved fuel", type = "expense", scope = "personal", parentId = parent.Id });
+        var export = await DownloadAsync(source);
+        using var target = await CreateUserClientAsync();
+
+        var imported = await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
+        var categories = (await target.GetFromJsonAsync<List<CategoryDto>>("/api/categories", TestContext.Current.CancellationToken))!;
+
+        Assert.Equal(0, imported.Removed);
+        Assert.Equal(
+            categories.Single(c => c.Name == "Moved transport").Id,
+            categories.Single(c => c.Name == "Moved fuel").ParentId);
+    }
+
     private static async Task<byte[]> DownloadAsync(HttpClient client)
     {
         var response = await client.GetAsync("/api/users/me/export?attachments=true", TestContext.Current.CancellationToken);
@@ -429,6 +447,8 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
     private sealed record ImportDto(int Tables, long Rows, int Attachments, int Removed);
 
     private sealed record NamedDto(Guid Id, string Name);
+
+    private sealed record CategoryDto(Guid Id, string Name, Guid? ParentId);
 
     private sealed record AttachmentDto(Guid Id);
 
