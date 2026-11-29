@@ -8,6 +8,7 @@ These pages describe what the current code does, not a wishlist, and not how it 
 | --- | --- |
 | What is the product and who is it for? | [Overview](overview.md), [PRODUCT.md](../PRODUCT.md) |
 | What does feature X do, and where is its code? | [Feature walkthrough](features/README.md), then `features/<feature>.md` |
+| How do all the features fit together? | [Feature map](features/feature-map.md) |
 | What is in scope, what is deliberately left out? | [Features and scope](scope.md) |
 | How does a user get something done? | [User flows](user-flows.md) |
 | Which entities and money rules exist? | [Data model](data-model.md) |

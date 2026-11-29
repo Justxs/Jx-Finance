@@ -8,25 +8,31 @@ Every job derives from `PeriodicJob`: a loop that waits for the next time its `J
 flowchart LR
     subgraph PeriodicJob
         direction TB
-        R["RecurringBillReminderJob<br/>every 15 min, needs RecurringBills"]
-        A["BudgetAlertJob<br/>hourly, needs Budgets"]
-        U["UnusualAmountJob<br/>every 15 min, needs UnusualAmounts"]
-        C["MonthCloseReminderJob<br/>daily at 08:00, acts on days 1 to 5, needs MonthClose"]
-        G["MonthlyDigestJob<br/>daily at 08:00, acts on days 1 to 5, needs MonthClose"]
-        N["NetWorthSnapshotJob<br/>hourly, needs NetWorth"]
+        R["RecurringBillReminderJob<br/>every 15 min"]
+        A["BudgetAlertJob<br/>hourly"]
+        U["UnusualAmountJob<br/>every 15 min"]
+        W["LowBalanceJob<br/>every 6 h"]
+        Y["WarrantyReminderJob<br/>every 6 h"]
+        C["MonthCloseReminderJob<br/>daily at 08:00, acts on days 1 to 5"]
+        G["MonthlyDigestJob<br/>daily at 08:00, acts on days 1 to 5"]
+        N["NetWorthSnapshotJob<br/>hourly"]
         E["ExchangeRateSyncJob<br/>every 6 h, obeys the auto-sync setting"]
         B["BrokerSyncJob<br/>daily, needs Investments"]
         Q["PriceSyncJob<br/>every 6 h, needs Investments and the market prices switch"]
         M["EmailOutboxJob<br/>every minute, needs a mail server"]
         D["DiscordOutboxJob<br/>every 30 s, needs the Discord setting"]
         T["TelegramOutboxJob<br/>every 30 s, needs the Telegram setting"]
-        I["ImportInboxJob<br/>every 5 min, needs Import and App:ImportInbox"]
+        I["ImportInboxJob<br/>every 5 min, needs App:ImportInbox"]
         L["RetentionJob<br/>daily at 03:00, no feature gate"]
     end
     R --> Pub["INotificationPublisher, in the producer's transaction"]
     I --> Pub
     I --> Inbox["Settled statement files in the inbox folder:<br/>a waiting review for the account their IBAN names,<br/>then done/, or failed/ with a reason file"]
     A --> Pub
+    W --> Pub
+    W --> Low["A lowBalance per account and crossing date<br/>where the 30-day forecast ends below zero"]
+    Y --> Pub
+    Y --> Warranty["A warrantyExpiring per attachment and date,<br/>30 days before the warranty ends"]
     U --> Pub
     U --> Verdict["Verdicts on unchecked expenses, written one page per statement;<br/>silent for rows not written since the backfill began,<br/>otherwise new flags within 45 days<br/>and price rises of recurring entries"]
     C --> Pub
@@ -34,7 +40,7 @@ flowchart LR
     G --> Review["Last month's review read as each subscribed member,<br/>in RunAsUserAsync, one MonthlyDigest per member, scope and month"]
     Review --> Pub
     Pub --> Notif["Notifications"]
-    Pub --> Mail["An EmailMessages row, only for a bill reminder<br/>whose owner asked for reminder emails"]
+    Pub --> Mail["An EmailMessages row when the owner ticked that kind for email,<br/>the address is confirmed and the mail server is on"]
     Pub --> Disc["A ChatMessages row for Discord, only when the installation's<br/>Discord channel is set up and the owner ticked that kind"]
     Pub --> Tele["A ChatMessages row for Telegram, only when the installation's<br/>Telegram group is set up and the owner ticked that kind"]
     R --> BillDedupe["Bill reminders, deduplicated per bill and local day"]

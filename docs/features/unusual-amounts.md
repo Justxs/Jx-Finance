@@ -10,7 +10,7 @@ It is always on since 2026-11-29. It adds two routes; everything else is fields 
 
 ```mermaid
 sequenceDiagram
-    participant Job as UnusualAmountJob<br/>every 15 min, needs UnusualAmounts
+    participant Job as UnusualAmountJob<br/>every 15 min
     participant Db as PostgreSQL
     participant Eval as UnusualAmountService<br/>on the owner's context
     participant Pub as INotificationPublisher

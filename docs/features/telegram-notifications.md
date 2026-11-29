@@ -10,6 +10,39 @@ Telegram is not a feature switch. It is one installation setting with its own en
 
 The server only ever calls `sendMessage` on `api.telegram.org`. The bot never reads the group: there is no webhook, no `getUpdates` poll and no inbound traffic.
 
+```mermaid
+sequenceDiagram
+    actor Admin
+    actor Member
+    participant Api as Settings and Users
+    participant Job as A producing job
+    participant Pub as INotificationPublisher
+    participant Db as PostgreSQL
+    participant Out as TelegramOutboxJob, every 30 s
+    participant Tg as api.telegram.org
+    Admin->>Api: PUT settings/telegram: enabled, bot token, chat id
+    Api->>Db: InstanceSettings, token as Data Protection ciphertext
+    Admin->>Api: POST settings/telegram/test
+    Api->>Tg: sendMessage, follows a supergroup move
+    Member->>Api: PUT users/me/notifications/telegram: ticked kinds
+    Job->>Pub: Publish a notification
+    Pub->>Db: Notification row for the bell
+    alt switch on, token and chat id saved, kind ticked
+        Pub->>Db: ChatMessages row, channel Telegram, member's language
+    end
+    Out->>Db: prune rows over 7 days, claim at most five in order
+    Out->>Tg: sendMessage, HTML, link previews off
+    alt 429
+        Out->>Db: wait out retry_after
+    else 401 or 403
+        Out->>Db: mark the bot removed, stop sending
+    else 400 with migrate_to_chat_id
+        Out->>Db: store the new chat id, send again
+    else 2xx
+        Out->>Db: sent, LastDeliveredAt
+    end
+```
+
 ## One group, chosen kinds
 
 A message is queued only when the installation switch is on, a token and a chat id are saved, and the member ticked that kind, at the moment the notification is written. `InstanceSettingsSnapshot.TelegramEnabled` is true only when all three hold, and `PublicSettingsResponse.telegramEnabled` reads the same flag.
