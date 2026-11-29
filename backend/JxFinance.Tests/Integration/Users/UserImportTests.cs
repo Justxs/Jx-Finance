@@ -42,11 +42,11 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         var imported = await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var accounts = (await target.GetFromJsonAsync<List<NamedDto>>("/api/accounts", TestContext.Current.CancellationToken))!;
+        var accounts = await GetJsonAsync<List<NamedDto>>(target, "/api/accounts");
         var moved = Assert.Single(accounts);
-        var entries = (await target.GetFromJsonAsync<PageDto<EntryDto>>($"/api/transactions?accountId={moved.Id}", TestContext.Current.CancellationToken))!;
+        var entries = await GetJsonAsync<PageDto<EntryDto>>(target, $"/api/transactions?accountId={moved.Id}");
         var movedEntry = Assert.Single(entries.Items);
-        var attachments = (await target.GetFromJsonAsync<List<AttachmentDto>>($"/api/transactions/{movedEntry.Id}/attachments", TestContext.Current.CancellationToken))!;
+        var attachments = await GetJsonAsync<List<AttachmentDto>>(target, $"/api/transactions/{movedEntry.Id}/attachments");
         var again = await ImportAsync(target, WithNewIds(export));
 
         Assert.Equal(1, imported.Attachments);
@@ -67,7 +67,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         var response = await ImportAsync(target, export);
-        var accounts = (await target.GetFromJsonAsync<List<NamedDto>>("/api/accounts", TestContext.Current.CancellationToken))!;
+        var accounts = await GetJsonAsync<List<NamedDto>>(target, "/api/accounts");
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, "import.alreadyPresent");
         Assert.Empty(accounts);
@@ -94,7 +94,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await AssertProblemAsync(await ImportAsync(target, file), HttpStatusCode.BadRequest, code);
-        Assert.Empty((await target.GetFromJsonAsync<List<NamedDto>>("/api/accounts", TestContext.Current.CancellationToken))!);
+        Assert.Empty(await GetJsonAsync<List<NamedDto>>(target, "/api/accounts"));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await AssertProblemAsync(await ImportAsync(target, file), HttpStatusCode.BadRequest, "import.invalidFile");
-        Assert.Empty((await target.GetFromJsonAsync<List<NamedDto>>("/api/accounts", TestContext.Current.CancellationToken))!);
+        Assert.Empty(await GetJsonAsync<List<NamedDto>>(target, "/api/accounts"));
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var entries = (await target.GetFromJsonAsync<PageDto<SpreadEntryDto>>("/api/transactions", TestContext.Current.CancellationToken))!;
+        var entries = await GetJsonAsync<PageDto<SpreadEntryDto>>(target, "/api/transactions");
 
         var moved = Assert.Single(entries.Items);
         Assert.Equal((12, new DateOnly(2026, 12, 15)), (moved.SpreadMonths, moved.SpreadUntil));
@@ -160,7 +160,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var moved = Assert.Single((await target.GetFromJsonAsync<PageDto<SpreadEntryDto>>("/api/transactions", TestContext.Current.CancellationToken))!.Items);
+        var moved = Assert.Single((await GetJsonAsync<PageDto<SpreadEntryDto>>(target, "/api/transactions")).Items);
 
         Assert.Equal((3, "backward", new DateOnly(2026, 2, 10), new DateOnly(2026, 4, 10)), (moved.SpreadMonths, moved.SpreadDirection, moved.SpreadFrom, moved.SpreadUntil));
     }
@@ -186,8 +186,8 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var groups = (await target.GetFromJsonAsync<List<TransactionGroupDto>>("/api/transaction-groups", TestContext.Current.CancellationToken))!;
-        var ledger = (await target.GetFromJsonAsync<PageDto<LedgerItemDto>>("/api/transactions/ledger", TestContext.Current.CancellationToken))!;
+        var groups = await GetJsonAsync<List<TransactionGroupDto>>(target, "/api/transaction-groups");
+        var ledger = await GetJsonAsync<PageDto<LedgerItemDto>>(target, "/api/transactions/ledger");
 
         var group = Assert.Single(groups);
         Assert.Equal(("Trip to Riga", 2), (group.Name, group.MemberCount));
@@ -214,7 +214,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var group = Assert.Single((await target.GetFromJsonAsync<List<SharedGroupDto>>("/api/transaction-groups", TestContext.Current.CancellationToken))!);
+        var group = Assert.Single(await GetJsonAsync<List<SharedGroupDto>>(target, "/api/transaction-groups"));
 
         Assert.Equal(("Trip to Riga", 3, "personal", (Guid?)null), (group.Name, group.MemberCount, group.Scope, group.HouseholdId));
     }
@@ -232,10 +232,10 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var entries = (await target.GetFromJsonAsync<PageDto<MovedEntryDto>>("/api/investments/transactions?pageSize=50", TestContext.Current.CancellationToken))!.Items;
+        var entries = (await GetJsonAsync<PageDto<MovedEntryDto>>(target, "/api/investments/transactions?pageSize=50")).Items;
         var change = Assert.Single(entries, e => e.Type == "symbolChange");
         var bought = Assert.Single(entries, e => e.Type == "buy");
-        var holdings = (await target.GetFromJsonAsync<MovedPortfolioDto>("/api/investments/portfolio", TestContext.Current.CancellationToken))!.Holdings;
+        var holdings = (await GetJsonAsync<MovedPortfolioDto>(target, "/api/investments/portfolio")).Holdings;
 
         Assert.Equal(bought.SecurityId, change.SecurityId);
         Assert.NotNull(change.RelatedSecurityId);
@@ -279,8 +279,8 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         var imported = await ReadOkAsync<ImportDto>(await ImportAsync(target, file));
-        var victimEntries = (await victim.GetFromJsonAsync<PageDto<EntryDto>>($"/api/transactions?accountId={victimAccount}", TestContext.Current.CancellationToken))!;
-        var victimAttachments = (await victim.GetFromJsonAsync<List<AttachmentDto>>($"/api/transactions/{victimEntry.Id}/attachments", TestContext.Current.CancellationToken))!;
+        var victimEntries = await GetJsonAsync<PageDto<EntryDto>>(victim, $"/api/transactions?accountId={victimAccount}");
+        var victimAttachments = await GetJsonAsync<List<AttachmentDto>>(victim, $"/api/transactions/{victimEntry.Id}/attachments");
 
         Assert.Equal(1, imported.Removed);
         Assert.Equal(victimEntry.Id, Assert.Single(victimEntries.Items).Id);
@@ -331,7 +331,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var targets = (await target.GetFromJsonAsync<AllocationTargetsDto>("/api/investments/allocation-targets", TestContext.Current.CancellationToken))!;
+        var targets = await GetJsonAsync<AllocationTargetsDto>(target, "/api/investments/allocation-targets");
 
         Assert.Equal("security", targets.Dimension);
         Assert.Equal([(fund.ToString(), "75"), (other.ToString(), "25")], targets.Targets.Select(t => (t.Key, t.Share)));
@@ -356,7 +356,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var people = (await target.GetFromJsonAsync<List<PersonDto>>("/api/contacts", TestContext.Current.CancellationToken))!;
+        var people = await GetJsonAsync<List<PersonDto>>(target, "/api/contacts");
 
         var person = Assert.Single(people);
         Assert.Equal("Jonas", person.Name);
@@ -374,8 +374,8 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var moved = Assert.Single((await target.GetFromJsonAsync<List<DebtDto>>("/api/debts", TestContext.Current.CancellationToken))!);
-        var balances = (await target.GetFromJsonAsync<List<DebtBalanceDto>>($"/api/debts/{moved.Id}/balances", TestContext.Current.CancellationToken))!;
+        var moved = Assert.Single(await GetJsonAsync<List<DebtDto>>(target, "/api/debts"));
+        var balances = await GetJsonAsync<List<DebtBalanceDto>>(target, $"/api/debts/{moved.Id}/balances");
 
         Assert.Equal(("800.00", new DateOnly(2026, 5, 1)), (moved.OutstandingAmount, moved.AsOf));
         Assert.Equal(
@@ -393,7 +393,7 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         using var target = await CreateUserClientAsync();
 
         var imported = await ReadOkAsync<ImportDto>(await ImportAsync(target, WithNewIds(export)));
-        var categories = (await target.GetFromJsonAsync<List<CategoryDto>>("/api/categories", TestContext.Current.CancellationToken))!;
+        var categories = await GetJsonAsync<List<CategoryDto>>(target, "/api/categories");
 
         Assert.Equal(0, imported.Removed);
         Assert.Equal(

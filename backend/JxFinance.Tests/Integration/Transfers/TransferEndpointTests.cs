@@ -50,8 +50,8 @@ public sealed class TransferEndpointTests(InvestmentsFixture fixture) : Integrat
             "/api/transfers",
             new { fromAccountId = from, toAccountId = to, amount = "20.00", date = "2026-06-12" });
 
-        var page = await Client.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?page=1&pageSize=1", TestContext.Current.CancellationToken);
-        var all = await Client.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken);
+        var page = await GetJsonAsync<PageDto<TransferDto>>(Client, "/api/transfers?page=1&pageSize=1");
+        var all = await GetJsonAsync<PageDto<TransferDto>>(Client, "/api/transfers?pageSize=200");
 
         Assert.Single(page!.Items);
         Assert.Equal(1, page.PageSize);

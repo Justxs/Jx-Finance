@@ -265,7 +265,7 @@ public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBas
         Assert.Equal("110.00 USD", paid.Meta["jx-category-amount"]);
         var principal = Assert.Single(paid.Postings, p => p.Account == "Liabilities:Debts:Mortgage");
         Assert.Equal((100m, "EUR", "@@ 110.00 USD"), (principal.Number, principal.Commodity, principal.Price));
-        Assert.Equal(-decimal.Parse((await DebtAsync(client, debt)).TrackedBalance!, CultureInfo.InvariantCulture), Assert.Single(journal.Assertions, a => a.Account == "Liabilities:Debts:Mortgage").Number);
+        Assert.Equal(-decimal.Parse((await DebtAsync<DebtDto>(client, debt)).TrackedBalance!, CultureInfo.InvariantCulture), Assert.Single(journal.Assertions, a => a.Account == "Liabilities:Debts:Mortgage").Number);
         AssertAgree(journal, await AccountsAsync(client));
     }
 
@@ -319,7 +319,7 @@ public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBas
 
         var paid = Assert.Single(journal.Transactions, t => t.Narration == "Split payment");
         Assert.DoesNotContain(paid.Postings, p => p.Account.StartsWith("Liabilities:", StringComparison.Ordinal));
-        Assert.Equal("1000.00", (await DebtAsync(client, debt)).TrackedBalance);
+        Assert.Equal("1000.00", (await DebtAsync<DebtDto>(client, debt)).TrackedBalance);
         Assert.Equal(-1000m, Assert.Single(journal.Assertions, a => a.Account == "Liabilities:Debts:Car-loan").Number);
     }
 
@@ -393,9 +393,7 @@ public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBas
     }
 
     private async Task<List<AccountDto>> AccountsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<AccountDto>>(
-            $"/api/accounts?asOf={Today:yyyy-MM-dd}",
-            TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<AccountDto>>(client, $"/api/accounts?asOf={Today:yyyy-MM-dd}");
 
     private static async Task<CheckedJournal> AcceptedAsync(HttpClient client) => JournalChecker.Accepted(await JournalAsync(client));
 
@@ -414,9 +412,4 @@ public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBas
             client,
             "/api/accounts",
             new { name, type = "checking", startingBalance = "0.00", scope = householdId is null ? "personal" : "shared", householdId })).Id;
-
-    private static async Task<DebtDto> DebtAsync(HttpClient client, Guid debt) =>
-        (await client.GetFromJsonAsync<List<DebtDto>>("/api/debts", TestContext.Current.CancellationToken))!.Single(d => d.Id == debt);
-
-    private sealed record DebtDto(Guid Id, string? TrackedBalance);
 }

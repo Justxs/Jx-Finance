@@ -72,20 +72,19 @@ public sealed class AdminRouteTests
     public void Every_backup_route_requires_the_admin_role()
     {
         var backups = FastEndpointsPipeline.Endpoints
-            .Where(endpoint => new PathString(PathOf(endpoint)).StartsWithSegments(ApiRoutes.BackupsPath, StringComparison.OrdinalIgnoreCase))
+            .Where(endpoint => new PathString(FastEndpointsPipeline.PathOf(endpoint)).StartsWithSegments(ApiRoutes.BackupsPath, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         Assert.NotEmpty(backups);
         Assert.All(backups, endpoint => Assert.True(
             RequiresAdmin(endpoint),
-            $"{PathOf(endpoint)} is a backup route without the administrator role. A backup holds every member's data; add Roles(AppRoles.Admin) to its endpoint's Configure."));
+            $"{FastEndpointsPipeline.PathOf(endpoint)} is a backup route without the administrator role. A backup holds every member's data; add Roles(AppRoles.Admin) to its endpoint's Configure."));
     }
 
     private static bool RequiresAdmin(RouteEndpoint endpoint) =>
         endpoint.Metadata.GetMetadata<FastEndpoints.EndpointDefinition>()?.AllowedRoles?.Contains(AppRoles.Admin) is true;
 
     private static IEnumerable<string> Describe(RouteEndpoint endpoint) =>
-        (endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? []).Select(method => $"{method} {PathOf(endpoint)}");
+        (endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? []).Select(method => $"{method} {FastEndpointsPipeline.PathOf(endpoint)}");
 
-    private static string PathOf(RouteEndpoint endpoint) => "/" + endpoint.RoutePattern.RawText?.TrimStart('/');
 }

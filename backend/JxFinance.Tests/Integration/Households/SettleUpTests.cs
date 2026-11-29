@@ -377,8 +377,6 @@ public sealed class SettleUpTests(PeopleFixture fixture) : IntegrationTestBase(f
 
     private static object Share(Guid userId, int? weight = null, string? amount = null) => new { userId, weight, amount };
 
-    private static async Task<Guid> ExpenseAsync(HttpClient client, Guid account, string amount, string description) =>
-        (await CreateTransactionAsync(client, account, null, "expense", amount, "2026-09-10", description)).Id;
 
     private static Task<HttpResponseMessage> TrySplitAsync(HttpClient client, Guid household, Guid transactionId, string method, params object[] shares) =>
         client.PostAsJsonAsync($"/api/households/{household}/shared-expenses", new { transactionId, method, shares }, TestContext.Current.CancellationToken);

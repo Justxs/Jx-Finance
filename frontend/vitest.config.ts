@@ -15,6 +15,7 @@ export default defineConfig({
           isolate: false,
           include: ["src/**/*.test.ts", "lint/**/*.test.mjs"],
           exclude: ["src/**/*.dom.test.ts", "src/test/stories/**"],
+          expect: { requireAssertions: true },
         },
       },
       {
@@ -23,7 +24,8 @@ export default defineConfig({
           name: "dom",
           environment: "jsdom",
           include: ["src/**/*.test.tsx", "src/**/*.dom.test.ts"],
-          setupFiles: ["./src/test/setup.ts"],
+          setupFiles: ["./src/test/setup.ts", "./src/test/vitest-expect.ts"],
+          expect: { requireAssertions: true },
         },
       },
       {

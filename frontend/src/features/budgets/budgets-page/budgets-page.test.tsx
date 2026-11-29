@@ -4,17 +4,12 @@ import { expect, test } from "vite-plus/test";
 import { getBudgetsMockHandler } from "@/api/generated/budgets/budgets.msw";
 import type { BudgetResponse } from "@/api/generated/model";
 import { budgets, familyHousehold, sharedByPartner } from "@/storybook/fixtures";
+import { openedDialog } from "@/storybook/interactions";
 import { mockApi, renderInApp } from "@/test/api";
 import { BudgetsPage } from "./budgets-page";
 
 const api = mockApi();
 const entertainment = budgets[2]!;
-
-async function openedDialog(role: "dialog" | "alertdialog") {
-  const dialog = await screen.findByRole(role);
-  await waitFor(() => expect(dialog).toBeVisible());
-  return within(dialog);
-}
 
 async function renderWith(shared: BudgetResponse) {
   api.use(
@@ -31,7 +26,7 @@ test("the owner of a shared budget may delete it and change its visibility", asy
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${entertainment.name}` }));
 
   expect(
-    await (await openedDialog("dialog")).findByRole("combobox", { name: "Visibility" }),
+    await within(await openedDialog("dialog")).findByRole("combobox", { name: "Visibility" }),
   ).toBeInTheDocument();
 });
 
@@ -40,7 +35,7 @@ test("another member edits a shared budget but cannot delete it or change its vi
 
   expect(screen.queryByRole("button", { name: `Delete: ${entertainment.name}` })).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${entertainment.name}` }));
-  const dialog = await openedDialog("dialog");
+  const dialog = within(await openedDialog("dialog"));
   expect(dialog.queryByRole("combobox", { name: "Visibility" })).toBeNull();
   fireEvent.change(dialog.getByRole("textbox", { name: "Limit" }), { target: { value: "80" } });
   fireEvent.click(dialog.getByRole("button", { name: "Save" }));
@@ -55,7 +50,7 @@ test("another member edits a shared budget but cannot delete it or change its vi
 async function periodSpansRow(budget: BudgetResponse) {
   await renderWith(budget);
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${budget.name}` }));
-  const period = (await openedDialog("dialog")).getByRole("combobox", { name: "Period" });
+  const period = within(await openedDialog("dialog")).getByRole("combobox", { name: "Period" });
   return period.closest(".col-span-full") !== null;
 }
 

@@ -42,10 +42,10 @@ public sealed class DebtBalanceHistoryTests(NetWorthFixture fixture) : Integrati
 
         Assert.Equal(("940.00", Today.AddDays(-5)), (replaced.OutstandingAmount, replaced.AsOf));
         Assert.Equal(new BalanceDto(Today.AddDays(-5), "940.00", "Bank app"), (await BalancesAsync(member, debt.Id))[0]);
-        Assert.Equal("940.00", (await NetWorthAsync(member)).Debts);
+        Assert.Equal("940.00", (await NetWorthAsync<NetWorthDto>(member)).Debts);
 
         Assert.Equal(HttpStatusCode.NoContent, (await member.DeleteAsync(url, TestContext.Current.CancellationToken)).StatusCode);
-        var fallen = Assert.Single(await DebtsAsync(member));
+        var fallen = Assert.Single(await DebtsAsync<DebtDto>(member));
         Assert.Equal(("1000.00", Today.AddDays(-20)), (fallen.OutstandingAmount, fallen.AsOf));
         await AssertProblemAsync(await member.DeleteAsync(url, TestContext.Current.CancellationToken), HttpStatusCode.NotFound, "resource.notFound");
         await AssertProblemAsync(
@@ -77,12 +77,12 @@ public sealed class DebtBalanceHistoryTests(NetWorthFixture fixture) : Integrati
         var debt = (await PostAsync<DebtDto>(member, "/api/debts", Body("1000.00", "2026-05-01", tracksPayments: true))).Id;
         var payment = await CreateTransactionAsync(member, account, null, "expense", "100.00", "2026-05-25", "Loan");
         (await member.PostAsJsonAsync($"/api/debts/{debt}/payments", new { transactionId = payment.Id }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        Assert.Equal("900.00", Assert.Single(await DebtsAsync(member)).TrackedBalance);
+        Assert.Equal("900.00", Assert.Single(await DebtsAsync<DebtDto>(member)).TrackedBalance);
 
         var recorded = await ReadOkAsync<DebtDto>(await member.PutAsJsonAsync(BalanceUrl(debt, new DateOnly(2026, 5, 20)), new { amount = "980.00" }, TestContext.Current.CancellationToken));
 
         Assert.Equal("880.00", recorded.TrackedBalance);
-        Assert.Equal("880.00", (await NetWorthAsync(member)).Debts);
+        Assert.Equal("880.00", (await NetWorthAsync<NetWorthDto>(member)).Debts);
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class DebtBalanceHistoryTests(NetWorthFixture fixture) : Integrati
             .ToList();
         Assert.Contains(new ChangeDto("balances", null, $"{day:yyyy-MM-dd}: 4800.00 EUR"), changes);
         Assert.Contains(new ChangeDto("balances", $"{day:yyyy-MM-dd}: 4800.00 EUR", null), changes);
-        Assert.Equal("5000.00", Assert.Single(await DebtsAsync(pair.OwnerClient)).OutstandingAmount);
+        Assert.Equal("5000.00", Assert.Single(await DebtsAsync<DebtDto>(pair.OwnerClient)).OutstandingAmount);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class DebtBalanceHistoryTests(NetWorthFixture fixture) : Integrati
         var old = DateTimeOffset.UtcNow.AddDays(-DeletionEntry.RetentionDays - 1);
         await WithDbAsync(db => db.Debts.IgnoreQueryFilters().Where(d => d.Id == debtId)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.UpdatedAt, old), TestContext.Current.CancellationToken));
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         Assert.Equal(0, await WithDbAsync(db => db.DebtBalanceEntries.CountAsync(e => e.DebtId == debtId, TestContext.Current.CancellationToken)));
     }
@@ -185,7 +185,7 @@ public sealed class DebtBalanceHistoryTests(NetWorthFixture fixture) : Integrati
     private static string BalanceUrl(Guid debt, DateOnly date) => $"/api/debts/{debt}/balances/{date:yyyy-MM-dd}";
 
     private static object Body(string outstandingAmount, DateOnly asOf, bool tracksPayments = false, Guid? householdId = null) =>
-        Body(outstandingAmount, asOf.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), tracksPayments, householdId);
+        Body(outstandingAmount, Iso(asOf), tracksPayments, householdId);
 
     private static object Body(string outstandingAmount, string asOf, bool tracksPayments = false, Guid? householdId = null) => new
     {
@@ -199,21 +199,11 @@ public sealed class DebtBalanceHistoryTests(NetWorthFixture fixture) : Integrati
     };
 
     private static async Task<List<BalanceDto>> BalancesAsync(HttpClient client, Guid debt) =>
-        (await client.GetFromJsonAsync<List<BalanceDto>>($"/api/debts/{debt}/balances", TestContext.Current.CancellationToken))!;
-
-    private static async Task<List<DebtDto>> DebtsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<DebtDto>>("/api/debts", TestContext.Current.CancellationToken))!;
-
-    private static async Task<NetWorthDto> NetWorthAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<BalanceDto>>(client, $"/api/debts/{debt}/balances");
 
     private sealed record DebtDto(Guid Id, string OutstandingAmount, DateOnly AsOf, string? TrackedBalance);
 
     private sealed record BalanceDto(DateOnly Date, string Amount, string? Note);
 
     private sealed record NetWorthDto(string Debts);
-
-    private sealed record ChangeDto(string Field, string? From, string? To);
-
-    private sealed record AuditDto(Guid ActorUserId, string Action, string EntityKind, Guid? EntityId, List<ChangeDto> Changes);
 }

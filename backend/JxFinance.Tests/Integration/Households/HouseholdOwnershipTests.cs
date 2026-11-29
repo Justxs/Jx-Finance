@@ -32,7 +32,7 @@ public sealed class HouseholdOwnershipTests(PeopleFixture fixture) : Integration
     public async Task The_last_owner_cannot_be_demoted()
     {
         var household = await CreateHouseholdAsync();
-        var me = await Client.GetFromJsonAsync<IdDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<IdDto>(Client, "/api/auth/me");
 
         var response = await Client.PutAsJsonAsync($"/api/households/{household}/members/{me!.Id}", new { role = "member" }, TestContext.Current.CancellationToken);
 
@@ -44,7 +44,7 @@ public sealed class HouseholdOwnershipTests(PeopleFixture fixture) : Integration
     {
         var other = await CreateUserAsync();
         var household = await CreateHouseholdAsync(other);
-        var me = await Client.GetFromJsonAsync<IdDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<IdDto>(Client, "/api/auth/me");
         (await Client.PutAsJsonAsync($"/api/households/{household}/members/{other.Id}", new { role = "owner" }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         using var otherClient = await LoginAsync(other);
 
@@ -53,7 +53,7 @@ public sealed class HouseholdOwnershipTests(PeopleFixture fixture) : Integration
             otherClient.PutAsJsonAsync($"/api/households/{household}/members/{me!.Id}", new { role = "member" }, TestContext.Current.CancellationToken));
 
         Assert.Single(responses, r => r.IsSuccessStatusCode);
-        var after = await Client.GetFromJsonAsync<HouseholdMembersDto>($"/api/households/{household}", TestContext.Current.CancellationToken);
+        var after = await GetJsonAsync<HouseholdMembersDto>(Client, $"/api/households/{household}");
         Assert.Single(after!.Members, m => m.Role == "owner");
     }
 
@@ -91,7 +91,7 @@ public sealed class HouseholdOwnershipTests(PeopleFixture fixture) : Integration
         var delete = await Client.DeleteAsync($"/api/households/{household}", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
-        Assert.Equal("personal", (await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account}", TestContext.Current.CancellationToken))!.Scope);
+        Assert.Equal("personal", (await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{account}")).Scope);
         Assert.Equal(HttpStatusCode.NotFound, (await memberClient.GetAsync($"/api/accounts/{account}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"/api/households/{household}", TestContext.Current.CancellationToken)).StatusCode);
     }

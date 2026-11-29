@@ -11,7 +11,7 @@ public sealed class TransactionNoteTests(LedgerFixture fixture) : IntegrationTes
         var created = await PostAsync<NoteRowDto>(member, "/api/transactions", Body(account, "  Tom's birthday gift  "));
         await CreateTransactionAsync(member, account, null, "expense", "12.00", "2026-04-03", "Rimi");
 
-        var found = (await member.GetFromJsonAsync<PageDto<NoteRowDto>>("/api/transactions?search=birthday", TestContext.Current.CancellationToken))!;
+        var found = await GetJsonAsync<PageDto<NoteRowDto>>(member, "/api/transactions?search=birthday");
         var csv = await member.GetStringAsync("/api/transactions/export?search=birthday", TestContext.Current.CancellationToken);
         var updated = await ReadOkAsync<NoteRowDto>(await PutVersionedAsync(member, $"/api/transactions/{created.Id}", Body(account, null)));
 

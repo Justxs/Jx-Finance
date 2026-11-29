@@ -103,13 +103,8 @@ public sealed class BudgetRolloverTests(NetWorthFixture fixture) : IntegrationTe
             new { categoryId = category, limitAmount = limit, period = "weekly", rolloverEnabled = true });
 
     private async Task<BudgetDto> ReadAsync(Guid id) =>
-        (await Client.GetFromJsonAsync<List<BudgetDto>>("/api/budgets"))!.Single(b => b.Id == id);
+        (await GetJsonAsync<List<BudgetDto>>(Client, "/api/budgets")).Single(b => b.Id == id);
 
-    private Task SpendAsync(Guid account, Guid category, string amount, DateOnly date) =>
-        PostAsync<IdDto>(
-            Client,
-            "/api/transactions",
-            new { accountId = account, categoryId = category, type = "expense", amount, date });
 
     private Task BackdateAsync(Guid budgetId, DateOnly createdOn) =>
         SqlAsync($"""UPDATE "Budgets" SET "CreatedAt" = {Services.GetRequiredService<IClock>().StartOfDay(createdOn)} WHERE "Id" = {budgetId}""");

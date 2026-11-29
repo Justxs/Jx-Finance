@@ -7,8 +7,9 @@ import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { getSuggestCategoryMockHandler } from "@/api/generated/transactions/transactions.msw";
 import { setAuthenticated } from "@/lib/auth-gate";
 import { setCommandPaletteOpen, toggleCommandPalette } from "@/stores/command-palette-store";
-import { categories, ids, memberUser } from "@/storybook/fixtures";
+import { ids, memberUser } from "@/storybook/fixtures";
 import { handlers } from "@/storybook/handlers";
+import { categoryName } from "@/storybook/handlers/categories";
 import { APP_TEST_TIMEOUT, appWait, mountApp, settled } from "@/test/app-router";
 import { resetPreferences } from "@/test/preferences";
 import { settingsFixture } from "@/test/settings";
@@ -19,14 +20,6 @@ await Promise.all([
 ]);
 
 vi.setConfig({ testTimeout: APP_TEST_TIMEOUT });
-
-function categoryName(id: string) {
-  const found = categories.find((category) => category.id === id);
-  if (!found) {
-    throw new Error(`no category fixture ${id}`);
-  }
-  return found.name;
-}
 
 const cafes = categoryName(ids.categories.cafes);
 const server = setupServer(getSettingsMockHandler(settingsFixture()), ...handlers);

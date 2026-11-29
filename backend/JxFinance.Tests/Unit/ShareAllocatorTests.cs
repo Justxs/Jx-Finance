@@ -1,4 +1,3 @@
-using System.Globalization;
 using JxFinance.Common.SettleUp;
 using JxFinance.Domain.Households;
 
@@ -13,9 +12,9 @@ public sealed class ShareAllocatorTests
     [InlineData("90.00", new[] { 1, 1, 1 }, new[] { "30.00", "30.00", "30.00" })]
     public void Equal_splits_hand_the_leftover_cents_to_the_first_listed(string total, int[] parts, string[] expected)
     {
-        var shares = ShareAllocator.Allocate(Parse(total), SplitMethod.Equal, [.. parts.Select(_ => new SharePart(null, null))]);
+        var shares = ShareAllocator.Allocate(Decimals.Of(total), SplitMethod.Equal, [.. parts.Select(_ => new SharePart(null, null))]);
 
-        Assert.Equal(expected.Select(Parse), shares!);
+        Assert.Equal(expected.Select(Decimals.Of), shares!);
     }
 
     [Theory]
@@ -27,9 +26,9 @@ public sealed class ShareAllocatorTests
     [InlineData("0.05", new[] { 100, 1 }, new[] { "0.05", "0.00" })]
     public void Weights_split_by_largest_remainder(string total, int[] weights, string[] expected)
     {
-        var shares = ShareAllocator.Allocate(Parse(total), SplitMethod.Shares, [.. weights.Select(w => new SharePart(w, null))]);
+        var shares = ShareAllocator.Allocate(Decimals.Of(total), SplitMethod.Shares, [.. weights.Select(w => new SharePart(w, null))]);
 
-        Assert.Equal(expected.Select(Parse), shares!);
+        Assert.Equal(expected.Select(Decimals.Of), shares!);
     }
 
     [Fact]
@@ -45,7 +44,7 @@ public sealed class ShareAllocatorTests
     [InlineData(new[] { "100.00", "0.00" }, true)]
     public void Exact_amounts_must_add_up_to_the_total(string[] amounts, bool accepted)
     {
-        var shares = ShareAllocator.Allocate(100m, SplitMethod.Exact, [.. amounts.Select(a => new SharePart(null, Parse(a)))]);
+        var shares = ShareAllocator.Allocate(100m, SplitMethod.Exact, [.. amounts.Select(a => new SharePart(null, Decimals.Of(a)))]);
 
         Assert.Equal(accepted, shares is not null);
     }
@@ -79,5 +78,4 @@ public sealed class ShareAllocatorTests
         }
     }
 
-    private static decimal Parse(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
 }

@@ -12,18 +12,18 @@ public sealed class SharingLeakageTests(PeopleFixture fixture) : IntegrationTest
         var transaction = (await CreateTransactionAsync(Client, account, null, "expense", "42.00", "2026-09-01")).Id;
 
         using var memberClient = await LoginAsync(member);
-        var memberAccounts = await memberClient.GetFromJsonAsync<List<IdDto>>("/api/accounts", TestContext.Current.CancellationToken);
+        var memberAccounts = await GetJsonAsync<List<IdDto>>(memberClient, "/api/accounts");
         Assert.Contains(memberAccounts!, a => a.Id == account);
         Assert.Equal(HttpStatusCode.OK, (await memberClient.GetAsync($"/api/transactions/{transaction}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await memberClient.GetAsync($"/api/households/{household}", TestContext.Current.CancellationToken)).StatusCode);
 
         using var outsiderClient = await CreateUserClientAsync();
-        var outsiderAccounts = await outsiderClient.GetFromJsonAsync<List<IdDto>>("/api/accounts", TestContext.Current.CancellationToken);
+        var outsiderAccounts = await GetJsonAsync<List<IdDto>>(outsiderClient, "/api/accounts");
         Assert.DoesNotContain(outsiderAccounts!, a => a.Id == account);
         Assert.Equal(HttpStatusCode.NotFound, (await outsiderClient.GetAsync($"/api/transactions/{transaction}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await outsiderClient.GetAsync($"/api/accounts/{account}", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await outsiderClient.GetAsync($"/api/households/{household}", TestContext.Current.CancellationToken)).StatusCode);
-        var outsiderHouseholds = await outsiderClient.GetFromJsonAsync<List<IdDto>>("/api/households", TestContext.Current.CancellationToken);
+        var outsiderHouseholds = await GetJsonAsync<List<IdDto>>(outsiderClient, "/api/households");
         Assert.DoesNotContain(outsiderHouseholds!, h => h.Id == household);
     }
 
@@ -124,14 +124,14 @@ public sealed class SharingLeakageTests(PeopleFixture fixture) : IntegrationTest
         (await Client.DeleteAsync($"/api/households/{household}/members/{member.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
         Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"/api/accounts/{membersAccount}", TestContext.Current.CancellationToken)).StatusCode);
-        var ownersCategories = await Client.GetFromJsonAsync<List<IdDto>>("/api/categories", TestContext.Current.CancellationToken);
+        var ownersCategories = await GetJsonAsync<List<IdDto>>(Client, "/api/categories");
         Assert.DoesNotContain(ownersCategories!, c => c.Id == membersCategory);
         Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync($"/api/accounts/{ownersAccount}", TestContext.Current.CancellationToken)).StatusCode);
 
-        var kept = await memberClient.GetFromJsonAsync<ScopeDto>($"/api/accounts/{membersAccount}", TestContext.Current.CancellationToken);
+        var kept = await GetJsonAsync<ScopeDto>(memberClient, $"/api/accounts/{membersAccount}");
         Assert.Equal("personal", kept!.Scope);
         Assert.Null(kept.HouseholdId);
-        var membersCategories = await memberClient.GetFromJsonAsync<List<ScopeDto>>("/api/categories", TestContext.Current.CancellationToken);
+        var membersCategories = await GetJsonAsync<List<ScopeDto>>(memberClient, "/api/categories");
         var keptCategory = Assert.Single(membersCategories!, c => c.Id == membersCategory);
         Assert.Equal("personal", keptCategory.Scope);
     }

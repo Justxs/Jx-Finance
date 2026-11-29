@@ -7,10 +7,6 @@ import { settingsQueryOptions } from "./settings";
 
 const gateArgs = { context: { queryClient } };
 
-function settingsWith(investments: boolean) {
-  return settingsFixture({ features: { investments } });
-}
-
 async function thrownBy(run: () => Promise<void>): Promise<unknown> {
   try {
     await run();
@@ -25,13 +21,19 @@ afterEach(() => {
 });
 
 test("an enabled feature loads", async () => {
-  queryClient.setQueryData(settingsQueryOptions().queryKey, settingsWith(true));
+  queryClient.setQueryData(
+    settingsQueryOptions().queryKey,
+    settingsFixture({ features: { investments: true } }),
+  );
 
   await expect(requireFeature("investments")(gateArgs)).resolves.toBeUndefined();
 });
 
 test("a disabled feature redirects home", async () => {
-  queryClient.setQueryData(settingsQueryOptions().queryKey, settingsWith(false));
+  queryClient.setQueryData(
+    settingsQueryOptions().queryKey,
+    settingsFixture({ features: { investments: false } }),
+  );
 
   const thrown = await thrownBy(() => requireFeature("investments")(gateArgs));
 

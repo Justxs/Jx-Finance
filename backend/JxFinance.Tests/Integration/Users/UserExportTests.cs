@@ -151,7 +151,7 @@ public sealed class UserExportTests(PeopleFixture fixture) : IntegrationTestBase
         var payment = await CreateTransactionAsync(pair.PartnerClient, account, null, "expense", "100.00", "2026-05-10", "Mortgage");
         (await pair.PartnerClient.PostAsJsonAsync($"/api/debts/{debt}/payments", new { transactionId = payment.Id }, TestContext.Current.CancellationToken))
             .EnsureSuccessStatusCode();
-        var link = Assert.Single((await pair.OwnerClient.GetFromJsonAsync<List<IdDto>>($"/api/debts/{debt}/payments", TestContext.Current.CancellationToken))!).Id;
+        var link = Assert.Single(await GetJsonAsync<List<IdDto>>(pair.OwnerClient, $"/api/debts/{debt}/payments")).Id;
 
         using var owners = await ExportAsync(pair.OwnerClient);
         using var partners = await ExportAsync(pair.PartnerClient);

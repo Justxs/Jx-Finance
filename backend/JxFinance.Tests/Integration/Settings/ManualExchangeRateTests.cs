@@ -33,7 +33,7 @@ public sealed class ManualExchangeRateTests(InvestmentsFixture fixture) : Integr
             Assert.Equal(100.00m, await StoredReportingAmountAsync(otherCurrency.Id));
             Assert.Equal(100.00m, await StoredReportingAmountAsync(afterNextRate.Id));
             Assert.Equal("80.00", added.ReportingAmount);
-            var listed = await Client.GetFromJsonAsync<List<EntryDto>>($"{Url}?currency=gbp", TestContext.Current.CancellationToken);
+            var listed = await GetJsonAsync<List<EntryDto>>(Client, $"{Url}?currency=gbp");
             Assert.Contains(listed!, row => row is { Date: "2023-05-10", Source: "manual", Rate: "0.5" });
 
             var deleted = await Client.DeleteAsync($"{Url}/gbp/2023-05-10", TestContext.Current.CancellationToken);
@@ -71,7 +71,7 @@ public sealed class ManualExchangeRateTests(InvestmentsFixture fixture) : Integr
     [Fact]
     public async Task Invalid_rates_are_refused_with_their_codes()
     {
-        var future = Today.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var future = Iso(Today.AddDays(1));
 
         await AssertProblemAsync(
             await Client.PutAsJsonAsync($"{Url}/usd/2023-05-10", new { rate = "0" }, TestContext.Current.CancellationToken),
@@ -106,8 +106,6 @@ public sealed class ManualExchangeRateTests(InvestmentsFixture fixture) : Integr
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode));
     }
 
-    private Task<decimal> StoredReportingAmountAsync(Guid id) =>
-        SqlValueAsync<decimal>($"""SELECT "ReportingAmount" AS "Value" FROM "Transactions" WHERE "Id" = {id}""");
 
     private sealed record EntryDto(string Date, string Currency, string Rate, string Source, string? SyncedRate);
 }

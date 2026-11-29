@@ -22,7 +22,7 @@ public sealed class OpenBalancesTests(NetWorthFixture fixture) : IntegrationTest
             new { direction = "fromContact", amount = "5.00", currency = "eur", date = "2026-09-12" },
             TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        var before = await NetWorthAsync(pair.OwnerClient);
+        var before = await NetWorthAsync<NetWorthDto>(pair.OwnerClient);
         var owner = await CountAsync(pair.OwnerClient, true);
         var partner = await CountAsync(pair.PartnerClient, true);
         var off = await CountAsync(pair.OwnerClient, false);
@@ -74,7 +74,7 @@ public sealed class OpenBalancesTests(NetWorthFixture fixture) : IntegrationTest
 
         var whole = await CountAsync(pair.OwnerClient, true);
         var narrowed = await GetScopedAsync<NetWorthDto>(pair.OwnerClient, "/api/networth", pair.HouseholdId);
-        var history = await pair.OwnerClient.GetFromJsonAsync<HistoryDto>("/api/networth/history", TestContext.Current.CancellationToken);
+        var history = await GetJsonAsync<HistoryDto>(pair.OwnerClient, "/api/networth/history");
 
         Assert.Equal("72.00", whole.Receivable);
         Assert.Equal("52.00", narrowed.Receivable);
@@ -103,8 +103,6 @@ public sealed class OpenBalancesTests(NetWorthFixture fixture) : IntegrationTest
     private static async Task<NetWorthDto> CountAsync(HttpClient client, bool count) =>
         await ReadOkAsync<NetWorthDto>(await client.PutAsJsonAsync(OpenBalancesUrl, new { count }, TestContext.Current.CancellationToken));
 
-    private static async Task<NetWorthDto> NetWorthAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!;
 
     private sealed record NetWorthDto(
         string Accounts,

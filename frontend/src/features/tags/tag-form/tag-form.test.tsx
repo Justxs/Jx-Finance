@@ -10,15 +10,13 @@ import { TagForm } from "./tag-form";
 const api = mockApi();
 const holiday = tags.find((tag) => tag.id === ids.tags.holiday)!;
 
-async function nameBox() {
-  return screen.findByRole("textbox", { name: "Name" });
-}
-
 test("a new tag is sent trimmed and personal, and the form closes", async () => {
   const onClose = vi.fn();
   renderInApp(<TagForm onClose={onClose} />);
 
-  fireEvent.change(await nameBox(), { target: { value: "  Remontas " } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "  Remontas " },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
@@ -43,7 +41,9 @@ test("a duplicate name keeps the form open with the server's reason", async () =
   const onClose = vi.fn();
   renderInApp(<TagForm onClose={onClose} />);
 
-  fireEvent.change(await nameBox(), { target: { value: "Atostogos 2026" } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "Atostogos 2026" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect(await screen.findByRole("alert")).toBeInTheDocument();
@@ -54,8 +54,10 @@ test("editing starts from the tag's name and saves it under its id", async () =>
   const onClose = vi.fn();
   renderInApp(<TagForm initial={holiday} onClose={onClose} />);
 
-  expect(await nameBox()).toHaveValue(holiday.name);
-  fireEvent.change(await nameBox(), { target: { value: "Atostogos Ispanijoje" } });
+  expect(await screen.findByRole("textbox", { name: "Name" })).toHaveValue(holiday.name);
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "Atostogos Ispanijoje" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
@@ -66,7 +68,9 @@ test("a shared tag is sent with the household it is shared with", async () => {
   const onClose = vi.fn();
   renderInApp(<TagForm onClose={onClose} />);
 
-  fireEvent.change(await nameBox(), { target: { value: "Sodas" } });
+  fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), {
+    target: { value: "Sodas" },
+  });
   await userEvent.click(screen.getByRole("combobox", { name: "Visibility" }));
   await userEvent.click(await screen.findByRole("option", { name: "Shared" }));
   await userEvent.click(await screen.findByRole("combobox", { name: "Household" }));

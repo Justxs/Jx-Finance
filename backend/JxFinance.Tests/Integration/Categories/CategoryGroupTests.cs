@@ -18,10 +18,10 @@ public sealed class CategoryGroupTests(LedgerFixture fixture) : IntegrationTestB
         await CreateTransactionAsync(member, account, food.Id, "expense", "30.00", Today.ToString("yyyy-MM-dd"), "Rimi");
         var budget = await PostAsync<BudgetDto>(member, "/api/budgets", new { categoryId = transport.Id, limitAmount = "100.00" });
 
-        var ledger = (await member.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?categoryId={transport.Id}", TestContext.Current.CancellationToken))!;
-        var budgets = await member.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken);
+        var ledger = await GetJsonAsync<PageDto<TransactionDto>>(member, $"/api/transactions?categoryId={transport.Id}");
+        var budgets = await GetJsonAsync<List<BudgetDto>>(member, "/api/budgets");
         var monthStart = new DateOnly(Today.Year, Today.Month, 1);
-        var report = (await member.GetFromJsonAsync<ReportDto>($"/api/reports/summary?dateFrom={monthStart:yyyy-MM-dd}&dateTo={Today:yyyy-MM-dd}", TestContext.Current.CancellationToken))!;
+        var report = await GetJsonAsync<ReportDto>(member, $"/api/reports/summary?dateFrom={monthStart:yyyy-MM-dd}&dateTo={Today:yyyy-MM-dd}");
 
         Assert.Equal(transport.Id, fuel.ParentId);
         Assert.Equal(3, ledger.Total);
@@ -74,7 +74,7 @@ public sealed class CategoryGroupTests(LedgerFixture fixture) : IntegrationTestB
         PostAsync<GroupedCategoryDto>(client, "/api/categories", Body(name, parentId, type));
 
     private static async Task<List<GroupedCategoryDto>> CategoriesAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<GroupedCategoryDto>>("/api/categories", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<GroupedCategoryDto>>(client, "/api/categories");
 
     private sealed record GroupedCategoryDto(Guid Id, string Name, Guid? ParentId);
 

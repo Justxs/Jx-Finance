@@ -254,7 +254,6 @@ public sealed class SubscriptionDetectionTests(ImportsFixture fixture) : Integra
     private static string UniqueName() => "Subscription " + new string(
         [.. Guid.NewGuid().ToString("N")[..12].Select(character => (char)('a' + Convert.ToInt32(character.ToString(), 16)))]);
 
-    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static DateOnly NextMonthAfter(string date)
     {
@@ -280,7 +279,7 @@ public sealed class SubscriptionDetectionTests(ImportsFixture fixture) : Integra
     private static async Task<CandidateDto?> FindAsync(HttpClient client, string name)
     {
         var expected = SubscriptionDescription.Normalize(name);
-        var candidates = await client.GetFromJsonAsync<List<CandidateDto>>("/api/recurring-bills/suggestions");
+        var candidates = await GetJsonAsync<List<CandidateDto>>(client, "/api/recurring-bills/suggestions");
         return candidates!.SingleOrDefault(c => c.Description == expected);
     }
 

@@ -16,7 +16,7 @@ public sealed class PriceRiseTests(ImportsFixture fixture) : IntegrationTestBase
         var bill = await BillAsync(member, account, "Streaming", "fixed", "9.99", matchKey: "NETFLIX.COM");
         await SpendAsync(member, account, "NETFLIX.COM 55512", "12.99", Today.AddDays(-1));
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         var rise = Assert.Single(await RisesAsync(user.Id));
         Assert.Equal(bill, rise.RelatedId);
@@ -39,11 +39,11 @@ public sealed class PriceRiseTests(ImportsFixture fixture) : IntegrationTestBase
         await SpendAsync(member, account, "Vilniaus vandenys", "20.00", Today.AddDays(-90));
         await SpendAsync(member, account, "Vilniaus vandenys", "21.00", Today.AddDays(-60));
         await SpendAsync(member, account, "Vilniaus vandenys", "20.00", Today.AddDays(-30));
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
         await SpendAsync(member, account, "VILNIAUS VANDENYS", "25.00", Today.AddDays(-1));
 
-        await ScanAsync();
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
+        await RunJobAsync<UnusualAmountJob>();
 
         var rise = Assert.Single(await RisesAsync(user.Id));
         Assert.Equal(bill, rise.RelatedId);
@@ -60,7 +60,7 @@ public sealed class PriceRiseTests(ImportsFixture fixture) : IntegrationTestBase
         var bill = await BillAsync(member, account, "Telia", "fixed", "24.99");
         await SpendAsync(member, account, "Telia", "24.99", Today.AddDays(-1));
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.Empty(await RisesAsync(user.Id));
         var listed = await ListedAsync(member, bill);
@@ -79,7 +79,7 @@ public sealed class PriceRiseTests(ImportsFixture fixture) : IntegrationTestBase
             "/api/transactions",
             new { accountId = account, type = "expense", amount = "15.00", currency = "usd", date = Today.AddDays(-1), description = "Spotify" });
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.Empty(await RisesAsync(user.Id));
         Assert.Null((await ListedAsync(member, bill)).LatestMatch);
@@ -89,7 +89,7 @@ public sealed class PriceRiseTests(ImportsFixture fixture) : IntegrationTestBase
     {
         var account = await CreateAccountAsync("5000.00", client: member);
         await SpendAsync(member, account, "Warm-up", "1.00", Today.AddMonths(-6));
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
         return account;
     }
 
@@ -119,7 +119,6 @@ public sealed class PriceRiseTests(ImportsFixture fixture) : IntegrationTestBase
     private static Task<IdDto> SpendAsync(HttpClient client, Guid account, string description, string amount, DateOnly date) =>
         PostAsync<IdDto>(client, "/api/transactions", new { accountId = account, type = "expense", amount, date, description });
 
-    private Task ScanAsync() => Job<UnusualAmountJob>().RunOnceAsync(TestContext.Current.CancellationToken);
 
     private Task<List<Notification>> RisesAsync(Guid userId) =>
         WithDbAsync(userId, db => db.Notifications
@@ -128,7 +127,7 @@ public sealed class PriceRiseTests(ImportsFixture fixture) : IntegrationTestBase
             .ToListAsync(TestContext.Current.CancellationToken));
 
     private static async Task<BillDto> ListedAsync(HttpClient client, Guid id) =>
-        (await client.GetFromJsonAsync<List<BillDto>>("/api/recurring-bills", TestContext.Current.CancellationToken))!
+        (await GetJsonAsync<List<BillDto>>(client, "/api/recurring-bills"))
             .Single(b => b.Id == id);
 
     private sealed record MatchDto(DateOnly Date, string Amount, string? Expected, bool IsPriceRise);

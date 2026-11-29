@@ -31,7 +31,7 @@ public sealed class GoalValidationTests(NetWorthFixture fixture) : IntegrationTe
 
         await AssertValidationErrorAsync(response, "currentAmount");
         Assert.Contains("money.nonNegative", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        var goals = await Client.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var goals = await GetJsonAsync<List<GoalDto>>(Client, "/api/goals");
         Assert.Equal("40.00", goals!.Single(g => g.Id == goal.Id).CurrentAmount);
     }
 

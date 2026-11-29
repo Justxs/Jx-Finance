@@ -15,10 +15,8 @@ public sealed class SpreadTransactionTests(LedgerFixture fixture) : IntegrationT
             new { name = "Rent", shape = "expense", kind = "fixed", amount = "100.00", accountId = account, cadence = "monthly", nextDueDate = Today.AddDays(10), remindDaysBefore = 0 });
         var month = new DateOnly(Today.Year, Today.Month, 1);
 
-        var summary = (await member.GetFromJsonAsync<SummaryDto>(
-            $"/api/transactions/summary?dateFrom={month:yyyy-MM-dd}&dateTo={month.AddMonths(1).AddDays(-1):yyyy-MM-dd}",
-            TestContext.Current.CancellationToken))!;
-        var forecast = (await member.GetFromJsonAsync<ForecastDto>("/api/accounts/forecast?days=30", TestContext.Current.CancellationToken))!;
+        var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?dateFrom={month:yyyy-MM-dd}&dateTo={month.AddMonths(1).AddDays(-1):yyyy-MM-dd}");
+        var forecast = await GetJsonAsync<ForecastDto>(member, "/api/accounts/forecast?days=30");
 
         Assert.Equal((12, Today.AddMonths(11)), (row.SpreadMonths, row.SpreadUntil));
         Assert.Equal((1, "360.00"), (summary.Count, summary.TotalExpense));
@@ -39,7 +37,7 @@ public sealed class SpreadTransactionTests(LedgerFixture fixture) : IntegrationT
         var overlapping = await LedgerAsync(member, $"{range}&spreadOverlap=true");
         var plain = await LedgerAsync(member, range);
         var withoutRange = await LedgerAsync(member, $"accountId={account}&spreadOverlap=true");
-        var summary = (await member.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?{range}&spreadOverlap=true", TestContext.Current.CancellationToken))!;
+        var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?{range}&spreadOverlap=true");
 
         Assert.Equal([march.Id, insurance.Id], overlapping.Items.Select(t => t.Id));
         Assert.Equal([march.Id], plain.Items.Select(t => t.Id));
@@ -95,7 +93,7 @@ public sealed class SpreadTransactionTests(LedgerFixture fixture) : IntegrationT
 
         await using (await OverrideSettingsAsync(settings => settings["reportingCurrency"] = "usd"))
         {
-            var february = await ReportAsync(member, "dateFrom=2025-02-01&dateTo=2025-02-28");
+            var february = await ReportAsync<ReportDto>(member, "dateFrom=2025-02-01&dateTo=2025-02-28");
 
             Assert.Equal("121.00", february.TotalExpense);
         }
@@ -114,7 +112,7 @@ public sealed class SpreadTransactionTests(LedgerFixture fixture) : IntegrationT
 
         var everything = await GetScopedAsync<ReportDto>(pair.OwnerClient, march, null);
         var narrowed = await GetScopedAsync<ReportDto>(pair.OwnerClient, march, pair.HouseholdId);
-        var partner = await ReportAsync(pair.PartnerClient, "dateFrom=2026-03-01&dateTo=2026-03-31");
+        var partner = await ReportAsync<ReportDto>(pair.PartnerClient, "dateFrom=2026-03-01&dateTo=2026-03-31");
 
         Assert.Equal("30.00", everything.TotalExpense);
         Assert.Equal("10.00", narrowed.TotalExpense);
@@ -130,9 +128,9 @@ public sealed class SpreadTransactionTests(LedgerFixture fixture) : IntegrationT
         const string march = "dateFrom=2026-03-01&dateTo=2026-03-31";
 
         (await member.DeleteAsync($"/api/transactions/{row.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var deleted = await ReportAsync(member, march);
+        var deleted = await ReportAsync<ReportDto>(member, march);
         (await member.PostAsJsonAsync("/api/trash/restore", new { kind = "transaction", entityId = row.Id }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var restored = await ReportAsync(member, march);
+        var restored = await ReportAsync<ReportDto>(member, march);
 
         Assert.Equal("0.00", deleted.TotalExpense);
         Assert.Equal("10.00", restored.TotalExpense);
@@ -153,7 +151,7 @@ public sealed class SpreadTransactionTests(LedgerFixture fixture) : IntegrationT
             $"/api/debts/{debt}/payments",
             new { transactionId = payment.Id },
             TestContext.Current.CancellationToken));
-        var payments = (await member.GetFromJsonAsync<List<DebtPaymentDto>>($"/api/debts/{debt}/payments", TestContext.Current.CancellationToken))!;
+        var payments = await GetJsonAsync<List<DebtPaymentDto>>(member, $"/api/debts/{debt}/payments");
 
         Assert.Equal("400.00", linked.TrackedBalance);
         Assert.Equal(("600.00", "600.00"), (Assert.Single(payments).Amount, payments[0].Principal));
@@ -223,22 +221,15 @@ public sealed class SpreadTransactionTests(LedgerFixture fixture) : IntegrationT
             new { accountId, type = "expense", amount, date, description = "Insurance", spreadMonths });
 
     private static async Task<PageDto<SpreadRowDto>> LedgerAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<SpreadRowDto>>($"/api/transactions?{query}&sort=date&direction=desc", TestContext.Current.CancellationToken))!;
-
-    private static async Task<ReportDto> ReportAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<ReportDto>($"/api/reports/summary?{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PageDto<SpreadRowDto>>(client, $"/api/transactions?{query}&sort=date&direction=desc");
 
     private sealed record SpreadRowDto(Guid Id, DateOnly Date, int? SpreadMonths, DateOnly? SpreadUntil, string? SpreadDirection = null, DateOnly? SpreadFrom = null);
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
 
     private sealed record ReportDto(string TotalExpense);
 
     private sealed record AccountForecastDto(Guid AccountId, string StartBalance);
 
     private sealed record ForecastDto(List<AccountForecastDto> Accounts);
-
-    private sealed record DebtDto(Guid Id, string? TrackedBalance);
 
     private sealed record DebtPaymentDto(Guid TransactionId, string Amount, string Principal);
 

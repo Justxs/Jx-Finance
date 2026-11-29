@@ -22,7 +22,7 @@ public sealed class UserRecoveryTests(PeopleFixture fixture) : IntegrationTestBa
         Assert.Equal(HttpStatusCode.Unauthorized, (await before.PostAsync("/api/auth/refresh", null, TestContext.Current.CancellationToken)).StatusCode);
         using var client = CreateClient();
         (await TryLoginAsync(client, user.Email, user.Password)).EnsureSuccessStatusCode();
-        var users = await Client.GetFromJsonAsync<List<JsonElement>>("/api/users?isActive=true", TestContext.Current.CancellationToken);
+        var users = await GetJsonAsync<List<JsonElement>>(Client, "/api/users?isActive=true");
         Assert.Contains(users!, u => u.GetProperty("id").GetGuid() == user.Id);
     }
 

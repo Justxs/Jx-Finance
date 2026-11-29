@@ -1,11 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 import { ErrorCode } from "@/api/generated/model";
+import { isRecord } from "@/lib/utils";
 import en from "@/locales/en/common.json";
 import lt from "@/locales/lt/common.json";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function lookup(tree: unknown, code: string): unknown {
   let node = tree;

@@ -227,7 +227,7 @@ public sealed class AuditLogTests(PeopleFixture fixture) : IntegrationTestBase(f
             })
             .ToArray();
         await PostAsync<IdDto>(Client, "/api/import/confirm", new { accountId = account, rows, format, mappingId });
-        var imported = await Client.GetFromJsonAsync<PageDto<IdDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var imported = await GetJsonAsync<PageDto<IdDto>>(Client, $"/api/transactions?accountId={account}");
         var category = await CreateCategoryAsync();
         (await Client.PostAsJsonAsync(
             "/api/transactions/bulk-category",
@@ -368,7 +368,7 @@ public sealed class AuditLogTests(PeopleFixture fixture) : IntegrationTestBase(f
             await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
 
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         var descriptions = (await AuditAsync(Client, household)).Items.Select(e => e.Description).ToList();
         Assert.DoesNotContain("Old", descriptions);
@@ -386,8 +386,6 @@ public sealed class AuditLogTests(PeopleFixture fixture) : IntegrationTestBase(f
     }
 
     private sealed record CategoryDto(Guid Id, string Name);
-
-    private sealed record ChangeDto(string Field, string? From, string? To);
 
     private sealed record AuditDto(
         Guid Id,

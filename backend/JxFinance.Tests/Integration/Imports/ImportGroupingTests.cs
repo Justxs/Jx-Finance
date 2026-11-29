@@ -23,7 +23,7 @@ public sealed class ImportGroupingTests(ImportsFixture fixture) : IntegrationTes
             Row($"{reference}-old", "9.00", "2026-07-01", "Earlier"));
 
         var group = Assert.Single(await GroupsAsync(member));
-        var members = (await member.GetFromJsonAsync<GroupMembersDto>($"/api/transaction-groups/{group.Id}/members", TestContext.Current.CancellationToken))!;
+        var members = await GetJsonAsync<GroupMembersDto>(member, $"/api/transaction-groups/{group.Id}/members");
         Assert.Equal((2, 1, 1), (confirmed.Imported, confirmed.Linked, confirmed.SkippedDuplicates));
         Assert.Equal(("Trip to Riga", "personal", 2), (group.Name, group.Scope, group.MemberCount));
         Assert.Equal(["Bus", "Hotel"], members.Items.Select(t => t.Description).Order());
@@ -77,7 +77,7 @@ public sealed class ImportGroupingTests(ImportsFixture fixture) : IntegrationTes
 
         await AssertProblemAsync(refused, HttpStatusCode.BadRequest, "household.referenceNotShared");
         await AssertValidationErrorAsync(both, "group.name");
-        Assert.Equal(0, (await pair.OwnerClient.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?accountId={personal}", TestContext.Current.CancellationToken))!.Total);
+        Assert.Equal(0, (await GetJsonAsync<PageDto<TransactionDto>>(pair.OwnerClient, $"/api/transactions?accountId={personal}")).Total);
     }
 
     private static object Row(string importRef, string amount, string date, string description) =>
@@ -87,9 +87,7 @@ public sealed class ImportGroupingTests(ImportsFixture fixture) : IntegrationTes
         PostAsync<ConfirmDto>(client, "/api/import/confirm", new { accountId = account, group, rows });
 
     private static async Task<List<GroupDto>> GroupsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<GroupDto>>("/api/transaction-groups", TestContext.Current.CancellationToken))!;
-
-    private sealed record ConfirmDto(int Imported, int SkippedDuplicates, int Linked);
+        await GetJsonAsync<List<GroupDto>>(client, "/api/transaction-groups");
 
     private sealed record GroupDto(Guid Id, string Name, int MemberCount, string Scope, Guid? HouseholdId);
 }

@@ -14,7 +14,7 @@ Documentation lives in [`docs/`](docs/README.md) and describes the current code.
 | Touch the UI | The [Components](DESIGN.md#components) entry you change and [Do's and Don'ts](DESIGN.md#dos-and-donts) in DESIGN.md; the matching section of [docs/architecture/visual-system.md](docs/architecture/visual-system.md); [PRODUCT.md](PRODUCT.md) for a new screen or new copy |
 | Touch an endpoint, route or error | [How endpoints are written](docs/api.md#how-endpoints-are-written), [Errors](docs/api.md#errors) and the area's section of [Route notes](docs/api.md#route-notes); [docs/api-routes.md](docs/api-routes.md) to find a route; [Error codes](docs/architecture/api-contract.md#error-codes) for a new code |
 | Touch entities or migrations | The entity's section of [docs/data-model.md](docs/data-model.md) and [Model configuration and migrations](docs/data-model.md#model-configuration-and-migrations) |
-| Write tests or stories | [Backend tests](docs/architecture/testing.md#backend-tests), or the section of [Frontend tests](docs/architecture/testing.md#frontend-tests) that fits (story runner, unit and DOM tests, helpers, end-to-end) |
+| Write tests or stories | [Conventions](docs/architecture/testing.md#conventions), then [Backend tests](docs/architecture/testing.md#backend-tests), or the section of [Frontend tests](docs/architecture/testing.md#frontend-tests) that fits (story runner, unit and DOM tests, helpers, end-to-end) |
 
 The feature table in [docs/features/README.md](docs/features/README.md) maps every feature to its backend folder, frontend folder and feature switch. Pages are split into headed sections, none longer than about 4,000 tokens: list a page's headings with `grep -n "^#"` and read only the section you need.
 

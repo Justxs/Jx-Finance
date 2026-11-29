@@ -123,12 +123,12 @@ public sealed class NotificationEmailTests(NotificationsFixture fixture) : Email
         saved.EnsureSuccessStatusCode();
         var answer = await saved.Content.ReadFromJsonAsync<ProfileDto>(TestContext.Current.CancellationToken);
         Assert.Equal(BillAndMonth, answer!.EmailNotificationTypes);
-        var me = await member.GetFromJsonAsync<ProfileDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var me = await GetJsonAsync<ProfileDto>(member, "/api/auth/me");
         Assert.Equal(BillAndMonth, me!.EmailNotificationTypes);
 
         (await member.PutAsJsonAsync(EmailNotificationsUrl, new { types = Array.Empty<string>() }, TestContext.Current.CancellationToken))
             .EnsureSuccessStatusCode();
-        var cleared = await member.GetFromJsonAsync<ProfileDto>("/api/auth/me", TestContext.Current.CancellationToken);
+        var cleared = await GetJsonAsync<ProfileDto>(member, "/api/auth/me");
         Assert.Empty(cleared!.EmailNotificationTypes);
     }
 
@@ -182,7 +182,7 @@ public sealed class NotificationEmailTests(NotificationsFixture fixture) : Email
             new { accountId = account, categoryId = category, type = "expense", amount = "120.00", date = Today });
     }
 
-    private Task ScanBudgetsAsync() => Job<BudgetAlertJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+    private Task ScanBudgetsAsync() => RunJobAsync<BudgetAlertJob>();
 
     private Task<int> NotificationEmailCountAsync(string address) =>
         WithDbAsync(db => db.EmailMessages

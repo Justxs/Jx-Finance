@@ -19,6 +19,8 @@ public sealed class FastEndpointsPipeline
 
     public static IReadOnlyList<RouteEndpoint> Endpoints => Mapped.Value;
 
+    public static string PathOf(RouteEndpoint endpoint) => "/" + endpoint.RoutePattern.RawText?.TrimStart('/');
+
     public static IServiceProvider Services => Built.Value.Services;
 
     public static HttpClient CreateClient() => App.Value.GetTestClient();

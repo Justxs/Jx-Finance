@@ -1,4 +1,3 @@
-using System.Globalization;
 using JxFinance.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,7 +43,7 @@ public sealed class StatementPayeeTests(ImportsFixture fixture) : IntegrationTes
         var marker = $"Shop{Guid.NewGuid():N}"[..14];
         var id = await ConfirmOneAsync(member, account, $"{marker} UAB", "PIRKINYS *1234");
 
-        var found = await member.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?search={marker.ToLowerInvariant()}", TestContext.Current.CancellationToken);
+        var found = await GetJsonAsync<PageDto<TransactionDto>>(member, $"/api/transactions?search={marker.ToLowerInvariant()}");
 
         Assert.Equal(id, Assert.Single(found!.Items).Id);
     }
@@ -103,7 +102,7 @@ public sealed class StatementPayeeTests(ImportsFixture fixture) : IntegrationTes
             new { id, accountId = account, type = "expense", amount = "12.40", date = "2026-09-02", description })).EnsureSuccessStatusCode();
 
     private static async Task<PayeeDto> GetAsync(HttpClient client, Guid id) =>
-        (await client.GetFromJsonAsync<PayeeDto>($"/api/transactions/{id}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PayeeDto>(client, $"/api/transactions/{id}");
 
     private Task<(string? Payee, string? Key)> StoredAsync(Guid id) =>
         WithDbAsync(async db =>
@@ -115,13 +114,9 @@ public sealed class StatementPayeeTests(ImportsFixture fixture) : IntegrationTes
             return (row.Payee, row.PayeeKey);
         });
 
-    private string DateText(int daysAgo) => Today.AddDays(-daysAgo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
     private sealed record PayeeDto(Guid Id, string? Payee);
 
     private sealed record ConfirmDto(int Imported);
-
-    private sealed record UnusualDto(string Basis);
 
     private sealed record PreviewRowDto(string? Payee, Guid? SuggestedCategoryId, string? CategorySource, UnusualDto? Unusual);
 

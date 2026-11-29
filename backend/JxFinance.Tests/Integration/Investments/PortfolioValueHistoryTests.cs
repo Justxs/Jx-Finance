@@ -136,14 +136,9 @@ public sealed class PortfolioValueHistoryTests(InvestmentsFixture fixture) : Int
     private static PointDto On(HistoryDto history, int month, int day) =>
         history.Points.Single(p => p.Date == new DateOnly(2026, month, day));
 
-    private static async Task SetPriceAsync(HttpClient client, Guid id, string lastPrice, string lastPriceDate)
-    {
-        var response = await client.PutAsJsonAsync($"/api/investments/securities/{id}/price", new { lastPrice, lastPriceDate });
-        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-    }
 
     private static async Task<HistoryDto> HistoryAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<HistoryDto>($"/api/investments/value-history?{query}"))!;
+        await GetJsonAsync<HistoryDto>(client, $"/api/investments/value-history?{query}");
 
     private sealed record PointDto(DateOnly Date, string MarketValue, string CostBasis, bool IsPartial);
 

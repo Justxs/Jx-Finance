@@ -12,7 +12,7 @@ public sealed class SharingGuardTests
 {
     private static readonly Guid Owner = Guid.NewGuid();
     private static readonly Guid Member = Guid.NewGuid();
-    private static readonly Input MakePersonal = new(Scope.Personal, null);
+    private static readonly ShareableInput MakePersonal = new(Scope.Personal, null);
 
     [Fact]
     public async Task Only_the_owner_can_change_sharing()
@@ -72,5 +72,4 @@ public sealed class SharingGuardTests
         return await check(new SharingGuard(db, user));
     }
 
-    private sealed record Input(Scope Scope, Guid? HouseholdId) : IShareableInput;
 }

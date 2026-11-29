@@ -63,7 +63,7 @@ public sealed class InvestmentLedgerTests(InvestmentsFixture fixture) : Integrat
         var security = new { symbol, name = "Searchable fund", type = "etf", currency = "eur" };
         var created = await PostAsync<IdDto>(member, "/api/investments/securities", security);
 
-        var found = await member.GetFromJsonAsync<List<IdDto>>($"/api/investments/securities?search={symbol.ToLowerInvariant()}", TestContext.Current.CancellationToken);
+        var found = await GetJsonAsync<List<IdDto>>(member, $"/api/investments/securities?search={symbol.ToLowerInvariant()}");
         var duplicate = await member.PostAsJsonAsync("/api/investments/securities", security, TestContext.Current.CancellationToken);
 
         Assert.Equal(created.Id, Assert.Single(found!).Id);
@@ -95,12 +95,12 @@ public sealed class InvestmentLedgerTests(InvestmentsFixture fixture) : Integrat
         var delete = await member.DeleteAsync($"/api/investments/connections/{broker}", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
-        var connections = await member.GetFromJsonAsync<List<ConnectionDto>>("/api/investments/connections", TestContext.Current.CancellationToken);
+        var connections = await GetJsonAsync<List<ConnectionDto>>(member, "/api/investments/connections");
         Assert.DoesNotContain(connections!, c => c.AccountId == broker);
     }
 
     private static async Task<PageDto<IdDto>> ListAsync(HttpClient member, string query) =>
-        (await member.GetFromJsonAsync<PageDto<IdDto>>($"/api/investments/transactions?{query}"))!;
+        await GetJsonAsync<PageDto<IdDto>>(member, $"/api/investments/transactions?{query}");
 
     private sealed record ConnectionDto(Guid AccountId);
 }

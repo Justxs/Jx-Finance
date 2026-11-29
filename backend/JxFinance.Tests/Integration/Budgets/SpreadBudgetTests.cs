@@ -120,7 +120,7 @@ public sealed class SpreadBudgetTests(NetWorthFixture fixture) : IntegrationTest
     }
 
     private static async Task<List<SpreadBudgetDto>> BudgetsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<SpreadBudgetDto>>($"/api/budgets?asOf={AsOf}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<SpreadBudgetDto>>(client, $"/api/budgets?asOf={AsOf}");
 
     private sealed record SpreadBudgetDto(Guid Id, string Spent, string CarriedAmount, string EffectiveLimit, string Remaining);
 }

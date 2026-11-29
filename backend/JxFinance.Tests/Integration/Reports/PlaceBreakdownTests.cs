@@ -17,7 +17,7 @@ public sealed class PlaceBreakdownTests(ReportsFixture fixture) : IntegrationTes
         await ExpenseAsync(member, account, "2026-03-06", "3.00", null, null, null);
         await RecordTransactionAsync(member, new { accountId = account, type = "income", amount = "900.00", date = "2026-03-04", place = "Maxima Ozas" });
 
-        var report = await ReportAsync(member, March);
+        var report = await ReportAsync<ReportDto>(member, March);
 
         Assert.Equal(
             [
@@ -39,11 +39,9 @@ public sealed class PlaceBreakdownTests(ReportsFixture fixture) : IntegrationTes
         await ExpenseAsync(member, account, "2026-02-28", "50.00", "Rimi Ozas", null, null);
         await ExpenseAsync(member, account, "2026-03-10", "4.00", "Iki", null, null);
 
-        var report = await ReportAsync(member, March);
+        var report = await ReportAsync<ReportDto>(member, March);
         var place = Assert.Single(report.ExpenseByPlace, p => p.Place == "RIMI OZAS");
-        var summary = await member.GetFromJsonAsync<SummaryDto>(
-            $"/api/transactions/summary?{March}&type=expense&place={Uri.EscapeDataString(place.Place!)}",
-            TestContext.Current.CancellationToken);
+        var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?{March}&type=expense&place={Uri.EscapeDataString(place.Place!)}");
 
         Assert.Equal(("19.75", 2), (place.Amount, place.Count));
         Assert.Equal((place.Amount, place.Count), (summary!.TotalExpense, summary.Count));
@@ -58,7 +56,7 @@ public sealed class PlaceBreakdownTests(ReportsFixture fixture) : IntegrationTes
         await ExpenseAsync(member, account, "2026-03-10", "40.00", "Bolt", null, null);
         await ExpenseAsync(member, account, "2026-02-10", "15.00", "Bolt", null, null);
 
-        var report = await ReportAsync(member, $"{March}&comparison=previousPeriod");
+        var report = await ReportAsync<ReportDto>(member, $"{March}&comparison=previousPeriod");
 
         var bolt = Assert.Single(report.ExpenseByPlace);
         Assert.Equal(("Bolt", "40.00", "15.00", 1), (bolt.Place, bolt.Amount, bolt.ComparisonAmount, bolt.Count));
@@ -74,7 +72,7 @@ public sealed class PlaceBreakdownTests(ReportsFixture fixture) : IntegrationTes
             await ExpenseAsync(member, account, "2026-03-02", "12.00", "Maxima", null, null);
         }
 
-        var report = await ReportAsync(member, March);
+        var report = await ReportAsync<ReportDto>(member, March);
 
         Assert.Empty(report.ExpenseByPlace);
         Assert.Equal("12.00", report.TotalExpense);
@@ -90,12 +88,7 @@ public sealed class PlaceBreakdownTests(ReportsFixture fixture) : IntegrationTes
         decimal? longitude) =>
         RecordTransactionAsync(client, new { accountId, type = "expense", amount, date, description = "Shopping", place, latitude, longitude });
 
-    private static async Task<ReportDto> ReportAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<ReportDto>($"/api/reports/summary?{query}", TestContext.Current.CancellationToken))!;
-
     private sealed record PlaceDto(string? Place, string Amount, string? ComparisonAmount, int Count, decimal? Latitude, decimal? Longitude);
 
     private sealed record ReportDto(string TotalExpense, List<PlaceDto> ExpenseByPlace);
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
 }

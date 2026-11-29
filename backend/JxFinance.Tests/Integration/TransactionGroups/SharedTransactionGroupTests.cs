@@ -73,7 +73,7 @@ public sealed class SharedTransactionGroupTests(ReportsFixture fixture) : Integr
         var partnerUnshare = await pair.PartnerClient.PutAsJsonAsync($"{GroupsUrl}/{group.Id}", new { name = "Trip", scope = "personal" }, TestContext.Current.CancellationToken);
         var partnerUngroup = await pair.PartnerClient.DeleteAsync($"{GroupsUrl}/{group.Id}", TestContext.Current.CancellationToken);
         var unshared = await ReadOkAsync<SharedGroupDto>(await pair.OwnerClient.PutAsJsonAsync($"{GroupsUrl}/{group.Id}", new { name = "Trip", scope = "personal" }, TestContext.Current.CancellationToken));
-        var dinnerNow = await pair.OwnerClient.GetFromJsonAsync<TransactionDto>($"/api/transactions/{dinner.Id}", TestContext.Current.CancellationToken);
+        var dinnerNow = await GetJsonAsync<TransactionDto>(pair.OwnerClient, $"/api/transactions/{dinner.Id}");
 
         await AssertProblemAsync(partnerUnshare, HttpStatusCode.Forbidden, "access.forbidden");
         await AssertProblemAsync(partnerUngroup, HttpStatusCode.Forbidden, "access.forbidden");
@@ -104,7 +104,7 @@ public sealed class SharedTransactionGroupTests(ReportsFixture fixture) : Integr
         await AssertProblemAsync(visible, HttpStatusCode.Conflict, "transactionGroup.memberTaken");
         Assert.Equal(HttpStatusCode.NoContent, stale.StatusCode);
         await AssertProblemAsync(stillTaken, HttpStatusCode.Conflict, "transactionGroup.memberTaken");
-        Assert.Equal(group.Id, (await pair.OwnerClient.GetFromJsonAsync<TransactionDto>($"/api/transactions/{taxi.Id}", TestContext.Current.CancellationToken))!.GroupId);
+        Assert.Equal(group.Id, (await GetJsonAsync<TransactionDto>(pair.OwnerClient, $"/api/transactions/{taxi.Id}")).GroupId);
     }
 
     [Fact]
@@ -165,10 +165,10 @@ public sealed class SharedTransactionGroupTests(ReportsFixture fixture) : Integr
         var group = await SharedGroupAsync(pair.OwnerClient, pair.HouseholdId, "Trip", hotel.Id, dinner.Id);
 
         Assert.Equal(HttpStatusCode.NoContent, (await pair.OwnerClient.DeleteAsync($"{GroupsUrl}/{group.Id}", TestContext.Current.CancellationToken)).StatusCode);
-        Assert.Null((await pair.PartnerClient.GetFromJsonAsync<TransactionDto>($"/api/transactions/{dinner.Id}", TestContext.Current.CancellationToken))!.GroupId);
+        Assert.Null((await GetJsonAsync<TransactionDto>(pair.PartnerClient, $"/api/transactions/{dinner.Id}")).GroupId);
         (await pair.OwnerClient.PostAsJsonAsync("/api/trash/restore", new { kind = "transactionGroup", entityId = group.Id }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        Assert.Equal(group.Id, (await pair.PartnerClient.GetFromJsonAsync<TransactionDto>($"/api/transactions/{dinner.Id}", TestContext.Current.CancellationToken))!.GroupId);
+        Assert.Equal(group.Id, (await GetJsonAsync<TransactionDto>(pair.PartnerClient, $"/api/transactions/{dinner.Id}")).GroupId);
         Assert.Equal(2, Assert.Single(await GroupsAsync(pair.PartnerClient), g => g.Id == group.Id).MemberCount);
     }
 
@@ -195,10 +195,10 @@ public sealed class SharedTransactionGroupTests(ReportsFixture fixture) : Integr
         PostAsync<SharedGroupDto>(client, GroupsUrl, new { name, transactionIds, scope = "shared", householdId = household });
 
     private static async Task<List<SharedGroupDto>> GroupsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<SharedGroupDto>>(GroupsUrl, TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<SharedGroupDto>>(client, GroupsUrl);
 
     private static async Task<PageDto<LedgerItemDto>> LedgerAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<LedgerItemDto>>($"/api/transactions/ledger?pageSize=50&{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PageDto<LedgerItemDto>>(client, $"/api/transactions/ledger?pageSize=50&{query}");
 
     private static async Task<string> TransactionsCsvAsync(HttpClient client)
     {
@@ -208,8 +208,6 @@ public sealed class SharedTransactionGroupTests(ReportsFixture fixture) : Integr
     }
 
     private sealed record SharedGroupDto(Guid Id, string Name, int MemberCount, string Scope, Guid? HouseholdId);
-
-    private sealed record ChangeDto(string Field, string? From, string? To);
 
     private sealed record AuditDto(
         DateTimeOffset OccurredAt,

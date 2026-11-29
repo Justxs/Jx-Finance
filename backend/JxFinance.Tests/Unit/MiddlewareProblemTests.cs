@@ -140,15 +140,6 @@ public sealed class MiddlewareProblemTests
         return new FixedSettings(new InstanceSettings { Features = features });
     }
 
-    private sealed class FixedSettings(InstanceSettings settings) : IInstanceSettingsStore
-    {
-        public InstanceSettingsSnapshot Current { get; private set; } = InstanceSettingsSnapshot.From(settings);
-
-        public InstanceSettings Defaults() => settings;
-
-        public void Set(InstanceSettings value) => Current = InstanceSettingsSnapshot.From(value);
-    }
-
     public sealed class ProbeEndpoint : EndpointWithoutRequest
     {
         public ResponseSender<EmptyRequest, object?> Sender => Send;

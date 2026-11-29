@@ -5,32 +5,18 @@ namespace JxFinance.Tests.Integration.RecurringBills;
 [Collection<ImportsCollection>]
 public sealed class RecurringBillEndpointTests(ImportsFixture fixture) : IntegrationTestBase(fixture)
 {
-    [Fact]
-    public async Task Create_a_fixed_bill_requires_an_amount()
+    [Theory]
+    [InlineData("fixed", null)]
+    [InlineData("variable", "40.00")]
+    public async Task Create_needs_an_amount_for_a_fixed_bill_and_refuses_one_for_a_variable_bill(string kind, string? amount)
     {
         var response = await Client.PostAsJsonAsync(
             "/api/recurring-bills",
             new
             {
-                name = $"Rent {Guid.NewGuid():N}",
-                kind = "fixed",
-                cadence = "monthly",
-                nextDueDate = "2026-08-01",
-                remindDaysBefore = 3,
-            }, TestContext.Current.CancellationToken);
-        await AssertValidationErrorAsync(response, "amount");
-    }
-
-    [Fact]
-    public async Task Create_a_variable_bill_rejects_an_upfront_amount()
-    {
-        var response = await Client.PostAsJsonAsync(
-            "/api/recurring-bills",
-            new
-            {
-                name = $"Electricity {Guid.NewGuid():N}",
-                kind = "variable",
-                amount = "40.00",
+                name = $"Bill {Guid.NewGuid():N}",
+                kind,
+                amount,
                 cadence = "monthly",
                 nextDueDate = "2026-08-01",
                 remindDaysBefore = 3,
@@ -46,10 +32,10 @@ public sealed class RecurringBillEndpointTests(ImportsFixture fixture) : Integra
         Assert.Equal("monthly", created.Cadence);
         Assert.True(created.IsActive);
 
-        var fetched = await Client.GetFromJsonAsync<RecurringBillDto>($"/api/recurring-bills/{created.Id}", TestContext.Current.CancellationToken);
+        var fetched = await GetJsonAsync<RecurringBillDto>(Client, $"/api/recurring-bills/{created.Id}");
         Assert.Equal(created.Id, fetched!.Id);
 
-        var listed = await Client.GetFromJsonAsync<List<RecurringBillDto>>("/api/recurring-bills", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<RecurringBillDto>>(Client, "/api/recurring-bills");
         Assert.Contains(listed!, b => b.Id == created.Id);
 
         var updateResponse = await Client.PutAsJsonAsync(
@@ -92,7 +78,7 @@ public sealed class RecurringBillEndpointTests(ImportsFixture fixture) : Integra
         Assert.NotEqual(Guid.Empty, confirmed!.TransactionId);
         Assert.Equal("2026-09-01", confirmed.Bill.NextDueDate.ToString("yyyy-MM-dd"));
 
-        var transaction = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{confirmed.TransactionId}", TestContext.Current.CancellationToken);
+        var transaction = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{confirmed.TransactionId}");
         Assert.Equal("30.00", transaction!.Amount);
         Assert.Equal("expense", transaction.Type);
     }
@@ -178,11 +164,6 @@ public sealed class RecurringBillEndpointTests(ImportsFixture fixture) : Integra
         Assert.Equal(expected, (await UnreadRemindersAsync(bill.Id)).Count == 1);
     }
 
-    private async Task<List<NotificationDto>> UnreadRemindersAsync(Guid billId)
-    {
-        var unread = await Client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true");
-        return [.. unread!.Where(n => n.RelatedId == billId)];
-    }
 
     private async Task<RecurringBillDto> CreateFixedBillAsync(
         string name,
@@ -222,7 +203,6 @@ public sealed class RecurringBillEndpointTests(ImportsFixture fixture) : Integra
         return (await response.Content.ReadFromJsonAsync<RecurringBillDto>())!;
     }
 
-    private sealed record NotificationDto(Guid Id, Guid? RelatedId);
 
     private sealed record RecurringBillDto(
         Guid Id,

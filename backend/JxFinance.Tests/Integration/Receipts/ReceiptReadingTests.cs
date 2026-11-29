@@ -24,7 +24,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         await using var off = await FeatureOffAsync("receiptReading");
         using var member = await CreateUserClientAsync();
 
-        var response = await ReadUploadAsync(member, Jpeg());
+        var response = await ReadUploadAsync(member, SamplePhoto.RandomJpeg());
 
         await AssertProblemAsync(response, HttpStatusCode.NotFound, ErrorCodes.FeatureDisabled);
         Assert.False((await ReadyAsync(member)).ReceiptReadingReady);
@@ -38,7 +38,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         Assert.True((await ReadyAsync(member)).ReceiptReadingReady);
         Reader.IsAvailable = false;
 
-        var response = await ReadUploadAsync(member, Jpeg());
+        var response = await ReadUploadAsync(member, SamplePhoto.RandomJpeg());
 
         await AssertProblemAsync(response, HttpStatusCode.ServiceUnavailable, ErrorCodes.ReceiptEngineUnavailable);
         Assert.False((await ReadyAsync(member)).ReceiptReadingReady);
@@ -146,7 +146,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         await Seed.RuleAsync(member, "contains", "Colgate", hygiene);
         await Seed.RuleAsync(member, "contains", "Duona", salary);
         var transaction = await NewExpenseAsync(member, "18.21", "2026-09-26");
-        var attachment = await AttachAsync(member, transaction, Jpeg());
+        var attachment = await AttachAsync(member, transaction, SamplePhoto.RandomJpeg());
 
         var reading = await ReadOkAsync(await ReadAttachmentAsync(member, attachment));
 
@@ -170,7 +170,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         Reader.Answer = FakeReceiptReader.MaximaNoisy;
         using var member = await CreateUserClientAsync();
 
-        var reading = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var reading = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
 
         Assert.Equal(["Kiausiniai M 10 vnt Z,19 A", "So. ~~ . 7"], reading.Result.UnreadLines);
         Assert.Equal("20.40", reading.Result.Total);
@@ -182,7 +182,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         Reader.Reset();
         using var owner = await CreateUserClientAsync();
         using var stranger = await CreateUserClientAsync();
-        var attachment = await AttachAsync(owner, await NewExpenseAsync(owner, "18.21", "2026-09-26"), Jpeg());
+        var attachment = await AttachAsync(owner, await NewExpenseAsync(owner, "18.21", "2026-09-26"), SamplePhoto.RandomJpeg());
 
         var response = await ReadAttachmentAsync(stranger, attachment);
 
@@ -199,7 +199,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         await Seed.RuleAsync(pair.PartnerClient, "contains", "Colgate", partnerHygiene);
         var account = await CreateAccountAsync(householdId: pair.HouseholdId, client: pair.OwnerClient);
         var transaction = await CreateTransactionAsync(pair.OwnerClient, account, null, "expense", "18.21", "2026-09-26", "Maxima");
-        var attachment = await AttachAsync(pair.OwnerClient, transaction.Id, Jpeg());
+        var attachment = await AttachAsync(pair.OwnerClient, transaction.Id, SamplePhoto.RandomJpeg());
 
         var mine = await ReadOkAsync(await ReadAttachmentAsync(pair.OwnerClient, attachment));
         var theirs = await ReadOkAsync(await ReadAttachmentAsync(pair.PartnerClient, attachment));
@@ -216,7 +216,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
     {
         Reader.Reset();
         using var member = await CreateUserClientAsync();
-        var file = Jpeg();
+        var file = SamplePhoto.RandomJpeg();
 
         var first = await ReadOkAsync(await ReadUploadAsync(member, file));
         var again = await ReadOkAsync(await ReadUploadAsync(member, file));
@@ -241,7 +241,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
     {
         Reader.Reset();
         using var member = await CreateUserClientAsync();
-        var file = Jpeg();
+        var file = SamplePhoto.RandomJpeg();
 
         var uploaded = await ReadOkAsync(await ReadUploadAsync(member, file));
         var attachment = await AttachAsync(member, await NewExpenseAsync(member, "18.21", "2026-09-26"), file);
@@ -256,7 +256,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
     {
         Reader.Reset();
         using var member = await CreateUserClientAsync();
-        var file = Jpeg();
+        var file = SamplePhoto.RandomJpeg();
         Reader.Hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var first = ReadUploadAsync(member, file);
@@ -277,7 +277,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
     {
         Reader.Reset();
         using var member = await CreateUserClientAsync();
-        var file = Jpeg();
+        var file = SamplePhoto.RandomJpeg();
         Reader.FailWith = new DomainError(ErrorCodes.ReceiptUnreadable, "Blurred.");
 
         var failed = await ReadUploadAsync(member, file);
@@ -299,7 +299,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
     {
         Reader.Reset();
         using var member = await CreateUserClientAsync();
-        var file = Jpeg();
+        var file = SamplePhoto.RandomJpeg();
         Reader.ThrowOnRead = new InvalidOperationException("The engine crashed.");
 
         var crashed = await ReadUploadAsync(member, file);
@@ -336,7 +336,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
             date = "2026-09-26",
             lines = new[] { new { categoryId = food, amount = "18.21" } },
         });
-        var file = Jpeg();
+        var file = SamplePhoto.RandomJpeg();
 
         var reading = await ReadOkAsync(await ReadUploadAsync(member, file));
 
@@ -357,7 +357,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         var bread = await Seed.CategoryAsync(member, "Bakery");
         await Seed.RuleAsync(member, "contains", "Duona", food);
         await Seed.RuleAsync(member, "contains", "Pienas", food);
-        var reading = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var reading = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
         Assert.Equal((food, false), (reading.Result.Items[0].CategoryId, reading.Result.Items[0].Remembered));
 
         var saved = await member.PutAsJsonAsync(
@@ -367,17 +367,17 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
 
         Reader.Answer = FakeReceiptReader.MaximaNoisy;
-        var next = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var next = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
         Assert.Equal("Duona BOCIU 800 g", next.Result.Items[0].Name);
         Assert.Equal((bread, true), (next.Result.Items[0].CategoryId, next.Result.Items[0].Remembered));
         Assert.Equal((food, false), (next.Result.Items[1].CategoryId, next.Result.Items[1].Remembered));
 
         (await member.DeleteAsync($"/api/categories/{bread}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var withoutBakery = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var withoutBakery = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
         Assert.Equal((food, false), (withoutBakery.Result.Items[0].CategoryId, withoutBakery.Result.Items[0].Remembered));
 
         (await member.PostAsJsonAsync("/api/trash/restore", new { kind = "category", entityId = bread }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var restored = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var restored = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
         Assert.Equal((bread, true), (restored.Result.Items[0].CategoryId, restored.Result.Items[0].Remembered));
     }
 
@@ -387,7 +387,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         Reader.Reset();
         using var member = await CreateUserClientAsync();
         var salary = await Seed.CategoryAsync(member, "Side job", "income");
-        var reading = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var reading = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
 
         var response = await member.PutAsJsonAsync(
             $"/api/receipts/{reading.Id}/categories",
@@ -404,7 +404,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         using var member = await CreateUserClientAsync();
         Reader.Answer = FakeReceiptReader.Return;
 
-        var reading = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var reading = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
 
         Assert.True(reading.Result.IsReturn);
     }
@@ -419,7 +419,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         await CreateTransactionAsync(member, account, null, "expense", "1597.20", "2026-10-20", "Too late");
         Reader.Answer = FakeReceiptReader.Invoice;
 
-        var reading = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var reading = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
 
         Assert.Equal((true, "ŠT 2026-0931", new DateOnly(2026, 10, 15)), (reading.Result.IsInvoice, reading.Result.InvoiceNumber, reading.Result.DueDate));
         Assert.Equal(("vat", "277.20"), (reading.Result.Adjustments[0].Kind, reading.Result.Adjustments[0].Amount));
@@ -432,11 +432,11 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         Reader.Reset();
         using var member = await CreateUserClientAsync();
         var transaction = await NewExpenseAsync(member, "18.21", "2026-09-26");
-        var attachment = await AttachAsync(member, transaction, Jpeg());
+        var attachment = await AttachAsync(member, transaction, SamplePhoto.RandomJpeg());
         var attached = await ReadOkAsync(await ReadAttachmentAsync(member, attachment));
-        var unattached = await ReadOkAsync(await ReadUploadAsync(member, Jpeg()));
+        var unattached = await ReadOkAsync(await ReadUploadAsync(member, SamplePhoto.RandomJpeg()));
         Reader.FailWith = new DomainError(ErrorCodes.ReceiptUnreadable, "Blurred.");
-        await ReadUploadAsync(member, Jpeg());
+        await ReadUploadAsync(member, SamplePhoto.RandomJpeg());
         Reader.FailWith = null;
         (await member.DeleteAsync($"/api/attachments/{attachment}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         var userId = await WithDbAsync(db => db.ReceiptReadings.IgnoreQueryFilters()
@@ -445,7 +445,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
             .SingleAsync(TestContext.Current.CancellationToken));
         await BackdateReadingsAsync(userId, TimeSpan.FromHours(25));
 
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         Assert.Equal([attached.Id], await ReadingIdsAsync(userId));
         Assert.DoesNotContain(unattached.Id, await ReadingIdsAsync(userId));
@@ -453,7 +453,7 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
         await WithDbAsync(db => db.TransactionAttachments.IgnoreQueryFilters()
             .Where(a => a.Id == new TransactionAttachmentId(attachment))
             .ExecuteUpdateAsync(s => s.SetProperty(a => a.UpdatedAt, DateTimeOffset.UtcNow.AddDays(-31)), TestContext.Current.CancellationToken));
-        await Job<RetentionJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RetentionJob>();
 
         Assert.Empty(await ReadingIdsAsync(userId));
     }
@@ -490,25 +490,16 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
             rows = new[] { new { importRef = row.ImportRef, amount = row.Amount, type = row.Type, date = row.Date, description = row.Description, existingTransactionId = entered.Id } },
         });
 
-        var linked = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{entered.Id}", TestContext.Current.CancellationToken);
+        var linked = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{entered.Id}");
         Assert.Equal(("imported", true), (linked!.Source, linked.IsSplit));
         Assert.Equal(["10.15", "8.06"], linked.Lines!.Select(l => l.Amount));
-    }
-
-    private static byte[] Jpeg()
-    {
-        using var image = new MagickImage(
-            new MagickColor((byte)Random.Shared.Next(256), (byte)Random.Shared.Next(256), (byte)Random.Shared.Next(256)),
-            400,
-            600);
-        return image.ToByteArray(MagickFormat.Jpeg);
     }
 
     private static string Sha(byte[] file) =>
         Convert.ToHexStringLower(SHA256.HashData(AttachmentImage.WithoutMetadata(file, AttachmentContent.Jpeg).Value!.Content));
 
     private static async Task<ReadyDto> ReadyAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<ReadyDto>("/api/settings", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<ReadyDto>(client, "/api/settings");
 
     private Task BackdateReadingsAsync(Guid userId, TimeSpan age) =>
         WithDbAsync(db => db.ReceiptReadings.IgnoreQueryFilters()
@@ -523,26 +514,10 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
             .Select(id => id.Value)
             .ToList());
 
-    private static async Task<Guid> FoodAsync(HttpClient client)
-    {
-        var all = await client.GetFromJsonAsync<List<NamedRow>>("/api/categories", TestContext.Current.CancellationToken);
-        return all!.Single(c => c.Name == "Food").Id;
-    }
-
     private async Task<Guid> NewExpenseAsync(HttpClient client, string amount, string date)
     {
         var account = await CreateAccountAsync(client: client);
         return (await CreateTransactionAsync(client, account, null, "expense", amount, date, "Maxima")).Id;
-    }
-
-    private static async Task<Guid> AttachAsync(HttpClient client, Guid transactionId, byte[] file)
-    {
-        using var content = new MultipartFormDataContent();
-        var part = new ByteArrayContent(file);
-        part.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
-        content.Add(part, "file", "receipt.jpg");
-        var response = await client.PostAsync($"/api/transactions/{transactionId}/attachments", content, TestContext.Current.CancellationToken);
-        return (await ReadOkAsync<IdDto>(response)).Id;
     }
 
     private static Task<HttpResponseMessage> ReadAttachmentAsync(HttpClient client, Guid attachmentId)
@@ -599,6 +574,4 @@ public sealed class ReceiptReadingTests(DataFixture fixture) : IntegrationTestBa
     private sealed record ImportPreviewDto(List<ImportRowDto> Rows);
 
     private sealed record ImportRowDto(string ImportRef, DateOnly Date, string? Description, string Amount, string Type, MatchedDto? MatchedTransaction);
-
-    private sealed record MatchedDto(Guid Id);
 }

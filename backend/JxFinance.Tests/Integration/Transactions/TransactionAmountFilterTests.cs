@@ -19,8 +19,8 @@ public sealed class TransactionAmountFilterTests(LedgerFixture fixture) : Integr
             new { accountId = account, categoryId = food, type = "expense", amount = "-49.50", date = "2026-04-06", description = "Maxima refund", refundOfTransactionId = purchase.Id });
         const string range = "amountMin=49&amountMax=50";
 
-        var list = (await member.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?pageSize=50&{range}", TestContext.Current.CancellationToken))!;
-        var summary = (await member.GetFromJsonAsync<SummaryDto>($"/api/transactions/summary?{range}", TestContext.Current.CancellationToken))!;
+        var list = await GetJsonAsync<PageDto<TransactionDto>>(member, $"/api/transactions?pageSize=50&{range}");
+        var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?{range}");
         var csv = await member.GetStringAsync($"/api/transactions/export?{range}", TestContext.Current.CancellationToken);
 
         Assert.Equal(["Maxima refund", "Refund from a friend", "Maxima"], list.Items.Select(t => t.Description));
@@ -36,8 +36,8 @@ public sealed class TransactionAmountFilterTests(LedgerFixture fixture) : Integr
         await CreateTransactionAsync(member, account, null, "expense", "5.00", "2026-04-02", "Small");
         await CreateTransactionAsync(member, account, null, "expense", "500.00", "2026-04-03", "Large");
 
-        var atLeast = (await member.GetFromJsonAsync<PageDto<TransactionDto>>("/api/transactions?amountMin=100", TestContext.Current.CancellationToken))!;
-        var atMost = (await member.GetFromJsonAsync<PageDto<TransactionDto>>("/api/transactions?amountMax=5", TestContext.Current.CancellationToken))!;
+        var atLeast = await GetJsonAsync<PageDto<TransactionDto>>(member, "/api/transactions?amountMin=100");
+        var atMost = await GetJsonAsync<PageDto<TransactionDto>>(member, "/api/transactions?amountMax=5");
 
         Assert.Equal(["Large"], atLeast.Items.Select(t => t.Description));
         Assert.Equal(["Small"], atMost.Items.Select(t => t.Description));
@@ -55,6 +55,4 @@ public sealed class TransactionAmountFilterTests(LedgerFixture fixture) : Integr
 
         await AssertValidationErrorAsync(response, field);
     }
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
 }

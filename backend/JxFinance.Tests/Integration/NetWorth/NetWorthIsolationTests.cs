@@ -16,8 +16,8 @@ public sealed class NetWorthIsolationTests(NetWorthFixture fixture) : Integratio
         await PostAsync<IdDto>(first, "/api/assets", new { name = "Bike", type = "vehicle", currentValue = "400.00", asOf = Today });
         await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => first.GetAsync("/api/networth")));
 
-        var firstHistory = await first.GetFromJsonAsync<HistoryDto>("/api/networth/history", TestContext.Current.CancellationToken);
-        var secondHistory = await second.GetFromJsonAsync<HistoryDto>("/api/networth/history", TestContext.Current.CancellationToken);
+        var firstHistory = await GetJsonAsync<HistoryDto>(first, "/api/networth/history");
+        var secondHistory = await GetJsonAsync<HistoryDto>(second, "/api/networth/history");
 
         Assert.Equal(new PointDto(Today, "100.00", "400.00", "0.00", "500.00"), Assert.Single(firstHistory!.Items));
         Assert.Equal(new PointDto(Today, "7.00", "0.00", "0.00", "7.00"), Assert.Single(secondHistory!.Items));
@@ -31,16 +31,16 @@ public sealed class NetWorthIsolationTests(NetWorthFixture fixture) : Integratio
         var asset = await Seed.AssetAsync(ownerClient, Today, "Flat", currentValue: "90000.00");
         var debt = await Seed.DebtAsync(ownerClient, Today, "Mortgage", outstandingAmount: "60000.00");
 
-        var partnerWorth = await partnerClient.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken);
+        var partnerWorth = await GetJsonAsync<NetWorthDto>(partnerClient, "/api/networth");
         var updateAsset = await partnerClient.PutAsJsonAsync($"/api/assets/{asset}", new { name = "Mine now", type = "property", currentValue = "1.00", asOf = Today }, TestContext.Current.CancellationToken);
         var updateDebt = await partnerClient.PutAsJsonAsync($"/api/debts/{debt}", new { name = "Mine now", type = "loan", outstandingAmount = "1.00", asOf = Today }, TestContext.Current.CancellationToken);
 
         Assert.Equal(new NetWorthDto("0.00", "0.00", "0.00", "0.00"), partnerWorth);
-        Assert.Empty((await partnerClient.GetFromJsonAsync<List<IdDto>>("/api/assets", TestContext.Current.CancellationToken))!);
-        Assert.Empty((await partnerClient.GetFromJsonAsync<List<IdDto>>("/api/debts", TestContext.Current.CancellationToken))!);
+        Assert.Empty(await GetJsonAsync<List<IdDto>>(partnerClient, "/api/assets"));
+        Assert.Empty(await GetJsonAsync<List<IdDto>>(partnerClient, "/api/debts"));
         Assert.Equal(HttpStatusCode.NotFound, updateAsset.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, updateDebt.StatusCode);
-        Assert.Equal(new NetWorthDto("0.00", "90000.00", "60000.00", "30000.00"), await ownerClient.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken));
+        Assert.Equal(new NetWorthDto("0.00", "90000.00", "60000.00", "30000.00"), await GetJsonAsync<NetWorthDto>(ownerClient, "/api/networth"));
     }
 
     [Fact]
@@ -51,8 +51,8 @@ public sealed class NetWorthIsolationTests(NetWorthFixture fixture) : Integratio
         await CreateAccountAsync("250.00", householdId: household, client: ownerClient);
         await CreateAccountAsync("40.00", client: ownerClient);
 
-        Assert.Equal("290.00", (await ownerClient.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.Accounts);
-        Assert.Equal("250.00", (await partnerClient.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.Accounts);
+        Assert.Equal("290.00", (await GetJsonAsync<NetWorthDto>(ownerClient, "/api/networth")).Accounts);
+        Assert.Equal("250.00", (await GetJsonAsync<NetWorthDto>(partnerClient, "/api/networth")).Accounts);
     }
 
     [Fact]
@@ -61,14 +61,14 @@ public sealed class NetWorthIsolationTests(NetWorthFixture fixture) : Integratio
         using var member = await CreateUserClientAsync();
         var asset = await Seed.AssetAsync(member, Today, "Watch", "valuable", "300.00");
         var debt = await Seed.DebtAsync(member, Today, "Card", outstandingAmount: "120.00");
-        Assert.Equal("180.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.NetWorth);
+        Assert.Equal("180.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).NetWorth);
 
         Assert.Equal(HttpStatusCode.NoContent, (await member.DeleteAsync($"/api/assets/{asset}", TestContext.Current.CancellationToken)).StatusCode);
-        Assert.Equal("-120.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.NetWorth);
+        Assert.Equal("-120.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).NetWorth);
         Assert.Equal(HttpStatusCode.NoContent, (await member.DeleteAsync($"/api/debts/{debt}", TestContext.Current.CancellationToken)).StatusCode);
 
-        Assert.Equal("0.00", (await member.GetFromJsonAsync<NetWorthDto>("/api/networth", TestContext.Current.CancellationToken))!.NetWorth);
-        Assert.Equal("0.00", Assert.Single((await member.GetFromJsonAsync<HistoryDto>("/api/networth/history", TestContext.Current.CancellationToken))!.Items).NetWorth);
+        Assert.Equal("0.00", (await GetJsonAsync<NetWorthDto>(member, "/api/networth")).NetWorth);
+        Assert.Equal("0.00", Assert.Single((await GetJsonAsync<HistoryDto>(member, "/api/networth/history")).Items).NetWorth);
     }
 
     [Theory]
@@ -103,8 +103,6 @@ public sealed class NetWorthIsolationTests(NetWorthFixture fixture) : Integratio
         Assert.Contains("\"Valid\"", stored);
         Assert.Contains("\"10.00\"", stored);
     }
-
-    private sealed record NetWorthDto(string Accounts, string Assets, string Debts, string NetWorth);
 
     private sealed record PointDto(DateOnly Date, string Accounts, string Assets, string Debts, string NetWorth);
 

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.Imports;
 
 [Collection<ImportsCollection>]
@@ -72,7 +70,6 @@ public sealed class LearnedCategoryImportTests(ImportsFixture fixture) : Integra
     private string Line(string description, string amount, string reference) =>
         $"\"LT476300010172306416\",\"20\",\"{DateText(1)}\",\"MAXIMA LT, UAB\",\"{description}\",\"{amount}\",\"EUR\",\"D\",\"LEARNED-{reference}\"\n";
 
-    private string DateText(int daysAgo) => Today.AddDays(-daysAgo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static async Task<List<PreviewRowDto>> PreviewAsync(HttpClient client, Guid account, string csv) =>
         (await ReadOkAsync<PreviewDto>(await UploadCsvAsync(client, account, csv))).Rows;

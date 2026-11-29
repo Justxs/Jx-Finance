@@ -21,10 +21,8 @@ public sealed class PossibleDuplicateTests(LedgerFixture fixture) : IntegrationT
         await CreateTransactionAsync(member, account, null, "income", "12.50", "2026-05-03", "Maxima");
         await CreateTransactionAsync(member, other, null, "expense", "12.50", "2026-05-04", "Maxima");
 
-        var list = await ListAsync(member, $"{Range}&duplicates=true");
-        var summary = await member.GetFromJsonAsync<SummaryDto>(
-            $"/api/transactions/summary?{Range}&duplicates=true",
-            TestContext.Current.CancellationToken);
+        var list = await TransactionPageAsync(member, $"{Range}&duplicates=true");
+        var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?{Range}&duplicates=true");
         var csv = await member.GetStringAsync($"/api/transactions/export?{Range}&duplicates=true", TestContext.Current.CancellationToken);
 
         Assert.Equal([imported.Id, typed.Id], list.Items.Select(t => t.Id));
@@ -41,7 +39,7 @@ public sealed class PossibleDuplicateTests(LedgerFixture fixture) : IntegrationT
         var second = await CreateTransactionAsync(member, account, null, "expense", "40.00", "2026-05-13", " 1234 ");
         await CreateTransactionAsync(member, account, null, "expense", "40.00", "2026-05-13", "5678");
 
-        var list = await ListAsync(member, $"{Range}&duplicates=true");
+        var list = await TransactionPageAsync(member, $"{Range}&duplicates=true");
 
         Assert.Equal(new[] { first.Id, second.Id }.Order(), list.Items.Select(t => t.Id).Order());
     }
@@ -57,7 +55,7 @@ public sealed class PossibleDuplicateTests(LedgerFixture fixture) : IntegrationT
         var second = await CreateTransactionAsync(member, account, null, "expense", "2.20", "2026-05-20", "Caffeine");
         await MarkImportedTogetherAsync(coffee.Id, second.Id);
 
-        var list = await ListAsync(member, $"{Range}&duplicates=true");
+        var list = await TransactionPageAsync(member, $"{Range}&duplicates=true");
 
         Assert.Empty(list.Items);
     }
@@ -75,7 +73,7 @@ public sealed class PossibleDuplicateTests(LedgerFixture fixture) : IntegrationT
 
         Assert.Equal(HttpStatusCode.NoContent, kept.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
-        Assert.Empty((await ListAsync(member, $"{Range}&duplicates=true")).Items);
+        Assert.Empty((await TransactionPageAsync(member, $"{Range}&duplicates=true")).Items);
         Assert.Equal(1, await WithDbAsync(db => db.DuplicateDismissals.CountAsync(
             d => d.TransactionId == new TransactionId(first.Id) || d.OtherTransactionId == new TransactionId(first.Id),
             TestContext.Current.CancellationToken)));
@@ -103,12 +101,12 @@ public sealed class PossibleDuplicateTests(LedgerFixture fixture) : IntegrationT
         var second = await CreateTransactionAsync(member, account, null, "expense", "9.99", "2026-05-02", "Netflix");
 
         (await member.DeleteAsync($"/api/transactions/{second.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var afterDelete = await ListAsync(member, $"{Range}&duplicates=true");
+        var afterDelete = await TransactionPageAsync(member, $"{Range}&duplicates=true");
         (await member.PostAsJsonAsync(
             "/api/trash/restore",
             new { kind = "transaction", entityId = second.Id },
             TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var afterRestore = await ListAsync(member, $"{Range}&duplicates=true");
+        var afterRestore = await TransactionPageAsync(member, $"{Range}&duplicates=true");
 
         Assert.Empty(afterDelete.Items);
         Assert.Equal(new[] { first.Id, second.Id }.Order(), afterRestore.Items.Select(t => t.Id).Order());
@@ -121,13 +119,13 @@ public sealed class PossibleDuplicateTests(LedgerFixture fixture) : IntegrationT
         var account = await CreateAccountAsync("1000.00", householdId: pair.HouseholdId, client: pair.OwnerClient);
         var first = await CreateTransactionAsync(pair.OwnerClient, account, null, "expense", "60.00", "2026-05-18", "Circle K");
         await CreateTransactionAsync(pair.PartnerClient, account, null, "expense", "60.00", "2026-05-19", "Circle K");
-        var before = await ListAsync(pair.OwnerClient, $"{Range}&duplicates=true");
+        var before = await TransactionPageAsync(pair.OwnerClient, $"{Range}&duplicates=true");
 
         (await pair.PartnerClient.PostAsync($"/api/transactions/{first.Id}/duplicates/keep", null, TestContext.Current.CancellationToken))
             .EnsureSuccessStatusCode();
 
         Assert.Equal(2, before.Total);
-        Assert.Empty((await ListAsync(pair.OwnerClient, $"{Range}&duplicates=true")).Items);
+        Assert.Empty((await TransactionPageAsync(pair.OwnerClient, $"{Range}&duplicates=true")).Items);
     }
 
     private Task MarkImportedTogetherAsync(Guid first, Guid second)
@@ -140,9 +138,4 @@ public sealed class PossibleDuplicateTests(LedgerFixture fixture) : IntegrationT
                 s => s.SetProperty(t => t.Source, TransactionSource.Imported).SetProperty(t => t.CreatedAt, stamp),
                 TestContext.Current.CancellationToken));
     }
-
-    private static async Task<PageDto<TransactionDto>> ListAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?pageSize=50&{query}", TestContext.Current.CancellationToken))!;
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
 }

@@ -1,6 +1,5 @@
 using System.Globalization;
 using JxFinance.Domain.RecurringBills;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace JxFinance.Tests.Integration.RecurringBills;
 
@@ -15,8 +14,8 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var client = await CreateUserClientAsync();
         var account = await CreateAccountAsync("1000.00", client: client);
         var first = NextMonthStart();
-        var monthly = await BillAsync(client, "Rent", "expense", "500.00", account, first.AddDays(9));
-        var weekly = await BillAsync(client, "Cleaner", "expense", "20.00", account, first, cadence: "weekly");
+        var monthly = await Seed.RecurringBillAsync(client, first.AddDays(9), "Rent", "expense", amount: "500.00", accountId: account);
+        var weekly = await Seed.RecurringBillAsync(client, first, "Cleaner", "expense", amount: "20.00", accountId: account, cadence: "weekly");
 
         var calendar = await CalendarAsync(client, first);
 
@@ -37,7 +36,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var client = await CreateUserClientAsync();
         var account = await CreateAccountAsync("1000.00", client: client);
         var first = NextMonthStart();
-        var bill = await BillAsync(client, "Water", "expense", null, account, first.AddDays(4), kind: "variable", matchKey: "VILNIAUS VANDENYS");
+        var bill = await Seed.RecurringBillAsync(client, first.AddDays(4), "Water", "expense", amount: null, accountId: account, kind: "variable", matchKey: "VILNIAUS VANDENYS");
         await CreateTransactionAsync(client, account, null, "expense", "20.00", Iso(Today.AddDays(-60)), "VILNIAUS VANDENYS 554433");
         await CreateTransactionAsync(client, account, null, "expense", "23.00", Iso(Today.AddDays(-30)), "Vilniaus vandenys 998877");
 
@@ -55,7 +54,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var client = await CreateUserClientAsync();
         var account = await CreateAccountAsync("1000.00", client: client);
         var due = Today.AddDays(-3);
-        var bill = await BillAsync(client, "Internet", "expense", "30.00", account, due);
+        var bill = await Seed.RecurringBillAsync(client, due, "Internet", "expense", amount: "30.00", accountId: account);
 
         var before = Assert.Single((await CalendarAsync(client, due)).Occurrences, o => o.BillId == bill);
         var row = await CreateTransactionAsync(client, account, null, "expense", "31.00", Iso(due.AddDays(-1)), "INTERNET 20391");
@@ -75,8 +74,8 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var client = await CreateUserClientAsync();
         var account = await CreateAccountAsync("1000.00", client: client);
         var due = Today.AddDays(10);
-        var bill = await BillAsync(client, "Phone", "expense", "15.00", account, due);
-        await BackdateAsync(bill, Today.AddDays(-200));
+        var bill = await Seed.RecurringBillAsync(client, due, "Phone", "expense", amount: "15.00", accountId: account);
+        await BackdateBillAsync(bill, Today.AddDays(-200));
         var lastMonth = RecurringBill.Retreat(due, RecurringBillCadence.Monthly, due.Day);
         var twoMonthsAgo = RecurringBill.Retreat(lastMonth, RecurringBillCadence.Monthly, due.Day);
         await CreateTransactionAsync(client, account, null, "expense", "15.00", Iso(lastMonth), "Phone");
@@ -94,7 +93,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var client = await CreateUserClientAsync();
         var account = await CreateAccountAsync("1000.00", client: client);
         var due = Today.AddDays(10);
-        var bill = await BillAsync(client, "Gym", "expense", "25.00", account, due);
+        var bill = await Seed.RecurringBillAsync(client, due, "Gym", "expense", amount: "25.00", accountId: account);
 
         var calendar = await CalendarAsync(client, Today.AddMonths(-3));
 
@@ -107,7 +106,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var client = await CreateUserClientAsync();
         var account = await CreateAccountAsync("1000.00", client: client);
         var first = NextMonthStart();
-        var bill = await BillAsync(client, "Paused", "expense", "10.00", account, first.AddDays(3));
+        var bill = await Seed.RecurringBillAsync(client, first.AddDays(3), "Paused", "expense", amount: "10.00", accountId: account);
         var response = await client.PutAsJsonAsync(
             $"/api/recurring-bills/{bill}",
             new
@@ -136,7 +135,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var client = await CreateUserClientAsync();
         var kronor = await CreateAccountAsync("1000.00", currency: "sek", client: client);
         var first = NextMonthStart();
-        var bill = await BillAsync(client, "Swedish gym", "expense", "300.00", kronor, first.AddDays(2));
+        var bill = await Seed.RecurringBillAsync(client, first.AddDays(2), "Swedish gym", "expense", amount: "300.00", accountId: kronor);
 
         var calendar = await CalendarAsync(client, first);
 
@@ -150,7 +149,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
     {
         using var client = await CreateUserClientAsync();
         var first = NextMonthStart();
-        var bill = await BillAsync(client, "Cash lessons", "expense", "40.00", null, first.AddDays(5));
+        var bill = await Seed.RecurringBillAsync(client, first.AddDays(5), "Cash lessons", "expense", amount: "40.00", accountId: null);
 
         var calendar = await CalendarAsync(client, first);
 
@@ -166,9 +165,9 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         var main = await CreateAccountAsync("1000.00", client: client);
         var savings = await CreateAccountAsync("0.00", client: client);
         var first = NextMonthStart();
-        var transfer = await BillAsync(client, "Saving", "transfer", "100.00", main, first.AddDays(1), toAccountId: savings);
-        await BillAsync(client, "Rent", "expense", "30.00", main, first.AddDays(2));
-        await BillAsync(client, "Salary", "income", "200.00", main, first.AddDays(3));
+        var transfer = await Seed.RecurringBillAsync(client, first.AddDays(1), "Saving", "transfer", amount: "100.00", accountId: main, toAccountId: savings);
+        await Seed.RecurringBillAsync(client, first.AddDays(2), "Rent", "expense", amount: "30.00", accountId: main);
+        await Seed.RecurringBillAsync(client, first.AddDays(3), "Salary", "income", amount: "200.00", accountId: main);
 
         var calendar = await CalendarAsync(client, first);
 
@@ -183,7 +182,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         var shared = await CreateAccountAsync("100.00", householdId: pair.HouseholdId, client: pair.OwnerClient);
         var other = await Seed.HouseholdAsync(pair.OwnerClient);
         var first = NextMonthStart();
-        var bill = await BillAsync(pair.OwnerClient, "Shared rent", "expense", "400.00", shared, first.AddDays(4), householdId: pair.HouseholdId);
+        var bill = await Seed.RecurringBillAsync(pair.OwnerClient, first.AddDays(4), "Shared rent", "expense", amount: "400.00", accountId: shared, householdId: pair.HouseholdId);
 
         var partner = await CalendarAsync(pair.PartnerClient, first);
         var narrowed = await GetScopedAsync<CalendarDto>(pair.OwnerClient, $"{Url}?month={Month(first)}", other);
@@ -200,7 +199,7 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
         using var pair = await CreateHouseholdPairAsync();
         var shared = await CreateAccountAsync("100.00", householdId: pair.HouseholdId, client: pair.OwnerClient);
         var first = NextMonthStart();
-        var bill = await BillAsync(pair.OwnerClient, "Shared rent", "expense", "400.00", shared, first.AddDays(4), householdId: pair.HouseholdId);
+        var bill = await Seed.RecurringBillAsync(pair.OwnerClient, first.AddDays(4), "Shared rent", "expense", amount: "400.00", accountId: shared, householdId: pair.HouseholdId);
         Assert.Equal(1, await SqlAsync($"""UPDATE "Accounts" SET "Scope" = 0, "HouseholdId" = NULL WHERE "Id" = {shared}"""));
 
         var partner = await CalendarAsync(pair.PartnerClient, first);
@@ -240,7 +239,6 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
 
     private static string Month(DateOnly date) => date.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
-    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static (string? Amount, bool AccountNotVisible) Pick(CalendarDto calendar, Guid bill)
     {
@@ -249,41 +247,9 @@ public sealed class BillsCalendarTests(ImportsFixture fixture) : IntegrationTest
     }
 
     private static async Task<CalendarDto> CalendarAsync(HttpClient client, DateOnly month) =>
-        (await client.GetFromJsonAsync<CalendarDto>($"{Url}?month={Month(month)}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<CalendarDto>(client, $"{Url}?month={Month(month)}");
 
-    private Task<int> BackdateAsync(Guid bill, DateOnly createdOn) =>
-        SqlAsync($"""UPDATE "RecurringBills" SET "CreatedAt" = {Services.GetRequiredService<IClock>().StartOfDay(createdOn)} WHERE "Id" = {bill}""");
 
-    private static async Task<Guid> BillAsync(
-        HttpClient client,
-        string name,
-        string shape,
-        string? amount,
-        Guid? accountId,
-        DateOnly nextDueDate,
-        string kind = "fixed",
-        string cadence = "monthly",
-        Guid? toAccountId = null,
-        string? matchKey = null,
-        Guid? householdId = null) =>
-        (await PostAsync<IdDto>(
-            client,
-            "/api/recurring-bills",
-            new
-            {
-                name,
-                shape,
-                kind,
-                amount,
-                accountId,
-                toAccountId,
-                cadence,
-                nextDueDate,
-                remindDaysBefore = 0,
-                matchKey,
-                scope = householdId is null ? "personal" : "shared",
-                householdId,
-            })).Id;
 
     private sealed record CalendarDto(
         DateOnly From,

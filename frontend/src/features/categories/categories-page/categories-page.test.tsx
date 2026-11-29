@@ -10,6 +10,7 @@ import {
   settingsWith,
   sharedByPartner,
 } from "@/storybook/fixtures";
+import { openedDialog } from "@/storybook/interactions";
 import { mockApi, renderInApp } from "@/test/api";
 import { CategoriesPage } from "./categories-page";
 
@@ -21,12 +22,6 @@ const sharedGoods = categories.find((category) => category.id === ids.categories
 
 function section(title: string) {
   return screen.getByRole("heading", { name: title }).closest("section")!;
-}
-
-async function openedDialog(role: "dialog" | "alertdialog") {
-  const dialog = await screen.findByRole(role);
-  await waitFor(() => expect(dialog).toBeVisible());
-  return within(dialog);
 }
 
 async function renderPage() {
@@ -61,7 +56,7 @@ test("the owner of a shared category may delete it and change its visibility", a
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${sharedGoods.name}` }));
 
   expect(
-    await (await openedDialog("dialog")).findByRole("combobox", { name: "Visibility" }),
+    await within(await openedDialog("dialog")).findByRole("combobox", { name: "Visibility" }),
   ).toBeInTheDocument();
 });
 
@@ -77,7 +72,7 @@ test("another member renames a shared category but cannot delete it or change it
 
   expect(screen.queryByRole("button", { name: `Delete: ${sharedGoods.name}` })).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${sharedGoods.name}` }));
-  const dialog = await openedDialog("dialog");
+  const dialog = within(await openedDialog("dialog"));
   expect(dialog.queryByRole("combobox", { name: "Visibility" })).toBeNull();
   fireEvent.change(dialog.getByRole("textbox", { name: "Name" }), {
     target: { value: "Namų reikmenys" },
@@ -96,7 +91,7 @@ test("cancelling a delete sends nothing", async () => {
   await renderPage();
 
   await userEvent.click(screen.getByRole("button", { name: `Delete: ${transport.name}` }));
-  const dialog = await openedDialog("alertdialog");
+  const dialog = within(await openedDialog("alertdialog"));
   expect(dialog.getByText(transport.name)).toBeInTheDocument();
   await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
 
@@ -108,7 +103,7 @@ test("a confirmed delete is sent and its undo restores the category", async () =
   await renderPage();
 
   await userEvent.click(screen.getByRole("button", { name: `Delete: ${transport.name}` }));
-  const dialog = await openedDialog("alertdialog");
+  const dialog = within(await openedDialog("alertdialog"));
   expect(dialog.getByText(/You can undo this straight away/u)).toBeInTheDocument();
   await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
 
@@ -130,7 +125,7 @@ test("editing from a row opens the category and saves it under its id", async ()
   await renderPage();
 
   await userEvent.click(screen.getByRole("button", { name: `Edit: ${transport.name}` }));
-  const dialog = await openedDialog("dialog");
+  const dialog = within(await openedDialog("dialog"));
   expect(
     dialog.getByRole("heading", { name: `Edit category: ${transport.name}` }),
   ).toBeInTheDocument();
@@ -150,7 +145,7 @@ test("adding from the header creates the category and closes the dialog", async 
   await renderPage();
 
   await userEvent.click(screen.getByRole("button", { name: "Add category" }));
-  const dialog = await openedDialog("dialog");
+  const dialog = within(await openedDialog("dialog"));
   fireEvent.change(dialog.getByRole("textbox", { name: "Name" }), { target: { value: "Gyvūnai" } });
   fireEvent.click(dialog.getByRole("button", { name: "Add" }));
 

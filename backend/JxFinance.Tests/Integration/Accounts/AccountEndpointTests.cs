@@ -11,7 +11,7 @@ public sealed class AccountEndpointTests(InvestmentsFixture fixture) : Integrati
         Assert.Equal("1200.00", created.CurrentBalance);
         Assert.Equal("checking", created.Type);
 
-        var listed = await Client.GetFromJsonAsync<List<AccountDto>>("/api/accounts", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<AccountDto>>(Client, "/api/accounts");
         Assert.Contains(listed!, a => a.Id == created.Id);
 
         var updateResponse = await PutVersionedAsync(Client,
@@ -29,7 +29,7 @@ public sealed class AccountEndpointTests(InvestmentsFixture fixture) : Integrati
         var afterDelete = await Client.GetAsync($"/api/accounts/{created.Id}", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
 
-        var listAfterDelete = await Client.GetFromJsonAsync<List<AccountDto>>("/api/accounts", TestContext.Current.CancellationToken);
+        var listAfterDelete = await GetJsonAsync<List<AccountDto>>(Client, "/api/accounts");
         Assert.DoesNotContain(listAfterDelete!, a => a.Id == created.Id);
     }
 
@@ -41,18 +41,20 @@ public sealed class AccountEndpointTests(InvestmentsFixture fixture) : Integrati
         await CreateTransactionAsync(Client, account.Id, null, "income", "50.00", "2026-06-01");
         await CreateTransactionAsync(Client, account.Id, null, "expense", "20.00", "2026-06-01");
 
-        var fetched = await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account.Id}", TestContext.Current.CancellationToken);
+        var fetched = await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{account.Id}");
         Assert.Equal("130.00", fetched!.CurrentBalance);
         Assert.Equal("100.00", fetched.StartingBalance);
     }
 
-    [Fact]
-    public async Task Create_rejects_a_malformed_starting_balance()
+    [Theory]
+    [InlineData("12.345", null, "startingBalance")]
+    [InlineData("0.00", "NOT-AN-IBAN", "iban")]
+    public async Task Create_rejects_a_malformed_starting_balance_or_iban(string startingBalance, string? iban, string field)
     {
         var response = await Client.PostAsJsonAsync(
             "/api/accounts",
-            new { name = "Bad", type = "cash", startingBalance = "12.345" }, TestContext.Current.CancellationToken);
-        await AssertValidationErrorAsync(response, "startingBalance");
+            new { name = "Bad", iban, type = "cash", startingBalance }, TestContext.Current.CancellationToken);
+        await AssertValidationErrorAsync(response, field);
     }
 
     [Fact]
@@ -72,15 +74,6 @@ public sealed class AccountEndpointTests(InvestmentsFixture fixture) : Integrati
         var created = await response.Content.ReadFromJsonAsync<AccountDto>(TestContext.Current.CancellationToken);
         Assert.Equal("Main salary account", created!.Description);
         Assert.Equal("LT121000011101001000", created.Iban);
-    }
-
-    [Fact]
-    public async Task Create_rejects_an_invalid_iban()
-    {
-        var response = await Client.PostAsJsonAsync(
-            "/api/accounts",
-            new { name = "Bad iban", iban = "NOT-AN-IBAN", type = "cash", startingBalance = "0.00" }, TestContext.Current.CancellationToken);
-        await AssertValidationErrorAsync(response, "iban");
     }
 
     private async Task<AccountDto> CreateAccountAsync(string name, string type, string startingBalance)

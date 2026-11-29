@@ -148,22 +148,7 @@ public sealed class PlaceRenameTests(LedgerFixture fixture) : IntegrationTestBas
         return (row.Place, row.Latitude, row.Longitude);
     }
 
-    private async Task<List<DateTimeOffset>> UpdatedAtAsync(Guid[] ids)
-    {
-        List<DateTimeOffset> stamps = [];
-        foreach (var id in ids)
-        {
-            stamps.Add(await SqlValueAsync<DateTimeOffset>($"""SELECT "UpdatedAt" AS "Value" FROM "Transactions" WHERE "Id" = {id}"""));
-        }
-
-        return stamps;
-    }
-
     private sealed record RenamedDto(int Updated);
-
-    private sealed record PlaceDto(string Name, int Count, decimal? Latitude, decimal? Longitude, bool Nearby);
-
-    private sealed record LocatedDto(Guid Id, string? Place, decimal? Latitude, decimal? Longitude);
 
     private sealed record AuditDto(string Action, string EntityKind, Guid? EntityId, string Description, int? Count);
 }

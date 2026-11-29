@@ -203,7 +203,7 @@ public sealed class InvestmentTaxSummaryTests(InvestmentsFixture fixture) : Inte
     }
 
     private static async Task<SummaryDto> SummaryAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<SummaryDto>($"/api/investments/tax-summary?{query}"))!;
+        await GetJsonAsync<SummaryDto>(client, $"/api/investments/tax-summary?{query}");
 
     private sealed record LotDto(DateOnly AcquiredOn, string Quantity, string Cost, string ReportingCost);
 

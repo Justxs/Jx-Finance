@@ -22,7 +22,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         await CreateTransactionAsync(member, account, food, "expense", "15.00", "2025-02-20");
 
         var closed = await CloseAsync(member, March, "Matched the statement");
-        var year = await member.GetFromJsonAsync<YearDto>("/api/month-close?year=2025", TestContext.Current.CancellationToken);
+        var year = await GetJsonAsync<YearDto>(member, "/api/month-close?year=2025");
 
         Assert.Equal("closed", closed.Status);
         Assert.Equal("Matched the statement", closed.Note);
@@ -43,7 +43,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
 
         var running = await member.PostAsJsonAsync($"/api/month-close/{current}", new { note = (string?)null }, TestContext.Current.CancellationToken);
         var malformed = await member.GetAsync("/api/month-close/2025-13", TestContext.Current.CancellationToken);
-        var review = await ReviewAsync(member, current);
+        var review = await ReviewAsync<ReviewDto>(member, current);
 
         await AssertProblemAsync(running, HttpStatusCode.Conflict, "monthClose.notEnded");
         await AssertProblemAsync(malformed, HttpStatusCode.BadRequest, "month.invalid");
@@ -64,7 +64,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         (await member.DeleteAsync($"/api/transactions/{deleted.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         var added = await CreateTransactionAsync(member, account, food, "expense", "7.00", "2025-03-20");
 
-        var review = await ReviewAsync(member, March);
+        var review = await ReviewAsync<ReviewDto>(member, March);
 
         Assert.Equal("closedChanged", review.Status);
         Assert.Equal(("50.00", "62.00"), (review.Drift!.Totals!.ClosedExpense, review.Figures.TotalExpense));
@@ -91,7 +91,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         (await member.PostAsJsonAsync("/api/transactions/bulk-delete", new { transactionIds = new[] { deleted.Id } }, TestContext.Current.CancellationToken))
             .EnsureSuccessStatusCode();
 
-        var review = await ReviewAsync(member, March);
+        var review = await ReviewAsync<ReviewDto>(member, March);
         Assert.Equal("closedChanged", review.Status);
         Assert.Equal("edited", Row(review, moved.Id).Change);
         Assert.Equal("deleted", Row(review, deleted.Id).Change);
@@ -108,12 +108,12 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         await CloseAsync(member, March);
 
         var april = await CreateTransactionAsync(member, account, null, "expense", "12.00", "2025-04-02");
-        Assert.Equal("closed", (await ReviewAsync(member, March)).Status);
+        Assert.Equal("closed", (await ReviewAsync<ReviewDto>(member, March)).Status);
         await UpdateAsync(member, moved, account, null, "40.00", "2025-04-01", "Rent");
-        var year = await member.GetFromJsonAsync<YearDto>("/api/month-close?year=2025", TestContext.Current.CancellationToken);
+        var year = await GetJsonAsync<YearDto>(member, "/api/month-close?year=2025");
         await UpdateAsync(member, renamed, account, null, "25.00", "2025-03-05", "After");
 
-        var review = await ReviewAsync(member, March);
+        var review = await ReviewAsync<ReviewDto>(member, March);
         Assert.Equal("closedChanged", year!.Months[2].Status);
         Assert.Equal("closedChanged", review.Status);
         Assert.Equal(2, review.Drift!.RowCount);
@@ -136,7 +136,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
             await member.PutAsJsonAsync($"/api/month-close/{March}/note", new { note = "Second pass" }, TestContext.Current.CancellationToken));
         (await member.DeleteAsync($"/api/month-close/{March}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         var again = await member.DeleteAsync($"/api/month-close/{March}", TestContext.Current.CancellationToken);
-        var reopened = await ReviewAsync(member, March);
+        var reopened = await ReviewAsync<ReviewDto>(member, March);
 
         Assert.Equal(("closed", "First pass"), (reclosed.Status, reclosed.Note));
         Assert.Equal("Second pass", noted.Note);
@@ -177,7 +177,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
 
         (await member.DeleteAsync($"/api/categories/{food}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
-        var review = await ReviewAsync(member, March);
+        var review = await ReviewAsync<ReviewDto>(member, March);
         Assert.Equal("closedChanged", review.Status);
         Assert.Equal("edited", Row(review, row.Id).Change);
         Assert.Contains(review.Drift!.Categories, c => c.CategoryId == food && c.CurrentAmount == "0.00");
@@ -195,8 +195,8 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
 
         await SqlAsync($$"""UPDATE "MonthCloses" SET "Snapshot" = jsonb_set("Snapshot", '{reportingCurrency}', '"usd"') WHERE "UserId" = {{user.Id}}""");
 
-        var review = await ReviewAsync(member, March);
-        var year = await member.GetFromJsonAsync<YearDto>("/api/month-close?year=2025", TestContext.Current.CancellationToken);
+        var review = await ReviewAsync<ReviewDto>(member, March);
+        var year = await GetJsonAsync<YearDto>(member, "/api/month-close?year=2025");
         Assert.Equal("closedChanged", review.Status);
         Assert.True(review.Drift!.CurrencyChanged);
         Assert.Null(review.Drift.Totals);
@@ -214,8 +214,8 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
 
         await SqlAsync($"""UPDATE "Transactions" SET "ReportingAmount" = 45 WHERE "Id" = {row.Id}""");
 
-        var review = await ReviewAsync(member, March);
-        var year = await member.GetFromJsonAsync<YearDto>("/api/month-close?year=2025", TestContext.Current.CancellationToken);
+        var review = await ReviewAsync<ReviewDto>(member, March);
+        var year = await GetJsonAsync<YearDto>(member, "/api/month-close?year=2025");
         Assert.Equal(0, review.Drift!.RowCount);
         Assert.Equal("closedChanged", review.Status);
         Assert.Equal("closedChanged", year!.Months[2].Status);
@@ -272,16 +272,10 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
             remindDaysBefore = 0,
         });
 
-        var review = await ReviewAsync(member, March);
-        var uncategorized = await member.GetFromJsonAsync<SummaryDto>(
-            "/api/transactions/summary?dateFrom=2025-03-01&dateTo=2025-03-31&uncategorized=true",
-            TestContext.Current.CancellationToken);
-        var flagged = await member.GetFromJsonAsync<SummaryDto>(
-            "/api/transactions/summary?dateFrom=2025-03-01&dateTo=2025-03-31&unusual=true",
-            TestContext.Current.CancellationToken);
-        var duplicates = await member.GetFromJsonAsync<SummaryDto>(
-            "/api/transactions/summary?dateFrom=2025-03-01&dateTo=2025-03-31&duplicates=true",
-            TestContext.Current.CancellationToken);
+        var review = await ReviewAsync<ReviewDto>(member, March);
+        var uncategorized = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary?dateFrom=2025-03-01&dateTo=2025-03-31&uncategorized=true");
+        var flagged = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary?dateFrom=2025-03-01&dateTo=2025-03-31&unusual=true");
+        var duplicates = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary?dateFrom=2025-03-01&dateTo=2025-03-31&duplicates=true");
 
         Assert.Equal(2, review.Checklist.Uncategorized);
         Assert.Equal(uncategorized!.Count, review.Checklist.Uncategorized);
@@ -307,7 +301,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         await CreateTransactionAsync(member, account, food, "expense", "45.00", "2025-03-10");
         await CreateTransactionAsync(member, account, food, "expense", "80.00", "2025-04-10");
 
-        var review = await ReviewAsync(member, March);
+        var review = await ReviewAsync<ReviewDto>(member, March);
 
         var usage = Assert.Single(review.Budgets!);
         Assert.Equal(("2025-03-01", "2025-03-31"), (usage.WindowStart, usage.WindowEnd));
@@ -372,7 +366,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         await ImportRowAsync(member, behind, "2025-03-20");
         await ReconcileAsync(member, behind, "2025-03-25", "90.00");
 
-        var accounts = (await ReviewAsync(member, March)).Checklist.Accounts;
+        var accounts = (await ReviewAsync<ReviewDto>(member, March)).Checklist.Accounts;
 
         Assert.DoesNotContain(accounts, a => a.AccountId == untouched);
         Assert.Equal(("reconciled", new DateOnly(2025, 4, 2), "0.00"), State(accounts, reconciled));
@@ -392,7 +386,7 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         await PostAsync<ReconciliationDto>(member, $"/api/accounts/{both}/reconciliations", new { date = "2025-03-31", balance = "47.00", currency = "usd" });
         await PostAsync<ReconciliationDto>(member, $"/api/accounts/{dollarsOnly}/reconciliations", new { date = "2025-02-28", balance = "0.00", currency = "usd" });
 
-        var accounts = (await ReviewAsync(member, March)).Checklist.Accounts;
+        var accounts = (await ReviewAsync<ReviewDto>(member, March)).Checklist.Accounts;
 
         Assert.Equal(("reconciled", new DateOnly(2025, 3, 31), "0.00"), State(accounts, both));
         Assert.Equal([new CurrencyCoverageDto("usd", "differs", new DateOnly(2025, 3, 31), "-3.00")], accounts.Single(a => a.AccountId == both).OtherCurrencies);
@@ -420,9 +414,6 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
         await ReadOkAsync<ReviewDto>(
             await client.PostAsJsonAsync($"/api/month-close/{month}", new { note }, TestContext.Current.CancellationToken));
 
-    private static async Task<ReviewDto> ReviewAsync(HttpClient client, string month) =>
-        (await client.GetFromJsonAsync<ReviewDto>($"/api/month-close/{month}", TestContext.Current.CancellationToken))!;
-
     private async Task<TransactionDto> UpdateAsync(
         HttpClient client,
         TransactionDto row,
@@ -440,12 +431,6 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
 
     private static DriftRowDto Row(ReviewDto review, Guid id) => review.Drift!.Rows.Single(r => r.Id == id);
 
-    private sealed record SummaryDto(int Count);
-
-    private sealed record YearDto(int Year, List<MonthStatusDto> Months);
-
-    private sealed record MonthStatusDto(DateOnly Month, string Status);
-
     private sealed record ComparisonDto(string PeriodStart, string PeriodEnd, string TotalExpense);
 
     private sealed record FiguresDto(string TotalIncome, string TotalExpense, string Net, ComparisonDto? Comparison);
@@ -461,8 +446,6 @@ public sealed class MonthCloseTests(ReportsFixture fixture) : IntegrationTestBas
     private sealed record TotalsDto(string ClosedIncome, string ClosedExpense);
 
     private sealed record CategoryDriftDto(Guid? CategoryId, string ClosedAmount, string CurrentAmount);
-
-    private sealed record DriftRowDto(Guid Id, string Change);
 
     private sealed record DriftDto(
         bool CurrencyChanged,

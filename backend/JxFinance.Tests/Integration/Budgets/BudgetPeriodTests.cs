@@ -83,7 +83,7 @@ public sealed class BudgetPeriodTests(NetWorthFixture fixture) : IntegrationTest
         await SplitSpendAsync(account, category, "20.00", "12.00", Today);
         await SpendAsync(account, category, "40.00", dayAfter);
 
-        var budgets = await Client.GetFromJsonAsync<List<BudgetDto>>("/api/budgets", TestContext.Current.CancellationToken);
+        var budgets = await GetJsonAsync<List<BudgetDto>>(Client, "/api/budgets");
         var inWeek = budgets!.Single(b => b.Id == weekly.Id);
         var inMonth = budgets!.Single(b => b.Id == monthly.Id);
 
@@ -160,8 +160,6 @@ public sealed class BudgetPeriodTests(NetWorthFixture fixture) : IntegrationTest
         unchanged.EnsureSuccessStatusCode();
     }
 
-    private static DateOnly StartOfWeek(DateOnly date, DayOfWeek firstDay) =>
-        date.AddDays(-(((int)date.DayOfWeek - (int)firstDay + 7) % 7));
 
     private static DateOnly TodayIn(string timeZoneId) =>
         DateOnly.FromDateTime(
@@ -179,16 +177,11 @@ public sealed class BudgetPeriodTests(NetWorthFixture fixture) : IntegrationTest
             new { categoryId = await CreateCategoryAsync(), limitAmount = limit, period });
 
     private async Task<BudgetDto> ReadBudgetAsync(Guid id) =>
-        (await Client.GetFromJsonAsync<List<BudgetDto>>("/api/budgets"))!.Single(b => b.Id == id);
+        (await GetJsonAsync<List<BudgetDto>>(Client, "/api/budgets")).Single(b => b.Id == id);
 
     private async Task<List<BudgetDto>> BudgetsOfAsync(Guid category, string query) =>
-        [.. (await Client.GetFromJsonAsync<List<BudgetDto>>($"/api/budgets{query}", TestContext.Current.CancellationToken))!.Where(b => b.CategoryId == category)];
+        [.. (await GetJsonAsync<List<BudgetDto>>(Client, $"/api/budgets{query}")).Where(b => b.CategoryId == category)];
 
-    private Task SpendAsync(Guid account, Guid category, string amount, DateOnly date) =>
-        PostAsync<IdDto>(
-            Client,
-            "/api/transactions",
-            new { accountId = account, categoryId = category, type = "expense", amount, date });
 
     private Task SplitSpendAsync(Guid account, Guid category, string total, string share, DateOnly date) =>
         PostAsync<IdDto>(

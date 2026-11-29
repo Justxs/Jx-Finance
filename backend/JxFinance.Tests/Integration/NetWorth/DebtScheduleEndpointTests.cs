@@ -9,7 +9,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "100000.00", interestRate = 5m, firstPaymentDate = "2026-01-01", termMonths = 360 });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule");
 
         Assert.Equal(("100000.00", 5m, "annuity", "536.82"), (schedule!.LoanAmount, schedule.InterestRate, schedule.AmortizationType, schedule.RegularPayment));
         Assert.Equal(360, schedule.Plan.Payments);
@@ -32,7 +32,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "10000.00", interestRate = 0m, firstPaymentDate = "2026-01-10", monthlyPayment = "1000.00" });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule");
 
         Assert.Equal((10, "1000.00", "0.00"), (schedule!.Plan.Payments, schedule.RegularPayment, schedule.Plan.TotalInterest));
         Assert.Equal(new DateOnly(2026, 10, 10), debt.PayoffDate);
@@ -44,7 +44,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "1200.00", interestRate = 12m, firstPaymentDate = "2026-01-01", termMonths = 12, amortizationType = "linear" });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule");
 
         Assert.All(schedule!.Plan.Rows, row => Assert.Equal("100.00", row.Principal));
         Assert.Equal(("112.00", "78.00"), (schedule.RegularPayment, schedule.Plan.TotalInterest));
@@ -56,7 +56,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "100000.00", interestRate = 5m, firstPaymentDate = "2026-01-01", termMonths = 360 });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule?extraMonthly=100.00", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule?extraMonthly=100.00");
 
         Assert.NotNull(schedule!.WithExtra);
         Assert.Equal(256, schedule.WithExtra.Payments);
@@ -74,7 +74,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "10000.00", interestRate = 0m, firstPaymentDate = "2026-01-15", termMonths = 10 });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule?lumpSum=5000&lumpSumDate=2026-03-02", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule?lumpSum=5000&lumpSumDate=2026-03-02");
 
         var paid = Assert.Single(schedule!.WithExtra!.Rows, row => row.Extra != "0.00");
         Assert.Equal((3, "5000.00"), (paid.Number, paid.Extra));
@@ -87,7 +87,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "100000.00", interestRate = 5m, firstPaymentDate = "2026-01-15", termMonths = 360 });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule?lumpSum=10000.00&lumpSumDate=2026-01-01", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule?lumpSum=10000.00&lumpSumDate=2026-01-01");
 
         Assert.True(schedule!.WithExtra!.Payments < 360);
         var lower = schedule.LowerPayment!;
@@ -108,7 +108,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "1000.00", interestRate = 0m, firstPaymentDate = "2026-01-15", termMonths = 10 });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule?lumpSum=5000&lumpSumDate=2026-01-01", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule?lumpSum=5000&lumpSumDate=2026-01-01");
 
         var lower = schedule!.LowerPayment!;
         Assert.Equal((new DateOnly(2026, 1, 15), (DateOnly?)null, (string?)null, (string?)null), (lower.PayoffDate, lower.PaymentFrom, lower.Payment, lower.PaymentBefore));
@@ -120,7 +120,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         using var member = await CreateUserClientAsync();
         var debt = await CreateDebtAsync(member, new { loanAmount = "2400.00", interestRate = 0m, firstPaymentDate = Today.AddMonths(-2), termMonths = 24 });
 
-        var schedule = await member.GetFromJsonAsync<ScheduleDto>($"/api/debts/{debt.Id}/schedule", TestContext.Current.CancellationToken);
+        var schedule = await GetJsonAsync<ScheduleDto>(member, $"/api/debts/{debt.Id}/schedule");
 
         Assert.Equal((Today, 3, "2100.00"), (schedule!.AsOf, schedule.PaymentsMade, schedule.ScheduledBalance));
     }
@@ -141,7 +141,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         body["name"] = "Loan";
         body["type"] = "loan";
         body["outstandingAmount"] = "1000.00";
-        body["asOf"] = Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        body["asOf"] = Iso(Today);
 
         var response = await member.PostAsJsonAsync("/api/debts", body, TestContext.Current.CancellationToken);
 
@@ -213,7 +213,7 @@ public sealed class DebtScheduleEndpointTests(NetWorthFixture fixture) : Integra
         body["name"] = "Loan";
         body["type"] = "loan";
         body["outstandingAmount"] = "1000.00";
-        body["asOf"] = Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        body["asOf"] = Iso(Today);
         return await PostAsync<DebtDto>(client, "/api/debts", body);
     }
 

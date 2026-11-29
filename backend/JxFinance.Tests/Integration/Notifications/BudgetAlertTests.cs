@@ -21,7 +21,7 @@ public sealed class BudgetAlertTests(NotificationsFixture fixture) : Integration
         var budget = await WeeklyBudgetAsync(member, "100.00");
         await SpendAsync(member, budget, "79.00");
 
-        await Job<BudgetAlertJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<BudgetAlertJob>();
 
         Assert.Empty(await AlertsAsync(member));
     }
@@ -77,7 +77,7 @@ public sealed class BudgetAlertTests(NotificationsFixture fixture) : Integration
         await SpendAsync(spender, overspent, "100.00");
         await SpendAsync(saver, within, "10.00");
 
-        await Job<BudgetAlertJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<BudgetAlertJob>();
 
         Assert.Equal(2, (await AlertsAsync(spender)).Count);
         Assert.Empty(await AlertsAsync(saver));
@@ -121,7 +121,7 @@ public sealed class BudgetAlertTests(NotificationsFixture fixture) : Integration
             new { accountId = budget.Account, categoryId = budget.Category, type = "expense", amount, date = Today });
 
     private static async Task<List<AlertDto>> AlertsAsync(HttpClient client) =>
-        [.. (await client.GetFromJsonAsync<List<AlertDto>>("/api/notifications"))!.Where(n => n.RelatedType == NotificationRelated.Budget)];
+        [.. (await GetJsonAsync<List<AlertDto>>(client, "/api/notifications")).Where(n => n.RelatedType == NotificationRelated.Budget)];
 
     private Task<InstanceSettings> StoredSettingsAsync() =>
         WithDbAsync(async db =>

@@ -16,8 +16,8 @@ public sealed class DatabaseToolingTests(DataFixture fixture) : IntegrationTestB
         await DemoDataCommand.RunAsync(Services, user.Email);
 
         var client = await LoginAsync(user);
-        var accounts = await client.GetFromJsonAsync<JsonElement>("/api/accounts", TestContext.Current.CancellationToken);
-        var transactions = await client.GetFromJsonAsync<JsonElement>("/api/transactions?page=1&pageSize=5", TestContext.Current.CancellationToken);
+        var accounts = await GetJsonAsync<JsonElement>(client, "/api/accounts");
+        var transactions = await GetJsonAsync<JsonElement>(client, "/api/transactions?page=1&pageSize=5");
         Assert.Equal(3, accounts.GetArrayLength());
         Assert.True(transactions.GetProperty("total").GetInt32() > 50);
         await Assert.ThrowsAsync<InvalidOperationException>(() => DemoDataCommand.RunAsync(Services, user.Email));
@@ -32,7 +32,7 @@ public sealed class DatabaseToolingTests(DataFixture fixture) : IntegrationTestB
 
         var client = await LoginAsync(user);
         var month = Today.AddMonths(-5).ToString("yyyy-MM", CultureInfo.InvariantCulture);
-        var calendar = await client.GetFromJsonAsync<JsonElement>($"/api/recurring-bills/calendar?month={month}", TestContext.Current.CancellationToken);
+        var calendar = await GetJsonAsync<JsonElement>(client, $"/api/recurring-bills/calendar?month={month}");
         var occurrences = calendar.GetProperty("occurrences").EnumerateArray().ToList();
         Assert.Equal(
             ["Car insurance", "Electricity", "Rent", "Salary", "Standing order to savings"],

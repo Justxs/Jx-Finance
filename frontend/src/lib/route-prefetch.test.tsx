@@ -24,7 +24,7 @@ const summary: TransactionsSummaryResponse = {
   totalExpense: "0.00",
 };
 
-function emptyPage(url: URL): PagedResponseOfLedgerItemResponse {
+function emptyLedgerPage(url: URL): PagedResponseOfLedgerItemResponse {
   return {
     items: [],
     page: Number(url.searchParams.get("page")),
@@ -43,7 +43,7 @@ function bodyFor(url: URL): unknown {
     case "/api/currencies":
       return currencies;
     case "/api/transactions/ledger":
-      return emptyPage(url);
+      return emptyLedgerPage(url);
     case "/api/transactions/summary":
       return summary;
     default:

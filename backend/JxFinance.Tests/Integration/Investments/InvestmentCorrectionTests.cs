@@ -19,12 +19,12 @@ public sealed class InvestmentCorrectionTests(InvestmentsFixture fixture) : Inte
         Assert.Equal(entry, corrected!.Id);
         Assert.Equal("8", corrected.Quantity);
 
-        var portfolio = await Client.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={account}", TestContext.Current.CancellationToken);
+        var portfolio = await GetJsonAsync<PortfolioDto>(Client, $"/api/investments/portfolio?accountId={account}");
         var holding = Assert.Single(portfolio!.Holdings);
         Assert.Equal("8", holding.Quantity);
         Assert.Equal("722.00", holding.CostBasis);
 
-        var reloaded = await Client.GetFromJsonAsync<AccountDto>($"/api/accounts/{account}", TestContext.Current.CancellationToken);
+        var reloaded = await GetJsonAsync<AccountDto>(Client, $"/api/accounts/{account}");
         Assert.Equal("4278.00", Assert.Single(reloaded!.Balances).Amount);
     }
 

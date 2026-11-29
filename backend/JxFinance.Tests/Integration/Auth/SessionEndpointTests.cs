@@ -167,15 +167,5 @@ public sealed class SessionEndpointTests(NotificationsFixture fixture) : Integra
         return client.SendAsync(request);
     }
 
-    private static Dictionary<string, IssuedCookie> SetCookies(HttpResponseMessage response) =>
-        response.Headers.GetValues("Set-Cookie")
-            .Select(header =>
-            {
-                var separator = header.IndexOf(';');
-                var pair = header[..separator].Split('=', 2);
-                return new IssuedCookie(pair[0], pair[1], header[separator..].ToLowerInvariant());
-            })
-            .ToDictionary(cookie => cookie.Name);
 
-    private sealed record IssuedCookie(string Name, string Value, string Attributes);
 }

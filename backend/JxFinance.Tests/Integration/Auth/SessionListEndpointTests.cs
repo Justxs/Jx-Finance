@@ -12,7 +12,7 @@ public sealed class SessionListEndpointTests(NotificationsFixture fixture) : Int
 
         var response = await second.GetAsync("/api/auth/sessions", TestContext.Current.CancellationToken);
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var sessions = await second.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken);
+        var sessions = await GetJsonAsync<List<SessionDto>>(second, "/api/auth/sessions");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.DoesNotContain("hash", body, StringComparison.OrdinalIgnoreCase);
@@ -33,11 +33,11 @@ public sealed class SessionListEndpointTests(NotificationsFixture fixture) : Int
     {
         var user = await CreateUserAsync();
         using var client = await LoginAsync(user, "Refreshing browser");
-        var before = Assert.Single((await client.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken))!);
+        var before = Assert.Single(await GetJsonAsync<List<SessionDto>>(client, "/api/auth/sessions"));
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/auth/refresh", null, TestContext.Current.CancellationToken)).StatusCode);
 
-        var after = Assert.Single((await client.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken))!);
+        var after = Assert.Single(await GetJsonAsync<List<SessionDto>>(client, "/api/auth/sessions"));
         Assert.Equal(before.Id, after.Id);
         Assert.True(after.LastSeenAt > before.LastSeenAt);
     }
@@ -48,14 +48,14 @@ public sealed class SessionListEndpointTests(NotificationsFixture fixture) : Int
         var user = await CreateUserAsync();
         using var first = await LoginAsync(user, "First browser");
         using var second = await LoginAsync(user, "Second browser");
-        var target = (await second.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken))!.Single(s => !s.IsCurrent);
+        var target = (await GetJsonAsync<List<SessionDto>>(second, "/api/auth/sessions")).Single(s => !s.IsCurrent);
 
         var revoke = await second.DeleteAsync($"/api/auth/sessions/{target.Id}", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await first.GetAsync("/api/auth/me", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await first.PostAsync("/api/auth/refresh", null, TestContext.Current.CancellationToken)).StatusCode);
-        var left = Assert.Single((await second.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken))!);
+        var left = Assert.Single(await GetJsonAsync<List<SessionDto>>(second, "/api/auth/sessions"));
         Assert.True(left.IsCurrent);
     }
 
@@ -72,7 +72,7 @@ public sealed class SessionListEndpointTests(NotificationsFixture fixture) : Int
         Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await first.GetAsync("/api/auth/me", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await second.GetAsync("/api/auth/me", TestContext.Current.CancellationToken)).StatusCode);
-        var left = Assert.Single((await third.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken))!);
+        var left = Assert.Single(await GetJsonAsync<List<SessionDto>>(third, "/api/auth/sessions"));
         Assert.True(left.IsCurrent);
         Assert.Equal(HttpStatusCode.NoContent, (await third.PostAsync("/api/auth/sessions/revoke-others", null, TestContext.Current.CancellationToken)).StatusCode);
     }
@@ -84,7 +84,7 @@ public sealed class SessionListEndpointTests(NotificationsFixture fixture) : Int
         var stranger = await CreateUserAsync();
         using var ownerClient = await LoginAsync(owner, "Owner browser");
         using var strangerClient = await LoginAsync(stranger, "Stranger browser");
-        var ownerSession = Assert.Single((await ownerClient.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken))!);
+        var ownerSession = Assert.Single(await GetJsonAsync<List<SessionDto>>(ownerClient, "/api/auth/sessions"));
 
         var revoke = await strangerClient.DeleteAsync($"/api/auth/sessions/{ownerSession.Id}", TestContext.Current.CancellationToken);
         var unknown = await strangerClient.DeleteAsync($"/api/auth/sessions/{Guid.NewGuid()}", TestContext.Current.CancellationToken);
@@ -93,7 +93,7 @@ public sealed class SessionListEndpointTests(NotificationsFixture fixture) : Int
         await AssertProblemAsync(revoke, HttpStatusCode.NotFound, "resource.notFound");
         await AssertProblemAsync(unknown, HttpStatusCode.NotFound, "resource.notFound");
         Assert.Equal(HttpStatusCode.OK, (await ownerClient.GetAsync("/api/auth/me", TestContext.Current.CancellationToken)).StatusCode);
-        var strangerSessions = await strangerClient.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken);
+        var strangerSessions = await GetJsonAsync<List<SessionDto>>(strangerClient, "/api/auth/sessions");
         Assert.DoesNotContain(strangerSessions!, s => s.Id == ownerSession.Id);
     }
 
@@ -102,7 +102,7 @@ public sealed class SessionListEndpointTests(NotificationsFixture fixture) : Int
     {
         var user = await CreateUserAsync();
         using var client = await LoginAsync(user, "Only browser");
-        var current = Assert.Single((await client.GetFromJsonAsync<List<SessionDto>>("/api/auth/sessions", TestContext.Current.CancellationToken))!);
+        var current = Assert.Single(await GetJsonAsync<List<SessionDto>>(client, "/api/auth/sessions"));
 
         var revoke = await client.DeleteAsync($"/api/auth/sessions/{current.Id}", TestContext.Current.CancellationToken);
 

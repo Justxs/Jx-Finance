@@ -3,6 +3,7 @@ import { RequestHandler } from "msw";
 import { setupServer } from "msw/node";
 import { composeStory } from "storybook/preview-api";
 import { afterAll, afterEach, beforeAll, describe, it } from "vite-plus/test";
+import { isRecord } from "@/lib/utils";
 import { resetPreferences } from "@/test/preferences";
 import { mockWorkerLoader, warnAboutUnhandledRequest } from "../../../.storybook/mock-worker";
 import preview from "../../../.storybook/preview";
@@ -27,10 +28,6 @@ const BROWSER_ONLY_TAG = "browser-only";
 
 const server = setupServer();
 const teardownStory = composeStory({}, { title: "Teardown", render: () => null }, {}, {});
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function storyHandlers(parameter: unknown): RequestHandler[] {
   const source = isRecord(parameter) && !Array.isArray(parameter) ? parameter.handlers : parameter;

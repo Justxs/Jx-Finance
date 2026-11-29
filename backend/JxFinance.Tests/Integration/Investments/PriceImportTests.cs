@@ -24,7 +24,7 @@ public sealed class PriceImportTests(InvestmentsFixture fixture) : IntegrationTe
 
         var result = await ReadOkAsync<ImportDto>(await ImportAsync(holder, security, File));
         var again = await ReadOkAsync<ImportDto>(await ImportAsync(holder, security, File));
-        var prices = await holder.GetFromJsonAsync<List<PriceDto>>($"/api/investments/securities/{security}/prices", TestContext.Current.CancellationToken);
+        var prices = await GetJsonAsync<List<PriceDto>>(holder, $"/api/investments/securities/{security}/prices");
 
         Assert.Equal(new ImportDto(2, 0, 1), result);
         Assert.Equal(new ImportDto(0, 2, 1), again);
@@ -63,6 +63,4 @@ public sealed class PriceImportTests(InvestmentsFixture fixture) : IntegrationTe
     }
 
     private sealed record ImportDto(int Written, int Skipped, int Unreadable);
-
-    private sealed record PriceDto(DateOnly Date, string Price, string Source);
 }

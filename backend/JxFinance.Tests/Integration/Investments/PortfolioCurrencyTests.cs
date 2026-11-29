@@ -66,7 +66,7 @@ public sealed class PortfolioCurrencyTests(InvestmentsFixture fixture) : Integra
     }
 
     private static async Task<PortfolioDto> PortfolioAsync(HttpClient client, Guid accountId) =>
-        (await client.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={accountId}"))!;
+        await GetJsonAsync<PortfolioDto>(client, $"/api/investments/portfolio?accountId={accountId}");
 
     private sealed record HoldingDto(string CostBasis, string Dividends);
 

@@ -21,7 +21,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         await HistoryAsync(member, account, "Maxima Ukmerges", 40m, 42m, 44m, 41m);
         var big = await SpendAsync(member, account, "MAXIMA UKMERGES 12345", "126.00", Today.AddDays(-1));
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         var flagged = await GetAsync(member, big);
         Assert.NotNull(flagged.Unusual);
@@ -44,7 +44,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
 
         var big = await SpendAsync(member, account, "Brand new shop", "250.00", Today.AddDays(-1), category);
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         var flagged = await GetAsync(member, big);
         Assert.Equal("category", flagged.Unusual?.Basis);
@@ -58,7 +58,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         await HistoryAsync(member, account, "Rimi", 20m, 20m, 20m);
         var big = await SpendAsync(member, account, "Rimi", "400.00", Today.AddDays(-1));
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.Null((await GetAsync(member, big)).Unusual);
     }
@@ -100,7 +100,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
             "/api/transfers",
             new { fromAccountId = account, toAccountId = other, amount = "1000.00", date = Today.AddDays(-1) });
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.Null((await GetAsync(member, income.Id)).Unusual);
         Assert.Null((await GetAsync(member, split.Id)).Unusual);
@@ -116,7 +116,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         await HistoryAsync(member, account, "Circle K", 50m, 52m, 48m, 50m);
         var big = await SpendAsync(member, account, "Circle K", "400.00", Today.AddDays(-1));
         var dismissed = await SpendAsync(member, account, "Circle K", "300.00", Today.AddDays(-2));
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
         Assert.NotNull((await GetAsync(member, big)).Unusual);
 
         (await member.PostAsync($"/api/transactions/{dismissed}/unusual/dismiss", null, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
@@ -124,7 +124,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         await UpdateAsync(member, dismissed, account, "Circle K", "310.00");
         Assert.Null(await CheckedAtAsync(big));
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.Null((await GetAsync(member, big)).Unusual);
         var stillDismissed = await GetAsync(member, dismissed);
@@ -141,7 +141,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         var account = await CreateAccountAsync("5000.00", client: member);
         var tag = await CreateTagAsync(client: member);
         var row = await SpendAsync(member, account, "Bolt", "7.40", Today.AddDays(-1));
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
         Assert.NotNull(await CheckedAtAsync(row));
 
         (await PutVersionedAsync(member,
@@ -161,7 +161,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         var big = await SpendAsync(member, account, "Senukai", "400.00", Today.AddDays(-1));
         await SqlAsync($"""UPDATE "Transactions" SET "UnusualCheckedAt" = NULL""");
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.NotNull((await GetAsync(member, big)).Unusual);
         Assert.Empty(await UnusualNotificationsAsync(user.Id));
@@ -178,7 +178,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         var leftover = await SpendAsync(member, account, "Ermitazas", "400.00", Today.AddDays(-1));
         await SqlAsync($"""UPDATE "Transactions" SET "UpdatedAt" = '2000-01-01T00:00:00Z' WHERE "Id" = {leftover}""");
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         Assert.NotNull((await GetAsync(member, leftover)).Unusual);
         Assert.Empty(await UnusualNotificationsAsync(user.Id));
@@ -197,8 +197,8 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
             await SpendAsync(member, account, $"Shop {shop}", "300.00", Today.AddDays(-1));
         }
 
-        await ScanAsync();
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
+        await RunJobAsync<UnusualAmountJob>();
 
         var notifications = await UnusualNotificationsAsync(user.Id);
         var summary = Assert.Single(notifications);
@@ -216,8 +216,8 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         await HistoryAsync(member, account, "Iki", 20m, 22m, 21m, 20m);
         var big = await SpendAsync(member, account, "Iki", "210.00", Today.AddDays(-1));
 
-        await ScanAsync();
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
+        await RunJobAsync<UnusualAmountJob>();
 
         var notification = Assert.Single(await UnusualNotificationsAsync(user.Id));
         Assert.Equal(NotificationType.UnusualAmount, notification.Type);
@@ -236,7 +236,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
             await SpendAsync(member, account, "Hardware", "200.00", Today.AddDays(-1 - i));
         }
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         var first = await ListAsync(member, $"accountId={account}&unusual=true&page=1&pageSize=2");
         var second = await ListAsync(member, $"accountId={account}&unusual=true&page=2&pageSize=2");
@@ -244,9 +244,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         Assert.Equal(2, first.Items.Count);
         Assert.Single(second.Items);
         Assert.All(first.Items.Concat(second.Items), t => Assert.NotNull(t.Unusual));
-        var summary = await member.GetFromJsonAsync<SummaryDto>(
-            $"/api/transactions/summary?accountId={account}&unusual=true",
-            TestContext.Current.CancellationToken);
+        var summary = await GetJsonAsync<SummaryDto>(member, $"/api/transactions/summary?accountId={account}&unusual=true");
         Assert.Equal(3, summary!.Count);
     }
 
@@ -258,7 +256,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         await HistoryAsync(pair.OwnerClient, account, "Family shop", 30m, 31m, 32m, 30m);
         var big = await SpendAsync(pair.PartnerClient, account, "Family shop", "300.00", Today.AddDays(-1));
 
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         var seen = await ListAsync(pair.PartnerClient, $"accountId={account}&unusual=true");
         Assert.Contains(seen.Items, t => t.Id == big);
@@ -271,7 +269,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         var account = await CreateAccountAsync("5000.00", client: member);
         await HistoryAsync(member, account, "PIRKINYS LIDL", 15m, 16m, 15m, 17m);
         var marker = Guid.NewGuid().ToString("N")[..8];
-        var date = Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var date = Iso(Today.AddDays(-1));
         var csv = string.Format(CultureInfo.InvariantCulture, Csv, date, "PIRKINYS LIDL", "160.00", marker);
 
         var preview = await ReadOkAsync<PreviewDto>(await UploadCsvAsync(member, account, csv));
@@ -286,7 +284,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
                 rows = new[] { new { row.ImportRef, row.Date, row.Description, row.Amount, row.Type, categoryId = (Guid?)null } },
             },
             TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
 
         var stored = Assert.Single((await ListAsync(member, $"accountId={account}&search=LIDL&dateFrom={date}")).Items);
         Assert.Equal(row.Unusual.Basis, stored.Unusual?.Basis);
@@ -297,7 +295,7 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
     private async Task EnsureNotBackfillAsync(HttpClient member, Guid account)
     {
         await SpendAsync(member, account, "Warm-up", "1.00", Today.AddMonths(-6));
-        await ScanAsync();
+        await RunJobAsync<UnusualAmountJob>();
     }
 
     private async Task HistoryAsync(HttpClient client, Guid account, string description, params decimal[] amounts)
@@ -334,13 +332,11 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
-    private Task ScanAsync() => Job<UnusualAmountJob>().RunOnceAsync(TestContext.Current.CancellationToken);
-
     private static async Task<UnusualTransactionDto> GetAsync(HttpClient client, Guid id) =>
-        (await client.GetFromJsonAsync<UnusualTransactionDto>($"/api/transactions/{id}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<UnusualTransactionDto>(client, $"/api/transactions/{id}");
 
     private static async Task<PageDto> ListAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<PageDto>($"/api/transactions?{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PageDto>(client, $"/api/transactions?{query}");
 
     private Task<DateTimeOffset?> CheckedAtAsync(Guid id)
     {
@@ -363,8 +359,6 @@ public sealed class UnusualAmountTests(LedgerFixture fixture) : IntegrationTestB
     private sealed record UnusualTransactionDto(Guid Id, DateOnly Date, UnusualDto? Unusual, bool UnusualDismissed);
 
     private sealed record PageDto(List<UnusualTransactionDto> Items, int Total);
-
-    private sealed record SummaryDto(int Count);
 
     private sealed record PreviewRowDto(
         string ImportRef,

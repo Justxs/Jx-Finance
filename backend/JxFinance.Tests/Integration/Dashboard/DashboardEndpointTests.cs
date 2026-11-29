@@ -9,7 +9,7 @@ public sealed class DashboardEndpointTests(ReportsFixture fixture) : Integration
     public async Task Summary_reflects_new_accounts_and_this_months_transactions()
     {
         using var member = await CreateUserClientAsync();
-        var before = await member.GetFromJsonAsync<SummaryDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
+        var before = await GetJsonAsync<SummaryDto>(member, "/api/dashboard/summary");
 
         var account = await CreateAccountAsync("10.00", client: member);
         await PostAsync<IdDto>(
@@ -17,7 +17,7 @@ public sealed class DashboardEndpointTests(ReportsFixture fixture) : Integration
             "/api/transactions",
             new { accountId = account, type = "income", amount = "5.00", date = before!.MonthStart });
 
-        var after = await member.GetFromJsonAsync<SummaryDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
+        var after = await GetJsonAsync<SummaryDto>(member, "/api/dashboard/summary");
 
         Assert.Equal(15.00m, Parse(after!.TotalBalance) - Parse(before.TotalBalance));
         Assert.Equal(5.00m, Parse(after.MonthIncome) - Parse(before.MonthIncome));
@@ -53,8 +53,8 @@ public sealed class DashboardEndpointTests(ReportsFixture fixture) : Integration
             "/api/transactions",
             new { accountId = account, type = "income", amount = "25.00", date = earlier.AddMonths(1) });
 
-        var past = await member.GetFromJsonAsync<SummaryDto>($"/api/dashboard/summary?month={earlier:yyyy-MM}", TestContext.Current.CancellationToken);
-        var current = await member.GetFromJsonAsync<SummaryDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
+        var past = await GetJsonAsync<SummaryDto>(member, $"/api/dashboard/summary?month={earlier:yyyy-MM}");
+        var current = await GetJsonAsync<SummaryDto>(member, "/api/dashboard/summary");
 
         Assert.Equal(earlier, past!.MonthStart);
         Assert.Equal(earlier.AddMonths(1).AddDays(-1), past.MonthEnd);
@@ -77,8 +77,8 @@ public sealed class DashboardEndpointTests(ReportsFixture fixture) : Integration
         await SetPriceAsync(member, priced, "300", Today);
         await SetPriceAsync(member, pricedLater, "60", Today);
 
-        var past = await member.GetFromJsonAsync<SummaryDto>($"/api/dashboard/summary?month={earlier:yyyy-MM}", TestContext.Current.CancellationToken);
-        var current = await member.GetFromJsonAsync<SummaryDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
+        var past = await GetJsonAsync<SummaryDto>(member, $"/api/dashboard/summary?month={earlier:yyyy-MM}");
+        var current = await GetJsonAsync<SummaryDto>(member, "/api/dashboard/summary");
 
         Assert.Equal("5000.00", past!.TotalBalance);
         Assert.False(past.IsComplete);
@@ -91,12 +91,12 @@ public sealed class DashboardEndpointTests(ReportsFixture fixture) : Integration
     {
         using var member = await CreateUserClientAsync();
         var account = await CreateAccountAsync("5000.00", "investment", client: member);
-        Assert.True((await member.GetFromJsonAsync<SummaryDto>("/api/dashboard/summary", TestContext.Current.CancellationToken))!.IsComplete);
+        Assert.True((await GetJsonAsync<SummaryDto>(member, "/api/dashboard/summary")).IsComplete);
 
         var unpriced = await CreateSecurityAsync(member);
         await RecordInvestmentAsync(member, new { accountId = account, securityId = unpriced, type = "buy", date = "2026-06-01", quantity = "1", price = "100" });
 
-        var summary = await member.GetFromJsonAsync<SummaryDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
+        var summary = await GetJsonAsync<SummaryDto>(member, "/api/dashboard/summary");
         Assert.False(summary!.IsComplete);
         Assert.Equal("4900.00", summary.TotalBalance);
     }

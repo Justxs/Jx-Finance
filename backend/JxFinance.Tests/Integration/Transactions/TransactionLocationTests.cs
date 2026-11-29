@@ -39,7 +39,7 @@ public sealed class TransactionLocationTests(LedgerFixture fixture) : Integratio
             "/api/transactions",
             Body(account, "  Maxima, Ozo g. 18, Vilnius  ", 54.6871234m, 25.2799876m),
             TestContext.Current.CancellationToken));
-        var read = await member.GetFromJsonAsync<LocatedDto>($"/api/transactions/{created.Id}", TestContext.Current.CancellationToken);
+        var read = await GetJsonAsync<LocatedDto>(member, $"/api/transactions/{created.Id}");
 
         Assert.Equal(("Maxima, Ozo g. 18, Vilnius", 54.68712m, 25.27999m), (created.Place, created.Latitude, created.Longitude));
         Assert.Equal(created, read);
@@ -75,9 +75,9 @@ public sealed class TransactionLocationTests(LedgerFixture fixture) : Integratio
             "/api/transactions",
             Body(account, "Iki", 54.8m, 25.4m),
             TestContext.Current.CancellationToken));
-        var read = await member.GetFromJsonAsync<LocatedDto>($"/api/transactions/{stored.Id}", TestContext.Current.CancellationToken);
-        var searched = await member.GetFromJsonAsync<PageDto<LocatedDto>>("/api/transactions?search=rimi", TestContext.Current.CancellationToken);
-        var filtered = await member.GetFromJsonAsync<PageDto<LocatedDto>>("/api/transactions?place=rimi", TestContext.Current.CancellationToken);
+        var read = await GetJsonAsync<LocatedDto>(member, $"/api/transactions/{stored.Id}");
+        var searched = await GetJsonAsync<PageDto<LocatedDto>>(member, "/api/transactions?search=rimi");
+        var filtered = await GetJsonAsync<PageDto<LocatedDto>>(member, "/api/transactions?place=rimi");
         var csv = await member.GetStringAsync("/api/transactions/export", TestContext.Current.CancellationToken);
 
         Assert.Equal((null, null, null), (read!.Place, read.Latitude, read.Longitude));
@@ -107,7 +107,7 @@ public sealed class TransactionLocationTests(LedgerFixture fixture) : Integratio
         updated.EnsureSuccessStatusCode();
 
         await using var on = await LocationsOnAsync();
-        var read = await member.GetFromJsonAsync<LocatedDto>($"/api/transactions/{stored.Id}", TestContext.Current.CancellationToken);
+        var read = await GetJsonAsync<LocatedDto>(member, $"/api/transactions/{stored.Id}");
         Assert.Equal(("Rimi", 54.7m, 25.3m), (read!.Place, read.Latitude, read.Longitude));
     }
 
@@ -135,9 +135,9 @@ public sealed class TransactionLocationTests(LedgerFixture fixture) : Integratio
         await RecordTransactionAsync(member, Body(account, "Rimi Ozas", null, null, "7.00"));
         await RecordTransactionAsync(member, Body(account, null, null, null, "3.00"));
 
-        var filtered = await member.GetFromJsonAsync<PageDto<LocatedDto>>("/api/transactions?place=maxima", TestContext.Current.CancellationToken);
-        var searched = await member.GetFromJsonAsync<PageDto<LocatedDto>>("/api/transactions?search=ozas", TestContext.Current.CancellationToken);
-        var summary = await member.GetFromJsonAsync<SummaryDto>("/api/transactions/summary?place=maxima", TestContext.Current.CancellationToken);
+        var filtered = await GetJsonAsync<PageDto<LocatedDto>>(member, "/api/transactions?place=maxima");
+        var searched = await GetJsonAsync<PageDto<LocatedDto>>(member, "/api/transactions?search=ozas");
+        var summary = await GetJsonAsync<SummaryDto>(member, "/api/transactions/summary?place=maxima");
         var csv = await member.GetStringAsync("/api/transactions/export?place=maxima", TestContext.Current.CancellationToken);
         var pdf = await member.GetAsync("/api/transactions/export/pdf?place=maxima", TestContext.Current.CancellationToken);
 
@@ -163,7 +163,7 @@ public sealed class TransactionLocationTests(LedgerFixture fixture) : Integratio
             Body(shared, "Lidl, Ukmergės g. 369", 54.72m, 25.23m),
             TestContext.Current.CancellationToken));
 
-        var seen = await pair.PartnerClient.GetFromJsonAsync<LocatedDto>($"/api/transactions/{created.Id}", TestContext.Current.CancellationToken);
+        var seen = await GetJsonAsync<LocatedDto>(pair.PartnerClient, $"/api/transactions/{created.Id}");
 
         Assert.Equal(created, seen);
     }
@@ -208,7 +208,7 @@ public sealed class TransactionLocationTests(LedgerFixture fixture) : Integratio
         var edited = await ReadOkAsync<LocatedDto>(await PutVersionedAsync(script,
             $"/api/transactions/{created.Id}",
             Body(account, "Maxima Ozas", null, null)));
-        var places = await script.GetFromJsonAsync<List<PlaceDto>>("/api/transactions/places", TestContext.Current.CancellationToken);
+        var places = await GetJsonAsync<List<PlaceDto>>(script, "/api/transactions/places");
 
         Assert.Equal(("Maxima", 54.7m, 25.3m), (created.Place, created.Latitude, created.Longitude));
         Assert.Equal(("Maxima Ozas", null, null), (edited.Place, edited.Latitude, edited.Longitude));
@@ -226,14 +226,6 @@ public sealed class TransactionLocationTests(LedgerFixture fixture) : Integratio
 
     private static object Body(Guid account, string? place, decimal? latitude, decimal? longitude, string amount = "12.00") =>
         new { accountId = account, type = "expense", amount, date = "2026-09-20", description = "Groceries", place, latitude, longitude };
-
-    private sealed record LocatedDto(Guid Id, string? Place, decimal? Latitude, decimal? Longitude);
-
-    private sealed record SummaryDto(int Count, string TotalIncome, string TotalExpense);
-
-    private sealed record PlaceDto(string Name, int Count, decimal? Latitude, decimal? Longitude, bool Nearby);
-
-    private sealed record ChangeDto(string Field, string? From, string? To);
 
     private sealed record AuditDto(Guid? EntityId, string Action, List<ChangeDto> Changes);
 }

@@ -34,9 +34,9 @@ public sealed class AccountRestoreTests(InvestmentsFixture fixture) : Integratio
         var restored = await restore.Content.ReadFromJsonAsync<AccountDto>(TestContext.Current.CancellationToken);
         Assert.Equal("120.00", restored!.CurrentBalance);
         Assert.DoesNotContain(await ArchivedAsync(owner), a => a.Id == accountId);
-        Assert.Contains(await owner.GetFromJsonAsync<List<AccountDto>>("/api/accounts", TestContext.Current.CancellationToken) ?? [], a => a.Id == accountId);
+        Assert.Contains(await GetJsonAsync<List<AccountDto>>(owner, "/api/accounts") ?? [], a => a.Id == accountId);
         Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync($"/api/transactions/{entry.Id}", TestContext.Current.CancellationToken)).StatusCode);
-        var transfers = await owner.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken);
+        var transfers = await GetJsonAsync<PageDto<TransferDto>>(owner, "/api/transfers?pageSize=200");
         Assert.Contains(transfers!.Items, t => t.Id == transfer.Id);
         Assert.Equal("120.00", await ProgressAsync(owner, goal.Id));
     }
@@ -201,10 +201,10 @@ public sealed class AccountRestoreTests(InvestmentsFixture fixture) : Integratio
         Assert.Equal(1, await SqlAsync($"""UPDATE "Accounts" SET "Scope" = 1, "HouseholdId" = {householdId} WHERE "Id" = {accountId}"""));
 
     private static async Task<string?> ProgressAsync(HttpClient client, Guid goalId) =>
-        (await client.GetFromJsonAsync<List<GoalDto>>("/api/goals"))!.Single(g => g.Id == goalId).ProgressAmount;
+        (await GetJsonAsync<List<GoalDto>>(client, "/api/goals")).Single(g => g.Id == goalId).ProgressAmount;
 
     private static async Task<List<ArchivedAccountDto>> ArchivedAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<ArchivedAccountDto>>("/api/accounts/archived"))!;
+        await GetJsonAsync<List<ArchivedAccountDto>>(client, "/api/accounts/archived");
 
     private sealed record ArchivedAccountDto(
         Guid Id,

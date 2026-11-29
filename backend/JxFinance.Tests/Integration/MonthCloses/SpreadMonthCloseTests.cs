@@ -14,7 +14,7 @@ public sealed class SpreadMonthCloseTests(ReportsFixture fixture) : IntegrationT
         await CreateTransactionAsync(member, account, null, "expense", "9.00", "2025-03-05");
 
         var closed = await CloseAsync(member, March);
-        var year = (await member.GetFromJsonAsync<YearDto>("/api/month-close?year=2025", TestContext.Current.CancellationToken))!;
+        var year = await GetJsonAsync<YearDto>(member, "/api/month-close?year=2025");
 
         Assert.Equal("closed", closed.Status);
         Assert.Equal("39.00", closed.Figures.TotalExpense);
@@ -34,8 +34,8 @@ public sealed class SpreadMonthCloseTests(ReportsFixture fixture) : IntegrationT
         (await PutVersionedAsync(member,
             $"/api/transactions/{row.Id}",
             new { id = row.Id, accountId = account, type = "expense", amount = "480.00", date = "2025-01-15", description = "Insurance", spreadMonths = 12 })).EnsureSuccessStatusCode();
-        var review = await ReviewAsync(member, March);
-        var year = (await member.GetFromJsonAsync<YearDto>("/api/month-close?year=2025", TestContext.Current.CancellationToken))!;
+        var review = await ReviewAsync<ReviewDto>(member, March);
+        var year = await GetJsonAsync<YearDto>(member, "/api/month-close?year=2025");
 
         Assert.Equal("closedChanged", review.Status);
         Assert.Equal(("30.00", "40.00"), (review.Drift!.Totals!.ClosedExpense, review.Figures.TotalExpense));
@@ -52,8 +52,8 @@ public sealed class SpreadMonthCloseTests(ReportsFixture fixture) : IntegrationT
         await CloseAsync(member, March);
 
         var row = await SpreadAsync(member, account, "120.00", "2025-02-01", 6);
-        var review = await ReviewAsync(member, March);
-        var year = (await member.GetFromJsonAsync<YearDto>("/api/month-close?year=2025", TestContext.Current.CancellationToken))!;
+        var review = await ReviewAsync<ReviewDto>(member, March);
+        var year = await GetJsonAsync<YearDto>(member, "/api/month-close?year=2025");
 
         Assert.Equal("closedChanged", review.Status);
         var drift = Assert.Single(review.Drift!.Rows);
@@ -80,7 +80,7 @@ public sealed class SpreadMonthCloseTests(ReportsFixture fixture) : IntegrationT
             spreadMonths = 3,
             spreadDirection = "backward",
         });
-        var review = await ReviewAsync(member, March);
+        var review = await ReviewAsync<ReviewDto>(member, March);
 
         Assert.Equal("9.00", closed.Figures.TotalExpense);
         Assert.Equal("closedChanged", review.Status);
@@ -98,18 +98,9 @@ public sealed class SpreadMonthCloseTests(ReportsFixture fixture) : IntegrationT
         await ReadOkAsync<ReviewDto>(
             await client.PostAsJsonAsync($"/api/month-close/{month}", new { note = (string?)null }, TestContext.Current.CancellationToken));
 
-    private static async Task<ReviewDto> ReviewAsync(HttpClient client, string month) =>
-        (await client.GetFromJsonAsync<ReviewDto>($"/api/month-close/{month}", TestContext.Current.CancellationToken))!;
-
-    private sealed record YearDto(int Year, List<MonthStatusDto> Months);
-
-    private sealed record MonthStatusDto(DateOnly Month, string Status);
-
     private sealed record FiguresDto(string TotalExpense);
 
     private sealed record TotalsDto(string ClosedExpense, int ClosedCount, int CurrentCount);
-
-    private sealed record DriftRowDto(Guid Id, string Change);
 
     private sealed record DriftDto(TotalsDto? Totals, List<DriftRowDto> Rows, int RowCount);
 

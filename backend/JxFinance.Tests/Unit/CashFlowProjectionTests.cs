@@ -11,7 +11,7 @@ public sealed class CashFlowProjectionTests
     [Fact]
     public void A_monthly_entry_anchored_on_the_31st_keeps_its_day_after_february()
     {
-        var bill = Bill(new DateOnly(2027, 1, 31), RecurringBillCadence.Monthly);
+        var bill = Bills.Scheduled(new DateOnly(2027, 1, 31), RecurringBillCadence.Monthly);
 
         var dates = Dates(CashFlowProjection.Occurrences(bill, Today, Today.AddDays(90), []));
 
@@ -21,7 +21,7 @@ public sealed class CashFlowProjectionTests
     [Fact]
     public void A_weekly_entry_repeats_every_seven_days()
     {
-        var bill = Bill(Today.AddDays(3), RecurringBillCadence.Weekly);
+        var bill = Bills.Scheduled(Today.AddDays(3), RecurringBillCadence.Weekly);
 
         var dates = Dates(CashFlowProjection.Occurrences(bill, Today, Today.AddDays(30), []));
 
@@ -31,7 +31,7 @@ public sealed class CashFlowProjectionTests
     [Fact]
     public void An_overdue_occurrence_is_placed_on_today()
     {
-        var bill = Bill(Today.AddDays(-10), RecurringBillCadence.Monthly);
+        var bill = Bills.Scheduled(Today.AddDays(-10), RecurringBillCadence.Monthly);
 
         var occurrences = CashFlowProjection.Occurrences(bill, Today, Today.AddDays(30), []);
 
@@ -50,7 +50,7 @@ public sealed class CashFlowProjectionTests
         bool skipped)
     {
         var due = Today.AddDays(daysAhead);
-        var bill = Bill(due, cadence);
+        var bill = Bills.Scheduled(due, cadence);
 
         var occurrences = CashFlowProjection.Occurrences(bill, Today, Today.AddDays(60), [Today]);
 
@@ -60,7 +60,7 @@ public sealed class CashFlowProjectionTests
     [Fact]
     public void A_matching_row_after_today_does_not_skip_an_occurrence()
     {
-        var bill = Bill(Today.AddDays(2), RecurringBillCadence.Monthly);
+        var bill = Bills.Scheduled(Today.AddDays(2), RecurringBillCadence.Monthly);
 
         var occurrences = CashFlowProjection.Occurrences(bill, Today, Today.AddDays(60), [Today.AddDays(1)]);
 
@@ -70,7 +70,7 @@ public sealed class CashFlowProjectionTests
     [Fact]
     public void An_occurrence_on_the_last_day_of_the_horizon_is_included()
     {
-        var bill = Bill(Today.AddDays(30), RecurringBillCadence.Monthly);
+        var bill = Bills.Scheduled(Today.AddDays(30), RecurringBillCadence.Monthly);
 
         var occurrences = CashFlowProjection.Occurrences(bill, Today, Today.AddDays(30), []);
 
@@ -80,7 +80,7 @@ public sealed class CashFlowProjectionTests
     [Fact]
     public void Occurrences_stop_at_the_cap()
     {
-        var bill = Bill(Today.AddDays(-1000), RecurringBillCadence.Weekly);
+        var bill = Bills.Scheduled(Today.AddDays(-1000), RecurringBillCadence.Weekly);
 
         var occurrences = CashFlowProjection.Occurrences(bill, Today, Today.AddDays(90), []);
 
@@ -154,12 +154,6 @@ public sealed class CashFlowProjectionTests
         Assert.Equal(Today, projection.LowestOn);
     }
 
-    private static RecurringBill Bill(DateOnly due, RecurringBillCadence cadence)
-    {
-        var bill = new RecurringBill { Name = "Rent", Cadence = cadence, Amount = 100m };
-        bill.Schedule(due);
-        return bill;
-    }
 
     private static ForecastEntryResponse Change(DateOnly date, decimal amount) =>
         new(date, ForecastEntrySource.Recurring, Guid.NewGuid(), "Rent", RecurringBillShape.Expense, amount, false, false, 0m);

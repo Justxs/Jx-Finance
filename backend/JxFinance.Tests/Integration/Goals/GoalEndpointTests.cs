@@ -21,13 +21,13 @@ public sealed class GoalEndpointTests(NetWorthFixture fixture) : IntegrationTest
         var updated = await updateResponse.Content.ReadFromJsonAsync<GoalDto>(TestContext.Current.CancellationToken);
         Assert.Equal("1500.00", updated!.CurrentAmount);
 
-        var listed = await Client.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<GoalDto>>(Client, "/api/goals");
         Assert.Contains(listed!, g => g.Id == goal.Id);
 
         var deleteResponse = await Client.DeleteAsync($"/api/goals/{goal.Id}", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
-        var afterDelete = await Client.GetFromJsonAsync<List<GoalDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var afterDelete = await GetJsonAsync<List<GoalDto>>(Client, "/api/goals");
         Assert.DoesNotContain(afterDelete!, g => g.Id == goal.Id);
     }
 

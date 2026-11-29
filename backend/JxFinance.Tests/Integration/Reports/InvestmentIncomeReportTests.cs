@@ -17,7 +17,7 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "dividend", date = "2026-03-02", amount = "40.00" });
         await RecordInvestmentAsync(member, new { accountId = broker, type = "interest", date = "2026-03-05", amount = "2.50" });
 
-        var report = await ReportAsync(member, Range);
+        var report = await ReportAsync<ReportDto>(member, Range);
 
         Assert.Equal("542.50", report.TotalIncome);
         Assert.Equal("0.00", report.TotalExpense);
@@ -42,7 +42,7 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "withholdingTax", date = "2026-03-03", amount = "6.00" });
         await RecordInvestmentAsync(member, new { accountId = broker, type = "fee", date = "2026-03-04", amount = "1.25" });
 
-        var report = await ReportAsync(member, Range);
+        var report = await ReportAsync<ReportDto>(member, Range);
 
         Assert.Equal("0.00", report.TotalIncome);
         Assert.Equal("12.25", report.TotalExpense);
@@ -64,7 +64,7 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "buy", date = "2026-03-02", quantity = "10", price = "100", fee = "2.00" });
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "sell", date = "2026-03-10", quantity = "5", price = "150", fee = "2.00" });
 
-        var report = await ReportAsync(member, Range);
+        var report = await ReportAsync<ReportDto>(member, Range);
 
         Assert.Equal(("0.00", "0.00", "0.00"), (report.TotalIncome, report.TotalExpense, report.Net));
         Assert.Empty(report.IncomeByCategory);
@@ -85,14 +85,14 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "dividend", date = today, amount = "40.00" });
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "withholdingTax", date = today, amount = "6.00" });
 
-        var on = await ReportAsync(member, $"dateFrom={today}&dateTo={today}");
-        var dashboardOn = await member.GetFromJsonAsync<DashboardDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
+        var on = await ReportAsync<ReportDto>(member, $"dateFrom={today}&dateTo={today}");
+        var dashboardOn = await GetJsonAsync<DashboardDto>(member, "/api/dashboard/summary");
         await using (await FeatureOffAsync("investments"))
         {
-            var off = await ReportAsync(member, $"dateFrom={today}&dateTo={today}");
-            var dashboardOff = await member.GetFromJsonAsync<DashboardDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
-            var breakdownOff = await member.GetFromJsonAsync<BreakdownDto>($"/api/dashboard/category-breakdown?month={month}", TestContext.Current.CancellationToken);
-            var trendOff = await member.GetFromJsonAsync<MonthlyTrendDto>("/api/dashboard/monthly-trend?months=1", TestContext.Current.CancellationToken);
+            var off = await ReportAsync<ReportDto>(member, $"dateFrom={today}&dateTo={today}");
+            var dashboardOff = await GetJsonAsync<DashboardDto>(member, "/api/dashboard/summary");
+            var breakdownOff = await GetJsonAsync<BreakdownDto>(member, $"/api/dashboard/category-breakdown?month={month}");
+            var trendOff = await GetJsonAsync<MonthlyTrendDto>(member, "/api/dashboard/monthly-trend?months=1");
 
             Assert.Equal(("100.00", "30.00", "70.00"), (off.TotalIncome, off.TotalExpense, off.Net));
             Assert.Equal([Row(null, "100.00")], off.IncomeByCategory.Select(c => (c.CategoryId, c.Amount, c.SyntheticGroup)));
@@ -118,9 +118,9 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "dividend", date = today, amount = "40.00" });
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "withholdingTax", date = today, amount = "6.00" });
 
-        var summary = await member.GetFromJsonAsync<DashboardDto>("/api/dashboard/summary", TestContext.Current.CancellationToken);
-        var breakdown = await member.GetFromJsonAsync<BreakdownDto>($"/api/dashboard/category-breakdown?month={month}", TestContext.Current.CancellationToken);
-        var trend = await member.GetFromJsonAsync<MonthlyTrendDto>("/api/dashboard/monthly-trend?months=2", TestContext.Current.CancellationToken);
+        var summary = await GetJsonAsync<DashboardDto>(member, "/api/dashboard/summary");
+        var breakdown = await GetJsonAsync<BreakdownDto>(member, $"/api/dashboard/category-breakdown?month={month}");
+        var trend = await GetJsonAsync<MonthlyTrendDto>(member, "/api/dashboard/monthly-trend?months=2");
 
         Assert.Equal(("40.00", "6.00"), (summary!.MonthIncome, summary.MonthExpense));
         Assert.Equal(
@@ -138,7 +138,7 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(Client, new { accountId = hidden, securityId = fund, type = "dividend", date = "2026-03-02", amount = "40.00" });
         await RecordInvestmentAsync(Client, new { accountId = hidden, type = "fee", date = "2026-03-02", amount = "3.00" });
 
-        var report = await ReportAsync(member, Range);
+        var report = await ReportAsync<ReportDto>(member, Range);
 
         Assert.Equal(("0.00", "0.00", "0.00"), (report.TotalIncome, report.TotalExpense, report.Net));
         Assert.Empty(report.IncomeByCategory);
@@ -154,7 +154,7 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         var fund = await CreateSecurityAsync(ownerClient);
         await RecordInvestmentAsync(ownerClient, new { accountId = shared, securityId = fund, type = "dividend", date = "2026-03-02", amount = "40.00" });
 
-        var report = await ReportAsync(partnerClient, Range);
+        var report = await ReportAsync<ReportDto>(partnerClient, Range);
 
         Assert.Equal("40.00", report.TotalIncome);
     }
@@ -170,8 +170,8 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "dividend", date = "2026-03-31", amount = "20.00" });
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "dividend", date = "2026-04-01", amount = "100.00" });
 
-        var report = await ReportAsync(member, Range);
-        var monthly = await ReportAsync(member, "dateFrom=2026-01-01&dateTo=2026-04-30");
+        var report = await ReportAsync<ReportDto>(member, Range);
+        var monthly = await ReportAsync<ReportDto>(member, "dateFrom=2026-01-01&dateTo=2026-04-30");
 
         Assert.Equal("30.00", report.TotalIncome);
         Assert.Equal("month", monthly.TrendBucket);
@@ -187,15 +187,12 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "dividend", date = "2026-03-02", amount = "110.00", currency = "usd" });
         await RecordInvestmentAsync(member, new { accountId = broker, securityId = fund, type = "withholdingTax", date = "2026-03-02", amount = "16.50", currency = "usd" });
 
-        var report = await ReportAsync(member, Range);
+        var report = await ReportAsync<ReportDto>(member, Range);
 
         Assert.Equal(("100.00", "15.00", "85.00"), (report.TotalIncome, report.TotalExpense, report.Net));
         Assert.Equal("100.00", Assert.Single(report.IncomeByCategory).Amount);
         Assert.Equal("15.00", Assert.Single(report.ExpenseByCategory).Amount);
     }
-
-    private static async Task<ReportDto> ReportAsync(HttpClient client, string query) =>
-        (await client.GetFromJsonAsync<ReportDto>($"/api/reports/summary?{query}"))!;
 
     private static (Guid? CategoryId, string Amount, string? SyntheticGroup) Row(
         Guid? categoryId,
@@ -211,8 +208,6 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
 
     private sealed record CategoryDto(Guid? CategoryId, string Amount, string? SyntheticGroup);
 
-    private sealed record TrendDto(DateOnly BucketStart, string Income, string Expense);
-
     private sealed record ReportDto(
         string TotalIncome,
         string TotalExpense,
@@ -225,8 +220,4 @@ public sealed class InvestmentIncomeReportTests(ReportsFixture fixture) : Integr
     private sealed record DashboardDto(string MonthIncome, string MonthExpense);
 
     private sealed record BreakdownDto(List<CategoryDto> Items);
-
-    private sealed record MonthlyItemDto(string Income, string Expense);
-
-    private sealed record MonthlyTrendDto(List<MonthlyItemDto> Items);
 }

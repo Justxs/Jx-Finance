@@ -113,11 +113,11 @@ public sealed class SharedPlanTests(PeopleFixture fixture) : IntegrationTestBase
                 householdId = pair.HouseholdId,
             });
 
-        var goalsBefore = await pair.PartnerClient.GetFromJsonAsync<List<IdDto>>("/api/goals", TestContext.Current.CancellationToken);
-        var billsBefore = await pair.PartnerClient.GetFromJsonAsync<List<IdDto>>("/api/recurring-bills", TestContext.Current.CancellationToken);
+        var goalsBefore = await GetJsonAsync<List<IdDto>>(pair.PartnerClient, "/api/goals");
+        var billsBefore = await GetJsonAsync<List<IdDto>>(pair.PartnerClient, "/api/recurring-bills");
         (await Client.DeleteAsync($"/api/households/{pair.HouseholdId}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
-        var goalsAfter = await pair.PartnerClient.GetFromJsonAsync<List<IdDto>>("/api/goals", TestContext.Current.CancellationToken);
-        var ownerGoals = await pair.OwnerClient.GetFromJsonAsync<List<IdDto>>("/api/goals", TestContext.Current.CancellationToken);
+        var goalsAfter = await GetJsonAsync<List<IdDto>>(pair.PartnerClient, "/api/goals");
+        var ownerGoals = await GetJsonAsync<List<IdDto>>(pair.OwnerClient, "/api/goals");
 
         Assert.Contains(goalsBefore!, g => g.Id == goal.Id);
         Assert.Contains(billsBefore!, b => b.Id == bill.Id);
@@ -132,7 +132,7 @@ public sealed class SharedPlanTests(PeopleFixture fixture) : IntegrationTestBase
             new { name = $"Groceries {Guid.NewGuid():N}", type = "expense", scope = "shared", householdId = pair.HouseholdId })).Id;
 
     private static async Task<List<SharedBudgetDto>> BudgetsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<List<SharedBudgetDto>>($"/api/budgets?asOf={AsOf}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<List<SharedBudgetDto>>(client, $"/api/budgets?asOf={AsOf}");
 
     private sealed record SharedBudgetDto(Guid Id, string Spent, string Scope);
 }

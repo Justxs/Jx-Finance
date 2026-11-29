@@ -58,7 +58,7 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
 
         Assert.Equal(new ConfirmDto(2, 0, 1), confirmed);
         Assert.Equal("1018.46", await CurrentBalanceAsync(account));
-        var linked = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{entered.Id}", TestContext.Current.CancellationToken);
+        var linked = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{entered.Id}");
         Assert.Equal(("imported", new DateOnly(2026, 5, 3), "Lidl groceries"), (linked!.Source, linked.Date, linked.Description));
         var again = await PreviewAsync(account, csv);
         Assert.All(again.body!.Rows, r => Assert.True(r.IsDuplicate && r.MatchedTransaction is null));
@@ -133,7 +133,7 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
     {
         var account = await CreateAccountAsync("100.00");
         await ConfirmAsync(account, Row("deleted"));
-        var imported = await Client.GetFromJsonAsync<PageDto<IdDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var imported = await GetJsonAsync<PageDto<IdDto>>(Client, $"/api/transactions?accountId={account}");
         (await Client.DeleteAsync($"/api/transactions/{imported!.Items.Single().Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
         var retry = await ConfirmAsync(account, Row("deleted"));
@@ -149,13 +149,13 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
         var destination = await CreateAccountAsync("100.00");
 
         await ConfirmAsync(source, Row("outgoing", transferAccountId: destination));
-        var transfers = await Client.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken);
+        var transfers = await GetJsonAsync<PageDto<TransferDto>>(Client, "/api/transfers?pageSize=200");
         var transfer = transfers!.Items.Single(t => t.FromAccountId == source);
         await ConfirmAsync(destination, Row("incoming", type: "income", transferAccountId: source, existingTransferId: transfer.Id));
 
         Assert.Equal("90.00", await CurrentBalanceAsync(source));
         Assert.Equal("110.00", await CurrentBalanceAsync(destination));
-        var transactions = await Client.GetFromJsonAsync<PageDto<IdDto>>($"/api/transactions?accountId={source}", TestContext.Current.CancellationToken);
+        var transactions = await GetJsonAsync<PageDto<IdDto>>(Client, $"/api/transactions?accountId={source}");
         Assert.Equal(0, transactions!.Total);
     }
 
@@ -230,7 +230,7 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
 
         await ConfirmAsync(source, Row("trimmed", description: "  Savings  ", transferAccountId: destination));
 
-        var transfers = await Client.GetFromJsonAsync<PageDto<TransferDto>>("/api/transfers?pageSize=200", TestContext.Current.CancellationToken);
+        var transfers = await GetJsonAsync<PageDto<TransferDto>>(Client, "/api/transfers?pageSize=200");
         Assert.Equal("Savings", transfers!.Items.Single(t => t.FromAccountId == source).Description);
     }
 
@@ -296,7 +296,7 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
         var again = await ReadOkAsync<CamtPreviewDto>(await UploadCamtAsync(Client, account, xml));
         Assert.All(again.Rows, r => Assert.True(r.IsDuplicate));
         Assert.Equal("1034.23", again.Statement.LedgerBalanceAtClose);
-        var imported = await Client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var imported = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?accountId={account}");
         Assert.Equal([tag], imported!.Items.Single(t => t.Amount == "15.77").TagIds);
     }
 
@@ -316,9 +316,7 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
             (new DateOnly(2025, 7, 31), "usd", "70.00", "0.00", "70.00"),
             (dollars.Reconciliation!.Date, dollars.Reconciliation.Currency, dollars.Reconciliation.Balance, dollars.Reconciliation.LedgerBalance, dollars.Reconciliation.Difference));
         Assert.Null(csv.Reconciliation);
-        var listed = await Client.GetFromJsonAsync<List<ReconciliationDto>>(
-            $"/api/accounts/{account}/reconciliations",
-            TestContext.Current.CancellationToken);
+        var listed = await GetJsonAsync<List<ReconciliationDto>>(Client, $"/api/accounts/{account}/reconciliations");
         Assert.Equal([dollars.Reconciliation.Id, camt.Reconciliation.Id], listed!.Select(r => r.Id));
     }
 
@@ -382,7 +380,7 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
                 rows = new[] { new { importRef = $"{reference}-T", date = "2026-04-11", amount = "20.00", type = "expense", transferAccountId = savings, spreadMonths = 3 } },
             },
             TestContext.Current.CancellationToken);
-        var ledger = await member.GetFromJsonAsync<PageDto<SpreadRowDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var ledger = await GetJsonAsync<PageDto<SpreadRowDto>>(member, $"/api/transactions?accountId={account}");
 
         Assert.Equal(1, confirmed.Imported);
         var row = Assert.Single(ledger!.Items);
@@ -484,8 +482,6 @@ public sealed class ImportEndpointTests(ImportsFixture fixture) : IntegrationTes
         DateOnly? ClosingDate = null);
 
     private sealed record CamtPreviewDto(List<CamtRowDto> Rows, StatementDto Statement);
-
-    private sealed record ConfirmDto(int Imported, int SkippedDuplicates, int Linked);
 
     private sealed record SpreadRowDto(Guid Id, int? SpreadMonths, string? SpreadDirection, DateOnly? SpreadFrom, DateOnly? SpreadUntil);
 

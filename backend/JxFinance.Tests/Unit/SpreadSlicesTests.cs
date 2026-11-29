@@ -15,10 +15,10 @@ public sealed class SpreadSlicesTests
     [InlineData("99999.99", 36)]
     public void The_slices_add_up_to_the_amount_and_differ_by_at_most_a_cent(string amount, int months)
     {
-        var slices = SpreadSlices.Of(new DateOnly(2026, 1, 15), Parse(amount), months);
+        var slices = SpreadSlices.Of(new DateOnly(2026, 1, 15), Decimals.Of(amount), months);
 
         Assert.Equal(months, slices.Count);
-        Assert.Equal(Parse(amount), slices.Sum(slice => slice.Amount));
+        Assert.Equal(Decimals.Of(amount), slices.Sum(slice => slice.Amount));
         Assert.All(slices, slice => Assert.True(slice.Amount >= 0m));
         Assert.True(slices.Max(slice => slice.Amount) - slices.Min(slice => slice.Amount) <= 0.01m);
     }
@@ -112,5 +112,4 @@ public sealed class SpreadSlicesTests
         Assert.Equal((slices[0].Date, slices[^1].Date), range);
     }
 
-    private static decimal Parse(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
 }

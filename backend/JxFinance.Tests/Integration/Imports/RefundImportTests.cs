@@ -29,7 +29,7 @@ public sealed class RefundImportTests(ImportsFixture fixture) : IntegrationTestB
         });
 
         Assert.Equal(1, confirmed.Imported);
-        var page = await member.GetFromJsonAsync<PageDto<LedgerRowDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var page = await GetJsonAsync<PageDto<LedgerRowDto>>(member, $"/api/transactions?accountId={account}");
         var refund = page!.Items.Single(t => t.Source == "imported");
         Assert.Equal(("expense", "-40.00", shoes, purchase.Id), (refund.Type, refund.Amount, refund.CategoryId, refund.RefundOf?.Id));
         Assert.Equal("40.00", page.Items.Single(t => t.Id == purchase.Id).RefundedAmount);
@@ -118,8 +118,6 @@ public sealed class RefundImportTests(ImportsFixture fixture) : IntegrationTestB
         CandidateDto? RefundCandidate);
 
     private sealed record PreviewDto(List<PreviewRowDto> Rows);
-
-    private sealed record ConfirmDto(int Imported, int SkippedDuplicates, int Linked);
 
     private sealed record RefundOfDto(Guid Id);
 

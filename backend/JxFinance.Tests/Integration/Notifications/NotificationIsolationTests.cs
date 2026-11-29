@@ -13,7 +13,7 @@ public sealed class NotificationIsolationTests(NotificationsFixture fixture) : I
         var bill = await CreateDueBillAsync(ownerClient);
         var partnerBill = await CreateDueBillAsync(partnerClient);
 
-        await Job<RecurringBillReminderJob>().RunOnceAsync(TestContext.Current.CancellationToken);
+        await RunJobAsync<RecurringBillReminderJob>();
 
         var reminder = Assert.Single(await Seed.UnreadNotificationsAsync(ownerClient));
         Assert.Equal(bill, reminder.RelatedId);
@@ -40,7 +40,7 @@ public sealed class NotificationIsolationTests(NotificationsFixture fixture) : I
         (await member.PostAsync("/api/notifications/read-all", null, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         await job.RunOnceAsync(TestContext.Current.CancellationToken);
 
-        var all = await member.GetFromJsonAsync<List<NotificationDto>>("/api/notifications", TestContext.Current.CancellationToken);
+        var all = await GetJsonAsync<List<NotificationDto>>(member, "/api/notifications");
         Assert.Equal(new[] { first, second }.Order(), all!.Select(n => n.RelatedId!.Value).Order());
         Assert.All(all!, n => Assert.True(n.IsRead));
     }

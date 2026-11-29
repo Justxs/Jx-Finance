@@ -126,7 +126,7 @@ public sealed class AllocationTargetTests(InvestmentsFixture fixture) : Integrat
     }
 
     private static async Task<TargetsDto> ReadAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<TargetsDto>(Url, TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<TargetsDto>(client, Url);
 
     private static Task<HttpResponseMessage> SaveAsync(HttpClient client, string dimension, params (string Key, string Share)[] targets) =>
         client.PutAsJsonAsync(

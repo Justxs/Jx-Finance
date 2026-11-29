@@ -15,7 +15,7 @@ public sealed class CategorizationRuleEndpointTests(ImportsFixture fixture) : In
     {
         using var member = await CreateUserClientAsync();
 
-        var rules = await member.GetFromJsonAsync<List<RuleDto>>("/api/categorization-rules", TestContext.Current.CancellationToken);
+        var rules = await GetJsonAsync<List<RuleDto>>(member, "/api/categorization-rules");
 
         Assert.Empty(rules!);
     }
@@ -184,7 +184,7 @@ public sealed class CategorizationRuleEndpointTests(ImportsFixture fixture) : In
         var third = await Seed.RuleAsync(member, "contains", "c", categoryId: category, name: "Third");
 
         var deleted = await member.DeleteAsync($"/api/categorization-rules/{second}", TestContext.Current.CancellationToken);
-        var rules = await member.GetFromJsonAsync<List<RuleDto>>("/api/categorization-rules", TestContext.Current.CancellationToken);
+        var rules = await GetJsonAsync<List<RuleDto>>(member, "/api/categorization-rules");
 
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal([first, third], rules!.Select(r => r.Id));
@@ -298,7 +298,7 @@ public sealed class CategorizationRuleEndpointTests(ImportsFixture fixture) : In
         await CreateTransactionAsync(ownerClient, shared, null, "expense", "12.00", "2026-09-01", "Pirkinys MAXIMA");
         await Seed.RuleAsync(housemateClient, "contains", "MAXIMA", categoryId: category);
 
-        var ownerSeesTheRules = await ownerClient.GetFromJsonAsync<List<RuleDto>>("/api/categorization-rules", TestContext.Current.CancellationToken);
+        var ownerSeesTheRules = await GetJsonAsync<List<RuleDto>>(ownerClient, "/api/categorization-rules");
         var ownerPreview = await PreviewAsync(ownerClient);
         var housematePreview = await PreviewAsync(housemateClient);
         await RunAsync(housemateClient);
@@ -459,7 +459,7 @@ public sealed class CategorizationRuleEndpointTests(ImportsFixture fixture) : In
         PostAsync<RunDto>(client, "/api/categorization-rules/run", new { recategorize });
 
     private static async Task<LedgerRowDto> OneTransactionAsync(HttpClient client, Guid accountId) =>
-        (await client.GetFromJsonAsync<PageDto<LedgerRowDto>>($"/api/transactions?accountId={accountId}"))!
+        (await GetJsonAsync<PageDto<LedgerRowDto>>(client, $"/api/transactions?accountId={accountId}"))
             .Items.Single();
 
     private sealed record RuleDto(Guid Id, string Name, int Position, Guid? CategoryId, List<Guid> TagIds);
@@ -484,6 +484,4 @@ public sealed class CategorizationRuleEndpointTests(ImportsFixture fixture) : In
         string? MatchedRuleName);
 
     private sealed record PreviewDto(List<PreviewRowDto> Rows);
-
-    private sealed record ConfirmDto(int Imported, int SkippedDuplicates);
 }

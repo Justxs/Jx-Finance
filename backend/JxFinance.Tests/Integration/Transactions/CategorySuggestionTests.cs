@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.Transactions;
 
 [Collection<LedgerCollection>]
@@ -167,7 +165,6 @@ public sealed class CategorySuggestionTests(LedgerFixture fixture) : Integration
         }
     }
 
-    private string DateText(int daysAgo) => Today.AddDays(-daysAgo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static async Task<Guid> SharedCategoryAsync(HttpClient client, Guid householdId) =>
         (await PostAsync<IdDto>(

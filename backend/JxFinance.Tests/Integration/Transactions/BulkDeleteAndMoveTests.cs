@@ -28,7 +28,7 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         Guid[] ids = [first.Id, second.Id, split.Id, first.Id];
 
         var deleted = await ReadOkAsync<DeletedDto>(await BulkDeleteAsync(member, ids));
-        var trash = await member.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash", TestContext.Current.CancellationToken);
+        var trash = await GetJsonAsync<PageDto<TrashRow>>(member, "/api/trash");
         var balanceAfterDelete = await CurrentBalanceAsync(account, member);
         var restored = await ReadOkAsync<RestoreDto>(await RestoreAsync(member, ids));
         var again = await ReadOkAsync<RestoreDto>(await RestoreAsync(member, ids));
@@ -40,8 +40,8 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         Assert.Equal((3, 0), (restored.Restored, restored.Refused.Count));
         Assert.Equal((3, 0), (again.Restored, again.Refused.Count));
         Assert.Equal("64.50", await CurrentBalanceAsync(account, member));
-        Assert.Equal(2, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{split.Id}", TestContext.Current.CancellationToken))!.Lines!.Count);
-        Assert.Empty((await member.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash", TestContext.Current.CancellationToken))!.Items);
+        Assert.Equal(2, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{split.Id}")).Lines!.Count);
+        Assert.Empty((await GetJsonAsync<PageDto<TrashRow>>(member, "/api/trash")).Items);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
             "/api/trash/restore",
             new { kind = "transaction", entityId = first.Id },
             TestContext.Current.CancellationToken);
-        var trash = await member.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash", TestContext.Current.CancellationToken);
+        var trash = await GetJsonAsync<PageDto<TrashRow>>(member, "/api/trash");
 
         Assert.Equal(HttpStatusCode.NoContent, single.StatusCode);
         Assert.Equal(second.Id, Assert.Single(trash!.Items).EntityId);
@@ -90,7 +90,7 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         (await member.DeleteAsync($"/api/accounts/{archived}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
 
         var result = await ReadOkAsync<RestoreDto>(await RestoreAsync(member, onKept.Id, onArchived.Id, neverDeleted.Id));
-        var trash = await member.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash", TestContext.Current.CancellationToken);
+        var trash = await GetJsonAsync<PageDto<TrashRow>>(member, "/api/trash");
 
         Assert.Equal(1, result.Restored);
         Assert.Equal(
@@ -123,14 +123,14 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         var already = await CreateTransactionAsync(member, to, null, "expense", "1.00", Date, "Already there");
 
         var result = await ReadOkAsync<MoveDto>(await MoveAsync(member, to, dollars.Id, plain.Id, already.Id));
-        var moved = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{dollars.Id}", TestContext.Current.CancellationToken);
+        var moved = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{dollars.Id}");
 
         Assert.Equal((2, 0), (result.Moved, result.Refused.Count));
         Assert.Equal(to, moved!.AccountId);
         Assert.Equal((category, "10.00", "usd", dollars.ReportingAmount), (moved.CategoryId, moved.Amount, moved.Currency, moved.ReportingAmount));
         Assert.Equal([tag], moved.TagIds);
         Assert.Equal("100.00", await CurrentBalanceAsync(from, member));
-        Assert.Equal(to, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{plain.Id}", TestContext.Current.CancellationToken))!.AccountId);
+        Assert.Equal(to, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{plain.Id}")).AccountId);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         await AssertProblemAsync(await MoveAsync(member, other, row.Id, foreignRow.Id), HttpStatusCode.NotFound, "resource.notFound");
         await AssertValidationErrorAsync(await MoveAsync(member, other, [.. Enumerable.Range(0, 201).Select(_ => Guid.NewGuid())]), "transactionIds");
 
-        Assert.Equal(account, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{row.Id}", TestContext.Current.CancellationToken))!.AccountId);
+        Assert.Equal(account, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{row.Id}")).AccountId);
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         Assert.Equal(1, result.Moved);
         var refusal = Assert.Single(result.Refused);
         Assert.Equal((conversion.FeeTransactionId.Value, "transaction.conversionFee"), (refusal.TransactionId, refusal.Code));
-        Assert.Equal(account, (await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{refusal.TransactionId}", TestContext.Current.CancellationToken))!.AccountId);
+        Assert.Equal(account, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{refusal.TransactionId}")).AccountId);
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
             .Select(e => (e.Action, e.Description))
             .Order()
             .ToList();
-        var otherName = (await Client.GetFromJsonAsync<NamedRow>($"/api/accounts/{other}", TestContext.Current.CancellationToken))!.Name;
+        var otherName = (await GetJsonAsync<NamedRow>(Client, $"/api/accounts/{other}")).Name;
 
         Assert.Equal(
             [
@@ -266,8 +266,6 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
     private sealed record RestoreDto(int Restored, List<RefusalDto> Refused);
 
     private sealed record MoveDto(int Moved, List<RefusalDto> Refused);
-
-    private sealed record ConversionRow(Guid Id, Guid AccountId, Guid? FeeTransactionId);
 
     private sealed record AuditRow(string Action, string EntityKind, string Description, int? Count);
 }

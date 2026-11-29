@@ -90,7 +90,7 @@ public sealed class SecurityPriceHistoryTests(InvestmentsFixture fixture) : Inte
         await SetPriceAsync(Client, id, "2", "2026-05-01");
         await SetPriceAsync(Client, id, "3", "2026-06-01");
 
-        var points = await Client.GetFromJsonAsync<List<PriceDto>>($"/api/investments/securities/{id}/prices?from=2026-04-15&to=2026-05-15", TestContext.Current.CancellationToken);
+        var points = await GetJsonAsync<List<PriceDto>>(Client, $"/api/investments/securities/{id}/prices?from=2026-04-15&to=2026-05-15");
 
         Assert.Equal([new PriceDto(new DateOnly(2026, 5, 1), "2")], points);
     }
@@ -177,7 +177,7 @@ public sealed class SecurityPriceHistoryTests(InvestmentsFixture fixture) : Inte
         await UploadAsync(newer, SampleFlexReport.Xml);
         await UploadAsync(older, olderReport);
 
-        var portfolio = await Client.GetFromJsonAsync<PortfolioDto>($"/api/investments/portfolio?accountId={newer}", TestContext.Current.CancellationToken);
+        var portfolio = await GetJsonAsync<PortfolioDto>(Client, $"/api/investments/portfolio?accountId={newer}");
         var fund = portfolio!.Holdings.Single(h => h.Security.Symbol == "VWCE").Security.Id;
         var points = await PricesAsync(Client, fund);
         Assert.Contains(new PriceDto(new DateOnly(2026, 6, 30), "120"), points);
@@ -200,18 +200,13 @@ public sealed class SecurityPriceHistoryTests(InvestmentsFixture fixture) : Inte
             "feature.disabled");
     }
 
-    private static async Task SetPriceAsync(HttpClient client, Guid id, string lastPrice, string lastPriceDate)
-    {
-        var response = await client.PutAsJsonAsync($"/api/investments/securities/{id}/price", new { lastPrice, lastPriceDate });
-        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-    }
 
     private static async Task<List<PriceDto>> PricesAsync(HttpClient client, Guid id) =>
-        (await client.GetFromJsonAsync<List<PriceDto>>($"/api/investments/securities/{id}/prices"))!;
+        await GetJsonAsync<List<PriceDto>>(client, $"/api/investments/securities/{id}/prices");
 
     private async Task<(string? Price, DateOnly? Date)> LastPriceAsync(Guid id)
     {
-        var securities = await Client.GetFromJsonAsync<List<SecurityDto>>("/api/investments/securities");
+        var securities = await GetJsonAsync<List<SecurityDto>>(Client, "/api/investments/securities");
         var security = securities!.Single(s => s.Id == id);
         return (security.LastPrice, security.LastPriceDate);
     }

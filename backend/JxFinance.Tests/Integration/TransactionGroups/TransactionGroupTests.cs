@@ -22,7 +22,7 @@ public sealed class TransactionGroupTests(ReportsFixture fixture) : IntegrationT
             await member.PutAsJsonAsync($"{GroupsUrl}/{created.Id}", new { name = "Riga 2026" }, TestContext.Current.CancellationToken));
         var removed = await member.DeleteAsync($"{GroupsUrl}/{created.Id}/members/{bus.Id}", TestContext.Current.CancellationToken);
         var again = await member.DeleteAsync($"{GroupsUrl}/{created.Id}/members/{bus.Id}", TestContext.Current.CancellationToken);
-        var listed = (await member.GetFromJsonAsync<List<TransactionGroupDto>>(GroupsUrl, TestContext.Current.CancellationToken))!;
+        var listed = await GetJsonAsync<List<TransactionGroupDto>>(member, GroupsUrl);
         var ledger = await LedgerAsync(member);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -101,7 +101,7 @@ public sealed class TransactionGroupTests(ReportsFixture fixture) : IntegrationT
         var sameGroup = await member.PostAsJsonAsync($"{GroupsUrl}/{first.Id}/members", new { transactionIds = new[] { rows[0] } }, TestContext.Current.CancellationToken);
         (await member.DeleteAsync($"{GroupsUrl}/{first.Id}/members/{rows[0]}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         var moved = await member.PostAsJsonAsync($"{GroupsUrl}/{second.Id}/members", new { transactionIds = new[] { rows[0] } }, TestContext.Current.CancellationToken);
-        var row = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{rows[0]}", TestContext.Current.CancellationToken);
+        var row = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{rows[0]}");
 
         await AssertProblemAsync(created, HttpStatusCode.Conflict, "transactionGroup.memberTaken");
         await AssertProblemAsync(added, HttpStatusCode.Conflict, "transactionGroup.memberTaken");
@@ -121,8 +121,8 @@ public sealed class TransactionGroupTests(ReportsFixture fixture) : IntegrationT
 
         var owners = await LedgerAsync(pair.OwnerClient, $"accountId={shared}");
         var partners = await LedgerAsync(pair.PartnerClient, $"accountId={shared}");
-        var partnerRow = await pair.PartnerClient.GetFromJsonAsync<TransactionDto>($"/api/transactions/{hotel.Id}", TestContext.Current.CancellationToken);
-        var partnerGroups = await pair.PartnerClient.GetFromJsonAsync<List<TransactionGroupDto>>(GroupsUrl, TestContext.Current.CancellationToken);
+        var partnerRow = await GetJsonAsync<TransactionDto>(pair.PartnerClient, $"/api/transactions/{hotel.Id}");
+        var partnerGroups = await GetJsonAsync<List<TransactionGroupDto>>(pair.PartnerClient, GroupsUrl);
         var partnerMembers = await pair.PartnerClient.GetAsync($"{GroupsUrl}/{group.Id}/members", TestContext.Current.CancellationToken);
         var partnerUngroup = await pair.PartnerClient.DeleteAsync($"{GroupsUrl}/{group.Id}", TestContext.Current.CancellationToken);
         var partnerCsv = await pair.PartnerClient.GetStringAsync($"/api/transactions/export?accountId={shared}", TestContext.Current.CancellationToken);
@@ -148,7 +148,7 @@ public sealed class TransactionGroupTests(ReportsFixture fixture) : IntegrationT
 
         var ungrouped = await member.DeleteAsync($"{GroupsUrl}/{group.Id}", TestContext.Current.CancellationToken);
         var flat = await LedgerAsync(member);
-        var trash = (await member.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash", TestContext.Current.CancellationToken))!;
+        var trash = await GetJsonAsync<PageDto<TrashRow>>(member, "/api/trash");
         var restored = await RestoreAsync(member, "transactionGroup", group.Id);
         var regrouped = await LedgerAsync(member);
 
@@ -175,7 +175,7 @@ public sealed class TransactionGroupTests(ReportsFixture fixture) : IntegrationT
         var smaller = Assert.Single((await LedgerAsync(member)).Items).Group!;
         (await RestoreAsync(member, "transaction", bus.Id)).EnsureSuccessStatusCode();
         var whole = Assert.Single((await LedgerAsync(member)).Items).Group!;
-        var row = await member.GetFromJsonAsync<TransactionDto>($"/api/transactions/{bus.Id}", TestContext.Current.CancellationToken);
+        var row = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{bus.Id}");
 
         Assert.Equal((2, "-70.00"), (smaller.MemberCount, smaller.NetReportingAmount));
         Assert.Equal((3, "-82.00"), (whole.MemberCount, whole.NetReportingAmount));
@@ -196,7 +196,7 @@ public sealed class TransactionGroupTests(ReportsFixture fixture) : IntegrationT
         (await member.DeleteAsync($"{GroupsUrl}/{group.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
         (await RestoreAsync(member, "transaction", bus.Id)).EnsureSuccessStatusCode();
         var ledger = await LedgerAsync(member);
-        var trash = (await member.GetFromJsonAsync<PageDto<TrashRow>>("/api/trash", TestContext.Current.CancellationToken))!;
+        var trash = await GetJsonAsync<PageDto<TrashRow>>(member, "/api/trash");
 
         Assert.Equal(3, ledger.Items.Count);
         Assert.All(ledger.Items, item => Assert.Equal(("transaction", null), (item.Kind, item.Transaction!.GroupId)));
@@ -223,7 +223,7 @@ public sealed class TransactionGroupTests(ReportsFixture fixture) : IntegrationT
     }
 
     private static async Task<PageDto<LedgerItemDto>> LedgerAsync(HttpClient client, string query = "") =>
-        (await client.GetFromJsonAsync<PageDto<LedgerItemDto>>($"/api/transactions/ledger?pageSize=50&{query}", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<PageDto<LedgerItemDto>>(client, $"/api/transactions/ledger?pageSize=50&{query}");
 
     private static Task<HttpResponseMessage> RestoreAsync(HttpClient client, string kind, Guid entityId) =>
         client.PostAsJsonAsync("/api/trash/restore", new { kind, entityId }, TestContext.Current.CancellationToken);

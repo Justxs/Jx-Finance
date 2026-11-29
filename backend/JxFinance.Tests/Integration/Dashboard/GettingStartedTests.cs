@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace JxFinance.Tests.Integration.Dashboard;
 
 [Collection<ReportsCollection>]
@@ -70,9 +68,8 @@ public sealed class GettingStartedTests(ReportsFixture fixture) : IntegrationTes
     }
 
     private static async Task<IReadOnlyList<StepDto>> StepsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<IReadOnlyList<StepDto>>(Url, TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<IReadOnlyList<StepDto>>(client, Url);
 
-    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private sealed record StepDto(string Step, bool Done);
 }

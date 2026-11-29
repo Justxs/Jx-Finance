@@ -12,16 +12,16 @@ public sealed class NotificationEndpointTests(NotificationsFixture fixture) : In
         using var client = await LoginAsync(user);
         var notification = await SeedNotificationAsync(user);
 
-        var unread = await client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true", TestContext.Current.CancellationToken);
+        var unread = await GetJsonAsync<List<NotificationDto>>(client, "/api/notifications?unread=true");
         Assert.Contains(unread!, n => n.Id == notification.Id.Value);
 
         var markResponse = await client.PatchAsync($"/api/notifications/{notification.Id.Value}/read", null, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, markResponse.StatusCode);
 
-        var unreadAfter = await client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true", TestContext.Current.CancellationToken);
+        var unreadAfter = await GetJsonAsync<List<NotificationDto>>(client, "/api/notifications?unread=true");
         Assert.DoesNotContain(unreadAfter!, n => n.Id == notification.Id.Value);
 
-        var all = await client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications", TestContext.Current.CancellationToken);
+        var all = await GetJsonAsync<List<NotificationDto>>(client, "/api/notifications");
         Assert.Contains(all!, n => n.Id == notification.Id.Value && n.IsRead);
     }
 
@@ -36,7 +36,7 @@ public sealed class NotificationEndpointTests(NotificationsFixture fixture) : In
         var markAllResponse = await client.PostAsync("/api/notifications/read-all", null, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, markAllResponse.StatusCode);
 
-        var unread = await client.GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unread=true", TestContext.Current.CancellationToken);
+        var unread = await GetJsonAsync<List<NotificationDto>>(client, "/api/notifications?unread=true");
         Assert.Empty(unread!);
     }
 

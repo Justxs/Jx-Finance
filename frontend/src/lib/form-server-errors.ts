@@ -2,6 +2,7 @@ import type { AnyFormApi, CreateValidationErrorFn, ValidationErrorMap } from "@t
 import { type ApiError, isApiError } from "@/api/client";
 import type { ErrorCode } from "@/api/generated/model";
 import { i18n } from "@/lib/i18n";
+import { isRecord } from "@/lib/utils";
 
 type ServerErrorDetail = NonNullable<ApiError["errors"]>[number];
 
@@ -32,10 +33,6 @@ function pathSegments(name: string): string[] {
     .replaceAll(/\[(\d+)\]/g, ".$1")
     .split(".")
     .filter((segment) => segment !== "");
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 export function hasFormField(values: unknown, name: string): boolean {

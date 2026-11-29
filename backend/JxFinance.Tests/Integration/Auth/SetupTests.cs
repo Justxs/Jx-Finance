@@ -36,7 +36,7 @@ public sealed class SetupTests(NotificationsFixture fixture) : IntegrationTestBa
     {
         using var member = await CreateUserClientAsync();
 
-        var readiness = await Client.GetFromJsonAsync<ReadinessDto>("/api/setup/readiness", TestContext.Current.CancellationToken);
+        var readiness = await GetJsonAsync<ReadinessDto>(Client, "/api/setup/readiness");
         var asMember = await member.GetAsync("/api/setup/readiness", TestContext.Current.CancellationToken);
 
         Assert.True(readiness!.ReceiptReaderInstalled);
@@ -44,7 +44,7 @@ public sealed class SetupTests(NotificationsFixture fixture) : IntegrationTestBa
     }
 
     private static async Task<SettingsDto> SettingsAsync(HttpClient client) =>
-        (await client.GetFromJsonAsync<SettingsDto>("/api/settings", TestContext.Current.CancellationToken))!;
+        await GetJsonAsync<SettingsDto>(client, "/api/settings");
 
     private sealed record SettingsDto(bool SetupPending);
 

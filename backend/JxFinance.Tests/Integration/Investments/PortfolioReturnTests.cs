@@ -10,14 +10,14 @@ public sealed class PortfolioReturnTests(InvestmentsFixture fixture) : Integrati
     {
         var account = await CreateAccountAsync("50000.00", "investment", "eur");
         var fund = await CreateSecurityAsync(Client, $"RET{Guid.NewGuid():N}"[..12].ToUpperInvariant());
-        var bought = Today.AddDays(-365).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var bought = Iso(Today.AddDays(-365));
         await RecordInvestmentAsync(Client, new { accountId = account, securityId = fund, type = "buy", date = bought, quantity = "10", price = "100" });
         await Client.PutAsJsonAsync(
             $"/api/investments/securities/{fund}",
-            new { symbol = "RETFUND", name = "Return fund", type = "etf", currency = "eur", lastPrice = "110", lastPriceDate = Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) },
+            new { symbol = "RETFUND", name = "Return fund", type = "etf", currency = "eur", lastPrice = "110", lastPriceDate = Iso(Today) },
             TestContext.Current.CancellationToken);
 
-        var portfolio = (await Client.GetFromJsonAsync<ReturnDto>($"/api/investments/portfolio?accountId={account}", TestContext.Current.CancellationToken))!;
+        var portfolio = await GetJsonAsync<ReturnDto>(Client, $"/api/investments/portfolio?accountId={account}");
 
         Assert.Equal(0.1m, decimal.Parse(portfolio.AnnualizedReturn!, CultureInfo.InvariantCulture));
         Assert.Equal(("etf", "1100.00"), (Assert.Single(portfolio.ByType).Key, portfolio.ByType[0].MarketValue));

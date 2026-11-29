@@ -1,4 +1,3 @@
-using JxFinance.Common.Settings;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Time;
 
@@ -8,15 +7,6 @@ public sealed class SystemClockTests
 {
     private static IClock CreateClock(string timeZone) =>
         new SystemClock(new FixedSettings(new InstanceSettings { TimeZone = timeZone }), TimeProvider.System);
-
-    private sealed class FixedSettings(InstanceSettings settings) : IInstanceSettingsStore
-    {
-        public InstanceSettingsSnapshot Current { get; private set; } = InstanceSettingsSnapshot.From(settings);
-
-        public InstanceSettings Defaults() => settings;
-
-        public void Set(InstanceSettings value) => Current = InstanceSettingsSnapshot.From(value);
-    }
 
     [Theory]
     [InlineData("America/Santiago", 2024, 9, 8)]

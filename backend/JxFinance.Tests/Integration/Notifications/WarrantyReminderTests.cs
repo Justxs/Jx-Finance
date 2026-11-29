@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net.Http.Headers;
 using JxFinance.Domain.Notifications;
 using JxFinance.Infrastructure.BackgroundJobs;
@@ -25,7 +24,7 @@ public sealed class WarrantyReminderTests(NotificationsFixture fixture) : Integr
         await job.RunOnceAsync(TestContext.Current.CancellationToken);
 
         var shown = await ReadOkAsync<WarrantyAttachmentDto>(set);
-        var alerts = (await member.GetFromJsonAsync<List<AlertDto>>("/api/notifications", TestContext.Current.CancellationToken))!
+        var alerts = (await GetJsonAsync<List<AlertDto>>(member, "/api/notifications"))
             .Where(n => n.RelatedType == NotificationRelated.Attachment)
             .ToList();
 
@@ -34,7 +33,6 @@ public sealed class WarrantyReminderTests(NotificationsFixture fixture) : Integr
         Assert.Equal(("warrantyExpiring", "Laptop", laptopReceipt), (alert.Type, alert.Title, alert.RelatedId));
     }
 
-    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static async Task<Guid> UploadAsync(HttpClient client, Guid transactionId)
     {

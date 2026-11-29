@@ -17,7 +17,7 @@ public partial class NotFoundTests
         var offenders = Directory
             .EnumerateFiles(apiDirectory, "*.cs", SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(apiDirectory, file))
-            .Where(file => !IsBuildOutput(file) && !AllowedFiles.Contains(file, StringComparer.OrdinalIgnoreCase))
+            .Where(file => !RepoPath.IsBuildOutput(file) && !AllowedFiles.Contains(file, StringComparer.OrdinalIgnoreCase))
             .Where(file => ResourceNotFound().IsMatch(File.ReadAllText(Path.Combine(apiDirectory, file))))
             .Order(StringComparer.Ordinal)
             .ToList();
@@ -27,11 +27,6 @@ public partial class NotFoundTests
             $"Use EntityLookup (FindOrNotFoundAsync, UpdateOrNotFoundAsync, DeleteOrNotFoundAsync or NotFound) instead of ErrorCodes.ResourceNotFound in: {string.Join(", ", offenders)}");
     }
 
-    private static bool IsBuildOutput(string relativePath)
-    {
-        var root = relativePath.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
-        return root is "bin" or "obj";
-    }
 
     [GeneratedRegex(@"\bResourceNotFound\b")]
     private static partial Regex ResourceNotFound();

@@ -102,9 +102,8 @@ public sealed class ActiveHouseholdExportScopeTests(PeopleFixture fixture) : Int
     {
         var world = await LedgerAsync();
 
-        var accounts = await world.Client.GetFromJsonAsync<List<AccountDto>>($"/api/accounts?{ScopeQuery}={world.First}", TestContext.Current.CancellationToken);
-        var page = await world.Client.GetFromJsonAsync<PageDto<TransactionDto>>(
-            $"/api/transactions?pageSize=200&{ScopeQuery}={world.First}", TestContext.Current.CancellationToken);
+        var accounts = await GetJsonAsync<List<AccountDto>>(world.Client, $"/api/accounts?{ScopeQuery}={world.First}");
+        var page = await GetJsonAsync<PageDto<TransactionDto>>(world.Client, $"/api/transactions?pageSize=200&{ScopeQuery}={world.First}");
 
         Assert.Contains(accounts!, a => a.Id == world.SecondAccount);
         Assert.Contains(page!.Items, t => t.Description == "Second one");
@@ -150,7 +149,7 @@ public sealed class ActiveHouseholdExportScopeTests(PeopleFixture fixture) : Int
     }
 
     private static async Task<string> AccountNameAsync(HttpClient client, Guid accountId) =>
-        (await client.GetFromJsonAsync<AccountDto>($"/api/accounts/{accountId}"))!.Name;
+        (await GetJsonAsync<AccountDto>(client, $"/api/accounts/{accountId}")).Name;
 
     private static async Task<List<string>> DescriptionsAsync(HttpClient client, string query) =>
         Descriptions(await client.GetStringAsync($"/api/transactions/export{query}"));

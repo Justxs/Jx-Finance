@@ -30,7 +30,7 @@ public sealed class SplitTransactionEndpointTests(LedgerFixture fixture) : Integ
         Assert.Null(created.CategoryId);
         Assert.Equal(2, created.Lines!.Count);
 
-        var fetched = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{created.Id}", TestContext.Current.CancellationToken);
+        var fetched = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{created.Id}");
         Assert.True(fetched!.IsSplit);
         Assert.Equal(2, fetched.Lines!.Count);
     }
@@ -190,8 +190,8 @@ public sealed class SplitTransactionEndpointTests(LedgerFixture fixture) : Integ
 
     private async Task AssertLineOrderAsync(Guid account, Guid transactionId, string[] expected)
     {
-        var fetched = await Client.GetFromJsonAsync<TransactionDto>($"/api/transactions/{transactionId}", TestContext.Current.CancellationToken);
-        var page = await Client.GetFromJsonAsync<PageDto<TransactionDto>>($"/api/transactions?accountId={account}", TestContext.Current.CancellationToken);
+        var fetched = await GetJsonAsync<TransactionDto>(Client, $"/api/transactions/{transactionId}");
+        var page = await GetJsonAsync<PageDto<TransactionDto>>(Client, $"/api/transactions?accountId={account}");
         var listed = Assert.Single(page!.Items, t => t.Id == transactionId);
         Assert.Equal(expected, fetched!.Lines!.Select(l => l.Amount));
         Assert.Equal(expected, listed.Lines!.Select(l => l.Amount));

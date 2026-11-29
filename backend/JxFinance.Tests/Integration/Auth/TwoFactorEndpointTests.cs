@@ -182,9 +182,5 @@ public sealed class TwoFactorEndpointTests(NotificationsFixture fixture) : Integ
 
     private sealed record Enrollment(HttpClient Client, TestUser User, string SharedKey, List<string> RecoveryCodes);
 
-    private sealed record LoginDto(bool TwoFactorRequired, ProfileDto? Profile);
-
-    private sealed record ProfileDto(Guid Id);
-
     private sealed record EnableDto(List<string> RecoveryCodes);
 }
