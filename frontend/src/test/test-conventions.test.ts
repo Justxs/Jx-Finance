@@ -13,14 +13,15 @@ interface Helper {
 }
 
 function topLevelFunctions(file: string): Helper[] {
-  const source = readFileSync(file, "utf8");
-  return parseSync(file, source).program.body.flatMap((statement) => {
+  return parseSync(file, readFileSync(file, "utf8")).program.body.flatMap((statement) => {
     const exported = statement.type === "ExportNamedDeclaration";
     const node = exported ? statement.declaration : statement;
     if (node?.type !== "FunctionDeclaration" || !node.id) {
       return [];
     }
-    const shape = source.slice(node.start, node.end).replaceAll(/\s+/g, " ");
+    const shape = JSON.stringify(node, (key, value: unknown) =>
+      key === "start" || key === "end" ? undefined : value,
+    );
     return [{ file, name: node.id.name, shape, exported }];
   });
 }

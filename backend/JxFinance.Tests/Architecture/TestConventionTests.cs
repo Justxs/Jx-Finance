@@ -101,8 +101,22 @@ public sealed class TestConventionTests
         return string.Join("\n", text);
     }
 
-    private static bool Asserts(MethodDeclarationSyntax method, HashSet<string> asserting) =>
-        method.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call => call.Expression switch
+    private static bool Asserts(MethodDeclarationSyntax method, HashSet<string> asserting)
+    {
+        var known = new HashSet<string>(asserting, StringComparer.Ordinal);
+        var locals = method.DescendantNodes().OfType<LocalFunctionStatementSyntax>().ToList();
+        int found;
+        do
+        {
+            found = locals.RemoveAll(local => CallsAssertion(local, known) && known.Add(local.Identifier.Text));
+        }
+        while (found > 0);
+
+        return CallsAssertion(method, known);
+    }
+
+    private static bool CallsAssertion(SyntaxNode body, HashSet<string> asserting) =>
+        body.DescendantNodes(node => node == body || node is not LocalFunctionStatementSyntax).OfType<InvocationExpressionSyntax>().Any(call => call.Expression switch
         {
             MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "Assert" } } => true,
             MemberAccessExpressionSyntax { Name.Identifier.Text: var name } => IsAssertion(name, asserting),
