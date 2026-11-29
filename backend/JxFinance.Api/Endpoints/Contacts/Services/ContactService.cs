@@ -96,7 +96,7 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
                 split.CreatedAt,
             })
             .ToListAsync(cancellationToken);
-        var counted = await CountedAsync([.. shares.Select(s => s.TransactionId)], cancellationToken);
+        var counted = await SplitRules.CountedAsync(db, shares.Select(s => s.TransactionId), cancellationToken);
         var payments = await db.ContactPayments
             .AsNoTracking()
             .Where(p => p.ContactId == contactId)
@@ -337,7 +337,7 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
             .AsNoTracking()
             .Select(s => new { s.Id, s.TransactionId, s.Amount.Currency })
             .ToListAsync(cancellationToken);
-        var counted = await CountedAsync([.. splits.Select(s => s.TransactionId)], cancellationToken);
+        var counted = await SplitRules.CountedAsync(db, splits.Select(s => s.TransactionId), cancellationToken);
         var currencies = splits.Where(s => counted.Contains(s.TransactionId)).ToDictionary(s => s.Id, s => s.Currency);
         var splitIds = currencies.Keys.ToList();
         var shares = await db.ContactSplitShares
@@ -352,21 +352,6 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
         return ContactBalances.Of(
             shares.Select(s => new ContactShareEntry(s.ContactId.Value, currencies[s.ContactSplitId], s.Amount)),
             payments.Select(p => new ContactPaymentEntry(p.ContactId.Value, p.Direction, p.Amount.Currency, p.Amount.Amount)));
-    }
-
-    private async Task<HashSet<TransactionId>> CountedAsync(
-        IReadOnlyCollection<TransactionId> transactionIds,
-        CancellationToken cancellationToken)
-    {
-        var ids = transactionIds.ToList();
-        return
-        [
-            .. await db.Transactions
-                .IgnoreQueryFilters(QueryFilters.OwnerOnly)
-                .Where(t => ids.Contains(t.Id))
-                .Select(t => t.Id)
-                .ToListAsync(cancellationToken),
-        ];
     }
 
     private static ContactEntryResponse ToEntry(ContactPayment payment) => new(
