@@ -15,6 +15,26 @@ public static class SplitRules
         new(ErrorCodes.SettleUpNotPayer, "Only an expense paid from an account you own can be split.");
     private static readonly DomainError NotExpense = new(ErrorCodes.SettleUpNotExpense, "Only an expense can be split.");
 
+    public static async Task<Result<Transaction>> SplittableAsync(
+        AppDbContext db,
+        Guid payerId,
+        TransactionId transactionId,
+        CancellationToken cancellationToken)
+    {
+        var transaction = await db.Transactions.AsNoTracking().FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
+        return await RefusedAsync(db, payerId, transaction, cancellationToken) is { } refused ? refused : transaction!;
+    }
+
+    public static async Task<Result<Transaction>> NewSplitAsync(
+        AppDbContext db,
+        Guid payerId,
+        TransactionId transactionId,
+        CancellationToken cancellationToken)
+    {
+        var found = await SplittableAsync(db, payerId, transactionId, cancellationToken);
+        return found.IsSuccess && await IsSplitAsync(db, transactionId, Guid.Empty, cancellationToken) ? AlreadySplit : found;
+    }
+
     public static async Task<DomainError?> RefusedAsync(
         AppDbContext db,
         Guid payerId,

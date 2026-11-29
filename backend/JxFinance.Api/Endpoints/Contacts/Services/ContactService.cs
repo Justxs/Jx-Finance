@@ -181,19 +181,14 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
         var transactionId = new TransactionId(request.TransactionId);
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.Database.LockAsync(request.TransactionId, cancellationToken);
-        var transaction = await db.Transactions.AsNoTracking().FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
-        if (await SplitRules.RefusedAsync(db, Me, transaction, cancellationToken) is { } refused)
+        var splittable = await SplitRules.NewSplitAsync(db, Me, transactionId, cancellationToken);
+        if (!splittable.TryGetValue(out var transaction))
         {
-            return refused;
-        }
-
-        if (await SplitRules.IsSplitAsync(db, transactionId, Guid.Empty, cancellationToken))
-        {
-            return SplitRules.AlreadySplit;
+            return splittable.Error;
         }
 
         var split = new ContactSplit { TransactionId = transactionId };
-        Copy(transaction!, split);
+        Copy(transaction, split);
         var shares = await SharesAsync(split, request, cancellationToken);
         if (!shares.TryGetValue(out var rows))
         {
@@ -222,13 +217,13 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
             return found.Error;
         }
 
-        var transaction = await db.Transactions.AsNoTracking().FirstOrDefaultAsync(t => t.Id == split.TransactionId, cancellationToken);
-        if (await SplitRules.RefusedAsync(db, Me, transaction, cancellationToken) is { } refused)
+        var splittable = await SplitRules.SplittableAsync(db, Me, split.TransactionId, cancellationToken);
+        if (!splittable.TryGetValue(out var transaction))
         {
-            return refused;
+            return splittable.Error;
         }
 
-        Copy(transaction!, split);
+        Copy(transaction, split);
         var shares = await SharesAsync(split, request, cancellationToken);
         if (!shares.TryGetValue(out var wanted))
         {
