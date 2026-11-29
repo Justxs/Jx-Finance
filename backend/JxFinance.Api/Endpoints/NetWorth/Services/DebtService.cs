@@ -1,4 +1,3 @@
-using JxFinance.Common.Amortization;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;
@@ -58,7 +57,7 @@ public sealed class DebtService(
 
         var debt = request.ToEntity(rates.ReportingCurrency);
         db.Debts.Add(debt);
-        await DebtBalanceBook.RecordAsync(db, debt, request.AsOf, request.OutstandingAmount!.Value, cancellationToken);
+        await DatedValueBooks.Debts.RecordAsync(db, debt, request.AsOf, request.OutstandingAmount!.Value, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         return await ToResponseAsync(debt, cancellationToken);
@@ -85,7 +84,7 @@ public sealed class DebtService(
         request.ApplyTo(debt);
         if (request.OutstandingAmount != debt.OutstandingAmount.Amount || request.AsOf != debt.AsOf)
         {
-            await DebtBalanceBook.RecordAsync(db, debt, request.AsOf, request.OutstandingAmount!.Value, cancellationToken);
+            await DatedValueBooks.Debts.RecordAsync(db, debt, request.AsOf, request.OutstandingAmount!.Value, cancellationToken);
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -100,12 +99,7 @@ public sealed class DebtService(
             return found.Error;
         }
 
-        var entries = await db.DebtBalanceEntries
-            .AsNoTracking()
-            .Where(e => e.DebtId == debt.Id)
-            .OrderByDescending(e => e.Date)
-            .ToListAsync(cancellationToken);
-        return entries.Select(e => e.ToResponse()).ToList();
+        return (await DatedValueBooks.Debts.ListAsync(db, debt, cancellationToken)).Select(e => e.ToResponse()).ToList();
     }
 
     public async Task<Result<DebtResponse>> SetDebtBalanceAsync(SetDebtBalanceRequest request, CancellationToken cancellationToken)
@@ -116,9 +110,7 @@ public sealed class DebtService(
             return found.Error;
         }
 
-        var entry = await DebtBalanceBook.RecordAsync(db, debt, request.Date, request.Amount!.Value, cancellationToken);
-        entry.Note = OptionalText.Normalize(request.Note);
-        if (await db.SaveOrConflictAsync(new DomainError(ErrorCodes.ConflictBusy, "Someone else recorded a balance for that date just now. Try again."), cancellationToken) is { } conflict)
+        if (await DatedValueBooks.Debts.SetAsync(db, debt, request.Date, request.Amount!.Value, request.Note, cancellationToken) is { } conflict)
         {
             return conflict;
         }
@@ -126,34 +118,8 @@ public sealed class DebtService(
         return await ToResponseAsync(debt, cancellationToken);
     }
 
-    public async Task<Result> DeleteDebtBalanceAsync(DeleteDebtBalanceRequest request, CancellationToken cancellationToken)
-    {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.Id, cancellationToken);
-        var found = await FindDebtAsync(request.Id, cancellationToken);
-        if (!found.TryGetValue(out var debt))
-        {
-            return found.Error;
-        }
-
-        var stored = await db.DebtBalanceEntries.FindOrNotFoundAsync(
-            e => e.DebtId == debt.Id && e.Date == request.Date,
-            EntityLookup.NotFound("No balance is recorded for that date."),
-            cancellationToken);
-        if (!stored.TryGetValue(out var entry))
-        {
-            return stored.Error;
-        }
-
-        var removed = await DebtBalanceBook.RemoveAsync(db, debt, entry, cancellationToken);
-        if (removed.IsSuccess)
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        }
-
-        return removed;
-    }
+    public Task<Result> DeleteDebtBalanceAsync(DeleteDebtBalanceRequest request, CancellationToken cancellationToken) =>
+        DatedValueBooks.Debts.DeleteAsync(db, request.Id, request.Date, () => FindDebtAsync(request.Id, cancellationToken), cancellationToken);
 
     public Task<Result<Guid>> DeleteDebtAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -162,17 +128,16 @@ public sealed class DebtService(
             id,
             d => d.Id == debtId,
             DebtNotFound,
-            debt => OwnerDeletion.CheckAsync(debt, currentUser.Id, deletions, TrashKind.Debt, id, debt.Name, "Only the owner can delete a shared debt."),
+            debt => OwnerCheck.DeletionAsync(debt, currentUser.Id, deletions, TrashKind.Debt, id, debt.Name, "Only the owner can delete a shared debt."),
             cancellationToken);
     }
 
     public async Task<Result<DebtScheduleResponse>> GetDebtScheduleAsync(Guid id, ExtraPayments extra, CancellationToken cancellationToken)
     {
         var debtId = new DebtId(id);
-        var found = await db.Debts.AsNoTracking().FindOrNotFoundAsync(d => d.Id == debtId, DebtNotFound, cancellationToken);
-        if (!found.TryGetValue(out var debt))
+        if (await db.Debts.AsNoTracking().FirstOrDefaultAsync(d => d.Id == debtId, cancellationToken) is not { } debt)
         {
-            return found.Error;
+            return DebtNotFound;
         }
 
         if (AmortizationTerms.From(debt) is not { } terms)

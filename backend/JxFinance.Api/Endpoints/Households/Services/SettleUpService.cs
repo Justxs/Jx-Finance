@@ -126,19 +126,14 @@ public sealed class SettleUpService(
         var transactionId = new TransactionId(request.TransactionId);
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.Database.LockAsync(request.TransactionId, cancellationToken);
-        var transaction = await db.Transactions.AsNoTracking().FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
-        if (await SplitRules.RefusedAsync(db, Me, transaction, cancellationToken) is { } refused)
+        var splittable = await SplitRules.NewSplitAsync(db, Me, transactionId, cancellationToken);
+        if (!splittable.TryGetValue(out var transaction))
         {
-            return refused;
-        }
-
-        if (await SplitRules.IsSplitAsync(db, transactionId, Guid.Empty, cancellationToken))
-        {
-            return SplitRules.AlreadySplit;
+            return splittable.Error;
         }
 
         var expense = new SharedExpense { HouseholdId = householdId, TransactionId = transactionId, Method = request.Method };
-        Copy(transaction!, expense);
+        Copy(transaction, expense);
         var shares = await SharesAsync(expense, request, [], cancellationToken);
         if (!shares.TryGetValue(out var rows))
         {
@@ -169,14 +164,13 @@ public sealed class SettleUpService(
 
         if (request.RefreshFromTransaction)
         {
-            var transaction = await db.Transactions.AsNoTracking()
-                .FirstOrDefaultAsync(t => t.Id == expense.TransactionId, cancellationToken);
-            if (await SplitRules.RefusedAsync(db, Me, transaction, cancellationToken) is { } refused)
+            var splittable = await SplitRules.SplittableAsync(db, Me, expense.TransactionId, cancellationToken);
+            if (!splittable.TryGetValue(out var transaction))
             {
-                return refused;
+                return splittable.Error;
             }
 
-            Copy(transaction!, expense);
+            Copy(transaction, expense);
         }
 
         var stored = await db.SharedExpenseShares.Where(s => s.SharedExpenseId == expense.Id).ToListAsync(cancellationToken);
@@ -305,13 +299,9 @@ public sealed class SettleUpService(
     {
         var id = new SettlementId(settlementId);
         var household = new HouseholdId(householdId);
-        var found = await db.Settlements.FindOrNotFoundAsync(
-            s => s.Id == id && s.HouseholdId == household,
-            SettlementMissing,
-            cancellationToken);
-        if (!found.TryGetValue(out var settlement))
+        if (await db.Settlements.FirstOrDefaultAsync(s => s.Id == id && s.HouseholdId == household, cancellationToken) is not { } settlement)
         {
-            return found.Error;
+            return SettlementMissing;
         }
 
         if (Me != settlement.FromUserId && Me != settlement.ToUserId)

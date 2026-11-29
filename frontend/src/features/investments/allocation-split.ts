@@ -1,3 +1,5 @@
+import { largestRemainder } from "@/lib/money";
+
 export interface AllocationBucket {
   id: string;
   value: number;
@@ -54,20 +56,17 @@ export function splitContribution(
   }
 
   const { level, count } = fillLevel(candidates, amountCents);
-  const parts = candidates.slice(0, count).map((bucket) => {
-    const exact = Math.max(0, bucket.weight * level - bucket.value);
-    const floor = Math.floor(exact);
-    return { ...bucket, floor, remainder: exact - floor };
-  });
-  const left = amountCents - parts.reduce((sum, part) => sum + part.floor, 0);
-  const bonus = new Set(
-    parts
-      .toSorted((a, b) => b.remainder - a.remainder || a.index - b.index)
-      .slice(0, left)
-      .map((part) => part.id),
+  const parts = candidates.slice(0, count).toSorted((a, b) => a.index - b.index);
+  const amounts = largestRemainder(
+    amountCents,
+    parts.map((bucket) => {
+      const exact = Math.max(0, bucket.weight * level - bucket.value);
+      const floor = Math.floor(exact);
+      return { floor, remainder: exact - floor };
+    }),
   );
-  for (const part of parts) {
-    const amount = part.floor + (bonus.has(part.id) ? 1 : 0);
+  for (const [index, part] of parts.entries()) {
+    const amount = amounts[index] ?? 0;
     if (amount > 0) {
       split.set(part.id, amount);
     }

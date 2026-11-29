@@ -155,10 +155,9 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
     public async Task<Result<Guid>> DeletePaymentAsync(Guid id, CancellationToken cancellationToken)
     {
         var paymentId = new ContactPaymentId(id);
-        var found = await db.ContactPayments.FindOrNotFoundAsync(p => p.Id == paymentId, PaymentMissing, cancellationToken);
-        if (!found.TryGetValue(out var payment))
+        if (await db.ContactPayments.FirstOrDefaultAsync(p => p.Id == paymentId, cancellationToken) is not { } payment)
         {
-            return found.Error;
+            return PaymentMissing;
         }
 
         var name = await db.Contacts.Where(c => c.Id == payment.ContactId).Select(c => c.Name).FirstOrDefaultAsync(cancellationToken) ?? "";
@@ -181,19 +180,14 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
         var transactionId = new TransactionId(request.TransactionId);
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.Database.LockAsync(request.TransactionId, cancellationToken);
-        var transaction = await db.Transactions.AsNoTracking().FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
-        if (await SplitRules.RefusedAsync(db, Me, transaction, cancellationToken) is { } refused)
+        var splittable = await SplitRules.NewSplitAsync(db, Me, transactionId, cancellationToken);
+        if (!splittable.TryGetValue(out var transaction))
         {
-            return refused;
-        }
-
-        if (await SplitRules.IsSplitAsync(db, transactionId, Guid.Empty, cancellationToken))
-        {
-            return SplitRules.AlreadySplit;
+            return splittable.Error;
         }
 
         var split = new ContactSplit { TransactionId = transactionId };
-        Copy(transaction!, split);
+        Copy(transaction, split);
         var shares = await SharesAsync(split, request, cancellationToken);
         if (!shares.TryGetValue(out var rows))
         {
@@ -216,19 +210,18 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
         CancellationToken cancellationToken)
     {
         var splitId = new ContactSplitId(request.Id);
-        var found = await db.ContactSplits.FindOrNotFoundAsync(s => s.Id == splitId, SplitMissing, cancellationToken);
-        if (!found.TryGetValue(out var split))
+        if (await db.ContactSplits.FirstOrDefaultAsync(s => s.Id == splitId, cancellationToken) is not { } split)
         {
-            return found.Error;
+            return SplitMissing;
         }
 
-        var transaction = await db.Transactions.AsNoTracking().FirstOrDefaultAsync(t => t.Id == split.TransactionId, cancellationToken);
-        if (await SplitRules.RefusedAsync(db, Me, transaction, cancellationToken) is { } refused)
+        var splittable = await SplitRules.SplittableAsync(db, Me, split.TransactionId, cancellationToken);
+        if (!splittable.TryGetValue(out var transaction))
         {
-            return refused;
+            return splittable.Error;
         }
 
-        Copy(transaction!, split);
+        Copy(transaction, split);
         var shares = await SharesAsync(split, request, cancellationToken);
         if (!shares.TryGetValue(out var wanted))
         {
@@ -262,10 +255,9 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
     public async Task<Result<Guid>> DeleteSplitAsync(Guid id, CancellationToken cancellationToken)
     {
         var splitId = new ContactSplitId(id);
-        var found = await db.ContactSplits.FindOrNotFoundAsync(s => s.Id == splitId, SplitMissing, cancellationToken);
-        if (!found.TryGetValue(out var split))
+        if (await db.ContactSplits.FirstOrDefaultAsync(s => s.Id == splitId, cancellationToken) is not { } split)
         {
-            return found.Error;
+            return SplitMissing;
         }
 
         var shares = await db.ContactSplitShares.CountAsync(s => s.ContactSplitId == split.Id, cancellationToken);

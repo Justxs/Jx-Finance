@@ -1,5 +1,5 @@
-using JxFinance.Common.Amortization;
 using JxFinance.Domain.NetWorth;
+using JxFinance.Endpoints.NetWorth.Shared;
 
 namespace JxFinance.Tests.Unit;
 

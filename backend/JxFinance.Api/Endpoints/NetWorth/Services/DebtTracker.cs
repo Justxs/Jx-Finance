@@ -1,4 +1,3 @@
-using JxFinance.Common.Amortization;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Domain.Transactions;

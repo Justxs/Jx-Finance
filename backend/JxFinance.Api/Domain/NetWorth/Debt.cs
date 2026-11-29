@@ -2,7 +2,7 @@ using JxFinance.Domain.Households;
 
 namespace JxFinance.Domain.NetWorth;
 
-public sealed class Debt : OwnableEntity, IShareable
+public sealed class Debt : OwnableEntity, IShareable, IDatedValueOwner
 {
     public const int MaxTermMonths = 600;
 
@@ -13,6 +13,7 @@ public sealed class Debt : OwnableEntity, IShareable
     public Currency Currency => OutstandingAmount.Currency;
     public decimal? InterestRate { get; set; }
     public DateOnly AsOf { get; set; }
+    Money IDatedValueOwner.Value { get => OutstandingAmount; set => OutstandingAmount = value; }
     public decimal? LoanAmount { get; set; }
     public DateOnly? FirstPaymentDate { get; set; }
     public int? TermMonths { get; set; }

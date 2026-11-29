@@ -8,7 +8,6 @@ using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Accounts.Interfaces;
 using JxFinance.Endpoints.Budgets.Interfaces;
-using JxFinance.Endpoints.Dashboard.Shared;
 using JxFinance.Endpoints.MonthCloses.Interfaces;
 using JxFinance.Endpoints.MonthCloses.Shared;
 using JxFinance.Endpoints.NetWorth.Interfaces;

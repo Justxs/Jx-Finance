@@ -82,6 +82,29 @@ public class LayeringTests
     }
 
     [Fact]
+    public void Tags_do_not_depend_on_each_other_in_a_cycle()
+    {
+        var tags = EndpointTags();
+        var types = Types.InAssembly(ApiAssembly);
+        var reaches = tags.ToDictionary(tag => tag, tag => tags
+            .Where(other => other != tag && !types
+                .That().ResideInNamespaceMatching($@"^JxFinance\.Endpoints\.{tag}(\..+)?$")
+                .ShouldNot().HaveDependencyOnAny($"JxFinance.Endpoints.{other}")
+                .GetResult()
+                .IsSuccessful)
+            .ToList());
+        Assert.NotEmpty(reaches["Dashboard"]);
+
+        var cycles = tags
+            .SelectMany(tag => reaches[tag]
+                .Where(other => Reaches(reaches, other, tag))
+                .Select(other => $"{tag} -> {other}"))
+            .ToList();
+
+        Assert.True(cycles.Count == 0, $"Tags in a dependency cycle: {string.Join(", ", cycles)}");
+    }
+
+    [Fact]
     public void Endpoints_validators_and_services_are_sealed()
     {
         var result = Types.InAssembly(ApiAssembly)
@@ -125,6 +148,26 @@ public class LayeringTests
             .Select(parts => parts![2])
             .Distinct()
             .Order(StringComparer.Ordinal)];
+
+    private static bool Reaches(Dictionary<string, List<string>> reaches, string from, string to)
+    {
+        var seen = new HashSet<string> { from };
+        var queue = new Queue<string>([from]);
+        while (queue.TryDequeue(out var tag))
+        {
+            if (tag == to)
+            {
+                return true;
+            }
+
+            foreach (var next in reaches[tag].Where(seen.Add))
+            {
+                queue.Enqueue(next);
+            }
+        }
+
+        return false;
+    }
 
     private static IEnumerable<Type> BaseTypes(Type type)
     {

@@ -14,6 +14,7 @@ namespace JxFinance.Endpoints.Investments.Services;
 public sealed class StatementImport(
     AppDbContext db,
     IExchangeRateService rates,
+    ITransactionValuation valuations,
     ITransferAmountResolver transfers,
     FlexStatement statement,
     AccountId account,
@@ -44,7 +45,7 @@ public sealed class StatementImport(
 
     private readonly StatementCounts counts = new() { Skipped = statement.Unreadable };
     private readonly StatementSecurities securities = new(db);
-    private readonly StatementEntries entries = new(db, rates, transfers, account, source);
+    private readonly StatementEntries entries = new(db, rates, valuations, transfers, account, source);
     private HashSet<string> entryRefs = [];
     private HashSet<string> conversionRefs = [];
     private HashSet<string> transferRefs = [];

@@ -55,7 +55,7 @@ Since 2026-10-01 the Trend chart on the net worth page continues the history wit
 
 ## Asset value history
 
-Since 2026-09-27 an asset keeps a dated list of valuations instead of one overwritten number. Creating an asset records its value and date as the first valuation. Editing the value or the date records a valuation for that date, and a date that already has one is replaced. `CurrentValue` and `AsOf` stay on the asset as the newest valuation, kept in step by `AssetValuationBook` the way `SecurityPriceBook` keeps a security's last price. The asset page `/net-worth/assets/$assetId` ("Value history" in the row's actions menu) shows the value today, the last valuation, a value chart with the valuations marked, and the list of valuations with add, edit and delete. Deleting a valuation is final, with no trash, and the last one cannot be deleted (`asset.lastValuation`). Valuation dates are today or earlier. Any member who can see a shared asset adds and deletes its valuations; deletes on one asset take an advisory lock on the asset's id, so two members' deletes run one after the other.
+Since 2026-09-27 an asset keeps a dated list of valuations instead of one overwritten number. Creating an asset records its value and date as the first valuation. Editing the value or the date records a valuation for that date, and a date that already has one is replaced. `CurrentValue` and `AsOf` stay on the asset as the newest valuation, kept in step by `DatedValueBook` the way `SecurityPriceBook` keeps a security's last price. The same book, configured once per owner in `DatedValueBooks`, keeps a debt's recorded balances. The asset page `/net-worth/assets/$assetId` ("Value history" in the row's actions menu) shows the value today, the last valuation, a value chart with the valuations marked, and the list of valuations with add, edit and delete. Deleting a valuation is final, with no trash, and the last one cannot be deleted (`asset.lastValuation`). Valuation dates are today or earlier. Any member who can see a shared asset adds and deletes its valuations; deletes on one asset take an advisory lock on the asset's id, so two members' deletes run one after the other.
 
 An asset can also depreciate on a straight line. Its terms are a start date, a start value, a useful life of 1 to 600 months and a residual value below the start value, all four or none (`asset.depreciationIncomplete`). The monthly amount is `(start value − residual) / life`, rounded up to the cent. The value falls by that amount on the start date's day of every month, on the month's last day when the month is shorter, and never below the residual. A valuation on or after the start date restarts the decline from that value at the same monthly amount. A valuation before the start date counts until the start date, when the start value takes over.
 
@@ -67,7 +67,7 @@ Adding a valuation for a past date does not rewrite the net worth snapshots alre
 
 ```mermaid
 flowchart LR
-    Form["Asset form, PUT /api/assets/{id}/valuations/{date}"] --> Book["AssetValuationBook"]
+    Form["Asset form, PUT /api/assets/{id}/valuations/{date}"] --> Book["DatedValueBooks.Assets"]
     Book --> Rows["AssetValuations: one row per asset and date"]
     Book --> Newest["Asset.CurrentValue, AsOf = newest valuation"]
     Rows --> Value["AssetValue.On(today, valuations, depreciation)"]
@@ -79,7 +79,7 @@ flowchart LR
 
 ## Debt balance history
 
-Since 2026-10-01 a debt keeps a dated list of recorded balances, the way an asset keeps valuations, in the `DebtBalanceEntries` table: one outstanding amount per debt and date, in the debt's currency, with an optional note. Creating a debt records its outstanding amount and as-of date as the first balance. Editing the amount or the date, "Use scheduled balance" included, records a balance for that date, and a date that already has one is replaced. `OutstandingAmount` and `AsOf` stay on the debt as the newest balance, kept in step by `DebtBalanceBook` as `AssetValuationBook` keeps an asset's value, so net worth, the schedule summary and [tracked payments](debt-amortization.md#tracking-payments) read the same two fields as before. A balance for an earlier date only adds history: editing a debt to a date before its newest balance records that balance and leaves the outstanding amount at the newest one.
+Since 2026-10-01 a debt keeps a dated list of recorded balances, the way an asset keeps valuations, in the `DebtBalanceEntries` table: one outstanding amount per debt and date, in the debt's currency, with an optional note. Creating a debt records its outstanding amount and as-of date as the first balance. Editing the amount or the date, "Use scheduled balance" included, records a balance for that date, and a date that already has one is replaced. `OutstandingAmount` and `AsOf` stay on the debt as the newest balance, kept in step by the same `DatedValueBook` that keeps an asset's value, so net worth, the schedule summary and [tracked payments](debt-amortization.md#tracking-payments) read the same two fields as before. A balance for an earlier date only adds history: editing a debt to a date before its newest balance records that balance and leaves the outstanding amount at the newest one.
 
 The debt page `/net-worth/debts/$debtId` is now reached from every debt row ("Balance history and schedule" in the row's actions menu), not only from debts with terms or tracking. It ends with a Recorded balances section listing the balances newest first with their notes, the newest marked "Outstanding amount", with add, edit and delete. Deleting a balance is final, with no trash, and the last one cannot be deleted (`debt.lastBalance`). Balance dates are today or earlier. Any member who can see a shared debt adds, edits and deletes its balances, and deletes on one debt take an advisory lock on the debt's id. A change appears in the household activity log as the `balances` field of the debt's event, the way valuations appear on an asset's.
 
@@ -95,7 +95,7 @@ Creating a debt records its first balance and the last one cannot be deleted, so
 
 ```mermaid
 flowchart LR
-    Form["Debt form, PUT /api/debts/{id}"] --> Book["DebtBalanceBook"]
+    Form["Debt form, PUT /api/debts/{id}"] --> Book["DatedValueBooks.Debts"]
     Page["Recorded balances, PUT /api/debts/{id}/balances/{date}"] --> Book
     Book --> Rows["DebtBalanceEntries: one row per debt and date"]
     Book --> Newest["Debt.OutstandingAmount, AsOf = newest balance"]

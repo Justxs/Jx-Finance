@@ -1,6 +1,5 @@
 using JxFinance.Common.Json;
 using JxFinance.Endpoints.Budgets.Shared;
-using JxFinance.Endpoints.Dashboard.Shared;
 using JxFinance.Endpoints.NetWorth.Shared;
 using JxFinance.Endpoints.Reports.Shared;
 

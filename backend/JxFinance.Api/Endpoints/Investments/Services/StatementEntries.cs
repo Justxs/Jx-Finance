@@ -13,6 +13,7 @@ namespace JxFinance.Endpoints.Investments.Services;
 internal sealed class StatementEntries(
     AppDbContext db,
     IExchangeRateService rates,
+    ITransactionValuation valuations,
     ITransferAmountResolver transfers,
     AccountId account,
     InvestmentSource source)
@@ -128,23 +129,19 @@ internal sealed class StatementEntries(
         Transaction? fee = null;
         if (trade.Commission < 0m)
         {
-            var amount = new Money(-trade.Commission, trade.CommissionCurrency);
-            var reporting = await rates.ToReportingAsync(amount, trade.Date, cancellationToken);
-            if (reporting.IsFailure)
+            var built = await valuations.BuildAsync(
+                new TransactionDraft(account, FlowType.Expense, -trade.Commission, trade.Date, TransactionSource.Imported)
+                {
+                    Currency = trade.CommissionCurrency,
+                    CurrenciesInUse = [trade.CommissionCurrency],
+                    Description = $"Conversion fee {trade.Instrument.Symbol}",
+                },
+                cancellationToken);
+            if (!built.TryGetValue(out fee))
             {
-                return reporting.Error;
+                return built.Error;
             }
 
-            fee = new Transaction
-            {
-                AccountId = account,
-                Type = FlowType.Expense,
-                Amount = amount,
-                ReportingAmount = reporting.Value,
-                Date = trade.Date,
-                Description = $"Conversion fee {trade.Instrument.Symbol}",
-                Source = TransactionSource.Imported,
-            };
             db.Transactions.Add(fee);
         }
 

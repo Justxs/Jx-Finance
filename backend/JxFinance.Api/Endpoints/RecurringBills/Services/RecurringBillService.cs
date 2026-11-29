@@ -93,16 +93,7 @@ public sealed class RecurringBillService(
             id,
             b => b.Id == billId,
             RecurringBillLookup.NotFound,
-            bill =>
-            {
-                if (bill.UserId != currentUser.Id)
-                {
-                    return Task.FromResult<DomainError?>(new DomainError(ErrorCodes.AccessForbidden, "Only the owner can delete a shared recurring entry."));
-                }
-
-                deletions.Record(TrashKind.RecurringBill, id, bill.Name);
-                return Task.FromResult<DomainError?>(null);
-            },
+            bill => OwnerCheck.DeletionAsync(bill, currentUser.Id, deletions, TrashKind.RecurringBill, id, bill.Name, "Only the owner can delete a shared recurring entry."),
             cancellationToken);
     }
 

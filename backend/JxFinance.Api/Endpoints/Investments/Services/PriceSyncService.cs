@@ -1,5 +1,3 @@
-using JxFinance.Common.Holdings;
-using JxFinance.Common.MarketPrices;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Settings;
@@ -66,7 +64,7 @@ public sealed class PriceSyncService(
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.Database.LockAsync(AppLock.PriceSync, cancellationToken);
-        var settings = await SettingsRowAsync(cancellationToken);
+        var settings = await StoredSettings.LoadOrCreateAsync(db, store, cancellationToken);
         var key = ReadKey(settings);
         if (key.IsFailure)
         {
@@ -91,7 +89,7 @@ public sealed class PriceSyncService(
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.Database.LockAsync(AppLock.PriceSync, cancellationToken);
-        var settings = await SettingsRowAsync(cancellationToken);
+        var settings = await StoredSettings.LoadOrCreateAsync(db, store, cancellationToken);
         var key = ReadKey(settings);
 
         var firstTrades = await HeldSecurities.FirstTradesAsync(db, cancellationToken);
@@ -154,7 +152,7 @@ public sealed class PriceSyncService(
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.Database.LockAsync(AppLock.PriceSync, cancellationToken);
-        var settings = await SettingsRowAsync(cancellationToken);
+        var settings = await StoredSettings.LoadOrCreateAsync(db, store, cancellationToken);
         var ids = fetched.Select(f => f.Fetch.Security.Id).ToList();
         var securities = await db.Securities.Where(s => ids.Contains(s.Id)).ToDictionaryAsync(s => s.Id, cancellationToken);
         var (written, failed) = (0, 0);
@@ -205,18 +203,6 @@ public sealed class PriceSyncService(
         }
 
         return key;
-    }
-
-    private async Task<InstanceSettings> SettingsRowAsync(CancellationToken cancellationToken)
-    {
-        if (await db.InstanceSettings.FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, cancellationToken) is { } stored)
-        {
-            return stored;
-        }
-
-        var created = store.Defaults();
-        db.InstanceSettings.Add(created);
-        return created;
     }
 
     private async Task<int> WriteAsync(

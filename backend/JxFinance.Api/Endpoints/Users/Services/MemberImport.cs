@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Backups.Interfaces;
 using JxFinance.Endpoints.Backups.Shared;
+using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;

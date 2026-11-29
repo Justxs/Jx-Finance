@@ -1,4 +1,3 @@
-using JxFinance.Endpoints.Dashboard.Shared;
 using JxFinance.Endpoints.MonthCloses.Shared;
 using JxFinance.Endpoints.Reports.Shared;
 

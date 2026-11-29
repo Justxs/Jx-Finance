@@ -2,7 +2,7 @@ using FluentValidation;
 using JxFinance.Common.CategoryAttributions;
 using JxFinance.Common.Validation;
 using JxFinance.Domain.Categories;
-using JxFinance.Endpoints.Dashboard.Shared;
+using JxFinance.Endpoints.Reports.Shared;
 
 namespace JxFinance.Tests.Unit;
 

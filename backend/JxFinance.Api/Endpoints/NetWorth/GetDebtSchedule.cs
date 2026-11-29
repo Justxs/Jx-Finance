@@ -1,5 +1,4 @@
 using FluentValidation;
-using JxFinance.Common.Amortization;
 using JxFinance.Common.OpenApi;
 using JxFinance.Endpoints.NetWorth.Interfaces;
 using JxFinance.Endpoints.NetWorth.Shared;

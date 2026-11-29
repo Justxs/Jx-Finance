@@ -8,25 +8,21 @@ import {
 import { SplitMethod, type TransactionResponse } from "@/api/generated/model";
 import { useServerForm } from "@/components/form";
 import { FormError } from "@/components/form-error/form-error";
-import { FieldError } from "@/components/ui/field-error";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
-import { MAX_WEIGHT, allocateShares, isWeight } from "@/features/transactions/share-allocation";
-import { useMoney } from "@/hooks/use-formatters";
+import {
+  type SplitPerson,
+  SplitPeopleFields,
+  checkSplitPeople,
+  splitPart,
+  splitPeopleShape,
+} from "@/features/transactions/split-people-fields/split-people-fields";
 import { silentMutation, upsert } from "@/lib/mutations";
 import { namedOptions, optionsOf } from "@/lib/options";
 import { userName } from "@/lib/user-name";
-import { isNonNegativeMoney, normalizeMoney, requiredValue } from "@/lib/validation";
+import { requiredValue } from "@/lib/validation";
 import { useActiveHouseholdId } from "@/stores/active-household-store";
 
 const methods = Object.values(SplitMethod);
-
-interface MemberValue {
-  userId: string;
-  name: string;
-  included: boolean;
-  weight: string;
-  amount: string;
-}
 
 interface Props {
   transaction: TransactionResponse;
@@ -35,7 +31,6 @@ interface Props {
 
 export function SplitExpenseForm({ transaction, onClose }: Readonly<Props>) {
   const { t } = useTranslation();
-  const money = useMoney();
   const households = useHouseholdsSuspense().data;
   const activeHouseholdId = useActiveHouseholdId();
   const existing = transaction.sharedExpense ?? null;
@@ -49,17 +44,17 @@ export function SplitExpenseForm({ transaction, onClose }: Readonly<Props>) {
     households[0]?.id ??
     "";
 
-  function membersOf(householdId: string): MemberValue[] {
+  function membersOf(householdId: string): SplitPerson[] {
     const current =
       households
         .find((household) => household.id === householdId)
-        ?.members.map((member) => ({ userId: member.userId, name: userName(member) })) ?? [];
+        ?.members.map((member) => ({ id: member.userId, name: userName(member) })) ?? [];
     const shares = existing?.householdId === householdId ? existing.shares : [];
     const former = shares
-      .filter((share) => !current.some((member) => member.userId === share.userId))
-      .map((share) => ({ userId: share.userId, name: share.name }));
+      .filter((share) => !current.some((member) => member.id === share.userId))
+      .map((share) => ({ id: share.userId, name: share.name }));
     return [...current, ...former].map((person) => {
-      const share = shares.find((item) => item.userId === person.userId);
+      const share = shares.find((item) => item.userId === person.id);
       return {
         ...person,
         included: existing ? share !== undefined : true,
@@ -73,56 +68,26 @@ export function SplitExpenseForm({ transaction, onClose }: Readonly<Props>) {
     .object({
       householdId: requiredValue(t),
       method: z.enum(SplitMethod),
-      members: z.array(
-        z.object({
-          userId: z.string(),
-          name: z.string(),
-          included: z.boolean(),
-          weight: z.string(),
-          amount: z.string(),
-        }),
-      ),
+      people: splitPeopleShape,
     })
     .superRefine((value, ctx) => {
-      if (!value.members.some((member) => member.included)) {
-        ctx.addIssue({ code: "custom", message: t("households.split.nobody"), path: ["members"] });
+      if (!value.people.some((person) => person.included)) {
+        ctx.addIssue({ code: "custom", message: t("households.split.nobody"), path: ["people"] });
       }
-      for (const [index, member] of value.members.entries()) {
-        if (!member.included) {
-          continue;
-        }
-        if (value.method === "shares" && !isWeight(member.weight)) {
-          ctx.addIssue({
-            code: "custom",
-            message: t("validation.wholeNumberBetween", { min: 1, max: MAX_WEIGHT }),
-            path: ["members", index, "weight"],
-          });
-        }
-        if (value.method === "exact" && !isNonNegativeMoney(member.amount)) {
-          ctx.addIssue({
-            code: "custom",
-            message: t("validation.money"),
-            path: ["members", index, "amount"],
-          });
-        }
-      }
+      checkSplitPeople(t, value.method, value.people, ctx);
     });
 
   const form = useServerForm({
     defaultValues: {
       householdId: firstHousehold,
       method: existing?.method ?? SplitMethod.equal,
-      members: membersOf(firstHousehold),
+      people: membersOf(firstHousehold),
     },
     schema,
     submit: (value) => {
-      const shares = value.members
-        .filter((member) => member.included)
-        .map((member) => ({
-          userId: member.userId,
-          weight: value.method === "shares" ? Number(member.weight) : null,
-          amount: value.method === "exact" ? normalizeMoney(member.amount) : null,
-        }));
+      const shares = value.people
+        .filter((person) => person.included)
+        .map((person) => ({ userId: person.id, ...splitPart(value.method, person) }));
       return existing
         ? update({
             id: existing.householdId,
@@ -146,7 +111,7 @@ export function SplitExpenseForm({ transaction, onClose }: Readonly<Props>) {
               label={t("households.split.household")}
               options={namedOptions(households)}
               disabled={existing !== null}
-              onValueChange={(householdId) => form.setFieldValue("members", membersOf(householdId))}
+              onValueChange={(householdId) => form.setFieldValue("people", membersOf(householdId))}
             />
           )}
         </form.Field>
@@ -162,88 +127,13 @@ export function SplitExpenseForm({ transaction, onClose }: Readonly<Props>) {
           )}
         </form.Field>
 
-        <form.Subscribe selector={(state) => state.values}>
-          {(values) => {
-            const included = values.members.filter((member) => member.included);
-            const cents = allocateShares(
-              transaction.amount,
-              values.method,
-              included.map((member) => ({ weight: Number(member.weight), amount: member.amount })),
-            );
-            const assigned = included.reduce(
-              (total, member) =>
-                total +
-                (isNonNegativeMoney(member.amount) ? Number(normalizeMoney(member.amount)) : 0),
-              0,
-            );
-
-            return (
-              <fieldset className="col-span-full space-y-3">
-                <legend className="mb-2 text-sm font-medium">
-                  {t("households.split.members")}
-                </legend>
-                <form.Field name="members">
-                  {(field) => <FieldError message={field.errors[0]?.message} />}
-                </form.Field>
-                {values.members.map((member, index) => {
-                  const share = cents?.[included.indexOf(member)];
-                  return (
-                    <div
-                      key={member.userId}
-                      className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem] sm:items-center"
-                    >
-                      <form.Field name={`members[${index}].included`}>
-                        {(field) => (
-                          <field.CheckboxField
-                            id={`split-member-${index}`}
-                            label={t("households.split.include", { name: member.name })}
-                            hint={
-                              member.included && share !== undefined
-                                ? t("households.split.preview", {
-                                    name: member.name,
-                                    amount: money.format(share / 100, transaction.currency),
-                                  })
-                                : undefined
-                            }
-                          />
-                        )}
-                      </form.Field>
-                      {member.included && values.method === "shares" ? (
-                        <form.Field name={`members[${index}].weight`}>
-                          {(field) => (
-                            <field.TextField
-                              id={`split-member-${index}-weight`}
-                              inputMode="numeric"
-                              aria-label={t("households.split.weight", { name: member.name })}
-                            />
-                          )}
-                        </form.Field>
-                      ) : null}
-                      {member.included && values.method === "exact" ? (
-                        <form.Field name={`members[${index}].amount`}>
-                          {(field) => (
-                            <field.MoneyInputField
-                              id={`split-member-${index}-amount`}
-                              aria-label={t("households.split.amount", { name: member.name })}
-                            />
-                          )}
-                        </form.Field>
-                      ) : null}
-                    </div>
-                  );
-                })}
-                {values.method === "exact" && included.length > 0 && cents === null ? (
-                  <p className="text-sm text-muted-foreground" role="status">
-                    {t("households.split.mismatch", {
-                      assigned: money.format(assigned, transaction.currency),
-                      total: money.format(Number(transaction.amount), transaction.currency),
-                    })}
-                  </p>
-                ) : null}
-              </fieldset>
-            );
-          }}
-        </form.Subscribe>
+        <SplitPeopleFields
+          form={form}
+          fields={{ method: "method", people: "people" }}
+          total={transaction.amount}
+          currency={transaction.currency}
+          idPrefix="split-member"
+        />
 
         <FormError error={error} />
 

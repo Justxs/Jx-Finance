@@ -1,8 +1,9 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDashboardLayoutSuspense } from "@/api/generated";
+import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { DocumentTitle } from "@/components/page-header/page-header";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Button, buttonVariants } from "@/components/ui/button/button";
@@ -17,7 +18,7 @@ import { useDebouncedDraft } from "@/hooks/use-debounced-draft";
 import { useDeferredParams } from "@/hooks/use-deferred-params";
 import { useMonthName } from "@/hooks/use-formatters";
 import { useTodayDate } from "@/hooks/use-settings";
-import { shiftMonth, currentMonthKey } from "@/lib/calendar";
+import { currentMonthKey } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 import { DashboardSkeleton, dashboardGrid } from "./dashboard-pending";
 
@@ -66,7 +67,6 @@ interface MonthHeaderProps {
 function MonthHeader({ month, current, onChange }: Readonly<MonthHeaderProps>) {
   const { t } = useTranslation();
   const monthName = useMonthName();
-  const next = shiftMonth(month, 1);
   const previousRef = useRef<HTMLButtonElement>(null);
 
   function showCurrent() {
@@ -98,27 +98,15 @@ function MonthHeader({ month, current, onChange }: Readonly<MonthHeaderProps>) {
               {t("dashboard.month.current")}
             </Button>
           </span>
-          <Button
-            ref={previousRef}
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t("dashboard.month.previous")}
-            onClick={() => onChange(shiftMonth(month, -1))}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t("dashboard.month.next")}
-            disabled={next > current}
+          <MonthStepButtons
+            month={month}
+            latest={current}
+            previousLabel={t("dashboard.month.previous")}
+            nextLabel={t("dashboard.month.next")}
+            previousRef={previousRef}
             focusableWhenDisabled
-            onClick={() => onChange(next)}
-          >
-            <ChevronRight />
-          </Button>
+            onChange={onChange}
+          />
         </div>
       </div>
     </div>

@@ -184,25 +184,20 @@ public sealed class RecurringBillOccurrenceService(
             return referenceError;
         }
 
-        var value = await valuations.ValueAsync(accountId.Value, amount, null, bill.NextDueDate, [], cancellationToken);
-        if (!value.TryGetValue(out var valued))
+        var built = await valuations.BuildAsync(
+            new TransactionDraft(accountId.Value, flow, amount, bill.NextDueDate, TransactionSource.Manual)
+            {
+                CategoryId = bill.CategoryId,
+                Description = bill.Name,
+                SpreadMonths = bill.SpreadMonths,
+                SpreadDirection = bill.SpreadDirection,
+            },
+            cancellationToken);
+        if (!built.TryGetValue(out var transaction))
         {
-            return value.Error;
+            return built.Error;
         }
 
-        var transaction = new Transaction
-        {
-            AccountId = accountId.Value,
-            CategoryId = bill.CategoryId,
-            Type = flow,
-            Amount = valued.Amount,
-            ReportingAmount = valued.ReportingAmount,
-            Date = bill.NextDueDate,
-            Description = bill.Name,
-            Source = TransactionSource.Manual,
-            SpreadMonths = bill.SpreadMonths,
-            SpreadDirection = bill.SpreadDirection,
-        };
         db.Transactions.Add(transaction);
 
         return transaction.Id.Value;

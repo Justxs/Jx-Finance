@@ -3,6 +3,7 @@ import type { CategoryBreakdownItem } from "@/api/generated/model";
 import { type BreakdownRow, BreakdownList } from "@/components/breakdown-list/breakdown-list";
 import { EmptyText } from "@/components/ui/empty-text/empty-text";
 import { useCategoryName } from "@/hooks/use-category-name";
+import { sumMoney } from "@/lib/money";
 import { breakdownCut } from "./category-groups";
 
 interface Props {
@@ -17,8 +18,8 @@ export function CategoryBreakdown({ items, type = "expense", dateFrom, dateTo }:
   const nameOf = useCategoryName();
 
   const { rows: shown, rest } = breakdownCut(items);
-  const restTotal = rest.reduce((sum, item) => sum + Number(item.amount), 0);
-  const restEarlier = rest.reduce((sum, item) => sum + Number(item.comparisonAmount ?? 0), 0);
+  const restTotal = sumMoney(rest.map((item) => item.amount));
+  const restEarlier = sumMoney(rest.map((item) => item.comparisonAmount ?? "0"));
 
   const rows: BreakdownRow[] = [
     ...shown.map((item) => ({

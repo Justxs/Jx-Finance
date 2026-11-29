@@ -61,7 +61,16 @@ public sealed class MonthlyDigestJob(
             .Where(scope => !sent.Contains(scope))];
     }
 
-    private static async Task SendAsync(
+    private static Task SendAsync(
+        IServiceProvider services,
+        Guid userId,
+        Guid? household,
+        DateOnly month,
+        string monthText,
+        CancellationToken ct) =>
+        NotificationScan.RunAsync(services, AppLock.MonthlyDigest, () => PickAsync(services, userId, household, month, monthText, ct), ct);
+
+    private static async Task<IReadOnlyCollection<Notification>> PickAsync(
         IServiceProvider services,
         Guid userId,
         Guid? household,
@@ -70,12 +79,9 @@ public sealed class MonthlyDigestJob(
         CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        var publisher = services.GetRequiredService<INotificationPublisher>();
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.LockAsync(AppLock.MonthlyDigest, ct);
         if (await Sent(services).AnyAsync(n => n.UserId == userId && n.RelatedId == household, ct))
         {
-            return;
+            return [];
         }
 
         string? householdName = null;
@@ -85,7 +91,7 @@ public sealed class MonthlyDigestJob(
             householdName = await db.Households.Where(h => h.Id == householdId).Select(h => h.Name).FirstOrDefaultAsync(ct);
             if (householdName is null)
             {
-                return;
+                return [];
             }
         }
 
@@ -93,22 +99,22 @@ public sealed class MonthlyDigestJob(
         var settings = services.GetRequiredService<IInstanceSettingsStore>().Current;
         if (!review.TryGetValue(out var value) || MonthlyDigest.From(value, settings.ReportingCurrency) is not { } digest)
         {
-            return;
+            return [];
         }
 
-        await publisher.PreloadAsync([userId], ct);
-        publisher.Publish(new Notification
-        {
-            UserId = userId,
-            Type = NotificationType.MonthlyDigest,
-            Title = NotificationTexts.DigestTitle(settings.DefaultLanguage, month, householdName),
-            Payload = new NotificationPayload { Month = month, Digest = digest, Household = householdName },
-            RelatedType = household is null ? null : HouseholdRelatedType,
-            RelatedId = household,
-            Channel = NotificationChannel.InApp,
-        });
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+        return
+        [
+            new Notification
+            {
+                UserId = userId,
+                Type = NotificationType.MonthlyDigest,
+                Title = NotificationTexts.DigestTitle(settings.DefaultLanguage, month, householdName),
+                Payload = new NotificationPayload { Month = month, Digest = digest, Household = householdName },
+                RelatedType = household is null ? null : HouseholdRelatedType,
+                RelatedId = household,
+                Channel = NotificationChannel.InApp,
+            },
+        ];
     }
 
     private static IQueryable<Notification> Sent(IServiceProvider services)

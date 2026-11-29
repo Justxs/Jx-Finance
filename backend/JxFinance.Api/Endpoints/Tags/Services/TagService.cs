@@ -77,9 +77,9 @@ public sealed class TagService(
             return NotFound;
         }
 
-        if (tag.UserId != currentUser.Id)
+        if (OwnerCheck.Require(tag, currentUser.Id, "Only the owner can delete a shared tag.") is { } forbidden)
         {
-            return new DomainError(ErrorCodes.AccessForbidden, "Only the owner can delete a shared tag.");
+            return forbidden;
         }
 
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);

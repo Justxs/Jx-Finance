@@ -2,7 +2,7 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/debt-amortization.md).
 
-Backend `NetWorth` (`GetDebtSchedule`, and the repayment fields of `CreateDebt` and `UpdateDebt`) and `Common/Amortization` (`AmortizationCalculator`, `AmortizationTerms`, `ExtraPayments`, `AmortizationSchedule`); frontend `net-worth/debts-section/debt-form`, the schedule link on each debt row, and the page `/net-worth/debts/$debtId` (`net-worth/debt-schedule-page` with `debt-schedule-summary`, `debt-extra-payments`, `debt-balance-chart`, `debt-payment-split-chart` and `debt-schedule-table`). A debt used to be a number and a rate: what is owed today and at what interest. That answers "how much am I worth", but not "when is this paid off", "how much of this month's payment is interest" or "what does another 100 a month buy me". Those answers follow from the loan contract, so a debt can now carry its repayment terms, and a debt with complete terms gets a computed repayment schedule.
+Backend `NetWorth` (`GetDebtSchedule`, and the repayment fields of `CreateDebt` and `UpdateDebt`) and `NetWorth/Shared` (`AmortizationCalculator`, `AmortizationTerms`, `ExtraPayments`, `AmortizationSchedule`); frontend `net-worth/debts-section/debt-form`, the schedule link on each debt row, and the page `/net-worth/debts/$debtId` (`net-worth/debt-schedule-page` with `debt-schedule-summary`, `debt-extra-payments`, `debt-balance-chart`, `debt-payment-split-chart` and `debt-schedule-table`). A debt used to be a number and a rate: what is owed today and at what interest. That answers "how much am I worth", but not "when is this paid off", "how much of this month's payment is interest" or "what does another 100 a month buy me". Those answers follow from the loan contract, so a debt can now carry its repayment terms, and a debt with complete terms gets a computed repayment schedule.
 
 ## The model
 
@@ -44,7 +44,7 @@ The last rule runs the calculator inside the validator, so a debt that cannot be
 
 ## The calculator
 
-`AmortizationCalculator` is a pure static class in `Common/Amortization` with no database, clock or culture in it, and every number is a `decimal`. It is unit tested in `AmortizationCalculatorTests` against known values and rounding edge cases.
+`AmortizationCalculator` is a pure static class in `NetWorth/Shared` with no database, clock or culture in it, and every number is a `decimal`. It is unit tested in `AmortizationCalculatorTests` against known values and rounding edge cases.
 
 ```mermaid
 flowchart TD
@@ -181,7 +181,7 @@ The page reads the debt from the debts list and the schedule from its own query.
 
 A [refund](transactions.md#refunds), an expense with a negative amount, can never pay a debt: it is not offered as a candidate, its row has no "Link to debt" action, and linking one through the API answers `debt.paymentWrongType`.
 
-Backend `NetWorth` (`GetDebtPayments`, `LinkDebtPayment`, `UpdateDebtPayment`, `UnlinkDebtPayment`, `GetDebtPaymentCandidates`, the tracking fields of the debt endpoints) and `Common/Amortization/DebtBalance`; frontend `net-worth/debt-payments` on the debt page, the `components/debt-payment-form` it shares with the ledger, and `transactions/debt-payment` in the ledger. A debt with "Track payments" on keeps its balance current from the payments linked to it instead of from hand edits.
+Backend `NetWorth` (`GetDebtPayments`, `LinkDebtPayment`, `UpdateDebtPayment`, `UnlinkDebtPayment`, `GetDebtPaymentCandidates`, the tracking fields of the debt endpoints) and `NetWorth/Shared/DebtBalance`; frontend `net-worth/debt-payments` on the debt page, the `components/debt-payment-form` it shares with the ledger, and `transactions/debt-payment` in the ledger. A debt with "Track payments" on keeps its balance current from the payments linked to it instead of from hand edits.
 
 ```mermaid
 erDiagram

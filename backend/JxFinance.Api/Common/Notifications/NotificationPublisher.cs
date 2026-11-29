@@ -54,6 +54,15 @@ public sealed class NotificationPublisher(
         }
     }
 
+    public async Task PublishAllAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken)
+    {
+        await PreloadAsync(notifications.Select(n => n.UserId), cancellationToken);
+        foreach (var notification in notifications)
+        {
+            Publish(notification);
+        }
+    }
+
     public void Publish(Notification notification)
     {
         if (!members.TryGetValue(notification.UserId, out var member))

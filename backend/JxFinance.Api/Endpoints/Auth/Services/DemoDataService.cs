@@ -1,7 +1,7 @@
 using JxFinance.Common.Settings;
 using JxFinance.Endpoints.Auth.Interfaces;
-using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Endpoints.Settings.Interfaces;
+using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

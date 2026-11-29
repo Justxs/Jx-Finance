@@ -1,4 +1,3 @@
-using JxFinance.Common.Amortization;
 using JxFinance.Common.Sharing;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Endpoints.NetWorth.CreateDebt;

@@ -1,8 +1,6 @@
 using JxFinance.Endpoints.Investments.CreateInvestmentTransaction;
 using JxFinance.Endpoints.Investments.GetInvestmentTransactions;
 using JxFinance.Endpoints.Investments.GetPortfolio;
-using JxFinance.Endpoints.Investments.GetSecurities;
-using JxFinance.Endpoints.Investments.SaveSecurity;
 using JxFinance.Endpoints.Investments.Shared;
 using JxFinance.Endpoints.Investments.UpdateInvestmentTransaction;
 
@@ -25,13 +23,4 @@ public interface IInvestmentService
         CancellationToken cancellationToken);
 
     Task<Result<Guid>> DeleteTransactionAsync(Guid id, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<SecurityResponse>> GetSecuritiesAsync(GetSecuritiesRequest request, CancellationToken cancellationToken);
-
-    Task<Result<SecurityResponse>> CreateSecurityAsync(
-        SaveSecurityRequest request,
-        bool isAdministrator,
-        CancellationToken cancellationToken);
-
-    Task<Result<SecurityResponse>> UpdateSecurityAsync(SaveSecurityRequest request, CancellationToken cancellationToken);
 }

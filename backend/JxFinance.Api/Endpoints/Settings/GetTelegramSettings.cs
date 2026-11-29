@@ -20,7 +20,7 @@ public sealed class GetTelegramSettingsSummary : Summary<GetTelegramSettingsEndp
     }
 }
 
-public sealed class GetTelegramSettingsEndpoint(ITelegramSettingsService telegramSettings)
+public sealed class GetTelegramSettingsEndpoint(IChatSettingsService telegramSettings)
     : EndpointWithoutRequest<TelegramSettingsResponse>
 {
     public override void Configure()

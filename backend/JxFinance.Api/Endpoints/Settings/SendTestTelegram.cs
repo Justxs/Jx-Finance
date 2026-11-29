@@ -24,7 +24,7 @@ public sealed class SendTestTelegramSummary : Summary<SendTestTelegramEndpoint>
     }
 }
 
-public sealed class SendTestTelegramEndpoint(ITelegramSettingsService telegramSettings) : EndpointWithoutRequest
+public sealed class SendTestTelegramEndpoint(IChatSettingsService telegramSettings) : EndpointWithoutRequest
 {
     public override void Configure()
     {

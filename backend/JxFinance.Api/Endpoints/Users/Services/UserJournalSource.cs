@@ -1,5 +1,3 @@
-using JxFinance.Common.Amortization;
-using JxFinance.Common.Assets;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Journal;
 using JxFinance.Common.Payees;
@@ -9,6 +7,7 @@ using JxFinance.Domain.Conversions;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Transfers;
+using JxFinance.Endpoints.NetWorth.Shared;
 using JxFinance.Endpoints.Users.Interfaces;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;

@@ -3,7 +3,6 @@ using System.IO.Compression;
 using System.Net.Mime;
 using System.Text.Json;
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Backups.Interfaces;
@@ -314,7 +313,7 @@ public sealed class BackupService(
 
         var header = restorer.Header!;
         db.ChangeTracker.Clear();
-        store.Set(await db.InstanceSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId, cancellationToken) ?? store.Defaults());
+        await StoredSettings.ReloadAsync(db, store, cancellationToken);
         logger.InstallationRestored(header.CreatedAt, restorer.Tables, restorer.Rows, attachments);
         if (missing > 0)
         {

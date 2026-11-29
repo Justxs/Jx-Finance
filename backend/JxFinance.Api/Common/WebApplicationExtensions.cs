@@ -1,5 +1,4 @@
 using JxFinance.Common.Settings;
-using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
@@ -23,7 +22,7 @@ public static class WebApplicationExtensions
         }
 
         var store = services.GetRequiredService<IInstanceSettingsStore>();
-        store.Set(await db.InstanceSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == InstanceSettings.SingletonId) ?? store.Defaults());
+        await StoredSettings.ReloadAsync(db, store, CancellationToken.None);
 
         if (app.Environment.IsDevelopment())
         {

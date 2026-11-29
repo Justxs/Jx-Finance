@@ -24,14 +24,15 @@ public sealed class MonthCloseReminderJob(
             return;
         }
 
+        await NotificationScan.RunAsync(services, AppLock.MonthCloseReminders, () => PickAsync(services, month, ct), ct);
+    }
+
+    private static async Task<IReadOnlyCollection<Notification>> PickAsync(IServiceProvider services, DateOnly month, CancellationToken ct)
+    {
         var db = services.GetRequiredService<AppDbContext>();
-        var publisher = services.GetRequiredService<INotificationPublisher>();
         var store = services.GetRequiredService<IInstanceSettingsStore>();
         var stamping = services.GetRequiredService<IClock>();
         var stamped = stamping.StartOfDay(DateWindow.MonthOf(stamping.Today).Start);
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.LockAsync(AppLock.MonthCloseReminders, ct);
-
         var closes = db.MonthCloses.IgnoreQueryFilters(QueryFilters.OwnerOnly);
         var reminders = db.Notifications.IgnoreQueryFilters()
             .Where(n => n.Type == NotificationType.MonthReadyToClose && n.CreatedAt >= stamped);
@@ -43,26 +44,15 @@ public sealed class MonthCloseReminderJob(
                 && !reminders.Any(n => n.UserId == u.Id))
             .Select(u => u.Id)
             .ToListAsync(ct);
-        if (due.Count == 0)
-        {
-            return;
-        }
 
         var language = store.Current.DefaultLanguage;
-        await publisher.PreloadAsync(due, ct);
-        foreach (var userId in due)
+        return [.. due.Select(userId => new Notification
         {
-            publisher.Publish(new Notification
-            {
-                UserId = userId,
-                Type = NotificationType.MonthReadyToClose,
-                Title = NotificationTexts.MonthTitle(language, month),
-                Payload = new NotificationPayload { Month = month },
-                Channel = NotificationChannel.InApp,
-            });
-        }
-
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+            UserId = userId,
+            Type = NotificationType.MonthReadyToClose,
+            Title = NotificationTexts.MonthTitle(language, month),
+            Payload = new NotificationPayload { Month = month },
+            Channel = NotificationChannel.InApp,
+        })];
     }
 }

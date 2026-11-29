@@ -14,14 +14,13 @@ public sealed class RecurringBillReminderJob(
     protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromMinutes(15));
 
 
-    protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
+    protected override Task RunAsync(IServiceProvider services, CancellationToken ct) =>
+        NotificationScan.RunAsync(services, AppLock.RecurringBillReminders, () => PickAsync(services, ct), ct);
+
+    private static async Task<IReadOnlyCollection<Notification>> PickAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
         var clock = services.GetRequiredService<IClock>();
-        var publisher = services.GetRequiredService<INotificationPublisher>();
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.LockAsync(AppLock.RecurringBillReminders, ct);
-
         var today = clock.Today;
         var todayStartUtc = clock.StartOfDay(today);
 
@@ -31,7 +30,7 @@ public sealed class RecurringBillReminderJob(
             .ToListAsync(ct);
         if (dueBills.Count == 0)
         {
-            return;
+            return [];
         }
 
         var billIds = dueBills.Select(b => (Guid?)b.Id.Value).ToList();
@@ -41,20 +40,11 @@ public sealed class RecurringBillReminderJob(
                 && billIds.Contains(n.RelatedId)
                 && n.CreatedAt >= todayStartUtc)
             .Select(n => n.RelatedId!.Value)
-            .ToListAsync(ct);
-        var remindedSet = remindedToday.ToHashSet();
+            .ToHashSetAsync(ct);
 
-        var ownerIds = dueBills.Select(b => b.UserId).Distinct().ToList();
-        await publisher.PreloadAsync(ownerIds, ct);
-
-        foreach (var bill in dueBills)
-        {
-            if (remindedSet.Contains(bill.Id.Value))
-            {
-                continue;
-            }
-
-            publisher.Publish(new Notification
+        return [.. dueBills
+            .Where(bill => !remindedToday.Contains(bill.Id.Value))
+            .Select(bill => new Notification
             {
                 UserId = bill.UserId,
                 Type = NotificationType.BillDue,
@@ -63,10 +53,6 @@ public sealed class RecurringBillReminderJob(
                 RelatedType = NotificationRelated.RecurringBill,
                 RelatedId = bill.Id.Value,
                 Channel = NotificationChannel.InApp,
-            });
-        }
-
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+            })];
     }
 }

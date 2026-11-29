@@ -1,6 +1,6 @@
 using JxFinance.Common.SettleUp;
 using JxFinance.Endpoints.Dashboard.Interfaces;
-using JxFinance.Endpoints.Dashboard.Shared;
+using JxFinance.Endpoints.Reports.Shared;
 
 namespace JxFinance.Endpoints.Dashboard.GetCategoryBreakdown;
 

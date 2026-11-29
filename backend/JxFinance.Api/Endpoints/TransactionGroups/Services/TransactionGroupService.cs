@@ -31,9 +31,6 @@ public sealed class TransactionGroupService(
     private static readonly DomainError EnteredBySomeoneElse =
         new(ErrorCodes.AccessForbidden, "A personal group holds only transactions you entered.");
 
-    private static readonly DomainError OwnerOnly =
-        new(ErrorCodes.AccessForbidden, "Only the owner can ungroup a shared group.");
-
     private static readonly DomainError MemberTaken = new(
         ErrorCodes.TransactionGroupMemberTaken,
         "A transaction is already in another group. Remove it from that group first.");
@@ -170,9 +167,9 @@ public sealed class TransactionGroupService(
             return GroupNotFound;
         }
 
-        if (group.UserId != currentUser.Id)
+        if (OwnerCheck.Require(group, currentUser.Id, "Only the owner can ungroup a shared group.") is { } forbidden)
         {
-            return OwnerOnly;
+            return forbidden;
         }
 
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);

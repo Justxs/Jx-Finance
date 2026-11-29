@@ -22,7 +22,7 @@ public sealed class SendTestDiscordSummary : Summary<SendTestDiscordEndpoint>
     }
 }
 
-public sealed class SendTestDiscordEndpoint(IDiscordSettingsService discordSettings) : EndpointWithoutRequest
+public sealed class SendTestDiscordEndpoint(IChatSettingsService discordSettings) : EndpointWithoutRequest
 {
     public override void Configure()
     {

@@ -62,7 +62,7 @@ public sealed class UpdateTelegramSettingsSummary : Summary<UpdateTelegramSettin
     }
 }
 
-public sealed class UpdateTelegramSettingsEndpoint(ITelegramSettingsService telegramSettings)
+public sealed class UpdateTelegramSettingsEndpoint(IChatSettingsService telegramSettings)
     : Endpoint<UpdateTelegramSettingsRequest, TelegramSettingsResponse>
 {
     public override void Configure()

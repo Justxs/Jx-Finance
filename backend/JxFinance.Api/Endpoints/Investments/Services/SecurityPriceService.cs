@@ -125,10 +125,9 @@ public sealed class SecurityPriceService(AppDbContext db, IExchangeRateService r
             return writable.Error;
         }
 
-        var found = await db.SecurityPrices.FindOrNotFoundAsync(p => p.SecurityId == id && p.Date == request.Date, EntityLookup.NotFound("No price is recorded for that date."), cancellationToken);
-        if (!found.TryGetValue(out var point))
+        if (await db.SecurityPrices.FirstOrDefaultAsync(p => p.SecurityId == id && p.Date == request.Date, cancellationToken) is not { } point)
         {
-            return found.Error;
+            return EntityLookup.NotFound("No price is recorded for that date.");
         }
 
         await SecurityPriceBook.RemoveAsync(db, writable.Value!, point, cancellationToken);
@@ -250,10 +249,9 @@ public sealed class SecurityPriceService(AppDbContext db, IExchangeRateService r
         bool isAdministrator,
         CancellationToken cancellationToken)
     {
-        var found = await db.Securities.FindOrNotFoundAsync(s => s.Id == id, EntityLookup.NotFound("Security not found."), cancellationToken);
-        if (!found.TryGetValue(out var security))
+        if (await db.Securities.FirstOrDefaultAsync(s => s.Id == id, cancellationToken) is not { } security)
         {
-            return found.Error;
+            return EntityLookup.NotFound("Security not found.");
         }
 
         if (!isAdministrator && !await HoldsAsync(id, cancellationToken))

@@ -1,6 +1,6 @@
-using JxFinance.Common.Amortization;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.NetWorth;
+using JxFinance.Endpoints.NetWorth.Shared;
 
 namespace JxFinance.Tests.Unit;
 

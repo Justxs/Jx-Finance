@@ -1,5 +1,5 @@
 import type { SplitMethod } from "@/api/generated/model";
-import { toCents } from "@/lib/money";
+import { largestRemainder, toCents } from "@/lib/money";
 import { isNonNegativeMoney } from "@/lib/validation";
 
 export const MAX_WEIGHT = 100;
@@ -19,19 +19,13 @@ function byWeight(totalCents: number, weights: readonly number[]): number[] | nu
     return null;
   }
 
-  const parts = weights.map((weight, index) => {
-    const floor = Math.floor((totalCents * weight) / sum);
-    return { index, floor, remainder: totalCents * weight - floor * sum };
-  });
-  const left = totalCents - parts.reduce((total, part) => total + part.floor, 0);
-  const bonus = new Set(
-    parts
-      .toSorted((a, b) => b.remainder - a.remainder || a.index - b.index)
-      .slice(0, left)
-      .map((part) => part.index),
+  return largestRemainder(
+    totalCents,
+    weights.map((weight) => {
+      const floor = Math.floor((totalCents * weight) / sum);
+      return { floor, remainder: totalCents * weight - floor * sum };
+    }),
   );
-
-  return parts.map((part) => part.floor + (bonus.has(part.index) ? 1 : 0));
 }
 
 function exactly(totalCents: number, parts: readonly SharePart[]): number[] | null {

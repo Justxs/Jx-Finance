@@ -1,6 +1,6 @@
-using JxFinance.Common.MarketPrices;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Investments;
+using JxFinance.Endpoints.Investments.Shared;
 using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Endpoints.Settings.Shared;
 using JxFinance.Endpoints.Settings.UpdateMarketPriceSettings;

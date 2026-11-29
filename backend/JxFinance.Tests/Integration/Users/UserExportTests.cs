@@ -11,6 +11,7 @@ using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Endpoints.Users.Services;
 using JxFinance.Infrastructure.Auth;
+using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
