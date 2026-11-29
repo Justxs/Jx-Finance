@@ -2,7 +2,7 @@ using JxFinance.Domain.Investments;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace JxFinance.Common.Holdings;
+namespace JxFinance.Endpoints.Investments.Services;
 
 public static class HeldSecurities
 {

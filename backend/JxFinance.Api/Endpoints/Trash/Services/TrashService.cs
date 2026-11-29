@@ -1,9 +1,9 @@
-using JxFinance.Common.Holdings;
 using JxFinance.Common.Settings;
 using JxFinance.Common.Trash;
 using JxFinance.Domain.Audit;
 using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Trash;
+using JxFinance.Endpoints.Investments.Interfaces;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Endpoints.Trash.GetTrash;
 using JxFinance.Endpoints.Trash.Interfaces;

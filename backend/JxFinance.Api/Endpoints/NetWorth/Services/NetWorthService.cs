@@ -1,4 +1,3 @@
-using JxFinance.Common.Assets;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Domain.NetWorth;
 using JxFinance.Endpoints.Accounts.Interfaces;

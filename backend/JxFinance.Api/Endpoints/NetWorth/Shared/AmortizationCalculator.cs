@@ -1,6 +1,6 @@
 using JxFinance.Domain.NetWorth;
 
-namespace JxFinance.Common.Amortization;
+namespace JxFinance.Endpoints.NetWorth.Shared;
 
 public static class AmortizationCalculator
 {

@@ -1,4 +1,3 @@
-using JxFinance.Common.Assets;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Sharing;
 using JxFinance.Common.Trash;

@@ -1,5 +1,4 @@
 using JxFinance.Common.ExchangeRates;
-using JxFinance.Common.Holdings;
 using JxFinance.Common.References;
 using JxFinance.Common.Trash;
 using JxFinance.Domain.Accounts;

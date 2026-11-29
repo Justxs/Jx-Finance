@@ -1,6 +1,6 @@
 using JxFinance.Domain.NetWorth;
 
-namespace JxFinance.Common.Amortization;
+namespace JxFinance.Endpoints.NetWorth.Shared;
 
 public sealed record TrackedPayment(Guid Id, DateOnly Date, decimal Amount, DebtPaymentKind Kind, decimal? Principal);
 

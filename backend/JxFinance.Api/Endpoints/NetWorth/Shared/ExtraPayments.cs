@@ -1,4 +1,4 @@
-namespace JxFinance.Common.Amortization;
+namespace JxFinance.Endpoints.NetWorth.Shared;
 
 public sealed record ExtraPayments(decimal Monthly = 0, decimal LumpSum = 0, DateOnly? LumpSumDate = null)
 {

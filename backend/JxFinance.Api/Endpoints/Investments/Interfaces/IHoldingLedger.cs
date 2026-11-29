@@ -1,7 +1,7 @@
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Investments;
 
-namespace JxFinance.Common.Holdings;
+namespace JxFinance.Endpoints.Investments.Interfaces;
 
 public interface IHoldingLedger
 {

@@ -1,9 +1,9 @@
-using JxFinance.Common.Holdings;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.Households;
 using JxFinance.Domain.Tags;
 using JxFinance.Domain.Trash;
+using JxFinance.Endpoints.Investments.Interfaces;
 using JxFinance.Infrastructure.Attachments;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

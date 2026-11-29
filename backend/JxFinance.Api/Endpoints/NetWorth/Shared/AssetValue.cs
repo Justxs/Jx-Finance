@@ -1,6 +1,6 @@
 using JxFinance.Domain.NetWorth;
 
-namespace JxFinance.Common.Assets;
+namespace JxFinance.Endpoints.NetWorth.Shared;
 
 public static class AssetValue
 {

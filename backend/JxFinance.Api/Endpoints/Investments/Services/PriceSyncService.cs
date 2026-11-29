@@ -1,5 +1,3 @@
-using JxFinance.Common.Holdings;
-using JxFinance.Common.MarketPrices;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Investments;
 using JxFinance.Domain.Settings;

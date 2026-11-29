@@ -1,9 +1,10 @@
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Investments;
+using JxFinance.Endpoints.Investments.Interfaces;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace JxFinance.Common.Holdings;
+namespace JxFinance.Endpoints.Investments.Services;
 
 [RegisterService<IHoldingLedger>(LifeTime.Scoped)]
 public sealed class HoldingLedger(AppDbContext db) : IHoldingLedger

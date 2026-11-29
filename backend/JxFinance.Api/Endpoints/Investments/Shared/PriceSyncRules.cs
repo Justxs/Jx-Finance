@@ -2,7 +2,7 @@ using JxFinance.Domain.Investments;
 using JxFinance.Domain.Settings;
 using JxFinance.Infrastructure.MarketPrices;
 
-namespace JxFinance.Common.MarketPrices;
+namespace JxFinance.Endpoints.Investments.Shared;
 
 public static class PriceSyncRules
 {

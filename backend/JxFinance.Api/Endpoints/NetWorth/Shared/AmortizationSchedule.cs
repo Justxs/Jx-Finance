@@ -1,4 +1,4 @@
-namespace JxFinance.Common.Amortization;
+namespace JxFinance.Endpoints.NetWorth.Shared;
 
 public sealed record AmortizationRow(
     int Number,
