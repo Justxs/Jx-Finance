@@ -4,11 +4,11 @@
 
 A private household ledger you run yourself. Record income, expenses, transfers, investments, assets and debts in any of 30 currencies, and see balances, budgets, goals, net worth and reports in one reporting currency. Bank statements come in as files you review before they are saved: Swedbank CSV, camt.053, OFX or QFX, MT940, or any bank's CSV through a column mapping saved once. Nothing connects to a bank or moves money, and the data stays in your own database. Shared accounts and categories let a household keep one set of books without giving up personal ones. English and Lithuanian.
 
-React/TypeScript frontend, ASP.NET Core 10 API and PostgreSQL 16, shipped with Docker Compose. MIT licence.
+React/TypeScript frontend, ASP.NET Core 11 API and PostgreSQL 16, shipped with Docker Compose. MIT licence.
 
 ## Local development (Windows)
 
-Install .NET 10 SDK (10.0.400 or newer), Node.js 24+, [Vite+](https://viteplus.dev/guide) (the `vp` CLI), Docker Desktop with Linux containers, and [just](https://just.systems).
+Install .NET 11 SDK (11.0.100 or newer), Node.js 24+, [Vite+](https://viteplus.dev/guide) (the `vp` CLI), Docker Desktop with Linux containers, and [just](https://just.systems).
 
 ```powershell
 irm https://vite.plus/ps1 | iex

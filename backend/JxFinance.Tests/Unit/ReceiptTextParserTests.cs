@@ -333,12 +333,13 @@ public sealed class ReceiptTextParserTests
     }
 
     [Theory]
-    [InlineData("1 299,99", 1299.99)]
-    [InlineData("1.299,99", 1299.99)]
-    [InlineData("1,299.99", 1299.99)]
-    [InlineData("12 345 678,90", 12345678.90)]
-    public void An_amount_with_thousands_separators_is_read_whole(string printed, decimal amount)
+    [InlineData("1 299,99", "1299.99")]
+    [InlineData("1.299,99", "1299.99")]
+    [InlineData("1,299.99", "1299.99")]
+    [InlineData("12 345 678,90", "12345678.90")]
+    public void An_amount_with_thousands_separators_is_read_whole(string printed, string expected)
     {
+        var amount = Decimals.Of(expected);
         var result = ReceiptTextParser.Parse($"""
             SENUKAI
             2026 m. spalio 2 d.

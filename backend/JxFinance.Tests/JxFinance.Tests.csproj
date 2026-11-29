@@ -17,7 +17,6 @@
     <Using Include="JxFinance.Domain.Common" />
     <Using Include="JxFinance.Tests.Support" />
     <Using Include="System.Net" />
-    <Using Include="System.Net.Http.Json" />
     <Using Include="Xunit" />
   </ItemGroup>
 
