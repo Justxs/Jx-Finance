@@ -3,12 +3,12 @@ using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
 using JxFinance.Common.Telegram;
 using JxFinance.Domain.Settings;
-using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Endpoints.Settings.Shared;
 using JxFinance.Endpoints.Settings.UpdateTelegramSettings;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Endpoints.Settings.Services;
 
@@ -16,7 +16,7 @@ namespace JxFinance.Endpoints.Settings.Services;
 public sealed class TelegramSettingsService(
     AppDbContext db,
     IInstanceSettingsStore store,
-    IAuthService authService,
+    ICurrentUser currentUser,
     IDataProtectionProvider protection,
     ITelegramBotClient telegram,
     IClock clock) : ITelegramSettingsService
@@ -64,7 +64,7 @@ public sealed class TelegramSettingsService(
 
         var settings = store.Current;
         var product = EmailTexts.Product(settings.InstanceName);
-        var language = (await authService.CurrentAsync(cancellationToken))?.Language ?? settings.DefaultLanguage;
+        var language = (await db.Users.FirstOrDefaultAsync(u => u.Id == currentUser.Id, cancellationToken))?.Language ?? settings.DefaultLanguage;
         var sent = await telegram.SendAsync(stored, botToken, NotificationTexts.TelegramTest(language, product), cancellationToken);
 
         stored.Telegram.RecordSend(clock.UtcNow, sent.Error?.Message, sent.Error?.Code == ErrorCodes.TelegramBotRemoved);

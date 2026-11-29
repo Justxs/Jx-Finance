@@ -1,5 +1,6 @@
 using System.Text.Json;
 using JxFinance.Endpoints.Backups.Interfaces;
+using JxFinance.Infrastructure.Backups;
 
 namespace JxFinance.Endpoints.Backups.Shared;
 

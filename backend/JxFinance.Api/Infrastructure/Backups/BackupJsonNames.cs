@@ -1,4 +1,4 @@
-namespace JxFinance.Endpoints.Backups.Shared;
+namespace JxFinance.Infrastructure.Backups;
 
 public static class BackupJsonNames
 {

@@ -1,7 +1,7 @@
 using JxFinance.Common.CategoryAttributions;
 using JxFinance.Domain.Categories;
 
-namespace JxFinance.Endpoints.Dashboard.Shared;
+namespace JxFinance.Endpoints.Reports.Shared;
 
 public static class CategoryBreakdownBuilder
 {

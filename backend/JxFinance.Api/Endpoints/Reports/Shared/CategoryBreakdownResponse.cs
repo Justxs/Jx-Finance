@@ -1,6 +1,6 @@
 using JxFinance.Common.Json;
 
-namespace JxFinance.Endpoints.Dashboard.Shared;
+namespace JxFinance.Endpoints.Reports.Shared;
 
 public enum SyntheticCategoryGroup
 {

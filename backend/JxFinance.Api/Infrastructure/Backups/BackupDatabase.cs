@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace JxFinance.Endpoints.Backups.Shared;
+namespace JxFinance.Infrastructure.Backups;
 
 public static class BackupDatabase
 {

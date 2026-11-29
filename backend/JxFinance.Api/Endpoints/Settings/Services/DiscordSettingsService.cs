@@ -2,12 +2,12 @@ using JxFinance.Common.Discord;
 using JxFinance.Common.Email;
 using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
-using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Endpoints.Settings.Shared;
 using JxFinance.Endpoints.Settings.UpdateDiscordSettings;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Endpoints.Settings.Services;
 
@@ -15,7 +15,7 @@ namespace JxFinance.Endpoints.Settings.Services;
 public sealed class DiscordSettingsService(
     AppDbContext db,
     IInstanceSettingsStore store,
-    IAuthService authService,
+    ICurrentUser currentUser,
     IDataProtectionProvider protection,
     IDiscordWebhookClient discord,
     IClock clock) : IDiscordSettingsService
@@ -79,7 +79,7 @@ public sealed class DiscordSettingsService(
 
         var settings = store.Current;
         var product = EmailTexts.Product(settings.InstanceName);
-        var language = (await authService.CurrentAsync(cancellationToken))?.Language ?? settings.DefaultLanguage;
+        var language = (await db.Users.FirstOrDefaultAsync(u => u.Id == currentUser.Id, cancellationToken))?.Language ?? settings.DefaultLanguage;
         var sent = await discord.SendAsync(
             destination,
             new DiscordPost(NotificationTexts.DiscordTest(language, product), DiscordText.Username(product)),

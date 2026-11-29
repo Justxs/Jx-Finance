@@ -1,5 +1,4 @@
 using JxFinance.Common.Json;
-using JxFinance.Endpoints.Dashboard.Shared;
 
 namespace JxFinance.Endpoints.Reports.Shared;
 

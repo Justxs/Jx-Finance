@@ -1,12 +1,12 @@
 using JxFinance.Common.Email;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Settings;
-using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Endpoints.Settings.Shared;
 using JxFinance.Endpoints.Settings.UpdateSmtpSettings;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Endpoints.Settings.Services;
 
@@ -15,7 +15,7 @@ public sealed class SmtpSettingsService(
     AppDbContext db,
     IInstanceSettingsStore store,
     IEmailDelivery emails,
-    IAuthService authService,
+    ICurrentUser currentUser,
     IDataProtectionProvider protection) : ISmtpSettingsService
 {
     public SmtpSettingsResponse GetSmtp() => ToResponse(store.Current.Smtp);
@@ -65,7 +65,7 @@ public sealed class SmtpSettingsService(
 
     public async Task<Result<SmtpTestResponse>> SendTestEmailAsync(CancellationToken cancellationToken)
     {
-        if (await authService.CurrentAsync(cancellationToken) is not { Email: { } address } administrator)
+        if (await db.Users.FirstOrDefaultAsync(u => u.Id == currentUser.Id, cancellationToken) is not { Email: { } address } administrator)
         {
             return EntityLookup.NotFound("User not found.");
         }

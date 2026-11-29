@@ -14,6 +14,7 @@ using JxFinance.Endpoints.Transactions.Mappers;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Endpoints.Users.Interfaces;
 using JxFinance.Infrastructure.Attachments;
+using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

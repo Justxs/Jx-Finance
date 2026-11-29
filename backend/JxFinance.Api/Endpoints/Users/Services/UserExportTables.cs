@@ -1,5 +1,5 @@
 using System.Collections.Frozen;
-using JxFinance.Endpoints.Backups.Shared;
+using JxFinance.Infrastructure.Backups;
 
 namespace JxFinance.Endpoints.Users.Services;
 

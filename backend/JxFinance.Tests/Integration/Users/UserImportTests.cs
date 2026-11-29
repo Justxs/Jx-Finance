@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Endpoints.Users.Services;
+using JxFinance.Infrastructure.Backups;
 using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Tests.Integration.Users;

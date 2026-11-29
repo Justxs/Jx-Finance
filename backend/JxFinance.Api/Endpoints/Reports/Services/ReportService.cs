@@ -8,7 +8,6 @@ using JxFinance.Common.SettleUp;
 using JxFinance.Common.Spreads;
 using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
-using JxFinance.Endpoints.Dashboard.Shared;
 using JxFinance.Endpoints.Reports.Interfaces;
 using JxFinance.Endpoints.Reports.Shared;
 using JxFinance.Infrastructure.Data;
