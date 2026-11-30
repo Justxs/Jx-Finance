@@ -8,7 +8,6 @@ import {
   SEARCH_SHORTCUT_TARGET,
   isModifierShortcut,
   registerShortcuts,
-  shortcutKeyLabel,
   shortcuts,
   shouldIgnoreShortcut,
   toHotkeySteps,
@@ -40,12 +39,10 @@ describe("key map", () => {
     });
   });
 
-  test("only the palette carries a modifier, and its key is spelled out for the help list", () => {
+  test("only the palette carries a modifier", () => {
     expect(shortcuts.filter(isModifierShortcut).map((shortcut) => shortcut.id)).toEqual([
       "command-palette",
     ]);
-    expect(shortcutKeyLabel("Mod+K")).toMatch(/K$/u);
-    expect(shortcutKeyLabel("g")).toBe("g");
   });
 
   test("go-to shortcuts map to a G sequence", () => {

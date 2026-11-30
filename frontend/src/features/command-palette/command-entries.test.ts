@@ -163,7 +163,7 @@ describe("buildCommandEntries", () => {
 
 function quickSources(overrides: Partial<QuickAddSources> = {}): QuickAddSources {
   return {
-    t: (key, options) => `${key} ${JSON.stringify(options ?? {})}`,
+    t,
     accounts,
     lastAccountId: savingsAccount.id,
     defaultAccountId: null,
@@ -177,7 +177,7 @@ describe("quickAddEntry", () => {
     const entry = quickAddEntry("12,50 maxima", quickSources());
 
     expect(entry?.id).toBe("action-quick-add");
-    expect(entry?.label).toBe('commandPalette.quickAdd {"amount":"eur 12.50","payee":"Maxima"}');
+    expect(entry?.label).toBe('commandPalette.quickAdd:{"amount":"eur 12.50","payee":"Maxima"}');
     expect(entry?.hint).toContain(savingsAccount.name);
     expect(entry?.target).toEqual({
       kind: "quickAdd",
@@ -210,12 +210,9 @@ describe("quickAddEntry", () => {
 
 describe("searchTransactionsEntry", () => {
   test("typed text opens the ledger searched for it", () => {
-    const entry = searchTransactionsEntry(
-      "  maxima ",
-      (key, options) => `${key} ${JSON.stringify(options ?? {})}`,
-    );
+    const entry = searchTransactionsEntry("  maxima ", t);
 
-    expect(entry?.label).toBe('commandPalette.searchTransactions {"search":"maxima"}');
+    expect(entry?.label).toBe('commandPalette.searchTransactions:{"search":"maxima"}');
     expect(entry?.target).toEqual({
       kind: "navigate",
       link: { to: "/transactions", search: { search: "maxima" } },
