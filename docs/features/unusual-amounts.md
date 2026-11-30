@@ -10,7 +10,7 @@ It is always on since 2026-11-29. It adds two routes; everything else is fields 
 
 ```mermaid
 sequenceDiagram
-    participant Job as UnusualAmountJob<br/>every 15 min, needs UnusualAmounts
+    participant Job as UnusualAmountJob<br/>every 15 min
     participant Db as PostgreSQL
     participant Eval as UnusualAmountService<br/>on the owner's context
     participant Pub as INotificationPublisher
@@ -115,7 +115,7 @@ A ledger with more than 20,000 unchecked non-split expenses needs more than one 
 
 ## Notifications
 
-Three kinds, appended to `NotificationType`, all written through `INotificationPublisher` in the job's transaction, so they also reach Discord for owners who ticked them. None of them sends an email. The payload gained `transactionId`, `billId`, `amount` and `typicalAmount` (decimal strings with two places), `factor`, `count` and `currency`, and `NotificationRelated.Transaction` names a transaction as the related row.
+Three kinds, appended to `NotificationType`, all written through `INotificationPublisher` in the job's transaction, so they also reach email, Discord and Telegram for owners who ticked them there. The payload gained `transactionId`, `billId`, `amount` and `typicalAmount` (decimal strings with two places), `factor`, `count` and `currency`, and `NotificationRelated.Transaction` names a transaction as the related row.
 
 | Kind | Title | Payload | Related row | Link |
 | --- | --- | --- | --- | --- |

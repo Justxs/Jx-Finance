@@ -2,15 +2,18 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/notifications.md), [architecture: Background work and notifications](../architecture/background-jobs.md).
 
-Backend `Notifications` and `Common/Notifications`, written by background jobs and shown by `NotificationBell` in the sidebar foot. Notifications are not a feature of their own: they are the shared mechanism a producer uses to tell one user that something happened while nobody was looking. Five producers exist today, `RecurringBillReminderJob`, `BudgetAlertJob`, since 2026-09-26 `UnusualAmountJob`, since 2026-09-27 `MonthCloseReminderJob` and since 2026-09-29 `MonthlyDigestJob`, and each is gated by the feature it belongs to. All five write through `INotificationPublisher`, which is the extension point: it adds the in-app row and, beside it, whatever the user asked to receive elsewhere: email, Discord or Telegram. The notification endpoints themselves are behind no feature switch and are not listed in `FeatureGateMiddleware`, so listing, the unread badge, marking one read and marking all read keep working as long as any producer is enabled — and also when none is.
+Backend `Notifications` and `Common/Notifications`, written by background jobs and shown by `NotificationBell` in the sidebar foot. Notifications are not a feature of their own: they are the shared mechanism a producer uses to tell one user that something happened while nobody was looking. Eight producers exist today, `RecurringBillReminderJob`, `BudgetAlertJob`, `LowBalanceJob`, `WarrantyReminderJob`, since 2026-09-26 `UnusualAmountJob`, since 2026-09-27 `MonthCloseReminderJob`, since 2026-09-29 `MonthlyDigestJob` and since 2026-10-01 `ImportInboxJob`; the features they belong to have no switch, so they always run. All eight write through `INotificationPublisher`, which is the extension point: it adds the in-app row and, beside it, whatever the user asked to receive elsewhere: email, Discord or Telegram. The notification endpoints themselves are behind no feature switch and are not listed in `FeatureGateMiddleware`, so listing, the unread badge, marking one read and marking all read keep working as long as any producer is enabled — and also when none is.
 
 ```mermaid
 flowchart TD
-    Bills["RecurringBillReminderJob<br/>every 15 min, needs RecurringBills"] --> Dedupe
-    Budgets["BudgetAlertJob<br/>hourly, needs Budgets"] --> Dedupe
-    Unusual["UnusualAmountJob<br/>every 15 min, needs UnusualAmounts;<br/>price rises also need RecurringBills"] --> Dedupe
-    Close["MonthCloseReminderJob<br/>daily at 08:00 on days 1 to 5, needs MonthClose"] --> Dedupe
-    Digest["MonthlyDigestJob<br/>daily at 08:00 on days 1 to 5, needs MonthClose,<br/>only for members who ticked it"] --> Dedupe
+    Bills["RecurringBillReminderJob<br/>every 15 min"] --> Dedupe
+    Budgets["BudgetAlertJob<br/>hourly"] --> Dedupe
+    Low["LowBalanceJob<br/>every 6 h"] --> Dedupe
+    Warranty["WarrantyReminderJob<br/>every 6 h"] --> Dedupe
+    Unusual["UnusualAmountJob<br/>every 15 min"] --> Dedupe
+    Close["MonthCloseReminderJob<br/>daily at 08:00 on days 1 to 5"] --> Dedupe
+    Digest["MonthlyDigestJob<br/>daily at 08:00 on days 1 to 5,<br/>only for members who ticked it"] --> Dedupe
+    Inbox["ImportInboxJob<br/>every 5 min, once per accepted file"] --> Pub
     Dedupe["Publish under an advisory lock<br/>unless the same row already exists in the same period"] --> Pub["INotificationPublisher.Publish<br/>in the job's own transaction"]
     Pub --> Row["Notification: user, kind, title, typed payload, related row"]
     Pub --> Discord["A Discord ChatMessages row when the installation's Discord channel<br/>is set up and the owner ticked that kind for Discord"]

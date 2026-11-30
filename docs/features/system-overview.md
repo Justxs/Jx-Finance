@@ -5,36 +5,62 @@ Back to the [feature walkthrough](README.md). See also [architecture overview](.
 ```mermaid
 flowchart LR
     Browser["Browser<br/>React 19, TanStack Router, Query, Form"]
+    Client["Script<br/>personal API token;<br/>/api/mcp not yet reachable with one"]
     Caddy["Caddy<br/>static site, security headers, /api proxy"]
-    Api["ASP.NET Core API<br/>FastEndpoints"]
-    Db[("PostgreSQL 18")]
+    Maps[["maps volume<br/>lithuania.pmtiles, read only"]]
+    Api["ASP.NET Core API<br/>FastEndpoints, background jobs, Tesseract"]
+    Db[("PostgreSQL 18<br/>db_data volume")]
     Keys[["auth_keys volume<br/>JWT signing key, Data Protection keys"]]
-    Backups[["backups volume<br/>id.json.gz + id.info.json"]]
+    Backups[["backups volume<br/>backup archives"]]
+    Files[["attachments volume<br/>receipts and files"]]
+    Inbox[["import_inbox volume<br/>statement files, done/, failed/"]]
     Ecb["Frankfurter<br/>ECB reference rates"]
     Ibkr["Interactive Brokers<br/>Flex Web Service"]
+    Prices["EODHD and Kraken<br/>closing prices"]
+    Smtp["SMTP server"]
+    Discord["Discord webhook"]
+    Telegram["Telegram Bot API"]
 
     Browser -->|"same origin"| Caddy
+    Client -->|"HTTPS, Authorization header"| Caddy
     Caddy -->|"/api/*"| Api
+    Caddy --> Maps
     Api --> Db
     Api --> Keys
     Api --> Backups
+    Api --> Files
+    Api --> Inbox
     Api -->|"every 6 h and on demand"| Ecb
     Api -->|"daily and Sync now"| Ibkr
+    Api -->|"every 6 h while switched on"| Prices
+    Api -->|"email outbox, every minute"| Smtp
+    Api -->|"chat outbox, every 30 s"| Discord
+    Api -->|"chat outbox, every 30 s"| Telegram
 ```
 
 ## Path of one request
 
 ```mermaid
 flowchart TD
-    Req["HTTP request /api/..."] --> Throttle{"Endpoint throttled?"}
-    Throttle -->|"limit hit"| R429["429"]
-    Throttle -->|"ok"| Auth["JwtCookieAuthentication<br/>reads jx_access cookie"]
-    Auth -->|"no or bad token, stamp changed, user deactivated"| R401["401"]
-    Auth --> Role{"Roles(Admin) required?"}
-    Role -->|"caller is Member"| R403["403"]
-    Role --> Gate["FeatureGateMiddleware<br/>RequiresFeature on the endpoint group"]
+    Req["HTTP request /api/..."] --> Cross{"Not GET, HEAD or OPTIONS, and Sec-Fetch-Site present,<br/>not empty, and neither same-origin nor none?"}
+    Cross -->|"yes"| R403X["403 access.forbidden"]
+    Cross -->|"no"| Auth["Authentication: jx_access cookie,<br/>or a personal API token in Authorization"]
+    Auth --> Rate{"Token over 60 requests a minute?"}
+    Rate -->|"yes"| R429T["429 token.rateLimited"]
+    Rate -->|"no"| TokGate{"Called with a token?"}
+    TokGate -->|"ApiTokens off"| R404T["404 feature.disabled"]
+    TokGate -->|"route not readable or writable by this token"| R403T["403 token.notAllowed"]
+    TokGate -->|"allowed, or a cookie session"| Authz{"Authorization"}
+    Authz -->|"no or bad token, stamp changed, user deactivated"| R401["401"]
+    Authz -->|"Roles(Admin) and caller is Member"| R403["403"]
+    Authz --> Gate["FeatureGateMiddleware<br/>RequiresFeature on the endpoint group"]
     Gate -->|"feature off"| R404F["404 problem+json, errors[].code feature.disabled"]
-    Gate --> Bind["Binding and FluentValidation"]
+    Gate --> Scope["ActiveHouseholdMiddleware<br/>X-Active-Household narrows the query filters"]
+    Scope -->|"header and query disagree"| R400S["400 household.scopeMismatch"]
+    Scope --> Idem["IdempotencyMiddleware<br/>a token POST or PATCH with Idempotency-Key<br/>replays the stored answer of the same request within a day"]
+    Idem --> Throttle{"Endpoint throttled?"}
+    Throttle -->|"limit hit"| R429["429"]
+    Throttle -->|"ok"| Bind["Binding and FluentValidation"]
     Bind -->|"invalid"| R400["400 problem+json<br/>errors[].name = JSON path, errors[].code"]
     Bind --> Endpoint["Endpoint"]
     Endpoint --> Service["Feature service"]

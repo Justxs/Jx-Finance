@@ -1,6 +1,6 @@
 # System diagrams
 
-Top-level UML views of the whole system. Each feature page has its own detailed Mermaid diagrams; these show how the parts fit together, in UML notation that Mermaid cannot draw (deployment nodes, components with interfaces, class associations with multiplicities).
+Top-level UML views of the whole system. Each feature page has its own detailed Mermaid diagrams, and the [feature map](../features/feature-map.md) shows how the features relate; these show how the parts fit together, in UML notation that Mermaid cannot draw (deployment nodes, components with interfaces, class associations with multiplicities).
 
 The sources are PlantUML files in [diagrams](diagrams/), sharing [style.iuml](diagrams/style.iuml), which takes its colours from [DESIGN.md](../../DESIGN.md) and lays out with PlantUML's built-in Smetana engine, so Graphviz is not needed. After editing a `.puml` file, run `just diagrams` and commit the source with its regenerated SVG. The recipe needs Java and downloads the pinned PlantUML jar to `.local/` on first use.
 

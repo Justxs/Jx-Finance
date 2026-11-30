@@ -6,6 +6,29 @@ Backend `Common/LearnedCategories` (`CategoryFeatures`, `CategoryModel`, `ILearn
 
 Rules cover payees whose text is stable, and the recall covers exact repeats among the newest 200 rows. What is left is the long tail: a new branch of a known chain, card lines whose terminal or city changes, a payee last seen a year ago. A small naive Bayes model trained on the categories you already chose guesses those, and only suggests: a rule always wins over it, and it never replaces a category somebody chose.
 
+```mermaid
+flowchart TD
+    Import["Import preview row, not a duplicate"] --> Chain
+    Form["Transaction form: description loses focus,<br/>category empty, not split, not a refund"] --> UiSwitch{"LearnedCategories on?"}
+    Ledger["Suggest categories: newest 200 uncategorized,<br/>unsplit rows matching the ledger filters"] --> UiSwitch
+    UiSwitch -->|"yes"| Chain
+    UiSwitch -->|"no, the form asks nothing<br/>and the button is hidden"| Nothing
+    Chain{"Category suggestion chain"} --> Rule{"A rule of the caller matches<br/>and sets a category?"}
+    Rule -->|"yes"| FromRule["source rule"]
+    Rule -->|"no"| Recall{"Same description among<br/>the newest 200 rows?"}
+    Recall -->|"yes"| FromRecall["source recall"]
+    Recall -->|"no"| Switch{"LearnedCategories on?"}
+    Switch -->|"no"| Nothing["no suggestion"]
+    Switch -->|"yes"| Train["Train naive Bayes for this request:<br/>visible, categorized, unsplit rows,<br/>24 months, at most 10,000"]
+    Train --> Predict{"Confidence at least 0.80<br/>and support at least 3?"}
+    Predict -->|"yes"| FromModel["source learned, with its confidence"]
+    Predict -->|"no"| Nothing
+    FromRule --> Offer["Offered, never set on its own:<br/>a mark in the import, a chip in the form,<br/>a group to tick in the ledger dialog"]
+    FromRecall --> Offer
+    FromModel --> Offer
+    Train -.->|"thrown away with the request"| Gone["nothing stored, cached or sent"]
+```
+
 ## Not evaluated yet
 
 The plan made a hold-out evaluation on the owner's own ledger a gate before anything was built on the model. No real ledger existed when the feature was built: the development database holds only `just seed` demo data, where the recall already fills every held-out row. On 2026-10-01 the owner waived the gate and asked for the whole feature, so the switch stays off by default and the constants below are the plan's starting values, not values the evaluation chose. Running `--evaluate-categorizer` on the owner's ledger, once it holds six months and 1,500 categorized rows, comes before the switch is turned on; it is a release-work row in the [backlog](../backlog.md#1-open-release-work). If the model is less precise than the recall there, the order in the import becomes rule, recall, learned; if it fills too few of the rows nothing else fills, the switch stays off.
@@ -41,7 +64,7 @@ The form shows the answer under the category as a chip, "Suggested: Groceries", 
 
 ## In the ledger
 
-With the Uncategorized filter on and the switch on, the transactions toolbar shows **Suggest categories**. It opens a dialog that reads `GET /api/transactions/uncategorized-suggestions` with the ledger's current filters. The server takes the newest `BulkRules.MaxTransactions` (200) transactions matching them that have no category and are not split, asks the caller's rules per account and then the learned service for the rest, and answers only the rows that got a suggestion, each with the whole transaction, the category, the source and the rule's name or the confidence.
+With the Uncategorized filter on and the switch on, the transactions toolbar shows **Suggest categories**. It opens a dialog that reads `GET /api/transactions/uncategorized-suggestions` with the ledger's current filters. The server takes the newest `BulkRules.MaxTransactions` (200) transactions matching them that have no category and are not split, asks the caller's rules per account, then the recall of the newest 200 rows for the rest, then the learned service for what is still open, and answers only the rows that got a suggestion, each with the whole transaction, the category, the source and the rule's name or the confidence.
 
 The dialog groups them by category and source: one group per category the model suggested, labelled "From your history", and one per rule, labelled with the rule, each with its count, a checkbox and its rows (date, payee or description, amount, and the confidence of a learned row). **Apply** sends one `POST /api/transactions/bulk-category` per ticked group with `onlyUncategorized: true` and toasts the total of the `updated` counts. With `onlyUncategorized` the bulk call changes only the listed rows that still have no category, so a row somebody categorized between the review and the apply keeps its category, and `updated` counts only the rows that changed. The suggestions query is made stale by every mutation that refreshes the ledger.
 
