@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { getTransactionsSummaryMockHandler } from "@/api/generated/transactions/transactions.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { emptyHandlers, errorHandlers, pending, withHandlers } from "@/storybook/handlers";
 import { TransactionsTotals, TransactionsTotalsLine } from "./transactions-totals";
 
@@ -9,7 +9,7 @@ const meta = preview.meta({
   title: "Features/Transactions/TransactionsTotals",
   component: TransactionsTotals,
   args: { params: {}, stale: false },
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
   decorators: [withWidth("wide")],
 });
 

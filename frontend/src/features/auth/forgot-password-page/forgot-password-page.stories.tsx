@@ -1,14 +1,14 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { getForgotPasswordMockHandler } from "@/api/generated/auth/auth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { ForgotPasswordPage } from "./forgot-password-page";
 
 const meta = preview.meta({
   title: "Features/Auth/ForgotPasswordPage",
   component: ForgotPasswordPage,
-  parameters: { route: "/forgot-password" },
+  parameters: { tanstack: { router: storyRouter("/forgot-password") } },
   decorators: [withWidth("auth")],
 });
 

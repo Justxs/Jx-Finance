@@ -1,22 +1,21 @@
 import preview from "#.storybook/preview";
 import { expect, waitFor, within } from "storybook/test";
 import { presetRange } from "@/features/reports/report-filters/date-range-presets";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "@/storybook/handlers";
 import { chooseOption } from "@/storybook/interactions";
 import { ReportsPage } from "./reports-page";
 
 const today = new Date();
 
-function routeFor(range: { dateFrom: string; dateTo: string }, comparison?: string) {
-  const base = `/reports?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`;
-  return comparison ? `${base}&comparison=${comparison}` : base;
+function reportsAt(range: { dateFrom: string; dateTo: string }, comparison?: string) {
+  return storyRouter("/reports", comparison ? { ...range, comparison } : range);
 }
 
 const meta = preview.meta({
   title: "Features/Reports/ReportsPage",
   component: ReportsPage,
-  parameters: { layout: "fullscreen", route: "/reports" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/reports") } },
   decorators: [withPageFrame],
 });
 
@@ -44,26 +43,28 @@ export const ListsBesideTheTrendAndTables = meta.story({
 });
 
 export const LastMonth = meta.story({
-  parameters: { route: routeFor(presetRange("lastMonth", today)) },
+  parameters: { tanstack: { router: reportsAt(presetRange("lastMonth", today)) } },
 });
 
 export const ThisYearWithMonthBuckets = meta.story({
-  parameters: { route: routeFor(presetRange("thisYear", today)) },
+  parameters: { tanstack: { router: reportsAt(presetRange("thisYear", today)) } },
 });
 
 export const LastYear = meta.story({
-  parameters: { route: routeFor(presetRange("lastYear", today)) },
+  parameters: { tanstack: { router: reportsAt(presetRange("lastYear", today)) } },
 });
 
 export const CustomRange = meta.story({
   parameters: {
-    route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }),
+    tanstack: { router: reportsAt({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }) },
   },
 });
 
 export const ComparedWithThePreviousPeriod = meta.story({
   parameters: {
-    route: routeFor({ dateFrom: "2026-09-01", dateTo: "2026-09-30" }, "previousPeriod"),
+    tanstack: {
+      router: reportsAt({ dateFrom: "2026-09-01", dateTo: "2026-09-30" }, "previousPeriod"),
+    },
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/compared with|palyginta su/i)).toBeVisible();
@@ -76,7 +77,7 @@ export const ComparedWithThePreviousPeriod = meta.story({
 
 export const ComparedWithTheSamePeriodLastYear = meta.story({
   parameters: {
-    route: routeFor(presetRange("thisYear", today), "previousYear"),
+    tanstack: { router: reportsAt(presetRange("thisYear", today), "previousYear") },
   },
 });
 
@@ -112,7 +113,7 @@ export const Empty = meta.story({
 
 export const EmptyYearWithoutNetWorthHistory = meta.story({
   parameters: {
-    route: routeFor(presetRange("thisYear", today)),
+    tanstack: { router: reportsAt(presetRange("thisYear", today)) },
     msw: { handlers: emptyHandlers },
   },
 });
@@ -163,7 +164,7 @@ export const InvestmentIncomeIsAGroupWithoutALink = meta.story({
 
 export const CategoryLinksCarryTheRange = meta.story({
   parameters: {
-    route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }),
+    tanstack: { router: reportsAt({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }) },
   },
   play: async ({ canvas }) => {
     const section = await canvas.findByRole("heading", {
@@ -184,7 +185,7 @@ export const CategoryLinksCarryTheRange = meta.story({
 
 export const PayeeLinksOpenTheLedgerForThatPayee = meta.story({
   parameters: {
-    route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }),
+    tanstack: { router: reportsAt({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }) },
   },
   play: async ({ canvas }) => {
     const section = await canvas.findByRole("heading", {

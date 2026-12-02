@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { Suspense } from "react";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
 import { savePreferences } from "@/stores/preferences";
+import { storyRouter } from "@/storybook/decorators";
 import { longNameUser, memberUser } from "@/storybook/fixtures";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { AppSidebar, AppSidebarSkeleton } from "./app-sidebar";
@@ -32,7 +33,7 @@ const meta = preview.meta({
 export const Default = meta.story();
 
 export const ActiveRoute = meta.story({
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
 });
 
 export const Collapsed = meta.story({

@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, screen, userEvent } from "storybook/test";
 import { savedFilters } from "@/features/transactions/transaction-views";
 import { useTransactionFilters } from "@/features/transactions/use-transaction-filters";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { accounts, categories, tags } from "@/storybook/fixtures";
 import type { Canvas } from "@/storybook/interactions";
 import { SavedFilters } from "./saved-filters";
@@ -15,7 +15,7 @@ function SavedFiltersHarness() {
 const meta = preview.meta({
   title: "Features/Transactions/SavedFilters",
   component: SavedFiltersHarness,
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
   decorators: [withWidth("field")],
 });
 
@@ -58,7 +58,9 @@ export const NamesADeletedCategory = meta.story({
 });
 
 export const SavingTheCurrentFilter = meta.story({
-  parameters: { route: "/transactions?type=expense&search=lidl" },
+  parameters: {
+    tanstack: { router: storyRouter("/transactions", { type: "expense", search: "lidl" }) },
+  },
   play: async ({ canvas }) => {
     await openMenu(canvas);
     await userEvent.type(await screen.findByRole("textbox", { name: "Save filter" }), "September");

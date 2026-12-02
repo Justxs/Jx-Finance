@@ -9,6 +9,7 @@ import { transactionRow } from "@/features/transactions/ledger-groups/ledger-row
 import { useTransactionRowDialogs } from "@/features/transactions/transaction-row-actions/transaction-row-actions";
 import { useTransactionSelection } from "@/features/transactions/transactions-page/use-transaction-selection";
 import { useTransactionFilters } from "@/features/transactions/use-transaction-filters";
+import { storyRouter } from "@/storybook/decorators";
 import {
   accounts,
   categories,
@@ -98,7 +99,7 @@ function TransactionsTableHarness({
 const meta = preview.meta({
   title: "Features/Transactions/TransactionsTable",
   component: TransactionsTableHarness,
-  parameters: { layout: "fullscreen", route: "/transactions" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/transactions") } },
 });
 
 export const Default = meta.story({
@@ -130,12 +131,14 @@ export const ForeignCurrency = meta.story({
 
 export const FilteredNoMatches = meta.story({
   args: { data: [] },
-  parameters: { route: "/transactions?type=expense&search=nothing" },
+  parameters: {
+    tanstack: { router: storyRouter("/transactions", { type: "expense", search: "nothing" }) },
+  },
 });
 
 export const FoundByReceiptItem = meta.story({
   args: { data: [receiptItemTransaction] },
-  parameters: { route: "/transactions?search=dyson" },
+  parameters: { tanstack: { router: storyRouter("/transactions", { search: "dyson" }) } },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(/^Receipt item: DYSON V8 dulkių siurblys · warranty until .*2028$/u),
@@ -168,8 +171,15 @@ export const WithActiveFilters = meta.story({
     data: transactions.filter((item) => item.type === "expense").slice(0, 8),
   },
   parameters: {
-    route:
-      "/transactions?type=expense&dateFrom=2026-09-01&dateTo=2026-09-30&sort=amount&direction=desc",
+    tanstack: {
+      router: storyRouter("/transactions", {
+        type: "expense",
+        dateFrom: "2026-09-01",
+        dateTo: "2026-09-30",
+        sort: "amount",
+        direction: "desc",
+      }),
+    },
   },
 });
 

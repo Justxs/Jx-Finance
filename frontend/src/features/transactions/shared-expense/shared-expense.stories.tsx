@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import type { TransactionResponse } from "@/api/generated/model";
+import { storyRouter } from "@/storybook/decorators";
 import { outdatedSharedPurchase, sharedPurchase } from "@/storybook/fixtures";
 import { openedDialog } from "@/storybook/interactions";
 import { SharedExpenseMark, useSharedExpenseSplits } from "./shared-expense";
@@ -18,7 +19,7 @@ function MarkHarness({ transaction }: Readonly<{ transaction: TransactionRespons
 const meta = preview.meta({
   title: "Features/Transactions/SharedExpenseMark",
   component: MarkHarness,
-  parameters: { layout: "padded", route: "/transactions" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/transactions") } },
   args: { transaction: sharedPurchase },
 });
 

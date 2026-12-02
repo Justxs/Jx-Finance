@@ -8,7 +8,7 @@ import {
   getFinishSetupMockHandler,
   getSetupReadinessMockHandler,
 } from "@/api/generated/setup/setup.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { serverErrorProblem, settingsWith } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { SetupWizard } from "./setup-wizard";
@@ -17,7 +17,7 @@ const meta = preview.meta({
   title: "Features/Settings/SetupWizard",
   component: SetupWizard,
   args: { step: "basics" },
-  parameters: { route: "/setup" },
+  parameters: { tanstack: { router: storyRouter("/setup") } },
   decorators: [withWidth("full")],
 });
 

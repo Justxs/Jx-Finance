@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   reportSummaryMonth,
   reportSummaryMonthCompared,
@@ -16,7 +16,7 @@ const meta = preview.meta({
     dateFrom: "2026-09-01",
     dateTo: "2026-09-30",
   },
-  parameters: { route: "/reports" },
+  parameters: { tanstack: { router: storyRouter("/reports") } },
   decorators: [withWidth("card")],
 });
 

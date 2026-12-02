@@ -5,7 +5,7 @@ import { getExportTransactionsPdfUrl, getExportTransactionsUrl } from "@/api/gen
 import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { transactionFilterParams } from "@/features/transactions/transaction-queries";
 import { useTransactionFilters } from "@/features/transactions/use-transaction-filters";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { accounts, categories, settingsWith, tags } from "@/storybook/fixtures";
 import { withHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
@@ -40,7 +40,7 @@ const meta = preview.meta({
     exportPdfUrl: getExportTransactionsPdfUrl({ page: 1, pageSize: 20 }),
     onUseTemplate: fn(),
   },
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
   decorators: [withWidth("wide")],
 });
 
@@ -67,7 +67,7 @@ export const Narrow = meta.story({
 
 export const SuggestCategories = meta.story({
   parameters: {
-    route: "/transactions?uncategorized=true",
+    tanstack: { router: storyRouter("/transactions", { uncategorized: true }) },
     ...withHandlers(
       getSettingsMockHandler(settingsWith({ features: { learnedCategories: true } })),
     ),

@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button/button";
 import { useTransactionMutations } from "@/features/transactions/transactions-page/use-transaction-mutations";
 import { nameById } from "@/lib/options";
+import { storyRouter } from "@/storybook/decorators";
 import { accounts, categories, splitTransaction, tags, transactions } from "@/storybook/fixtures";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
@@ -46,7 +47,7 @@ function FormSectionHarness() {
 const meta = preview.meta({
   title: "Features/Transactions/TransactionFormSection",
   component: FormSectionHarness,
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
 });
 
 export const Closed = meta.story();

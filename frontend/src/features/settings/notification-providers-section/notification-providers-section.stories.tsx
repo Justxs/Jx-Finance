@@ -1,11 +1,12 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
+import { storyRouter } from "@/storybook/decorators";
 import { NotificationProvidersSection } from "./notification-providers-section";
 
 const meta = preview.meta({
   title: "Features/Settings/NotificationProvidersSection",
   component: NotificationProvidersSection,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
 });
 
 export const Email = meta.story({

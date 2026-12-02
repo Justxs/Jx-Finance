@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { expect, screen, userEvent, within } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { familyHousehold, memberUser } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
@@ -9,7 +9,7 @@ import { SharedExpenses } from "./shared-expenses";
 const meta = preview.meta({
   title: "Features/Households/SharedExpenses",
   component: SharedExpenses,
-  parameters: { layout: "padded", route: "/households" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/households") } },
   args: { householdId: familyHousehold.id },
   decorators: [withWidth("panel")],
 });

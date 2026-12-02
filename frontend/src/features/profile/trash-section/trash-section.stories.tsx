@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import type { ErrorCode, TrashEntryResponse } from "@/api/generated/model";
 import { getRestoreDeletedMockHandler, getTrashMockHandler } from "@/api/generated/trash/trash.msw";
+import { storyRouter } from "@/storybook/decorators";
 import { problemOf, recordedTrashEntries, trashEntries } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -18,7 +19,7 @@ import { TrashSection } from "./trash-section";
 const meta = preview.meta({
   title: "Features/Profile/TrashSection",
   component: TrashSection,
-  parameters: { layout: "padded", route: "/profile" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/profile") } },
 });
 
 function cannotRestore(status: 400 | 409, code: ErrorCode, reason: string) {

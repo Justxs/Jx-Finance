@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, screen, userEvent, within } from "storybook/test";
 import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { getDeleteTagMockHandler, getTagsMockHandler } from "@/api/generated/tags/tags.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { many, ownPlaces, payeeNames, settingsWith, tags } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -19,7 +19,7 @@ const manyTags = many(tags, 30);
 const meta = preview.meta({
   title: "Features/Tags/TagsPage",
   component: TagsPage,
-  parameters: { layout: "fullscreen", route: "/tags" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/tags") } },
   decorators: [withPageFrame],
 });
 

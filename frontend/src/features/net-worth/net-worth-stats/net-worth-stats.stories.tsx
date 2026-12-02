@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import type { NetWorthResponse } from "@/api/generated/model";
 import { getNetWorthMockHandler } from "@/api/generated/net-worth/net-worth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { netWorthWithOpenBalances } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, handlers, loadingHandlers } from "@/storybook/handlers";
 import { NetWorthStats } from "./net-worth-stats";
@@ -14,7 +14,7 @@ function netWorthHandlers(body: NetWorthResponse) {
 const meta = preview.meta({
   title: "Features/NetWorth/NetWorthStats",
   component: NetWorthStats,
-  parameters: { route: "/net-worth" },
+  parameters: { tanstack: { router: storyRouter("/net-worth") } },
   decorators: [withWidth("full")],
 });
 

@@ -8,7 +8,7 @@ import {
   getSubscriptionCandidatesMockHandler,
 } from "@/api/generated/recurring-bills/recurring-bills.msw";
 import { toIso } from "@/lib/calendar";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   dueSoonBill,
   inactiveBill,
@@ -43,7 +43,7 @@ function daysFromNow(days: number) {
 const meta = preview.meta({
   title: "Features/RecurringBills/RecurringBillsPage",
   component: RecurringBillsPage,
-  parameters: { layout: "fullscreen", route: "/recurring-bills" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/recurring-bills") } },
   decorators: [withPageFrame],
 });
 

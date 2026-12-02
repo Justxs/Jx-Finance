@@ -4,6 +4,7 @@ import {
   getBudgetSuggestionsMockHandler,
   getCreateBudgetMockHandler,
 } from "@/api/generated/budgets/budgets.msw";
+import { storyRouter } from "@/storybook/decorators";
 import { budgetSuggestions, ids, overLimitBudget, serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { readBody } from "@/storybook/handlers/http";
@@ -14,7 +15,7 @@ const created = fn();
 const meta = preview.meta({
   title: "Features/Budgets/BudgetSuggestions",
   component: BudgetSuggestions,
-  parameters: { layout: "padded", route: "/budgets" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/budgets") } },
 });
 
 const createButton = /^(create|sukurti) /i;

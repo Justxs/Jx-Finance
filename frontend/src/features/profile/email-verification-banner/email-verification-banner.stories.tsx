@@ -4,6 +4,7 @@ import {
   getMeMockHandler,
   getSendVerificationEmailMockHandler,
 } from "@/api/generated/auth/auth.msw";
+import { storyRouter } from "@/storybook/decorators";
 import { currentUser, emailAlreadyVerifiedProblem, unverifiedUser } from "@/storybook/fixtures";
 import { emailEnabledHandler, failWith, withHandlers } from "@/storybook/handlers";
 import { EmailVerificationBanner } from "./email-verification-banner";
@@ -13,7 +14,7 @@ const meta = preview.meta({
   component: EmailVerificationBanner,
   parameters: {
     layout: "padded",
-    route: "/dashboard",
+    tanstack: { router: storyRouter("/dashboard") },
     ...withHandlers(emailEnabledHandler, getMeMockHandler(unverifiedUser)),
   },
 });

@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getUpdateSettingsMockHandler } from "@/api/generated/settings/settings.msw";
+import { storyRouter } from "@/storybook/decorators";
 import { accounts, serverErrorProblem, settings } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { SettingsForm } from "./settings-form";
@@ -8,7 +9,7 @@ import { SettingsForm } from "./settings-form";
 const meta = preview.meta({
   title: "Features/Settings/SettingsForm",
   component: SettingsForm,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
   args: {
     section: "general",
     settings,

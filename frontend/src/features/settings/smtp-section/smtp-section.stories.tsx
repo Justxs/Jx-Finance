@@ -5,6 +5,7 @@ import {
   getSmtpSettingsMockHandler,
   getUpdateSmtpSettingsMockHandler,
 } from "@/api/generated/settings/settings.msw";
+import { storyRouter } from "@/storybook/decorators";
 import {
   emailNotConfiguredProblem,
   serverErrorProblem,
@@ -17,7 +18,7 @@ import { SmtpSection } from "./smtp-section";
 const meta = preview.meta({
   title: "Features/Settings/SmtpSection",
   component: SmtpSection,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
 });
 
 export const Default = meta.story({

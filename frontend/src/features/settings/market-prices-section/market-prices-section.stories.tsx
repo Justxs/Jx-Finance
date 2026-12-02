@@ -4,6 +4,7 @@ import {
   getMarketPriceSettingsMockHandler,
   getSyncMarketPricesMockHandler,
 } from "@/api/generated/settings/settings.msw";
+import { storyRouter } from "@/storybook/decorators";
 import {
   marketPriceSettings,
   marketPriceSettingsOff,
@@ -16,7 +17,7 @@ import { MarketPricesSection } from "./market-prices-section";
 const meta = preview.meta({
   title: "Features/Settings/MarketPricesSection",
   component: MarketPricesSection,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
 });
 
 export const Off = meta.story({

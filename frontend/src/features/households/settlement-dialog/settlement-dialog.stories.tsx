@@ -4,6 +4,7 @@ import { getAccountsMockHandler } from "@/api/generated/accounts/accounts.msw";
 import { getCreateSettlementMockHandler } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import {
   accounts,
   familyHousehold,
@@ -19,7 +20,7 @@ import { SettlementForm } from "./settlement-dialog";
 const meta = preview.meta({
   title: "Features/Households/SettlementForm",
   component: SettlementForm,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: {
     household: familyHousehold,
     payment: settleUp.payments[0],

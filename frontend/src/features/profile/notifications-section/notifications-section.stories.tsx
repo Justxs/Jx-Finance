@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
 import { getHouseholdsMockHandler } from "@/api/generated/households/households.msw";
 import { getPublicSettingsMockHandler } from "@/api/generated/settings/settings.msw";
+import { storyRouter } from "@/storybook/decorators";
 import {
   digestSubscriber,
   emailSubscriber,
@@ -23,7 +24,7 @@ import { NotificationsSection } from "./notifications-section";
 const meta = preview.meta({
   title: "Features/Profile/NotificationsSection",
   component: NotificationsSection,
-  parameters: { layout: "padded", route: "/profile" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/profile") } },
 });
 
 export const DiscordChosen = meta.story({

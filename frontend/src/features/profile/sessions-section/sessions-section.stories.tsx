@@ -6,6 +6,7 @@ import {
   getSessionsMockHandler,
 } from "@/api/generated/auth/auth.msw";
 import type { SessionResponse } from "@/api/generated/model";
+import { storyRouter } from "@/storybook/decorators";
 import { serverErrorProblem, sessions } from "@/storybook/fixtures";
 import {
   errorHandlers,
@@ -20,7 +21,7 @@ import { SessionsSection } from "./sessions-section";
 const meta = preview.meta({
   title: "Features/Profile/SessionsSection",
   component: SessionsSection,
-  parameters: { layout: "padded", route: "/profile" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/profile") } },
 });
 
 function revocableHandlers() {

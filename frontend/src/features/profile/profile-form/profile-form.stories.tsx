@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { getUpdateMyProfileMockHandler } from "@/api/generated/users/users.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { currentUser, longNameUser, validationProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { ProfileForm } from "./profile-form";
@@ -8,7 +8,7 @@ import { ProfileForm } from "./profile-form";
 const meta = preview.meta({
   title: "Features/Profile/ProfileForm",
   component: ProfileForm,
-  parameters: { route: "/profile" },
+  parameters: { tanstack: { router: storyRouter("/profile") } },
   args: { profile: currentUser },
   decorators: [withWidth("column")],
 });

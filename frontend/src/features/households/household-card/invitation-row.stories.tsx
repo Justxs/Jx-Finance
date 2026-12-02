@@ -1,13 +1,14 @@
 import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
+import { storyRouter } from "@/storybook/decorators";
 import { pendingInvitations } from "@/storybook/fixtures";
 import { InvitationRow } from "./invitation-row";
 
 const meta = preview.meta({
   title: "Features/Households/InvitationRow",
   component: InvitationRow,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: {
     invitation: pendingInvitations[0]!,
     onWithdraw: fn(),

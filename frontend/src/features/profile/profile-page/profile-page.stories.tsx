@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, userEvent } from "storybook/test";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   currentUserWithTwoFactor,
   longNameUser,
@@ -15,7 +15,7 @@ import { ProfilePending } from "./profile-page-pending";
 const meta = preview.meta({
   title: "Features/Profile/ProfilePage",
   component: ProfilePage,
-  parameters: { layout: "fullscreen", route: "/profile" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/profile") } },
   decorators: [withPageFrame],
 });
 

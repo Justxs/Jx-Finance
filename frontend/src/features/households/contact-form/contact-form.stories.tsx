@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { getCreateContactMockHandler } from "@/api/generated/contacts/contacts.msw";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import { contacts, serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { ContactForm } from "./contact-form";
@@ -9,7 +10,7 @@ import { ContactForm } from "./contact-form";
 const meta = preview.meta({
   title: "Features/Households/ContactForm",
   component: ContactForm,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: { onClose: fn() },
   render: (args) => (
     <Card className="w-[28rem] max-w-full p-6">

@@ -5,7 +5,7 @@ import {
   getHouseholdsMockHandler,
 } from "@/api/generated/households/households.msw";
 import type { HouseholdResponse } from "@/api/generated/model";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   familyHousehold,
   gardenHousehold,
@@ -26,7 +26,7 @@ import { HouseholdsPage } from "./households-page";
 const meta = preview.meta({
   title: "Features/Households/HouseholdsPage",
   component: HouseholdsPage,
-  parameters: { layout: "fullscreen", route: "/households" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/households") } },
   decorators: [withPageFrame],
 });
 

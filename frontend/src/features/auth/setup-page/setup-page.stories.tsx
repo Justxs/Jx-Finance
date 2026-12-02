@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { getSetupMockHandler } from "@/api/generated/setup/setup.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { SetupPage } from "./setup-page";
@@ -8,7 +8,7 @@ import { SetupPage } from "./setup-page";
 const meta = preview.meta({
   title: "Features/Auth/SetupPage",
   component: SetupPage,
-  parameters: { route: "/setup" },
+  parameters: { tanstack: { router: storyRouter("/setup") } },
   decorators: [withWidth("auth")],
 });
 

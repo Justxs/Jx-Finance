@@ -5,7 +5,7 @@ import {
   getDeleteDebtBalanceMockHandler,
   getSetDebtBalanceMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   debts,
   lastBalanceProblem,
@@ -30,7 +30,7 @@ const meta = preview.meta({
   title: "Features/NetWorth/DebtBalances",
   component: DebtBalances,
   args: { debt: trackedMortgage },
-  parameters: { route: "/net-worth/debts/story" },
+  parameters: { tanstack: { router: storyRouter("/net-worth/debts/$debtId") } },
   decorators: [withWidth("panel")],
 });
 

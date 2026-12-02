@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
+import { storyRouter } from "@/storybook/decorators";
 import {
   budgets,
   familyHousehold,
@@ -19,7 +20,7 @@ const meta = preview.meta({
     deletePending: false,
     deleteDisabled: false,
   },
-  parameters: { route: "/budgets" },
+  parameters: { tanstack: { router: storyRouter("/budgets") } },
   decorators: [
     function withList(Story) {
       return (

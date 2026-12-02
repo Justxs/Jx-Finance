@@ -7,7 +7,7 @@ import {
   getUpdateUserRoleMockHandler,
 } from "@/api/generated/users/users.msw";
 import { UserRole } from "@/lib/user-role";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { currentUser, inactiveUser, longNameUser, memberUser, users } from "@/storybook/fixtures";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { chooseOption, first, openedDialog } from "@/storybook/interactions";
@@ -16,7 +16,7 @@ import { UsersTable } from "./users-table";
 const meta = preview.meta({
   title: "Features/Users/UsersTable",
   component: UsersTable,
-  parameters: { layout: "padded", route: "/users" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/users") } },
   args: { users, stale: false },
 });
 
@@ -42,13 +42,20 @@ export const Empty = meta.story({ args: { users: [] } });
 
 export const FilteredNoMatches = meta.story({
   args: { users: [] },
-  parameters: { route: "/users?search=nobody&role=Admin" },
+  parameters: { tanstack: { router: storyRouter("/users", { search: "nobody", role: "Admin" }) } },
 });
 
 export const FilteredAndSorted = meta.story({
   args: { users: [longNameUser, memberUser] },
   parameters: {
-    route: "/users?role=Member&isActive=true&sort=displayName&direction=desc",
+    tanstack: {
+      router: storyRouter("/users", {
+        role: "Member",
+        isActive: true,
+        sort: "displayName",
+        direction: "desc",
+      }),
+    },
   },
 });
 

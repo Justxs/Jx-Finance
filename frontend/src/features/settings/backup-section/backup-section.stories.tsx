@@ -5,6 +5,7 @@ import {
   getRestoreBackupMockHandler,
   getUploadBackupMockHandler,
 } from "@/api/generated/backups/backups.msw";
+import { storyRouter } from "@/storybook/decorators";
 import {
   backupInvalidFileProblem,
   backupRestorePassword,
@@ -27,7 +28,7 @@ import { BackupSection } from "./backup-section";
 const meta = preview.meta({
   title: "Features/Settings/BackupSection",
   component: BackupSection,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
 });
 
 async function confirmRestoreOfNewest(canvas: Canvas, password = backupRestorePassword) {

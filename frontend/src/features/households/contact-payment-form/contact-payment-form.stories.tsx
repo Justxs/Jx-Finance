@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { getCreateContactPaymentMockHandler } from "@/api/generated/contacts/contacts.msw";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import { contacts, serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { ContactPaymentForm } from "./contact-payment-form";
@@ -11,7 +12,7 @@ const [jonas, ona, tomas] = contacts;
 const meta = preview.meta({
   title: "Features/Households/ContactPaymentForm",
   component: ContactPaymentForm,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: { contact: jonas!, onClose: fn() },
   render: (args) => (
     <Card className="w-[36rem] max-w-full p-6">

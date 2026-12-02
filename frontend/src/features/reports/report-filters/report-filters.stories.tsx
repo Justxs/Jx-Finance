@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { type ComponentProps, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import type { ReportComparisonMode } from "@/api/generated/model";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { chooseOption } from "@/storybook/interactions";
 import { detectPreset, presetRange } from "./date-range-presets";
 import { ReportFilters } from "./report-filters";
@@ -42,7 +42,7 @@ function StatefulFilters({
 const meta = preview.meta({
   title: "Features/Reports/ReportFilters",
   component: ReportFilters,
-  parameters: { route: "/reports" },
+  parameters: { tanstack: { router: storyRouter("/reports") } },
   args: {
     ...presetRange("thisMonth", today),
     preset: "thisMonth",

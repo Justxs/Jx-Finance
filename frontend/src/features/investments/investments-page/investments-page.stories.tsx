@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { getPortfolioMockHandler } from "@/api/generated/investments/investments.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { brokerAccount, incompletePortfolio } from "@/storybook/fixtures";
 import {
   errorHandlers,
@@ -15,7 +15,7 @@ import { InvestmentsPage } from "./investments-page";
 const meta = preview.meta({
   title: "Features/Investments/InvestmentsPage",
   component: InvestmentsPage,
-  parameters: { layout: "fullscreen", route: "/investments" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/investments") } },
   decorators: [withPageFrame],
 });
 
@@ -26,7 +26,9 @@ export const Dark = meta.story({ globals: { theme: "dark" } });
 export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
 export const FilteredByAccount = meta.story({
-  parameters: { route: `/investments?accountId=${brokerAccount.id}` },
+  parameters: {
+    tanstack: { router: storyRouter("/investments", { accountId: brokerAccount.id }) },
+  },
 });
 
 export const Empty = meta.story({

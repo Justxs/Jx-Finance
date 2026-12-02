@@ -8,7 +8,7 @@ import {
   getUsersMockHandler,
 } from "@/api/generated/users/users.msw";
 import { UserRole } from "@/lib/user-role";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   adminPassword,
   inactiveUser,
@@ -31,26 +31,28 @@ import { UsersPage } from "./users-page";
 const meta = preview.meta({
   title: "Features/Users/UsersPage",
   component: UsersPage,
-  parameters: { layout: "fullscreen", route: "/users" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/users") } },
   decorators: [withPageFrame],
 });
 
 export const Default = meta.story();
 
 export const FilteredByRole = meta.story({
-  parameters: { route: "/users?role=Admin" },
+  parameters: { tanstack: { router: storyRouter("/users", { role: "Admin" }) } },
 });
 
 export const InactiveOnly = meta.story({
-  parameters: { route: "/users?isActive=false" },
+  parameters: { tanstack: { router: storyRouter("/users", { isActive: false }) } },
 });
 
 export const SearchNoMatches = meta.story({
-  parameters: { route: "/users?search=nobody" },
+  parameters: { tanstack: { router: storyRouter("/users", { search: "nobody" }) } },
 });
 
 export const SortedByNameDescending = meta.story({
-  parameters: { route: "/users?sort=displayName&direction=desc" },
+  parameters: {
+    tanstack: { router: storyRouter("/users", { sort: "displayName", direction: "desc" }) },
+  },
 });
 
 export const OnlyCurrentUser = meta.story({

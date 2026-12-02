@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, userEvent, waitFor, within } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   allocationTargets,
   noAllocationTargets,
@@ -14,7 +14,7 @@ const meta = preview.meta({
   title: "Features/Investments/AllocationSection",
   component: AllocationSection,
   decorators: [withWidth("form")],
-  parameters: { route: "/investments" },
+  parameters: { tanstack: { router: storyRouter("/investments") } },
   args: {
     holdings: portfolio.holdings,
     byType: portfolio.byType ?? [],

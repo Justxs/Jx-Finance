@@ -1,13 +1,13 @@
 import "../src/global.css";
 import addonA11y from "@storybook/addon-a11y";
 import addonThemes, { withThemeByClassName } from "@storybook/addon-themes";
-import { definePreview } from "@storybook/react-vite";
+import { definePreview } from "@storybook/tanstack-react";
 import { I18nextProvider } from "react-i18next";
 import { configure } from "storybook/test";
 import { i18n } from "../src/lib/i18n";
 import { savePreferences } from "../src/stores/preferences";
 import { pinClockToFixtureToday } from "../src/storybook/clock";
-import { disposeStoryState, withAppProviders } from "../src/storybook/decorators";
+import { disposeStoryState, storyRouter, withAppProviders } from "../src/storybook/decorators";
 import { handlers } from "../src/storybook/handlers";
 import { mockWorkerLoader } from "./mock-worker";
 
@@ -61,6 +61,7 @@ export default definePreview({
     a11y: { test: "error" },
     controls: { expanded: true },
     msw: { handlers },
+    tanstack: { router: storyRouter("/") },
   },
   decorators: [
     withAppProviders,

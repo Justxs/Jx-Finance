@@ -1,4 +1,5 @@
-import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
+import { composeStories, setProjectAnnotations } from "@storybook/tanstack-react";
+import * as tanstackAnnotations from "@storybook/tanstack-react/preview";
 import { setupServer } from "msw/node";
 import { composeStory } from "storybook/preview-api";
 import { afterAll, afterEach, beforeAll, describe, it } from "vite-plus/test";
@@ -41,6 +42,7 @@ function mockServerLoader(context: { parameters: { msw?: unknown } }) {
 }
 
 const annotations = setProjectAnnotations([
+  tanstackAnnotations,
   {
     ...preview.input,
     loaders: [preview.input.loaders ?? []]

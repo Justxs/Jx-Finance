@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { getCreateAccountMockHandler } from "@/api/generated/accounts/accounts.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { ids } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -16,22 +16,24 @@ import { AccountsPage } from "./accounts-page";
 const meta = preview.meta({
   title: "Features/Accounts/AccountsPage",
   component: AccountsPage,
-  parameters: { layout: "fullscreen", route: "/accounts" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/accounts") } },
   decorators: [withPageFrame],
 });
 
 export const Default = meta.story();
 
 export const FilteredByType = meta.story({
-  parameters: { route: "/accounts?type=savings" },
+  parameters: { tanstack: { router: storyRouter("/accounts", { type: "savings" }) } },
 });
 
 export const SortedByBalance = meta.story({
-  parameters: { route: "/accounts?sort=currentBalance&direction=desc" },
+  parameters: {
+    tanstack: { router: storyRouter("/accounts", { sort: "currentBalance", direction: "desc" }) },
+  },
 });
 
 export const NoSearchMatches = meta.story({
-  parameters: { route: "/accounts?search=does-not-exist" },
+  parameters: { tanstack: { router: storyRouter("/accounts", { search: "does-not-exist" }) } },
 });
 
 export const Empty = meta.story({
@@ -51,7 +53,9 @@ export const CreatePending = meta.story({
 });
 
 export const ReconcileFromLink = meta.story({
-  parameters: { route: `/accounts?reconcile=${ids.accounts.checking}` },
+  parameters: {
+    tanstack: { router: storyRouter("/accounts", { reconcile: ids.accounts.checking }) },
+  },
   play: async () => {
     const dialog = await openedDialog();
     await expect(dialog).toHaveAccessibleName("Reconcile Swedbank einamoji");

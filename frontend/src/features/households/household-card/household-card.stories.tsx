@@ -6,7 +6,7 @@ import {
   getUpdateHouseholdMockHandler,
   getWithdrawInvitationMockHandler,
 } from "@/api/generated/households/households.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   familyHousehold,
   gardenHousehold,
@@ -20,7 +20,7 @@ import { HouseholdCard } from "./household-card";
 const meta = preview.meta({
   title: "Features/Households/HouseholdCard",
   component: HouseholdCard,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: { household: familyHousehold },
   decorators: [withWidth("panel")],
 });

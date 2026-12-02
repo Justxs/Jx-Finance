@@ -6,7 +6,7 @@ import {
   getDebtScheduleMockHandler,
   getDebtsMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   debts,
   familyHousehold,
@@ -31,7 +31,10 @@ const meta = preview.meta({
   title: "Features/NetWorth/DebtSchedulePage",
   component: DebtSchedulePage,
   args: { debtId: ids.debts.mortgage },
-  parameters: { layout: "fullscreen", route: "/net-worth/debts/story" },
+  parameters: {
+    layout: "fullscreen",
+    tanstack: { router: storyRouter("/net-worth/debts/$debtId") },
+  },
   decorators: [withPageFrame],
 });
 

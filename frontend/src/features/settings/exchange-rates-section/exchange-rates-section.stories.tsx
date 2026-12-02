@@ -5,7 +5,7 @@ import {
   getExchangeRateEntriesMockHandler,
   getSetExchangeRateMockHandler,
 } from "@/api/generated/settings/settings.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   exchangeRateEntries,
   exchangeRateFutureDateProblem,
@@ -19,7 +19,10 @@ import { ExchangeRatesSection } from "./exchange-rates-section";
 const meta = preview.meta({
   title: "Features/Settings/ExchangeRatesSection",
   component: ExchangeRatesSection,
-  parameters: { layout: "padded", route: "/settings?section=currencies" },
+  parameters: {
+    layout: "padded",
+    tanstack: { router: storyRouter("/settings", { section: "currencies" }) },
+  },
   decorators: [withWidth("wide")],
 });
 

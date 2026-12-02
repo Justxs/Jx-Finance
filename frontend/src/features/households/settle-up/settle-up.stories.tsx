@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { getSettleUpMockHandler } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   evenSettleUp,
   familyHousehold,
@@ -17,7 +17,7 @@ import { SettleUpSection, SettleUpSkeleton } from "./settle-up";
 const meta = preview.meta({
   title: "Features/Households/SettleUpSection",
   component: SettleUpSection,
-  parameters: { layout: "padded", route: "/households" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/households") } },
   args: { household: familyHousehold },
   decorators: [withWidth("panel")],
   render: (args) => (

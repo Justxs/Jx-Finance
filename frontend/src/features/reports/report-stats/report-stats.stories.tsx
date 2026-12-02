@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   emptyReportSummary,
   reportSummaryMonth,
@@ -12,7 +12,7 @@ import { ReportStats } from "./report-stats";
 const meta = preview.meta({
   title: "Features/Reports/ReportStats",
   component: ReportStats,
-  parameters: { layout: "padded", route: "/reports" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/reports") } },
   args: {
     totalIncome: reportSummaryMonth.totalIncome ?? "0",
     totalExpense: reportSummaryMonth.totalExpense ?? "0",

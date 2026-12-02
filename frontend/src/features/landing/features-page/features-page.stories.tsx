@@ -1,11 +1,12 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
+import { storyRouter } from "@/storybook/decorators";
 import { FeaturesPage, featureCount, featureGroups } from "./features-page";
 
 const meta = preview.meta({
   title: "Features/Landing/FeaturesPage",
   component: FeaturesPage,
-  parameters: { layout: "fullscreen", route: "/features" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/features") } },
 });
 
 export const Default = meta.story({

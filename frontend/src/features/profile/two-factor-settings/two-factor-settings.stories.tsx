@@ -4,7 +4,7 @@ import {
   getMeMockHandler,
   getSetupTwoFactorMockHandler,
 } from "@/api/generated/auth/auth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   currentUserWithTwoFactor,
   serverErrorProblem,
@@ -16,7 +16,7 @@ import { TwoFactorSettings } from "./two-factor-settings";
 const meta = preview.meta({
   title: "Features/Profile/TwoFactorSettings",
   component: TwoFactorSettings,
-  parameters: { route: "/profile" },
+  parameters: { tanstack: { router: storyRouter("/profile") } },
   decorators: [withWidth("column")],
 });
 

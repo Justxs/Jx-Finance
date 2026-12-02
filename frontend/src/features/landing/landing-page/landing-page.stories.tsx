@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, within } from "storybook/test";
 import { getPublicSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { SETUP_URL, SOURCE_URL } from "@/features/landing/landing-shell/landing-shell";
+import { storyRouter } from "@/storybook/decorators";
 import { publicSettings } from "@/storybook/fixtures";
 import { supportLinkOffHandler, withHandlers } from "@/storybook/handlers";
 import { LandingPage } from "./landing-page";
@@ -9,7 +10,7 @@ import { LandingPage } from "./landing-page";
 const meta = preview.meta({
   title: "Features/Landing/LandingPage",
   component: LandingPage,
-  parameters: { layout: "fullscreen", route: "/" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/") } },
 });
 
 export const Default = meta.story({

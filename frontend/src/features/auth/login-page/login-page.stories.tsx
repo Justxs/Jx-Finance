@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { getLoginMockHandler, getPasskeySignInMockHandler } from "@/api/generated/auth/auth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   loginTwoFactorRequired,
   passkeyInvalidProblem,
@@ -20,7 +20,7 @@ import { LoginPage } from "./login-page";
 const meta = preview.meta({
   title: "Features/Auth/LoginPage",
   component: LoginPage,
-  parameters: { route: "/login" },
+  parameters: { tanstack: { router: storyRouter("/login") } },
   decorators: [withWidth("auth")],
 });
 

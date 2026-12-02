@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { getUpdateMemberRoleMockHandler } from "@/api/generated/households/households.msw";
 import { Rows } from "@/components/ui/rows/rows";
+import { storyRouter } from "@/storybook/decorators";
 import { familyHousehold, gardenHousehold, householdMembers } from "@/storybook/fixtures";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { MemberRow } from "./member-row";
@@ -9,7 +10,7 @@ import { MemberRow } from "./member-row";
 const meta = preview.meta({
   title: "Features/Households/MemberRow",
   component: MemberRow,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: {
     householdId: familyHousehold.id ?? "",
     member: householdMembers[1]!,

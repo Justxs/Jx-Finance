@@ -5,6 +5,7 @@ import {
   getSendTestDiscordMockHandler,
   getUpdateDiscordSettingsMockHandler,
 } from "@/api/generated/settings/settings.msw";
+import { storyRouter } from "@/storybook/decorators";
 import {
   discordSettingsEmpty,
   discordSettingsFailing,
@@ -19,7 +20,7 @@ import { DiscordSection } from "./discord-section";
 const meta = preview.meta({
   title: "Features/Settings/DiscordSection",
   component: DiscordSection,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
 });
 
 const webhook = "https://discord.com/api/webhooks/123456789012345678/abc-DEF_123";

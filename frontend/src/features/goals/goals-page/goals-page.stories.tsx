@@ -5,7 +5,7 @@ import {
   getGoalsMockHandler,
   getUpdateGoalMockHandler,
 } from "@/api/generated/goals/goals.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   completedGoal,
   goals,
@@ -28,7 +28,7 @@ const manyGoals = many(goals, 12);
 const meta = preview.meta({
   title: "Features/Goals/GoalsPage",
   component: GoalsPage,
-  parameters: { layout: "fullscreen", route: "/goals" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/goals") } },
   decorators: [withPageFrame],
 });
 

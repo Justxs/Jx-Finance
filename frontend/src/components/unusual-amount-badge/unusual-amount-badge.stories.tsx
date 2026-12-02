@@ -1,12 +1,13 @@
 import preview from "#.storybook/preview";
 import { expect, screen, userEvent } from "storybook/test";
+import { storyRouter } from "@/storybook/decorators";
 import { categoryUnusual, payeeUnusual } from "@/storybook/fixtures";
 import { UnusualAmountBadge } from "./unusual-amount-badge";
 
 const meta = preview.meta({
   title: "Components/UnusualAmountBadge",
   component: UnusualAmountBadge,
-  parameters: { layout: "padded", route: "/transactions" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/transactions") } },
   args: {
     transactionId: "55555555-0000-4000-8000-000000000016",
     unusual: payeeUnusual,

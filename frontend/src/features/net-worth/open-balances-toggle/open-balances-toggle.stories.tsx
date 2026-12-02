@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { getNetWorthMockHandler } from "@/api/generated/net-worth/net-worth.msw";
+import { storyRouter } from "@/storybook/decorators";
 import { netWorth, netWorthWithOpenBalances } from "@/storybook/fixtures";
 import { errorHandlers, withHandlers } from "@/storybook/handlers";
 import { OpenBalancesToggle } from "./open-balances-toggle";
@@ -8,7 +9,7 @@ import { OpenBalancesToggle } from "./open-balances-toggle";
 const meta = preview.meta({
   title: "Features/NetWorth/OpenBalancesToggle",
   component: OpenBalancesToggle,
-  parameters: { route: "/net-worth" },
+  parameters: { tanstack: { router: storyRouter("/net-worth") } },
 });
 
 export const Default = meta.story();

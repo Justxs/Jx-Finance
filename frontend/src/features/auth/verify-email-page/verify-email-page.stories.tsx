@@ -1,15 +1,15 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { resetLink } from "@/storybook/fixtures";
 import { VerifyEmailPage } from "./verify-email-page";
 
-const link = `/verify-email?email=${encodeURIComponent(resetLink.email)}&token=${resetLink.token}`;
+const link = { email: resetLink.email, token: resetLink.token };
 
 const meta = preview.meta({
   title: "Features/Auth/VerifyEmailPage",
   component: VerifyEmailPage,
-  parameters: { route: link },
+  parameters: { tanstack: { router: storyRouter("/verify-email", link) } },
   decorators: [withWidth("auth")],
 });
 
@@ -28,7 +28,9 @@ export const ConfirmedAfterClicking = meta.story({
 
 export const AStaleLinkIsRefused = meta.story({
   parameters: {
-    route: `/verify-email?email=${encodeURIComponent(resetLink.email)}&token=old`,
+    tanstack: {
+      router: storyRouter("/verify-email", { ...link, token: "old" }),
+    },
   },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Confirm this address" }));
@@ -37,7 +39,7 @@ export const AStaleLinkIsRefused = meta.story({
 });
 
 export const AnIncompleteLink = meta.story({
-  parameters: { route: "/verify-email" },
+  parameters: { tanstack: { router: storyRouter("/verify-email") } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/This link is incomplete/u)).toBeInTheDocument();
     await expect(

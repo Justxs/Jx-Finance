@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { trackedMortgage } from "@/storybook/fixtures";
 import { DebtPayments } from "./debt-payments";
 
@@ -8,7 +8,7 @@ const meta = preview.meta({
   title: "Features/NetWorth/DebtPayments",
   component: DebtPayments,
   args: { debt: trackedMortgage },
-  parameters: { route: "/net-worth/debts/story" },
+  parameters: { tanstack: { router: storyRouter("/net-worth/debts/$debtId") } },
   decorators: [withWidth("panel")],
 });
 

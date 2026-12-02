@@ -12,7 +12,7 @@ import {
   getTransactionsMockHandler,
   getUncategorizedSuggestionsMockHandler,
 } from "@/api/generated/transactions/transactions.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   MONTH_CLOSE_MONTH,
   closedMonthReview,
@@ -73,7 +73,7 @@ const meta = preview.meta({
   component: MonthPage,
   parameters: {
     layout: "fullscreen",
-    route: "/reports/month?month=2026-08",
+    tanstack: { router: storyRouter("/reports/month", { month: "2026-08" }) },
     ...monthHandlers(),
   },
   decorators: [withPageFrame],
@@ -210,7 +210,7 @@ export const ClosedMonthIsRuledOff = meta.story({
 });
 
 export const ClosedAndChangedShowsTheAmendment = meta.story({
-  parameters: { route: "/reports/month?month=2026-07" },
+  parameters: { tanstack: { router: storyRouter("/reports/month", { month: "2026-07" }) } },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("heading", {
@@ -226,7 +226,7 @@ export const ClosedAndChangedShowsTheAmendment = meta.story({
 });
 
 export const NotEnded = meta.story({
-  parameters: { route: "/reports/month?month=2026-09" },
+  parameters: { tanstack: { router: storyRouter("/reports/month", { month: "2026-09" }) } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent(/once it has ended/);
     await expect(canvas.getByRole("button", { name: "Close September 2026" })).toBeDisabled();
@@ -236,7 +236,7 @@ export const NotEnded = meta.story({
 });
 
 export const DefaultsToTheLatestMonthLeftOpen = meta.story({
-  parameters: { route: "/reports/month" },
+  parameters: { tanstack: { router: storyRouter("/reports/month") } },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("heading", { name: "August 2026 has ended" }),

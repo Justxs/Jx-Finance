@@ -4,7 +4,7 @@ import {
   getDeleteDebtMockHandler,
   getDebtsMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { debts, many } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -21,7 +21,7 @@ const manyItems = many(debts, 15);
 const meta = preview.meta({
   title: "Features/NetWorth/DebtsSection",
   component: DebtsSection,
-  parameters: { route: "/net-worth" },
+  parameters: { tanstack: { router: storyRouter("/net-worth") } },
   decorators: [withWidth("wide")],
 });
 

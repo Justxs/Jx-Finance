@@ -5,7 +5,7 @@ import {
   getDeleteCategorizationRuleMockHandler,
   getMoveCategorizationRuleMockHandler,
 } from "@/api/generated/categorization-rules/categorization-rules.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { categorizationRules } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -20,7 +20,7 @@ import { RulesPage } from "./rules-page";
 const meta = preview.meta({
   title: "Features/CategorizationRules/RulesPage",
   component: RulesPage,
-  parameters: { layout: "fullscreen", route: "/categorization-rules" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/categorization-rules") } },
   decorators: [withPageFrame],
 });
 

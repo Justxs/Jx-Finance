@@ -4,7 +4,7 @@ import {
   getDeleteCategoryMockHandler,
   getCategoriesMockHandler,
 } from "@/api/generated/categories/categories.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { categories, incomeCategories, many, sharedByPartner } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -22,7 +22,7 @@ const partnerShared = categories.find((category) => category.scope === "shared")
 const meta = preview.meta({
   title: "Features/Categories/CategoriesPage",
   component: CategoriesPage,
-  parameters: { layout: "fullscreen", route: "/categories" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/categories") } },
   decorators: [withPageFrame],
 });
 

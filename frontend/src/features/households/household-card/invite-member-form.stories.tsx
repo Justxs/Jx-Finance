@@ -3,6 +3,7 @@ import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getInviteMemberMockHandler } from "@/api/generated/households/households.msw";
 import { Modal } from "@/components/modal";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import { alreadyInvitedProblem, familyHousehold } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { InviteMemberForm } from "./invite-member-form";
@@ -10,7 +11,7 @@ import { InviteMemberForm } from "./invite-member-form";
 const meta = preview.meta({
   title: "Features/Households/InviteMemberForm",
   component: InviteMemberForm,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: { householdId: familyHousehold.id ?? "", onClose: fn() },
   render: (args) => (
     <Card className="w-[36rem] max-w-full p-6">

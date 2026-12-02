@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { type SettingsPatch, settingsWith } from "@/storybook/fixtures";
 import { errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { chooseOption } from "@/storybook/interactions";
@@ -10,7 +10,7 @@ import { SettingsPage } from "./settings-page";
 const meta = preview.meta({
   title: "Features/Settings/SettingsPage",
   component: SettingsPage,
-  parameters: { layout: "fullscreen", route: "/settings" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/settings") } },
   decorators: [withPageFrame],
 });
 
@@ -68,7 +68,7 @@ export const ReportingCurrencyWarning = meta.story({
 });
 
 export const CurrenciesWithStoredRates = meta.story({
-  parameters: { route: "/settings?section=currencies" },
+  parameters: { tanstack: { router: storyRouter("/settings", { section: "currencies" }) } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("region", { name: "USD rates" })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Enter rate" })).toBeEnabled();

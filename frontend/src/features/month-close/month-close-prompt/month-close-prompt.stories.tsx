@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { getMonthReviewMockHandler } from "@/api/generated/month-close/month-close.msw";
 import { savePreferences } from "@/stores/preferences";
+import { storyRouter } from "@/storybook/decorators";
 import {
   clearOpenMonthReview,
   closedChangedMonthReview,
@@ -14,7 +15,7 @@ import { MonthClosePrompt } from "./month-close-prompt";
 const meta = preview.meta({
   title: "Features/MonthClose/MonthClosePrompt",
   component: MonthClosePrompt,
-  parameters: { layout: "padded", route: "/dashboard" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/dashboard") } },
   beforeEach: () => {
     savePreferences({ monthClosePromptHidden: undefined });
   },

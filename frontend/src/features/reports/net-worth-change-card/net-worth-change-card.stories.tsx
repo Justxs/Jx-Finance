@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { getNetWorthHistoryMockHandler } from "@/api/generated/net-worth/net-worth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { FIXTURE_MONTH_END, FIXTURE_YEAR_START, netWorthHistoryItems } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { NetWorthChangeCard } from "./net-worth-change-card";
@@ -23,7 +23,7 @@ const hugeHistory = {
 const meta = preview.meta({
   title: "Features/Reports/NetWorthChangeCard",
   component: NetWorthChangeCard,
-  parameters: { route: "/reports" },
+  parameters: { tanstack: { router: storyRouter("/reports") } },
   args: { dateFrom: FIXTURE_YEAR_START, dateTo: FIXTURE_MONTH_END },
   decorators: [withWidth("column")],
 });

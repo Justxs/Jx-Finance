@@ -3,6 +3,7 @@ import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getSaveAllocationTargetsMockHandler } from "@/api/generated/investments/investments.msw";
 import { Modal } from "@/components/modal";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import {
   allocationSharesTotalProblem,
   allocationTargets,
@@ -16,7 +17,7 @@ import { AllocationTargetsForm } from "./allocation-targets-form";
 const meta = preview.meta({
   title: "Features/Investments/AllocationTargetsForm",
   component: AllocationTargetsForm,
-  parameters: { route: "/investments" },
+  parameters: { tanstack: { router: storyRouter("/investments") } },
   args: {
     targets: noAllocationTargets,
     dimension: "type",

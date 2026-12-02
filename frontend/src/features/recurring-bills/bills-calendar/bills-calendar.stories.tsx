@@ -6,7 +6,7 @@ import {
 } from "@/api/generated/recurring-bills/recurring-bills.msw";
 import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { RecurringBillsPage } from "@/features/recurring-bills/recurring-bills-page/recurring-bills-page";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   dueSoonBill,
   emptyBillsCalendar,
@@ -34,7 +34,7 @@ const meta = preview.meta({
   args: { onConfirm: fn(), onEdit: fn(), onMarkDone: fn() },
   parameters: {
     layout: "fullscreen",
-    route: "/recurring-bills?view=calendar&month=2026-09",
+    tanstack: { router: storyRouter("/recurring-bills", { view: "calendar", month: "2026-09" }) },
   },
   decorators: [withPageFrame],
 });

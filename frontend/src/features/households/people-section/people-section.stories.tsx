@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "@/storybook/handlers";
 import { first, openedDialog } from "@/storybook/interactions";
 import { PeopleSection, PeopleSkeleton } from "./people-section";
@@ -9,7 +9,7 @@ import { PeopleSection, PeopleSkeleton } from "./people-section";
 const meta = preview.meta({
   title: "Features/Households/PeopleSection",
   component: PeopleSection,
-  parameters: { layout: "padded", route: "/households" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/households") } },
   decorators: [withWidth("panel")],
   render: () => (
     <QueryBoundary fallback={<PeopleSkeleton />}>

@@ -1,13 +1,13 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { BreakdownList } from "./breakdown-list";
 
 const meta = preview.meta({
   title: "Components/BreakdownList",
   component: BreakdownList,
   decorators: [withWidth("card")],
-  parameters: { route: "/reports" },
+  parameters: { tanstack: { router: storyRouter("/reports") } },
   args: {
     dateFrom: "2026-09-01",
     dateTo: "2026-09-30",

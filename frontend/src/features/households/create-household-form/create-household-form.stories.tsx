@@ -3,6 +3,7 @@ import { fn } from "storybook/test";
 import { getCreateHouseholdMockHandler } from "@/api/generated/households/households.msw";
 import { Modal } from "@/components/modal";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { CreateHouseholdForm } from "./create-household-form";
@@ -10,7 +11,7 @@ import { CreateHouseholdForm } from "./create-household-form";
 const meta = preview.meta({
   title: "Features/Households/CreateHouseholdForm",
   component: CreateHouseholdForm,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: { onClose: fn() },
   render: (args) => (
     <Card className="w-[28rem] max-w-full p-6">

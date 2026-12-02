@@ -4,7 +4,7 @@ import {
   getDeleteAssetMockHandler,
   getAssetsMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { assets, dollarAsset, many, sharedAsset, sharedByPartner } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -21,7 +21,7 @@ const manyItems = many(assets, 15);
 const meta = preview.meta({
   title: "Features/NetWorth/AssetsSection",
   component: AssetsSection,
-  parameters: { route: "/net-worth" },
+  parameters: { tanstack: { router: storyRouter("/net-worth") } },
   decorators: [withWidth("wide")],
 });
 

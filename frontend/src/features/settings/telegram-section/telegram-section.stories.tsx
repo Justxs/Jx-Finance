@@ -5,6 +5,7 @@ import {
   getTelegramSettingsMockHandler,
   getUpdateTelegramSettingsMockHandler,
 } from "@/api/generated/settings/settings.msw";
+import { storyRouter } from "@/storybook/decorators";
 import {
   serverErrorProblem,
   telegramBotRemovedProblem,
@@ -19,7 +20,7 @@ import { TelegramSection } from "./telegram-section";
 const meta = preview.meta({
   title: "Features/Settings/TelegramSection",
   component: TelegramSection,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
 });
 
 const token = "123456789:AAEhBP0av18z2kPqhh1EbM3Xyh9ZNeC9Q1k";

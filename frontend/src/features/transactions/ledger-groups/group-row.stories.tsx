@@ -7,6 +7,7 @@ import { useInlineCategory } from "@/components/category-cell/category-cell";
 import { useTransactionRowDialogs } from "@/features/transactions/transaction-row-actions/transaction-row-actions";
 import { TransactionsTable } from "@/features/transactions/transactions-table/transactions-table";
 import { useTransactionColumns } from "@/features/transactions/transactions-table/use-transaction-columns";
+import { storyRouter } from "@/storybook/decorators";
 import {
   accounts,
   categories,
@@ -71,7 +72,7 @@ const meta = preview.meta({
   title: "Features/Transactions/GroupRow",
   component: LedgerHarness,
   args: { items: ledgerItemsOf(transactions.slice(0, 8), [tripGroup]) },
-  parameters: { layout: "fullscreen", route: "/transactions" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/transactions") } },
 });
 
 const toggleName = "Show the 3 rows of Kelionė į Rygą";

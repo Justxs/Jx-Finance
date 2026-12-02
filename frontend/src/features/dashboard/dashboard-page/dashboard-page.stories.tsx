@@ -5,7 +5,7 @@ import {
   getMonthlyTrendMockHandler,
 } from "@/api/generated/dashboard/dashboard.msw";
 import { savePreferences } from "@/stores/preferences";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   allHiddenDashboardLayout,
   customDashboardLayout,
@@ -26,7 +26,7 @@ import { DashboardPage } from "./dashboard-page";
 const meta = preview.meta({
   title: "Features/Dashboard/DashboardPage",
   component: DashboardPage,
-  parameters: { layout: "fullscreen", route: "/dashboard" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/dashboard") } },
   decorators: [withPageFrame],
   beforeEach: () => {
     savePreferences({ monthClosePromptHidden: MONTH_CLOSE_MONTH });
@@ -176,7 +176,7 @@ export const StepsBetweenMonths = meta.story({
 });
 
 export const EndedMonthLinksToTheMonthPage = meta.story({
-  parameters: { route: "/dashboard?month=2026-08" },
+  parameters: { tanstack: { router: storyRouter("/dashboard", { month: "2026-08" }) } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/august 2026 has ended|mėnuo baigėsi/i)).toBeVisible();
     await expect(

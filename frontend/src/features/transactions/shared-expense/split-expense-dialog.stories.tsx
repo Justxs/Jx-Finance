@@ -3,6 +3,7 @@ import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getCreateSharedExpenseMockHandler } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import {
   alreadySplitProblem,
   currentUser,
@@ -18,7 +19,7 @@ const purchase = { ...sharedPurchase, sharedExpense: null };
 const meta = preview.meta({
   title: "Features/Transactions/SplitExpenseForm",
   component: SplitExpenseForm,
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
   args: { transaction: purchase, onClose: fn() },
   render: (args) => (
     <Card className="w-[36rem] max-w-full p-6">

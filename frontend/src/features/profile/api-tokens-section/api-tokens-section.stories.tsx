@@ -6,6 +6,7 @@ import {
   getRevokePersonalApiTokenMockHandler,
 } from "@/api/generated/auth/auth.msw";
 import type { PersonalApiTokenResponse } from "@/api/generated/model";
+import { storyRouter } from "@/storybook/decorators";
 import {
   createdPersonalApiToken,
   personalApiTokens,
@@ -20,7 +21,10 @@ import { ApiTokensSection } from "./api-tokens-section";
 const meta = preview.meta({
   title: "Features/Profile/ApiTokensSection",
   component: ApiTokensSection,
-  parameters: { layout: "padded", route: "/profile?section=security" },
+  parameters: {
+    layout: "padded",
+    tanstack: { router: storyRouter("/profile", { section: "security" }) },
+  },
 });
 
 function editableHandlers() {

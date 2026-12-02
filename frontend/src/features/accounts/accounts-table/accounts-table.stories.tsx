@@ -1,13 +1,13 @@
 import preview from "#.storybook/preview";
 import { expect, fn } from "storybook/test";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { accounts, checkingAccount, ids, sharedAccount } from "@/storybook/fixtures";
 import { AccountsTable } from "./accounts-table";
 
 const meta = preview.meta({
   title: "Features/Accounts/AccountsTable",
   component: AccountsTable,
-  parameters: { layout: "fullscreen", route: "/accounts" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/accounts") } },
   args: {
     accounts,
     stale: false,
@@ -30,11 +30,15 @@ export const Empty = meta.story({ args: { accounts: [] } });
 
 export const FilteredNoMatches = meta.story({
   args: { accounts: [] },
-  parameters: { route: "/accounts?search=nothing&type=cash" },
+  parameters: {
+    tanstack: { router: storyRouter("/accounts", { search: "nothing", type: "cash" }) },
+  },
 });
 
 export const Sorted = meta.story({
-  parameters: { route: "/accounts?sort=name&direction=asc" },
+  parameters: {
+    tanstack: { router: storyRouter("/accounts", { sort: "name", direction: "asc" }) },
+  },
 });
 
 export const Stale = meta.story({ args: { stale: true } });

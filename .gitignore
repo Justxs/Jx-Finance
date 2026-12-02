@@ -71,6 +71,7 @@ docker-compose.override.yml
 .claude/*
 !.claude/settings.json
 !.claude/hooks/
+!.claude/skills/
 .agents
 .codex
 .impeccable

@@ -6,7 +6,7 @@ import {
   getAssetsMockHandler,
   getDeleteAssetValuationMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   assets,
   familyHousehold,
@@ -30,7 +30,10 @@ const meta = preview.meta({
   title: "Features/NetWorth/AssetPage",
   component: AssetPage,
   args: { assetId: ids.assets.car },
-  parameters: { layout: "fullscreen", route: "/net-worth/assets/story" },
+  parameters: {
+    layout: "fullscreen",
+    tanstack: { router: storyRouter("/net-worth/assets/$assetId") },
+  },
   decorators: [withPageFrame],
 });
 

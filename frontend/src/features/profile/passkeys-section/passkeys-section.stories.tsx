@@ -8,6 +8,7 @@ import {
   getRenamePasskeyMockHandler,
 } from "@/api/generated/auth/auth.msw";
 import type { PasskeyResponse } from "@/api/generated/model";
+import { storyRouter } from "@/storybook/decorators";
 import {
   passkeyLimitReachedProblem,
   passkeyOptions,
@@ -29,7 +30,10 @@ import { PasskeysSection } from "./passkeys-section";
 const meta = preview.meta({
   title: "Features/Profile/PasskeysSection",
   component: PasskeysSection,
-  parameters: { layout: "padded", route: "/profile?section=security" },
+  parameters: {
+    layout: "padded",
+    tanstack: { router: storyRouter("/profile", { section: "security" }) },
+  },
   beforeEach: fakePasskeyBrowser(),
 });
 

@@ -1,17 +1,17 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { getResetPasswordMockHandler } from "@/api/generated/auth/auth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { resetLink } from "@/storybook/fixtures";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { ResetPasswordPage } from "./reset-password-page";
 
-const link = `/reset-password?email=${encodeURIComponent(resetLink.email)}&token=${resetLink.token}`;
+const link = { email: resetLink.email, token: resetLink.token };
 
 const meta = preview.meta({
   title: "Features/Auth/ResetPasswordPage",
   component: ResetPasswordPage,
-  parameters: { route: link },
+  parameters: { tanstack: { router: storyRouter("/reset-password", link) } },
   decorators: [withWidth("auth")],
 });
 
@@ -32,7 +32,9 @@ export const AShortPasswordIsCaughtBeforeSending = meta.story({
 
 export const AUsedLinkIsRefused = meta.story({
   parameters: {
-    route: `/reset-password?email=${encodeURIComponent(resetLink.email)}&token=used`,
+    tanstack: {
+      router: storyRouter("/reset-password", { ...link, token: "used" }),
+    },
   },
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByLabelText("New password"), "fixture-value-123");
@@ -42,7 +44,7 @@ export const AUsedLinkIsRefused = meta.story({
 });
 
 export const AnIncompleteLink = meta.story({
-  parameters: { route: "/reset-password" },
+  parameters: { tanstack: { router: storyRouter("/reset-password") } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/This link is incomplete/u)).toBeInTheDocument();
     await expect(canvas.queryByLabelText("New password")).not.toBeInTheDocument();

@@ -1,12 +1,13 @@
 import preview from "#.storybook/preview";
 import { Section } from "@/components/ui/section/section";
+import { storyRouter } from "@/storybook/decorators";
 import { reportSummaryMonth, reportSummaryYear } from "@/storybook/fixtures";
 import { ReportTrendChart } from "./report-trend-chart";
 
 const meta = preview.meta({
   title: "Features/Reports/ReportTrendChart",
   component: ReportTrendChart,
-  parameters: { layout: "padded", route: "/reports" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/reports") } },
   args: { items: reportSummaryMonth.trend ?? [], bucket: "day" },
   render: (args) => (
     <Section>

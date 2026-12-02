@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { expect, screen, userEvent, within } from "storybook/test";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { RecordRowsSkeleton } from "@/components/record-row/record-row";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { contacts } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
@@ -11,7 +11,7 @@ import { ContactEntries } from "./contact-entries";
 const meta = preview.meta({
   title: "Features/Households/ContactEntries",
   component: ContactEntries,
-  parameters: { layout: "padded", route: "/households" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/households") } },
   args: { contact: contacts[0]! },
   decorators: [withWidth("panel")],
   render: (args) => (

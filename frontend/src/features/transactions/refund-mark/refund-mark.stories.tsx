@@ -1,12 +1,13 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
+import { storyRouter } from "@/storybook/decorators";
 import { linkedRefund, refundedPurchase, unlinkedRefund } from "@/storybook/fixtures";
 import { RefundMark } from "./refund-mark";
 
 const meta = preview.meta({
   title: "Features/Transactions/RefundMark",
   component: RefundMark,
-  parameters: { layout: "padded", route: "/transactions" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/transactions") } },
   args: { transaction: linkedRefund },
 });
 

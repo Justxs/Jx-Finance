@@ -5,6 +5,7 @@ import {
   getHouseholdInvitationsMockHandler,
 } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
+import { storyRouter } from "@/storybook/decorators";
 import { receivedInvitations, serverErrorProblem } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -19,7 +20,7 @@ import { ReceivedInvitations } from "./received-invitations";
 const meta = preview.meta({
   title: "Features/Households/ReceivedInvitations",
   component: ReceivedInvitations,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   render: () => (
     <div className="w-[40rem] max-w-full">
       <QueryBoundary fallback={null} errorSubject="Invitations">

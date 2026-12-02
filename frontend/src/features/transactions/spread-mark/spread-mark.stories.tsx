@@ -1,12 +1,13 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
+import { storyRouter } from "@/storybook/decorators";
 import { spreadTransaction } from "@/storybook/fixtures";
 import { SpreadMark } from "./spread-mark";
 
 const meta = preview.meta({
   title: "Features/Transactions/SpreadMark",
   component: SpreadMark,
-  parameters: { layout: "padded", route: "/transactions" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/transactions") } },
   args: { transaction: spreadTransaction },
 });
 
@@ -71,7 +72,13 @@ export const RefundSpread = meta.story({
 
 export const InsideADateRange = meta.story({
   parameters: {
-    route: "/transactions?dateFrom=2026-03-01&dateTo=2026-05-31&spreadOverlap=true",
+    tanstack: {
+      router: storyRouter("/transactions", {
+        dateFrom: "2026-03-01",
+        dateTo: "2026-05-31",
+        spreadOverlap: true,
+      }),
+    },
   },
   play: async ({ canvas }) => {
     await expect(

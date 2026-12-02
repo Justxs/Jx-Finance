@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, waitFor } from "storybook/test";
 import { getValueHistoryMockHandler } from "@/api/generated/investments/investments.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { partialValueHistory, valueHistory } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { query } from "@/storybook/handlers/http";
@@ -11,7 +11,7 @@ import { ValueChartSection } from "./value-chart-section";
 const meta = preview.meta({
   title: "Features/Investments/ValueChartSection",
   component: ValueChartSection,
-  parameters: { route: "/investments" },
+  parameters: { tanstack: { router: storyRouter("/investments") } },
   decorators: [withWidth("w-[min(48rem,calc(100vw-3rem))]")],
 });
 

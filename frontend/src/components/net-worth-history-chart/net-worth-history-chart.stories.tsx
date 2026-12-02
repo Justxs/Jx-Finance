@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { getNetWorthHistoryMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { Section } from "@/components/ui/section/section";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { netWorthHistoryItems } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, handlers, loadingHandlers } from "@/storybook/handlers";
 import { NetWorthHistoryChart } from "./net-worth-history-chart";
@@ -36,7 +36,7 @@ const longItems = Array.from({ length: 60 }, (_, index) => {
 const meta = preview.meta({
   title: "Components/NetWorthHistoryChart",
   component: NetWorthHistoryChart,
-  parameters: { route: "/net-worth" },
+  parameters: { tanstack: { router: storyRouter("/net-worth") } },
   decorators: [
     (Story) => (
       <Section>

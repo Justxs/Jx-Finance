@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { getHouseholdAuditMockHandler } from "@/api/generated/households/households.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { familyHousehold, householdAuditEvents, memberUser } from "@/storybook/fixtures";
 import { errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { emptyPage } from "@/storybook/handlers/lists";
@@ -11,7 +11,7 @@ import { HouseholdActivity } from "./household-activity";
 const meta = preview.meta({
   title: "Features/Households/HouseholdActivity",
   component: HouseholdActivity,
-  parameters: { layout: "padded", route: "/households" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/households") } },
   args: { householdId: familyHousehold.id, members: familyHousehold.members },
   decorators: [withWidth("wide")],
 });

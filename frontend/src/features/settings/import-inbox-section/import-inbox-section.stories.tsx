@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect, within } from "storybook/test";
 import { getImportInboxStatusMockHandler } from "@/api/generated/imports/imports.msw";
+import { storyRouter } from "@/storybook/decorators";
 import { importInboxOff, importInboxQuiet, importInboxStatus } from "@/storybook/fixtures";
 import { failWithStatus, pending, withHandlers } from "@/storybook/handlers";
 import { ImportInboxSection } from "./import-inbox-section";
@@ -8,7 +9,7 @@ import { ImportInboxSection } from "./import-inbox-section";
 const meta = preview.meta({
   title: "Features/Settings/ImportInboxSection",
   component: ImportInboxSection,
-  parameters: { layout: "padded", route: "/settings" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
 });
 
 export const Failures = meta.story({

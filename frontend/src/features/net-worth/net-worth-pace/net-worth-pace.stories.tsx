@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { getNetWorthHistoryMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { Section } from "@/components/ui/section/section";
 import { readPreferences, savePreferences } from "@/stores/preferences";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { netWorthHistoryItems } from "@/storybook/fixtures";
 import { errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { NetWorthPace } from "./net-worth-pace";
@@ -23,7 +23,7 @@ function milestonesStored(milestones: number[] | undefined) {
 const meta = preview.meta({
   title: "Features/NetWorth/NetWorthPace",
   component: NetWorthPace,
-  parameters: { route: "/net-worth" },
+  parameters: { tanstack: { router: storyRouter("/net-worth") } },
   beforeEach: milestonesStored(undefined),
   decorators: [
     (Story) => (

@@ -5,6 +5,7 @@ import {
   getRestoreAccountMockHandler,
 } from "@/api/generated/accounts/accounts.msw";
 import type { ArchivedAccountResponse } from "@/api/generated/model";
+import { storyRouter } from "@/storybook/decorators";
 import { archivedAccounts, checkingAccount, problemOf } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -20,7 +21,7 @@ import { ArchivedAccounts } from "./archived-accounts";
 const meta = preview.meta({
   title: "Features/Accounts/ArchivedAccounts",
   component: ArchivedAccounts,
-  parameters: { layout: "padded", route: "/accounts" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/accounts") } },
 });
 
 function restorableHandlers() {

@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { Palette, Settings2, ShieldCheck, UserRound } from "lucide-react";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { SectionNav, type SectionNavGroup } from "./section-nav";
 
 const groups: SectionNavGroup[] = [
@@ -43,7 +43,7 @@ const groups: SectionNavGroup[] = [
 const meta = preview.meta({
   title: "Components/SectionNav",
   component: SectionNav,
-  parameters: { route: "/profile" },
+  parameters: { tanstack: { router: storyRouter("/profile") } },
   decorators: [withWidth("narrow")],
   args: { labelKey: "settingsHub.nav", current: "account", groups },
 });

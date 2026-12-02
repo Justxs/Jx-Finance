@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { Section } from "@/components/ui/section/section";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { FIXTURE_MONTH } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "@/storybook/handlers";
 import { NetWorthMonth } from "./net-worth-month";
@@ -10,7 +10,7 @@ const meta = preview.meta({
   title: "Features/Dashboard/NetWorthMonth",
   component: NetWorthMonth,
   args: { month: FIXTURE_MONTH },
-  parameters: { route: "/dashboard" },
+  parameters: { tanstack: { router: storyRouter("/dashboard") } },
   decorators: [
     (Story) => (
       <Section>

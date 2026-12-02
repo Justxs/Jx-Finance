@@ -10,7 +10,7 @@ import {
 } from "@/api/generated/transactions/transactions.msw";
 import { getRestoreTransactionsMockHandler } from "@/api/generated/trash/trash.msw";
 import { savedFilters, transactionTemplates } from "@/features/transactions/transaction-views";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   ids,
   ledgerItemsOf,
@@ -38,18 +38,18 @@ import { TransactionsPage } from "./transactions-page";
 const meta = preview.meta({
   title: "Features/Transactions/TransactionsPage",
   component: TransactionsPage,
-  parameters: { layout: "fullscreen", route: "/transactions" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/transactions") } },
   decorators: [withPageFrame],
 });
 
 export const Default = meta.story();
 
 export const SecondPage = meta.story({
-  parameters: { route: "/transactions?page=2" },
+  parameters: { tanstack: { router: storyRouter("/transactions", { page: 2 }) } },
 });
 
 export const PastTheLastPage = meta.story({
-  parameters: { route: "/transactions?page=999" },
+  parameters: { tanstack: { router: storyRouter("/transactions", { page: 999 }) } },
   play: async ({ canvas }) => {
     await expect(await canvas.findAllByRole("button", { name: /^Actions: / })).not.toHaveLength(0);
     await expect(canvas.getByRole("button", { name: "Next" })).toBeDisabled();
@@ -59,24 +59,30 @@ export const PastTheLastPage = meta.story({
 
 export const FilteredExpenses = meta.story({
   parameters: {
-    route: "/transactions?type=expense&sort=amount&direction=desc",
+    tanstack: {
+      router: storyRouter("/transactions", { type: "expense", sort: "amount", direction: "desc" }),
+    },
   },
 });
 
 export const FilteredByDateRange = meta.story({
-  parameters: { route: "/transactions?dateFrom=2026-09-01&dateTo=2026-09-07" },
+  parameters: {
+    tanstack: {
+      router: storyRouter("/transactions", { dateFrom: "2026-09-01", dateTo: "2026-09-07" }),
+    },
+  },
 });
 
 export const NoSearchMatches = meta.story({
-  parameters: { route: "/transactions?search=does-not-exist" },
+  parameters: { tanstack: { router: storyRouter("/transactions", { search: "does-not-exist" }) } },
 });
 
 export const AddDialogFromUrl = meta.story({
-  parameters: { route: "/transactions?new=true" },
+  parameters: { tanstack: { router: storyRouter("/transactions", { new: true }) } },
 });
 
 export const SaveAndAddAnother = meta.story({
-  parameters: { route: "/transactions?new=true" },
+  parameters: { tanstack: { router: storyRouter("/transactions", { new: true }) } },
   play: async () => {
     const dialog = within(await openedDialog());
     const amount = await dialog.findByLabelText("Amount");
@@ -258,7 +264,9 @@ export const DeletingSelectedRowsAndUndoingWithARefusal = meta.story({
 });
 
 export const SavingAndApplyingAFilter = meta.story({
-  parameters: { route: "/transactions?type=expense&search=lidl" },
+  parameters: {
+    tanstack: { router: storyRouter("/transactions", { type: "expense", search: "lidl" }) },
+  },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Saved filters/ }));
     await userEvent.type(
@@ -289,7 +297,9 @@ export const SavingAndApplyingAFilter = meta.story({
 });
 
 export const RemovingOneActiveFilter = meta.story({
-  parameters: { route: "/transactions?type=expense&search=lidl" },
+  parameters: {
+    tanstack: { router: storyRouter("/transactions", { type: "expense", search: "lidl" }) },
+  },
   play: async ({ canvas }) => {
     const active = await canvas.findByRole("list", { name: "Active filters" });
     await expect(within(active).getByText("“lidl”")).toBeVisible();
@@ -329,7 +339,7 @@ const keptPair = fn();
 
 export const KeepingBothPossibleDuplicates = meta.story({
   parameters: {
-    route: "/transactions?duplicates=true",
+    tanstack: { router: storyRouter("/transactions", { duplicates: true }) },
     ...withHandlers(
       getLedgerMockHandler({
         items: ledgerItemsOf(possibleDuplicatePair),
@@ -404,7 +414,7 @@ export const CreatingFromATemplate = meta.story({
 });
 
 export const SavingATemplateFromTheForm = meta.story({
-  parameters: { route: "/transactions?new=true" },
+  parameters: { tanstack: { router: storyRouter("/transactions", { new: true }) } },
   play: async () => {
     const dialog = within(await openedDialog());
 

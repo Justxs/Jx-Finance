@@ -1,11 +1,12 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
+import { storyRouter } from "@/storybook/decorators";
 import { TransactionsLink } from "./transactions-link";
 
 const meta = preview.meta({
   title: "Components/TransactionsLink",
   component: TransactionsLink,
-  parameters: { route: "/budgets" },
+  parameters: { tanstack: { router: storyRouter("/budgets") } },
   args: {
     name: "Groceries",
     filter: {

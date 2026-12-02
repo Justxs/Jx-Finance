@@ -1,6 +1,7 @@
 import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { adminNavPages, navPages } from "@/lib/navigation";
+import { storyRouter } from "@/storybook/decorators";
 import { MobileNav } from "./mobile-nav";
 
 const meta = preview.meta({
@@ -25,7 +26,7 @@ const meta = preview.meta({
 export const Default = meta.story();
 
 export const ActiveRoute = meta.story({
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Transactions" })).toHaveAttribute(
       "aria-current",

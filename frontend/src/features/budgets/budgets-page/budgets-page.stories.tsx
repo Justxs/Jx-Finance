@@ -5,7 +5,7 @@ import {
   getDeleteBudgetMockHandler,
   getBudgetsMockHandler,
 } from "@/api/generated/budgets/budgets.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   budgets,
   ids,
@@ -36,7 +36,7 @@ const manyBudgets = many(budgets, 14).map((item, index) => ({
 const meta = preview.meta({
   title: "Features/Budgets/BudgetsPage",
   component: BudgetsPage,
-  parameters: { layout: "fullscreen", route: "/budgets" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/budgets") } },
   decorators: [withPageFrame],
 });
 
