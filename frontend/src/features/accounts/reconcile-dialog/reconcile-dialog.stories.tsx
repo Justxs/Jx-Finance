@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   getReconciliationPreviewMockHandler,
@@ -18,23 +18,22 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { chooseOption, first, openedDialog } from "@/storybook/interactions";
 import { ReconcileDialog } from "./reconcile-dialog";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/ReconcileDialog",
   component: ReconcileDialog,
   args: { account: checkingAccount, onClose: fn() },
-} satisfies Meta<typeof ReconcileDialog>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function typeBalance(value: string) {
   const dialog = within(await openedDialog());
   await dialog.findByText(/Ledger balance on .*: €4,598\.17/);
-  await fireEvent.change(dialog.getByLabelText(/Balance on the statement/), { target: { value } });
+  await fireEvent.change(dialog.getByLabelText(/Balance on the statement/), {
+    target: { value },
+  });
   return dialog;
 }
 
-export const Matching: Story = {
+export const Matching = meta.story({
   play: async () => {
     const dialog = await typeBalance("4598.17");
     await expect(await dialog.findByRole("status")).toHaveTextContent("Matches the statement");
@@ -43,9 +42,9 @@ export const Matching: Story = {
     await expect(dialog.getByText("Maxima")).toBeVisible();
     await expect(dialog.queryByRole("combobox", { name: "Statement currency" })).toBeNull();
   },
-};
+});
 
-export const OtherCurrency: Story = {
+export const OtherCurrency = meta.story({
   args: { account: brokerAccount },
   parameters: withHandlers(getReconciliationPreviewMockHandler(usdReconciliationPreview)),
   play: async () => {
@@ -54,18 +53,18 @@ export const OtherCurrency: Story = {
     await expect(dialog.getByLabelText("Balance on the statement (USD)")).toBeVisible();
     await expect(await dialog.findByText(/Ledger balance on .*2,710\.40/)).toBeVisible();
   },
-};
+});
 
-export const Differing: Story = {
+export const Differing = meta.story({
   play: async () => {
     const dialog = await typeBalance("4610.47");
     const verdict = await dialog.findByRole("status");
     await expect(verdict).toHaveTextContent("€12.30 more on the statement");
     await expect(verdict).toHaveClass("text-expense");
   },
-};
+});
 
-export const FirstReconciliation: Story = {
+export const FirstReconciliation = meta.story({
   parameters: withHandlers(
     getReconciliationPreviewMockHandler(firstReconciliationPreview),
     getReconciliationsMockHandler([]),
@@ -81,9 +80,9 @@ export const FirstReconciliation: Story = {
       expect.stringContaining("dateFrom"),
     );
   },
-};
+});
 
-export const MoreThanAHundredRows: Story = {
+export const MoreThanAHundredRows = meta.story({
   parameters: withHandlers(getReconciliationPreviewMockHandler(longReconciliationPreview)),
   play: async () => {
     const dialog = within(await openedDialog());
@@ -93,9 +92,9 @@ export const MoreThanAHundredRows: Story = {
       expect.stringContaining("dateFrom=2026-09-01"),
     );
   },
-};
+});
 
-export const FutureDateRefused: Story = {
+export const FutureDateRefused = meta.story({
   parameters: withHandlers(
     getRecordReconciliationMockHandler(failWith(reconciliationFutureDateProblem)),
   ),
@@ -106,9 +105,9 @@ export const FutureDateRefused: Story = {
       await dialog.findByText("The statement date cannot be after today."),
     ).toBeVisible();
   },
-};
+});
 
-export const SavePending: Story = {
+export const SavePending = meta.story({
   parameters: withHandlers(getRecordReconciliationMockHandler(pending)),
   play: async () => {
     const dialog = await typeBalance("4598.17");
@@ -116,17 +115,17 @@ export const SavePending: Story = {
     await userEvent.click(save);
     await waitFor(() => expect(save).toHaveAttribute("aria-busy", "true"));
   },
-};
+});
 
-export const PreviewFails: Story = {
+export const PreviewFails = meta.story({
   parameters: withHandlers(getReconciliationPreviewMockHandler(failWith(serverErrorProblem))),
   play: async () => {
     const dialog = within(await openedDialog());
     await expect(await dialog.findByText("The ledger balance could not be loaded.")).toBeVisible();
   },
-};
+});
 
-export const EarlierListFails: Story = {
+export const EarlierListFails = meta.story({
   parameters: withHandlers(getReconciliationsMockHandler(failWith(serverErrorProblem))),
   play: async () => {
     const dialog = within(await openedDialog());
@@ -134,13 +133,13 @@ export const EarlierListFails: Story = {
       await dialog.findByText("Earlier reconciliations could not be loaded."),
     ).toBeVisible();
   },
-};
+});
 
-export const DeleteEarlier: Story = {
+export const DeleteEarlier = meta.story({
   play: async () => {
     const dialog = within(await openedDialog());
     await userEvent.click(first(await dialog.findAllByRole("button", { name: /^Delete:/ })));
     const confirm = within(await openedDialog("alertdialog"));
     await expect(confirm.getByText("Delete this reconciliation?")).toBeVisible();
   },
-};
+});

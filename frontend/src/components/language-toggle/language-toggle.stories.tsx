@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useTranslation } from "react-i18next";
 import { expect, userEvent } from "storybook/test";
 import { i18n } from "@/lib/i18n";
@@ -15,15 +15,12 @@ function LanguageToggleExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/LanguageToggle",
   component: LanguageToggle,
-} satisfies Meta<typeof LanguageToggle>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const toLithuanian = canvas.getByRole("button", { name: "EN, Lietuvių" });
     await expect(toLithuanian).toHaveAttribute("lang", "lt");
@@ -34,6 +31,8 @@ export const Default: Story = {
     await expect(i18n.language).toBe("lt");
     await expect(canvas.getByRole("button", { name: "LT, English" })).toHaveTextContent("lt");
   },
-};
+});
 
-export const WithTranslatedText: Story = { render: () => <LanguageToggleExample /> };
+export const WithTranslatedText = meta.story({
+  render: () => <LanguageToggleExample />,
+});

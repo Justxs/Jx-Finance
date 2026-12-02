@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, within } from "storybook/test";
 import {
   getCategorizationRulesMockHandler,
@@ -17,58 +17,69 @@ import {
 import { openedDialog } from "@/storybook/interactions";
 import { RulesPage } from "./rules-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/CategorizationRules/RulesPage",
   component: RulesPage,
   parameters: { layout: "fullscreen", route: "/categorization-rules" },
   decorators: [withPageFrame],
-} satisfies Meta<typeof RulesPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(categorizationRules[0]!.name)).toBeInTheDocument();
     await expect(await canvas.findByText(categorizationRules[4]!.name)).toBeInTheDocument();
   },
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const SingleRule: Story = {
+export const SingleRule = meta.story({
   parameters: withHandlers(getCategorizationRulesMockHandler(categorizationRules.slice(0, 1))),
   play: async ({ canvas }) => {
-    const up = await canvas.findByRole("button", { name: /^(move up|pakelti):/i });
-    const down = await canvas.findByRole("button", { name: /^(move down|nuleisti):/i });
+    const up = await canvas.findByRole("button", {
+      name: /^(move up|pakelti):/i,
+    });
+    const down = await canvas.findByRole("button", {
+      name: /^(move down|nuleisti):/i,
+    });
     await expect(up).toBeDisabled();
     await expect(down).toBeDisabled();
   },
-};
+});
 
-export const ReorderFirstRuleDown: Story = {
+export const ReorderFirstRuleDown = meta.story({
   play: async ({ canvas }) => {
-    const down = await canvas.findAllByRole("button", { name: /^(move down|nuleisti):/i });
+    const down = await canvas.findAllByRole("button", {
+      name: /^(move down|nuleisti):/i,
+    });
     await userEvent.click(down[0]!);
     await expect(
       await canvas.findByText(categorizationRules[1]!.name, { exact: false }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const ReorderPending: Story = {
+export const ReorderPending = meta.story({
   parameters: withHandlers(getMoveCategorizationRuleMockHandler(pending)),
   play: async ({ canvas }) => {
-    const down = await canvas.findAllByRole("button", { name: /^(move down|nuleisti):/i });
+    const down = await canvas.findAllByRole("button", {
+      name: /^(move down|nuleisti):/i,
+    });
     await userEvent.click(down[0]!);
   },
-};
+});
 
-export const AddDialogOpen: Story = {
+export const AddDialogOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       await canvas.findByRole("button", { name: /add rule|pridėti taisyklę/i }),
@@ -76,9 +87,9 @@ export const AddDialogOpen: Story = {
     const dialog = await openedDialog();
     await expect(within(dialog).getByLabelText(/^(name|pavadinimas)$/i)).toBeInTheDocument();
   },
-};
+});
 
-export const RunDialogOpen: Story = {
+export const RunDialogOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       await canvas.findByRole("button", {
@@ -92,9 +103,9 @@ export const RunDialogOpen: Story = {
       }),
     ).not.toBeChecked();
   },
-};
+});
 
-export const DeleteOffersUndo: Story = {
+export const DeleteOffersUndo = meta.story({
   play: async ({ canvas }) => {
     const deleteButtons = await canvas.findAllByRole("button", {
       name: /^(delete|ištrinti):/i,
@@ -106,14 +117,16 @@ export const DeleteOffersUndo: Story = {
     ).toBeVisible();
     await userEvent.click(within(dialog).getByRole("button", { name: /delete|ištrinti/i }));
 
-    const undo = await screen.findByRole("button", { name: /^(undo|atšaukti)$/i });
+    const undo = await screen.findByRole("button", {
+      name: /^(undo|atšaukti)$/i,
+    });
     await userEvent.click(undo);
 
     await expect(await screen.findByText(/brought back|įrašas grąžintas/i)).toBeInTheDocument();
   },
-};
+});
 
-export const DeletePending: Story = {
+export const DeletePending = meta.story({
   parameters: withHandlers(getDeleteCategorizationRuleMockHandler(pending)),
   play: async ({ canvas }) => {
     const deleteButtons = await canvas.findAllByRole("button", {
@@ -123,4 +136,4 @@ export const DeletePending: Story = {
     const dialog = await openedDialog("alertdialog");
     await userEvent.click(within(dialog).getByRole("button", { name: /delete|ištrinti/i }));
   },
-};
+});

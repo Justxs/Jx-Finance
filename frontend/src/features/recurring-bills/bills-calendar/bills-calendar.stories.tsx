@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   getBillsCalendarMockHandler,
@@ -28,16 +28,16 @@ import { BillsCalendar } from "./bills-calendar";
 const skipped = fn();
 const markDoneLabel = `Mark as done: ${dueSoonBill.name}`;
 
-const meta = {
+const meta = preview.meta({
   title: "Features/RecurringBills/BillsCalendar",
   component: BillsCalendar,
   args: { onConfirm: fn(), onEdit: fn(), onMarkDone: fn() },
-  parameters: { layout: "fullscreen", route: "/recurring-bills?view=calendar&month=2026-09" },
+  parameters: {
+    layout: "fullscreen",
+    route: "/recurring-bills?view=calendar&month=2026-09",
+  },
   decorators: [withPageFrame],
-} satisfies Meta<typeof BillsCalendar>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function monthTable(canvas: Canvas) {
   return within(await canvas.findByRole("table", { name: "September 2026" }));
@@ -53,28 +53,28 @@ async function chipOf(canvas: Canvas, name: string) {
   return chip;
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("heading", { name: "September 2026" })).toBeVisible();
     await expect(await canvas.findByText("€696.59")).toBeVisible();
     await expect(canvas.getByText("Partly estimated")).toBeVisible();
     await expect(await chipOf(canvas, dueSoonBill.name)).toHaveTextContent("€24.99");
   },
-};
+});
 
-export const Overdue: Story = {
+export const Overdue = meta.story({
   play: async ({ canvas }) => {
     await expect(await chipOf(canvas, overdueBill.name)).toHaveTextContent(/Overdue/u);
   },
-};
+});
 
-export const VariableEstimate: Story = {
+export const VariableEstimate = meta.story({
   play: async ({ canvas }) => {
     await expect(await chipOf(canvas, variableBill.name)).toHaveTextContent(/≈ Estimated €41\.20/u);
   },
-};
+});
 
-export const PaidPastDay: Story = {
+export const PaidPastDay = meta.story({
   play: async ({ canvas }) => {
     const table = await monthTable(canvas);
     const link = await table.findByRole("link", { name: mortgageBill.name });
@@ -85,9 +85,9 @@ export const PaidPastDay: Story = {
     );
     await expect(await chipOf(canvas, mortgageBill.name)).toHaveTextContent(/Paid/u);
   },
-};
+});
 
-export const PaidNotConfirmed: Story = {
+export const PaidNotConfirmed = meta.story({
   parameters: withHandlers(getBillsCalendarMockHandler(unconfirmedBillsCalendar)),
   play: async ({ canvas, args }) => {
     await expect(await chipOf(canvas, dueSoonBill.name)).toHaveTextContent(
@@ -97,9 +97,9 @@ export const PaidNotConfirmed: Story = {
     await userEvent.click(table.getByRole("button", { name: markDoneLabel }));
     await expect(args.onMarkDone).toHaveBeenCalledWith(unconfirmedOccurrence);
   },
-};
+});
 
-export const MarksAPaidOccurrenceDone: Story = {
+export const MarksAPaidOccurrenceDone = meta.story({
   render: () => <RecurringBillsPage />,
   parameters: withHandlers(
     getBillsCalendarMockHandler(unconfirmedBillsCalendar),
@@ -118,76 +118,82 @@ export const MarksAPaidOccurrenceDone: Story = {
       }),
     );
   },
-};
+});
 
-export const NoMatch: Story = {
+export const NoMatch = meta.story({
   play: async ({ canvas }) => {
     await expect(await chipOf(canvas, transferBill.name)).toHaveTextContent(/No match/u);
   },
-};
+});
 
-export const WithoutAmount: Story = {
+export const WithoutAmount = meta.story({
   parameters: withHandlers(getBillsCalendarMockHandler(unpricedBillsCalendar)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/1 entry without an amount/u)).toBeVisible();
     const table = await monthTable(canvas);
     await expect(await table.findByText("No amount")).toBeVisible();
   },
-};
+});
 
-export const EmptyMonth: Story = {
+export const EmptyMonth = meta.story({
   parameters: withHandlers(getBillsCalendarMockHandler(emptyBillsCalendar)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("No recurring entries fall in this month.")).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getBillsCalendarMockHandler(pending)),
-};
+});
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   parameters: withHandlers(getBillsCalendarMockHandler(failWith(serverErrorProblem))),
-};
+});
 
-export const Phone: Story = {
+export const Phone = meta.story({
   parameters: {
     viewport: {
       options: {
-        phone: { name: "Phone 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
+        phone: {
+          name: "Phone 375",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
       },
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
-};
+});
 
 async function firstWeekday(canvas: Canvas) {
   const table = await monthTable(canvas);
   return table.getAllByRole("columnheader")[0];
 }
 
-export const WeekStartsOnMonday: Story = {
+export const WeekStartsOnMonday = meta.story({
   parameters: withHandlers(getSettingsMockHandler(settingsWith({ firstDayOfWeek: "monday" }))),
   play: async ({ canvas }) => {
     await waitFor(async () => expect(await firstWeekday(canvas)).toHaveTextContent("Mon"));
   },
-};
+});
 
-export const WeekStartsOnSunday: Story = {
+export const WeekStartsOnSunday = meta.story({
   parameters: withHandlers(getSettingsMockHandler(settingsWith({ firstDayOfWeek: "sunday" }))),
   play: async ({ canvas }) => {
     await waitFor(async () => expect(await firstWeekday(canvas)).toHaveTextContent("Sun"));
   },
-};
+});
 
-export const ConfirmsTheNextDueOccurrence: Story = {
+export const ConfirmsTheNextDueOccurrence = meta.story({
   render: () => <RecurringBillsPage />,
   play: async ({ canvas }) => {
     const table = await monthTable(canvas);
     await userEvent.click(
-      await table.findByRole("button", { name: `Confirm: ${dueSoonBill.name}` }),
+      await table.findByRole("button", {
+        name: `Confirm: ${dueSoonBill.name}`,
+      }),
     );
     const dialog = within(await openedDialog());
     await expect(dialog.getByRole("heading", { name: "Confirm recurring entry" })).toBeVisible();
   },
-};
+});

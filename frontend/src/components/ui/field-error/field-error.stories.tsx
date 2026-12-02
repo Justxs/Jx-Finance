@@ -1,44 +1,41 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { Input } from "@/components/ui/input/input";
 import { Label } from "@/components/ui/label/label";
 import { withWidth } from "@/storybook/decorators";
 import { FieldError } from "./field-error";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/FieldError",
   component: FieldError,
   args: { id: "amount-error", message: "Enter a positive amount." },
-} satisfies Meta<typeof FieldError>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Enter a positive amount.")).toHaveAttribute(
       "id",
       "amount-error",
     );
   },
-};
+});
 
-export const NoMessageRendersNothing: Story = {
+export const NoMessageRendersNothing = meta.story({
   args: { message: undefined },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("#amount-error")).toBeNull();
   },
-};
+});
 
-export const LongMessage: Story = {
+export const LongMessage = meta.story({
   args: {
     message:
       "The amount has to be a positive number with at most two decimal places and cannot exceed the remaining balance of the selected account.",
   },
   decorators: [withWidth("w-56")],
-};
+});
 
-export const BelowInput: Story = {
+export const BelowInput = meta.story({
   render: (args) => (
     <div className="w-64 space-y-1.5">
       <Label htmlFor="field-error-story">Amount</Label>
@@ -51,4 +48,4 @@ export const BelowInput: Story = {
       <FieldError {...args} id="field-error-story-error" />
     </div>
   ),
-};
+});

@@ -1,15 +1,18 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button/button";
 import { Tooltip, TooltipProvider } from "./tooltip";
 
 const sides = ["top", "right", "bottom", "left"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Tooltip",
   component: Tooltip,
   parameters: { providers: "none" },
-  args: { content: "Edit: Groceries", children: <Button variant="outline">Hover me</Button> },
+  args: {
+    content: "Edit: Groceries",
+    children: <Button variant="outline">Hover me</Button>,
+  },
   decorators: [
     (Story) => (
       <TooltipProvider>
@@ -17,17 +20,13 @@ const meta = {
       </TooltipProvider>
     ),
   ],
-} satisfies Meta<typeof Tooltip>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
+export const Open = meta.story({ args: { defaultOpen: true } });
 
-export const Default: Story = {};
-
-export const Open: Story = { args: { defaultOpen: true } };
-
-export const Sides: Story = {
+export const Sides = meta.story({
   render: () => (
     <div className="grid grid-cols-2 gap-3">
       {sides.map((side) => (
@@ -37,9 +36,9 @@ export const Sides: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const IconActions: Story = {
+export const IconActions = meta.story({
   render: () => (
     <div className="flex gap-1">
       <Button variant="ghost" size="icon" aria-label="Edit" tooltip="Edit: Groceries">
@@ -50,11 +49,11 @@ export const IconActions: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   args: {
     content: "Split transactions cannot be selected for bulk actions. Edit the lines instead.",
     defaultOpen: true,
   },
-};
+});

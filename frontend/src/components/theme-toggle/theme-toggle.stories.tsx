@@ -1,16 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { ThemeToggle } from "./theme-toggle";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ThemeToggle",
   component: ThemeToggle,
-} satisfies Meta<typeof ThemeToggle>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole("button", { name: "Toggle theme" });
 
@@ -20,13 +17,13 @@ export const Default: Story = {
     await userEvent.click(toggle);
     await expect(document.documentElement).not.toHaveClass("dark");
   },
-};
+});
 
-export const InToolbar: Story = {
+export const InToolbar = meta.story({
   render: () => (
     <div className="flex items-center gap-2 rounded-md border bg-card p-2">
       <span className="px-2 text-sm text-muted-foreground">Appearance</span>
       <ThemeToggle />
     </div>
   ),
-};
+});

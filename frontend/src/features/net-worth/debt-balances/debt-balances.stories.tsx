@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getDebtBalancesMockHandler,
@@ -26,35 +26,32 @@ const saveHandler = getSetDebtBalanceMockHandler(async ({ params, request }) => 
   return mortgage;
 });
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtBalances",
   component: DebtBalances,
   args: { debt: trackedMortgage },
   parameters: { route: "/net-worth/debts/story" },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof DebtBalances>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Annual statement")).toBeVisible();
     await expect(canvas.getByText("Outstanding amount")).toBeVisible();
   },
-};
+});
 
-export const SingleBalance: Story = { args: { debt: carLease } };
+export const SingleBalance = meta.story({ args: { debt: carLease } });
 
-export const AddingBalance: Story = {
+export const AddingBalance = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /add balance/i }));
     const dialog = within(await openedDialog());
     await expect(dialog.getByLabelText(/outstanding amount/i)).toBeVisible();
   },
-};
+});
 
-export const NewestFirst: Story = {
+export const NewestFirst = meta.story({
   args: { debt: mortgage },
   play: async ({ canvas }) => {
     const rows = await canvas.findAllByRole("listitem");
@@ -67,9 +64,9 @@ export const NewestFirst: Story = {
     await expect(rows[0]).toHaveTextContent("Bank statement");
     await expect(rows[1]).not.toHaveTextContent("Outstanding amount");
   },
-};
+});
 
-export const SavingANewBalance: Story = {
+export const SavingANewBalance = meta.story({
   args: { debt: mortgage },
   parameters: withHandlers(saveHandler),
   play: async ({ canvas }) => {
@@ -90,9 +87,9 @@ export const SavingANewBalance: Story = {
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
-export const EditingABalance: Story = {
+export const EditingABalance = meta.story({
   args: { debt: mortgage },
   parameters: withHandlers(saveHandler),
   play: async ({ canvas }) => {
@@ -111,9 +108,9 @@ export const EditingABalance: Story = {
       }),
     );
   },
-};
+});
 
-export const DeletingABalance: Story = {
+export const DeletingABalance = meta.story({
   args: { debt: mortgage },
   parameters: withHandlers(
     getDeleteDebtBalanceMockHandler(({ params }) => {
@@ -126,9 +123,9 @@ export const DeletingABalance: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(deleted).toHaveBeenCalledWith(mortgage.id, "2026-06-30"));
   },
-};
+});
 
-export const LastBalanceRefused: Story = {
+export const LastBalanceRefused = meta.story({
   args: { debt: carLease },
   parameters: withHandlers(getDeleteDebtBalanceMockHandler(failWith(lastBalanceProblem))),
   play: async ({ canvas }) => {
@@ -137,25 +134,29 @@ export const LastBalanceRefused: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await expect(await canvas.findByRole("alert")).toBeVisible();
   },
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getDebtBalancesMockHandler(pending)),
-};
+});
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   parameters: withHandlers(getDebtBalancesMockHandler(failWith(serverErrorProblem))),
-};
+});
 
-export const Phone: Story = {
+export const Phone = meta.story({
   parameters: {
     viewport: {
       options: {
-        phone: { name: "Phone 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
+        phone: {
+          name: "Phone 375",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
       },
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

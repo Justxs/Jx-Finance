@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { getSettleUpMockHandler } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
@@ -14,7 +14,7 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { first, openedDialog } from "@/storybook/interactions";
 import { SettleUpSection, SettleUpSkeleton } from "./settle-up";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/SettleUpSection",
   component: SettleUpSection,
   parameters: { layout: "padded", route: "/households" },
@@ -25,21 +25,18 @@ const meta = {
       <SettleUpSection {...args} />
     </QueryBoundary>
   ),
-} satisfies Meta<typeof SettleUpSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("You are owed €42.50")).toBeVisible();
     await expect(canvas.getByText(`${memberUser.displayName} owes €42.50`)).toBeVisible();
     await expect(canvas.getByText(/^You owe \S*12\.00$/u)).toBeVisible();
     await expect(canvas.getAllByRole("button", { name: /^Record payment: /u })).toHaveLength(2);
   },
-};
+});
 
-export const RecordPayment: Story = {
+export const RecordPayment = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
       first(await canvas.findAllByRole("button", { name: /^Record payment: /u })),
@@ -48,9 +45,9 @@ export const RecordPayment: Story = {
     await userEvent.click(await within(dialog).findByRole("button", { name: "Record payment" }));
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   },
-};
+});
 
-export const FormerMember: Story = {
+export const FormerMember = meta.story({
   parameters: withHandlers(
     getSettleUpMockHandler({
       ...settleUp,
@@ -63,22 +60,22 @@ export const FormerMember: Story = {
   play: async ({ canvas }) => {
     await expect((await canvas.findAllByText("Former member")).length).toBeGreaterThan(0);
   },
-};
+});
 
-export const Even: Story = {
+export const Even = meta.story({
   parameters: withHandlers(getSettleUpMockHandler(evenSettleUp)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Everyone is even.")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Record payment" })).toBeNull();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getSettleUpMockHandler(pending)),
-};
+});
 
-export const Failed: Story = {
+export const Failed = meta.story({
   parameters: withHandlers(getSettleUpMockHandler(failWith(serverErrorProblem))),
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button/button";
 import { Input } from "@/components/ui/input/input";
@@ -49,20 +49,21 @@ function DialogExample({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Dialog",
   component: Dialog,
-} satisfies Meta<typeof Dialog>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <DialogExample /> });
 
-export const Default: Story = { render: () => <DialogExample /> };
+export const Closed = meta.story({
+  render: () => <DialogExample initiallyOpen={false} />,
+});
 
-export const Closed: Story = { render: () => <DialogExample initiallyOpen={false} /> };
-
-export const WithoutCloseButton: Story = {
+export const WithoutCloseButton = meta.story({
   render: () => <DialogExample showCloseButton={false} />,
-};
+});
 
-export const LongContent: Story = { render: () => <DialogExample paragraphs={12} /> };
+export const LongContent = meta.story({
+  render: () => <DialogExample paragraphs={12} />,
+});

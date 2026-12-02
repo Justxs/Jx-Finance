@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { getLedgerQueryKey } from "@/api/generated";
 import {
@@ -43,54 +43,53 @@ function FormSectionHarness() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionFormSection",
   component: FormSectionHarness,
   parameters: { route: "/transactions" },
-} satisfies Meta<typeof FormSectionHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Closed = meta.story();
 
-export const Closed: Story = {};
-
-export const CreateOpen: Story = {
+export const CreateOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add transaction" }));
     await expect(await openedDialog()).toHaveTextContent("Add transaction");
   },
-};
+});
 
-export const EditOpen: Story = {
+export const EditOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit transaction" }));
     const dialog = within(await openedDialog());
     await expect(await dialog.findByRole("heading", { name: "Receipts and files" })).toBeVisible();
     await expect(await dialog.findByText("maxima-kvitas.jpg")).toBeVisible();
   },
-};
+});
 
-export const EditSplitOpen: Story = {
+export const EditSplitOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit split transaction" }));
     await expect(await openedDialog()).toHaveTextContent("Split into categories");
   },
-};
+});
 
-export const CreatePending: Story = {
+export const CreatePending = meta.story({
   parameters: withHandlers(getCreateTransactionMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add transaction" }));
     const dialog = within(await openedDialog());
-    await fireEvent.change(await dialog.findByLabelText("Amount"), { target: { value: "12,50" } });
+    await fireEvent.change(await dialog.findByLabelText("Amount"), {
+      target: { value: "12,50" },
+    });
     const add = dialog.getByRole("button", { name: "Add" });
     await waitFor(() => expect(add).toBeEnabled());
     await userEvent.click(add);
     await waitFor(() => expect(add).toHaveAttribute("aria-busy", "true"));
   },
-};
+});
 
-export const UpdatePending: Story = {
+export const UpdatePending = meta.story({
   parameters: withHandlers(getUpdateTransactionMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit transaction" }));
@@ -99,4 +98,4 @@ export const UpdatePending: Story = {
     await userEvent.click(save);
     await waitFor(() => expect(save).toHaveAttribute("aria-busy", "true"));
   },
-};
+});

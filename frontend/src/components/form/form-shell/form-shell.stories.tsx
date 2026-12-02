@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { useAppForm } from "@/components/form/app-form";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
@@ -29,22 +29,19 @@ function Demo({ grid, onSubmit }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/FormShell",
   component: Demo,
   args: { onSubmit: fn() },
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Grid = meta.story({ args: { grid: true } });
 
-export const Grid: Story = { args: { grid: true } };
-
-export const Submits: Story = {
+export const Submits = meta.story({
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledWith("Groceries"));
   },
-};
+});

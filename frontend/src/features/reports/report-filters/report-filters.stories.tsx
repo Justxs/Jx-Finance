@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { type ComponentProps, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import type { ReportComparisonMode } from "@/api/generated/model";
@@ -39,7 +39,7 @@ function StatefulFilters({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/ReportFilters",
   component: ReportFilters,
   parameters: { route: "/reports" },
@@ -52,38 +52,41 @@ const meta = {
   },
   decorators: [withWidth("panel")],
   render: (args) => <StatefulFilters {...args} />,
-} satisfies Meta<typeof ReportFilters>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const ThisMonth = meta.story();
 
-export const ThisMonth: Story = {};
+export const LastMonth = meta.story({ args: presetRange("lastMonth", today) });
 
-export const LastMonth: Story = { args: presetRange("lastMonth", today) };
+export const ThisYear = meta.story({ args: presetRange("thisYear", today) });
 
-export const ThisYear: Story = { args: presetRange("thisYear", today) };
+export const LastYear = meta.story({ args: presetRange("lastYear", today) });
 
-export const LastYear: Story = { args: presetRange("lastYear", today) };
+export const CustomRange = meta.story({
+  args: { dateFrom: "2026-03-10", dateTo: "2026-05-24" },
+});
 
-export const CustomRange: Story = { args: { dateFrom: "2026-03-10", dateTo: "2026-05-24" } };
+export const ComparedWithLastYear = meta.story({
+  args: { comparison: "previousYear" },
+});
 
-export const ComparedWithLastYear: Story = { args: { comparison: "previousYear" } };
-
-export const ChoosesAComparison: Story = {
+export const ChoosesAComparison = meta.story({
   play: async ({ args, canvas }) => {
-    const select = await canvas.findByRole("combobox", { name: /compare with|palyginti su/i });
+    const select = await canvas.findByRole("combobox", {
+      name: /compare with|palyginti su/i,
+    });
     await expect(select).toHaveTextContent(/no comparison|be palyginimo/i);
 
     await chooseOption(select, /previous period|ankstesniu laikotarpiu/i);
 
     await waitFor(() => expect(args.onComparisonChange).toHaveBeenCalledWith("previousPeriod"));
   },
-};
+});
 
-export const Narrow: Story = {
+export const Narrow = meta.story({
   render: (args) => (
     <div className="w-72">
       <StatefulFilters {...args} />
     </div>
   ),
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { getCreateHouseholdMockHandler } from "@/api/generated/households/households.msw";
 import { Modal } from "@/components/modal";
@@ -7,7 +7,7 @@ import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { CreateHouseholdForm } from "./create-household-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/CreateHouseholdForm",
   component: CreateHouseholdForm,
   parameters: { route: "/households" },
@@ -17,35 +17,32 @@ const meta = {
       <CreateHouseholdForm {...args} />
     </Card>
   ),
-} satisfies Meta<typeof CreateHouseholdForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Narrow: Story = {
+export const Narrow = meta.story({
   render: (args) => (
     <Card className="w-64 p-4">
       <CreateHouseholdForm {...args} />
     </Card>
   ),
-};
+});
 
-export const InModal: Story = {
+export const InModal = meta.story({
   render: (args) => (
     <Modal open onOpenChange={args.onClose} title="Add household">
       <CreateHouseholdForm {...args} />
     </Modal>
   ),
-};
+});
 
-export const ServerErrorAfterSubmit: Story = {
+export const ServerErrorAfterSubmit = meta.story({
   parameters: withHandlers(
     getCreateHouseholdMockHandler(failWith({ ...serverErrorProblem, instance: "/api/households" })),
   ),
-};
+});
 
-export const PendingAfterSubmit: Story = {
+export const PendingAfterSubmit = meta.story({
   parameters: withHandlers(getCreateHouseholdMockHandler(pending)),
-};
+});

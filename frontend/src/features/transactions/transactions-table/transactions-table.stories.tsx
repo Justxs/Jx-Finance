@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { toast } from "sonner";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import type { TransactionResponse } from "@/api/generated/model";
@@ -95,25 +95,22 @@ function TransactionsTableHarness({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionsTable",
   component: TransactionsTableHarness,
   parameters: { layout: "fullscreen", route: "/transactions" },
-} satisfies Meta<typeof TransactionsTableHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText("1 file attached")).toBeInTheDocument();
     await expect(canvas.getByText("2 files attached")).toBeInTheDocument();
   },
-};
+});
 
-export const Empty: Story = { args: { data: [] } };
+export const Empty = meta.story({ args: { data: [] } });
 
-export const HugeAmounts: Story = {
+export const HugeAmounts = meta.story({
   args: { data: hugeAmountTransactions },
   play: async ({ canvas, canvasElement }) => {
     const columns = [...canvasElement.querySelectorAll("col")].map((column) => column.className);
@@ -125,18 +122,18 @@ export const HugeAmounts: Story = {
       "Refund+€1,250,000.00",
     );
   },
-};
+});
 
-export const ForeignCurrency: Story = {
+export const ForeignCurrency = meta.story({
   args: { data: [...foreignCurrencyTransactions, ...transactions.slice(0, 3)] },
-};
+});
 
-export const FilteredNoMatches: Story = {
+export const FilteredNoMatches = meta.story({
   args: { data: [] },
   parameters: { route: "/transactions?type=expense&search=nothing" },
-};
+});
 
-export const FoundByReceiptItem: Story = {
+export const FoundByReceiptItem = meta.story({
   args: { data: [receiptItemTransaction] },
   parameters: { route: "/transactions?search=dyson" },
   play: async ({ canvas }) => {
@@ -144,9 +141,9 @@ export const FoundByReceiptItem: Story = {
       canvas.getByText(/^Receipt item: DYSON V8 dulkių siurblys · warranty until .*2028$/u),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const StatementPayee: Story = {
+export const StatementPayee = meta.story({
   args: {
     data: [
       {
@@ -164,31 +161,37 @@ export const StatementPayee: Story = {
       canvas.getByText(`${account} · Pirkinys 5168******1234 2026-09-14 MAXIMA X VILNIUS`),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const WithActiveFilters: Story = {
-  args: { data: transactions.filter((item) => item.type === "expense").slice(0, 8) },
+export const WithActiveFilters = meta.story({
+  args: {
+    data: transactions.filter((item) => item.type === "expense").slice(0, 8),
+  },
   parameters: {
     route:
       "/transactions?type=expense&dateFrom=2026-09-01&dateTo=2026-09-30&sort=amount&direction=desc",
   },
-};
+});
 
-export const SomeSelected: Story = {
+export const SomeSelected = meta.story({
   args: { initialSelectedIds: transactions.slice(0, 3).map((item) => item.id) },
-};
+});
 
-export const AllSelected: Story = {
-  args: { initialSelectedIds: transactions.slice(0, 10).map((item) => item.id) },
-};
+export const AllSelected = meta.story({
+  args: {
+    initialSelectedIds: transactions.slice(0, 10).map((item) => item.id),
+  },
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   args: { isPlaceholder: true },
-};
+});
 
-export const Deleting: Story = { args: { deletingId: transactions[1]?.id ?? null } };
+export const Deleting = meta.story({
+  args: { deletingId: transactions[1]?.id ?? null },
+});
 
-export const OptimisticRow: Story = {
+export const OptimisticRow = meta.story({
   args: {
     data: transactions
       .slice(0, 6)
@@ -196,18 +199,18 @@ export const OptimisticRow: Story = {
         index === 0 ? { ...item, id: "optimistic-1", description: "Saving in progress" } : item,
       ),
   },
-};
+});
 
-export const SpecialRows: Story = {
+export const SpecialRows = meta.story({
   args: {
     data: [splitTransaction, longDescriptionTransaction, uncategorisedTransaction],
   },
-};
+});
 
 const recategorized = fn();
 const expenseCategory = categories.find((category) => category.type === "expense");
 
-export const CategoryChangedInline: Story = {
+export const CategoryChangedInline = meta.story({
   args: { data: [uncategorisedTransaction] },
   parameters: withHandlers(
     getBulkCategorizeTransactionsMockHandler(async ({ request }) => {
@@ -229,17 +232,17 @@ export const CategoryChangedInline: Story = {
       }),
     );
   },
-};
+});
 
-export const SplitRowsKeepTheirTag: Story = {
+export const SplitRowsKeepTheirTag = meta.story({
   args: { data: [splitTransaction] },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Split")).toBeVisible();
     await expect(canvas.queryByRole("combobox", { name: /^Category for / })).toBeNull();
   },
-};
+});
 
-export const PaysADebt: Story = {
+export const PaysADebt = meta.story({
   args: { data: [linkedPaymentTransaction, ...transactions.slice(0, 4)] },
   parameters: withHandlers(getDebtsMockHandler([trackedMortgage, ...debts.slice(1)])),
   play: async ({ canvas }) => {
@@ -254,14 +257,16 @@ export const PaysADebt: Story = {
     await expect(await screen.findByRole("menuitem", { name: "Unlink from debt" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(
-      canvas.getByRole("button", { name: `Actions: ${transactions[0]?.payeeName ?? ""}` }),
+      canvas.getByRole("button", {
+        name: `Actions: ${transactions[0]?.payeeName ?? ""}`,
+      }),
     );
     await userEvent.click(await screen.findByRole("menuitem", { name: "Link to debt" }));
     await expect(await openedDialog()).toHaveTextContent("Link to debt");
   },
-};
+});
 
-export const Refunds: Story = {
+export const Refunds = meta.story({
   args: { data: refundTransactions },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText("Refund")).toHaveLength(2);
@@ -272,21 +277,25 @@ export const Refunds: Story = {
       canvas.getByRole("link", { name: /^Refund of Zara, Akropolis, / }),
     ).toBeInTheDocument();
     await userEvent.click(
-      canvas.getByRole("button", { name: `Actions: ${refundedPurchase.description ?? ""}` }),
+      canvas.getByRole("button", {
+        name: `Actions: ${refundedPurchase.description ?? ""}`,
+      }),
     );
     await expect(await screen.findByRole("menuitem", { name: "Record refund" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(
-      canvas.getByRole("button", { name: `Actions: ${linkedRefund.description ?? ""}` }),
+      canvas.getByRole("button", {
+        name: `Actions: ${linkedRefund.description ?? ""}`,
+      }),
     );
     await expect(await screen.findByRole("menuitem", { name: "Duplicate" })).toBeVisible();
     await expect(screen.queryByRole("menuitem", { name: "Record refund" })).toBeNull();
   },
-};
+});
 
 const tagged = transactions.filter((item) => item.tagIds.length > 0).slice(0, 4);
 
-export const TagsAndAccountUnderTheDescription: Story = {
+export const TagsAndAccountUnderTheDescription = meta.story({
   args: { data: tagged },
   play: async ({ canvas }) => {
     const row = first(tagged);
@@ -310,9 +319,9 @@ export const TagsAndAccountUnderTheDescription: Story = {
     ]);
     await expect(canvas.getByRole("table")).toHaveClass("min-w-200");
   },
-};
+});
 
-export const RangeSelection: Story = {
+export const RangeSelection = meta.story({
   play: async ({ canvas }) => {
     const boxes = canvas
       .getAllByRole("checkbox", { name: /^Select: / })
@@ -333,4 +342,4 @@ export const RangeSelection: Story = {
     await user.keyboard("{Shift>}[Space]{/Shift}");
     await Promise.all(boxes.slice(0, 7).map((box) => expect(box).toBeChecked()));
   },
-};
+});

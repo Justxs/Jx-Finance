@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { getDashboardSummaryMockHandler } from "@/api/generated/dashboard/dashboard.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -6,29 +6,34 @@ import { dashboardSummary, FIXTURE_MONTH } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { DashboardStats } from "./dashboard-stats";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Dashboard/DashboardStats",
   component: DashboardStats,
   args: { month: FIXTURE_MONTH },
   decorators: [withWidth("full")],
-} satisfies Meta<typeof DashboardStats>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("img", { name: /of the month.s income kept|sutaupyta/i }),
+      await canvas.findByRole("img", {
+        name: /of the month.s income kept|sutaupyta/i,
+      }),
     ).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
 function overspentSummary() {
   return {
@@ -48,24 +53,26 @@ function largeSummary() {
   };
 }
 
-export const Overspent: Story = {
+export const Overspent = meta.story({
   parameters: withHandlers(getDashboardSummaryMockHandler(overspentSummary)),
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("img", { name: /spent more than came in|išleista daugiau/i }),
+      await canvas.findByRole("img", {
+        name: /spent more than came in|išleista daugiau/i,
+      }),
     ).toBeVisible();
   },
-};
+});
 
-export const LargeAmounts: Story = {
+export const LargeAmounts = meta.story({
   parameters: withHandlers(getDashboardSummaryMockHandler(largeSummary)),
-};
+});
 
-export const EarlierMonth: Story = {
+export const EarlierMonth = meta.story({
   args: { month: "2026-03" },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText(/balance at month end|likutis mėnesio pabaigoje/i),
     ).toBeVisible();
   },
-};
+});

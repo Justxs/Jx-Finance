@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
 import { StaleRegion } from "./stale-region";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/StaleRegion",
   component: StaleRegion,
   args: { stale: false },
@@ -21,14 +21,11 @@ const meta = {
       </Rows>
     </StaleRegion>
   ),
-} satisfies Meta<typeof StaleRegion>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Fresh = meta.story();
 
-export const Fresh: Story = {};
-
-export const Stale: Story = {
+export const Stale = meta.story({
   args: { stale: true },
   play: async ({ canvas }) => {
     const list = canvas.getByRole("list", { name: "Transactions" });
@@ -36,4 +33,4 @@ export const Stale: Story = {
     await expect(region).toHaveAttribute("aria-busy", "true");
     await expect(getComputedStyle(list).opacity).toBe("1");
   },
-};
+});

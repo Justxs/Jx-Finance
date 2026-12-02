@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import { PasswordPrompt } from "./password-prompt";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/PasswordPrompt",
   component: PasswordPrompt,
   args: {
@@ -14,24 +14,26 @@ const meta = {
     onSubmit: fn(() => Promise.resolve()),
   },
   decorators: [withWidth("column")],
-} satisfies Meta<typeof PasswordPrompt>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Destructive = meta.story({
+  args: {
+    submitLabel: "Disable two-factor authentication",
+    variant: "destructive",
+  },
+});
 
-export const Destructive: Story = {
-  args: { submitLabel: "Disable two-factor authentication", variant: "destructive" },
-};
+export const Pending = meta.story({ args: { pending: true } });
 
-export const Pending: Story = { args: { pending: true } };
+export const WithMessage = meta.story({
+  args: {
+    message: "This authenticator already holds a passkey for your account.",
+  },
+});
 
-export const WithMessage: Story = {
-  args: { message: "This authenticator already holds a passkey for your account." },
-};
-
-export const SubmitsAndClearsThePassword: Story = {
+export const SubmitsAndClearsThePassword = meta.story({
   play: async ({ args, canvas }) => {
     const field = canvas.getByLabelText("Current password");
     await expect(canvas.getByRole("button", { name: "Add a passkey" })).toBeDisabled();
@@ -42,4 +44,4 @@ export const SubmitsAndClearsThePassword: Story = {
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledWith("correct horse"));
     await waitFor(() => expect(field).toHaveValue(""));
   },
-};
+});

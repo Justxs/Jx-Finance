@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Palette, Settings2, ShieldCheck, UserRound } from "lucide-react";
 import { withWidth } from "@/storybook/decorators";
 import { SectionNav, type SectionNavGroup } from "./section-nav";
@@ -40,19 +40,16 @@ const groups: SectionNavGroup[] = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/SectionNav",
   component: SectionNav,
   parameters: { route: "/profile" },
   decorators: [withWidth("narrow")],
   args: { labelKey: "settingsHub.nav", current: "account", groups },
-} satisfies Meta<typeof SectionNav>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const SecondActive = meta.story({ args: { current: "security" } });
 
-export const SecondActive: Story = { args: { current: "security" } };
-
-export const OtherGroupActive: Story = { args: { current: "general" } };
+export const OtherGroupActive = meta.story({ args: { current: "general" } });

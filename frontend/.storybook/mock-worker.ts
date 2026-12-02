@@ -1,6 +1,7 @@
-import { isCommonAssetRequest } from "msw";
-import { mswLoader } from "msw-storybook-addon/csf3";
+import { RequestHandler, isCommonAssetRequest } from "msw";
+import type { SetupWorker } from "msw/browser";
 import { HttpNetworkFrame } from "msw/experimental";
+import { isRecord } from "../src/lib/utils";
 
 const WORKER_URL = "/mockServiceWorker.js";
 const CONTROLLER_WAIT_MS = 3000;
@@ -52,7 +53,7 @@ function settlesWithin(task: Promise<unknown>, ms: number) {
   ]);
 }
 
-async function startMockWorker() {
+async function startMockWorker(): Promise<SetupWorker> {
   const { setupWorker } = await import("msw/browser");
   await navigator.serviceWorker.register(WORKER_URL);
   await settlesWithin(navigator.serviceWorker.ready, WORKER_START_WAIT_MS);
@@ -79,4 +80,23 @@ async function startMockWorker() {
   return attemptStart(1);
 }
 
-export const mockWorkerLoader = mswLoader(startMockWorker);
+let mockWorker: Promise<SetupWorker> | undefined;
+
+export function storyHandlers(parameter: unknown): RequestHandler[] {
+  const source = isRecord(parameter) && !Array.isArray(parameter) ? parameter.handlers : parameter;
+  let lists: unknown[] = [];
+  if (Array.isArray(source)) {
+    lists = source;
+  } else if (isRecord(source)) {
+    lists = Object.values(source);
+  }
+  return lists.flat().filter((handler) => handler instanceof RequestHandler);
+}
+
+export async function mockWorkerLoader(context: { parameters: { msw?: unknown } }) {
+  mockWorker ??= startMockWorker();
+  const worker = await mockWorker;
+  worker.resetHandlers();
+  worker.use(...storyHandlers(context.parameters.msw));
+  return {};
+}

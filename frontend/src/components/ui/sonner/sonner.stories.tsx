@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button/button";
 import { Toaster } from "./sonner";
@@ -18,12 +18,17 @@ function showError() {
 }
 
 function showWithDescription() {
-  toast("Import finished", { description: "42 rows imported, 3 duplicates skipped." });
+  toast("Import finished", {
+    description: "42 rows imported, 3 duplicates skipped.",
+  });
 }
 
 function showWithAction() {
   toast("Transaction deleted", {
-    action: { label: "Undo", onClick: () => toast.success("Transaction restored") },
+    action: {
+      label: "Undo",
+      onClick: () => toast.success("Transaction restored"),
+    },
   });
 }
 
@@ -53,7 +58,10 @@ function showLong() {
 }
 
 function showPersistent() {
-  toast.info("Stays until dismissed", { duration: Infinity, closeButton: true });
+  toast.info("Stays until dismissed", {
+    duration: Infinity,
+    closeButton: true,
+  });
 }
 
 function ToastButton({ label, onClick }: Readonly<{ label: string; onClick: () => void }>) {
@@ -64,47 +72,44 @@ function ToastButton({ label, onClick }: Readonly<{ label: string; onClick: () =
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Sonner",
   component: Toaster,
-} satisfies Meta<typeof Toaster>;
+});
 
-export default meta;
-type Story = StoryObj;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <ToastButton label="Show success toast" onClick={showSuccess} />,
-};
+});
 
-export const ErrorToast: Story = {
+export const ErrorToast = meta.story({
   render: () => <ToastButton label="Show error toast" onClick={showError} />,
-};
+});
 
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   render: () => <ToastButton label="Show toast with description" onClick={showWithDescription} />,
-};
+});
 
-export const WithAction: Story = {
+export const WithAction = meta.story({
   render: () => <ToastButton label="Show toast with undo" onClick={showWithAction} />,
-};
+});
 
-export const WithCancel: Story = {
+export const WithCancel = meta.story({
   render: () => <ToastButton label="Show warning with dismiss" onClick={showWithCancel} />,
-};
+});
 
-export const PromiseLoading: Story = {
+export const PromiseLoading = meta.story({
   render: () => <ToastButton label="Show loading toast" onClick={showLoading} />,
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   render: () => <ToastButton label="Show long toast" onClick={showLong} />,
-};
+});
 
-export const Persistent: Story = {
+export const Persistent = meta.story({
   render: () => <ToastButton label="Show persistent toast" onClick={showPersistent} />,
-};
+});
 
-export const AllKinds: Story = {
+export const AllKinds = meta.story({
   render: () => (
     <div className="flex max-w-md flex-wrap gap-2">
       <ToastButton label="Success" onClick={showSuccess} />
@@ -115,4 +120,4 @@ export const AllKinds: Story = {
       <ToastButton label="Promise" onClick={showLoading} />
     </div>
   ),
-};
+});

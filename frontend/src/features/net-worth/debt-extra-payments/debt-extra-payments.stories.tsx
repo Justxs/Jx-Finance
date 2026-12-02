@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { savePreferences } from "@/stores/preferences";
 import { withWidth } from "@/storybook/decorators";
@@ -11,7 +11,7 @@ import {
 } from "@/storybook/fixtures";
 import { DebtExtraPayments, noExtraPayments } from "./debt-extra-payments";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtExtraPayments",
   component: DebtExtraPayments,
   args: {
@@ -22,23 +22,24 @@ const meta = {
     onChange: fn(),
   },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof DebtExtraPayments>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const lumpSumDraft = {
+  extraMonthly: "",
+  lumpSum: "10000.00",
+  lumpSumDate: "2026-10-01",
+};
 
-const lumpSumDraft = { extraMonthly: "", lumpSum: "10000.00", lumpSumDate: "2026-10-01" };
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithSavings: Story = {
+export const WithSavings = meta.story({
   args: {
     draft: { ...noExtraPayments, extraMonthly: "150.00" },
     schedule: mortgageScheduleWithExtra,
   },
-};
+});
 
-export const ShorterTermOrLowerPayment: Story = {
+export const ShorterTermOrLowerPayment = meta.story({
   args: { draft: lumpSumDraft, schedule: mortgageScheduleWithLumpSum },
   play: async ({ canvas }) => {
     const status = canvas.getByRole("status");
@@ -46,17 +47,20 @@ export const ShorterTermOrLowerPayment: Story = {
     await expect(status).toHaveTextContent(/lower payment|mažesnė įmoka/i);
     await expect(status).toHaveTextContent(/instead of|vietoj/i);
   },
-};
+});
 
-export const LinearLowerPayment: Story = {
+export const LinearLowerPayment = meta.story({
   args: {
     currency: linearDebt.currency,
     draft: { extraMonthly: "", lumpSum: "2000.00", lumpSumDate: "2026-10-01" },
-    schedule: buildDebtSchedule(linearDebt, { lumpSum: "2000.00", lumpSumDate: "2026-10-01" }),
+    schedule: buildDebtSchedule(linearDebt, {
+      lumpSum: "2000.00",
+      lumpSumDate: "2026-10-01",
+    }),
   },
-};
+});
 
-export const HiddenAmounts: Story = {
+export const HiddenAmounts = meta.story({
   args: { draft: lumpSumDraft, schedule: mortgageScheduleWithLumpSum },
   beforeEach: () => {
     savePreferences({ amountsHidden: true });
@@ -69,33 +73,37 @@ export const HiddenAmounts: Story = {
     await expect(status).toHaveTextContent("•••••");
     await expect(status).not.toHaveTextContent(/€\s?\d|\d\s?€/);
   },
-};
+});
 
-export const Phone: Story = {
+export const Phone = meta.story({
   args: { draft: lumpSumDraft, schedule: mortgageScheduleWithLumpSum },
   parameters: {
     viewport: {
       options: {
-        phone: { name: "Phone 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
+        phone: {
+          name: "Phone 375",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
       },
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
-};
+});
 
-export const InvalidAmount: Story = {
+export const InvalidAmount = meta.story({
   play: async ({ canvas }) => {
     const input = canvas.getByLabelText(/extra each month|papildomai kas mėnesį/i);
     await userEvent.type(input, "abc");
     await expect(input).toHaveAttribute("aria-invalid", "true");
   },
-};
+});
 
-export const LumpSumNeedsADate: Story = {
+export const LumpSumNeedsADate = meta.story({
   args: { draft: { ...noExtraPayments, lumpSum: "5000" } },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText(/pick the date of the one-off payment|pasirinkite vienkartinės/i),
     ).toBeInTheDocument();
   },
-};
+});

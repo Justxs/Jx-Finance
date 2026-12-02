@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import { SampleLedger } from "./sample-ledger";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Landing/SampleLedger",
   component: SampleLedger,
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof SampleLedger>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("region", { name: "Household account, September 2026" }),
@@ -20,8 +17,8 @@ export const Default: Story = {
     await expect(canvas.getByText("+€2,840.00", { selector: "li span" })).toBeVisible();
     await expect(canvas.getByText("−€826.45")).toBeVisible();
   },
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });

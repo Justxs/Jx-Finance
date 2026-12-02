@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import { namedOptions } from "@/lib/options";
@@ -23,17 +23,14 @@ function CategoryExample({ initial = "" }: Readonly<{ initial?: string }>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ComboboxField",
   component: CategoryExample,
-} satisfies Meta<typeof CategoryExample>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Searching: Story = {
+export const Searching = meta.story({
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole("combobox", { name: "Category" });
     await userEvent.click(trigger);
@@ -43,12 +40,12 @@ export const Searching: Story = {
     await userEvent.click(await screen.findByRole("option", { name: expense?.name }));
     await waitFor(() => expect(trigger).toHaveTextContent(expense?.name ?? ""));
   },
-};
+});
 
-export const NoMatches: Story = {
+export const NoMatches = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "Category" }));
     await userEvent.type(await screen.findByRole("combobox", { name: /search/i }), "zzzz");
     await expect(await screen.findByText("No matches")).toBeVisible();
   },
-};
+});

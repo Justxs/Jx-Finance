@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getDeleteExchangeRateMockHandler,
@@ -16,17 +16,14 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { chooseOption, openedDialog } from "@/storybook/interactions";
 import { ExchangeRatesSection } from "./exchange-rates-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Settings/ExchangeRatesSection",
   component: ExchangeRatesSection,
   parameters: { layout: "padded", route: "/settings?section=currencies" },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof ExchangeRatesSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const list = await canvas.findByRole("region", { name: "USD rates" });
     await expect(within(list).getAllByRole("listitem")).toHaveLength(4);
@@ -36,42 +33,46 @@ export const Default: Story = {
     await expect(within(list).getAllByRole("button", { name: /^Delete: / })).toHaveLength(2);
     await expect(within(list).getAllByRole("button", { name: /^Edit: / })).toHaveLength(4);
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: withHandlers(getExchangeRateEntriesMockHandler([])),
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("No USD rates from the last 30 days, and none entered by hand."),
     ).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getExchangeRateEntriesMockHandler(pending)),
-};
+});
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   parameters: withHandlers(getExchangeRateEntriesMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Stored rates could not be loaded.")).toBeVisible();
   },
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const Phone: Story = {
+export const Phone = meta.story({
   parameters: {
     viewport: {
       options: {
-        phone: { name: "Phone 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
+        phone: {
+          name: "Phone 375",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
       },
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
-};
+});
 
-export const SwitchesCurrency: Story = {
+export const SwitchesCurrency = meta.story({
   parameters: withHandlers(
     getExchangeRateEntriesMockHandler(({ request }) =>
       new URL(request.url).searchParams.get("currency") === "gbp" ? [] : exchangeRateEntries,
@@ -83,22 +84,24 @@ export const SwitchesCurrency: Story = {
       await canvas.findByText("No GBP rates from the last 30 days, and none entered by hand."),
     ).toBeVisible();
   },
-};
+});
 
-export const EntersRate: Story = {
+export const EntersRate = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Enter rate" }));
     const dialog = within(await openedDialog());
     await expect(dialog.getByText("Enter a USD rate")).toBeVisible();
-    await fireEvent.change(dialog.getByLabelText("USD per euro"), { target: { value: "1.0875" } });
+    await fireEvent.change(dialog.getByLabelText("USD per euro"), {
+      target: { value: "1.0875" },
+    });
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
 const sentRate = fn();
 
-export const AcceptsDecimalComma: Story = {
+export const AcceptsDecimalComma = meta.story({
   parameters: withHandlers(
     getSetExchangeRateMockHandler(async ({ request }) => {
       sentRate(await request.json());
@@ -114,37 +117,43 @@ export const AcceptsDecimalComma: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Enter rate" }));
     const dialog = within(await openedDialog());
-    await fireEvent.change(dialog.getByLabelText("USD per euro"), { target: { value: "1,5" } });
+    await fireEvent.change(dialog.getByLabelText("USD per euro"), {
+      target: { value: "1,5" },
+    });
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(sentRate).toHaveBeenCalledWith({ rate: "1.5" });
   },
-};
+});
 
-export const RejectsZero: Story = {
+export const RejectsZero = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Enter rate" }));
     const dialog = within(await openedDialog());
-    await fireEvent.change(dialog.getByLabelText("USD per euro"), { target: { value: "0" } });
+    await fireEvent.change(dialog.getByLabelText("USD per euro"), {
+      target: { value: "0" },
+    });
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await expect(
       await dialog.findByText("Enter a number above zero with at most 8 decimal places."),
     ).toBeVisible();
   },
-};
+});
 
-export const FutureDateRefused: Story = {
+export const FutureDateRefused = meta.story({
   parameters: withHandlers(getSetExchangeRateMockHandler(failWith(exchangeRateFutureDateProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Enter rate" }));
     const dialog = within(await openedDialog());
-    await fireEvent.change(dialog.getByLabelText("USD per euro"), { target: { value: "1.0875" } });
+    await fireEvent.change(dialog.getByLabelText("USD per euro"), {
+      target: { value: "1.0875" },
+    });
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await expect(await dialog.findByText("A rate cannot be dated after today.")).toBeVisible();
   },
-};
+});
 
-export const OverridesSyncedRate: Story = {
+export const OverridesSyncedRate = meta.story({
   play: async ({ canvas }) => {
     const edits = await canvas.findAllByRole("button", { name: /^Edit: / });
     const first = edits[0];
@@ -155,9 +164,9 @@ export const OverridesSyncedRate: Story = {
     const dialog = within(await openedDialog());
     await expect(dialog.getByLabelText("USD per euro")).toHaveValue("1.0842");
   },
-};
+});
 
-export const DeletesManualRate: Story = {
+export const DeletesManualRate = meta.story({
   parameters: withHandlers(getDeleteExchangeRateMockHandler()),
   play: async ({ canvas }) => {
     const deletes = await canvas.findAllByRole("button", { name: /^Delete: / });
@@ -171,4 +180,4 @@ export const DeletesManualRate: Story = {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
-};
+});

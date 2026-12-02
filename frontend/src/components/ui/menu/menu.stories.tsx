@@ -1,15 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Copy, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button/button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Menu",
   component: Menu,
-} satisfies Meta<typeof Menu>;
-
-export default meta;
-type Story = StoryObj;
+});
 
 function Example({ defaultOpen = false }: Readonly<{ defaultOpen?: boolean }>) {
   return (
@@ -38,6 +35,6 @@ function Example({ defaultOpen = false }: Readonly<{ defaultOpen?: boolean }>) {
   );
 }
 
-export const Default: Story = { render: () => <Example /> };
+export const Default = meta.story({ render: () => <Example /> });
 
-export const Open: Story = { render: () => <Example defaultOpen /> };
+export const Open = meta.story({ render: () => <Example defaultOpen /> });

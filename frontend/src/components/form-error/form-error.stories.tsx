@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { ApiError } from "@/api/client";
 import { withWidth } from "@/storybook/decorators";
 import { FormError } from "./form-error";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/FormError",
   component: FormError,
   decorators: [withWidth("column")],
-} satisfies Meta<typeof FormError>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithDetail: Story = {
+export const WithDetail = meta.story({
   args: {
     error: new ApiError({
       status: 400,
@@ -20,9 +17,9 @@ export const WithDetail: Story = {
       detail: "This would sell more than was held on that date; short positions are not supported.",
     }),
   },
-};
+});
 
-export const SeveralFields: Story = {
+export const SeveralFields = meta.story({
   args: {
     error: new ApiError({
       status: 400,
@@ -33,12 +30,16 @@ export const SeveralFields: Story = {
       ],
     }),
   },
-};
+});
 
-export const UnknownError: Story = { args: { error: new TypeError("offline") } };
+export const UnknownError = meta.story({
+  args: { error: new TypeError("offline") },
+});
 
-export const PlainMessage: Story = {
-  args: { message: "The bill changed since this form opened. Close it and try again." },
-};
+export const PlainMessage = meta.story({
+  args: {
+    message: "The bill changed since this form opened. Close it and try again.",
+  },
+});
 
-export const NoError: Story = { args: { error: null } };
+export const NoError = meta.story({ args: { error: null } });

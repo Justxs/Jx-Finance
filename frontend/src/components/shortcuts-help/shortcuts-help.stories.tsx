@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, waitFor, within } from "storybook/test";
 import { registerShortcuts } from "@/lib/shortcuts";
 import {
@@ -14,21 +14,18 @@ const storyRouter = {
   navigate: () => undefined,
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ShortcutsHelp",
   component: ShortcutsHelp,
   beforeEach: () => {
     setShortcutsHelpOpen(false);
     return () => setShortcutsHelpOpen(false);
   },
-} satisfies Meta<typeof ShortcutsHelp>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Closed = meta.story();
 
-export const Closed: Story = {};
-
-export const Open: Story = {
+export const Open = meta.story({
   beforeEach: () => {
     setShortcutsHelpOpen(true);
   },
@@ -38,9 +35,9 @@ export const Open: Story = {
     await within(dialog).findByText("Command palette");
     await expect(within(dialog).getByText(/K$/u, { selector: "kbd" })).toBeInTheDocument();
   },
-};
+});
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   beforeEach: () => {
     setShortcutsHelpOpen(true);
@@ -49,9 +46,9 @@ export const Lithuanian: Story = {
     const dialog = await openedDialog();
     await within(dialog).findByText("Spartieji klavišai");
   },
-};
+});
 
-export const OpenedByQuestionMark: Story = {
+export const OpenedByQuestionMark = meta.story({
   beforeEach: () =>
     registerShortcuts(storyRouter, {
       toggleHelp: toggleShortcutsHelp,
@@ -66,4 +63,4 @@ export const OpenedByQuestionMark: Story = {
     await fireEvent.keyDown(document.body, { key: "?", shiftKey: true });
     await openedDialog();
   },
-};
+});

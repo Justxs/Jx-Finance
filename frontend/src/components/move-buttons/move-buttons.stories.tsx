@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { MoveButtons } from "./move-buttons";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/MoveButtons",
   component: MoveButtons,
   args: { label: "Groceries", first: false, last: false, onMove: fn() },
-} satisfies Meta<typeof MoveButtons>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const First = meta.story({ args: { first: true } });
 
-export const First: Story = { args: { first: true } };
+export const Last = meta.story({ args: { last: true } });
 
-export const Last: Story = { args: { last: true } };
-
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });

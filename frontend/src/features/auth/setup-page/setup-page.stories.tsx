@@ -1,28 +1,25 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { getSetupMockHandler } from "@/api/generated/setup/setup.msw";
 import { withWidth } from "@/storybook/decorators";
 import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { SetupPage } from "./setup-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Auth/SetupPage",
   component: SetupPage,
   parameters: { route: "/setup" },
   decorators: [withWidth("auth")],
-} satisfies Meta<typeof SetupPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const ServerErrorAfterSubmit: Story = {
+export const ServerErrorAfterSubmit = meta.story({
   parameters: withHandlers(
     getSetupMockHandler(failWith({ ...serverErrorProblem, instance: "/api/setup" })),
   ),
-};
+});
 
-export const PendingAfterSubmit: Story = {
+export const PendingAfterSubmit = meta.story({
   parameters: withHandlers(getSetupMockHandler(pending)),
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { getNetWorthHistoryMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { Section } from "@/components/ui/section/section";
@@ -16,7 +16,10 @@ const negativeItems = netWorthHistoryItems.map((item, index) => ({
   netWorth: String(-25000 + index * 4200),
 }));
 
-const flatItems = netWorthHistoryItems.map((item) => ({ ...item, netWorth: "52000.00" }));
+const flatItems = netWorthHistoryItems.map((item) => ({
+  ...item,
+  netWorth: "52000.00",
+}));
 
 const longItems = Array.from({ length: 60 }, (_, index) => {
   const year = 2021 + Math.floor((index + 9) / 12);
@@ -30,7 +33,7 @@ const longItems = Array.from({ length: 60 }, (_, index) => {
   };
 });
 
-const meta = {
+const meta = preview.meta({
   title: "Components/NetWorthHistoryChart",
   component: NetWorthHistoryChart,
   parameters: { route: "/net-worth" },
@@ -43,59 +46,70 @@ const meta = {
     ),
     withWidth("wide"),
   ],
-} satisfies Meta<typeof NetWorthHistoryChart>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const NotEnoughHistory = meta.story({
+  parameters: {
+    msw: { handlers: historyHandlers(netWorthHistoryItems.slice(0, 1)) },
+  },
+});
 
-export const NotEnoughHistory: Story = {
-  parameters: { msw: { handlers: historyHandlers(netWorthHistoryItems.slice(0, 1)) } },
-};
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const TwoPoints = meta.story({
+  parameters: {
+    msw: { handlers: historyHandlers(netWorthHistoryItems.slice(0, 2)) },
+  },
+});
 
-export const TwoPoints: Story = {
-  parameters: { msw: { handlers: historyHandlers(netWorthHistoryItems.slice(0, 2)) } },
-};
-
-export const NegativeToPositive: Story = {
+export const NegativeToPositive = meta.story({
   parameters: { msw: { handlers: historyHandlers(negativeItems) } },
-};
+});
 
-export const Flat: Story = { parameters: { msw: { handlers: historyHandlers(flatItems) } } };
+export const Flat = meta.story({
+  parameters: { msw: { handlers: historyHandlers(flatItems) } },
+});
 
-export const FiveYearsLargeValues: Story = {
+export const FiveYearsLargeValues = meta.story({
   parameters: { msw: { handlers: historyHandlers(longItems) } },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
 const fallingItems = netWorthHistoryItems.map((item, index) => ({
   ...item,
   netWorth: String(90_000 - index * 1500),
 }));
 
-export const WithPace: Story = {
+export const WithPace = meta.story({
   args: { pace: true },
   play: async ({ canvas }) => {
     await canvas.findByText("At this pace", { selector: "li" });
   },
-};
+});
 
-export const WithFallingPace: Story = {
+export const WithFallingPace = meta.story({
   args: { pace: true },
   parameters: { msw: { handlers: historyHandlers(fallingItems) } },
-};
+});
 
-export const PaceWithShortHistory: Story = {
+export const PaceWithShortHistory = meta.story({
   args: { pace: true },
-  parameters: { msw: { handlers: historyHandlers(netWorthHistoryItems.slice(-3)) } },
+  parameters: {
+    msw: { handlers: historyHandlers(netWorthHistoryItems.slice(-3)) },
+  },
   play: async ({ canvas }) => {
     await canvas.findByRole("img", { name: "Net worth over time" });
     await expect(canvas.queryByText("At this pace")).toBeNull();
   },
-};
+});

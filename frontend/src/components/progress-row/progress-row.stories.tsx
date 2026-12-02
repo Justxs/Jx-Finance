@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
 import { Tag } from "@/components/ui/tag/tag";
 import { ProgressAmount, ProgressRow } from "./progress-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ProgressRow",
   component: ProgressRow,
   args: {
@@ -24,36 +24,35 @@ const meta = {
       <ProgressRow {...args} />
     </Rows>
   ),
-} satisfies Meta<typeof ProgressRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Over: Story = {
+export const Over = meta.story({
   args: {
     primary: <ProgressAmount amount="€512.90" of="of €450.00" />,
     secondary: <p className="text-xs text-expense tabular-nums">€62.90 over</p>,
     meter: { value: 512.9, max: 450, tone: "negative" },
   },
-};
+});
 
-export const LongTitle: Story = {
+export const LongTitle = meta.story({
   args: {
     label: "Emergency fund for the roof, the car and every other surprise the year brings",
     title: "Emergency fund for the roof, the car and every other surprise the year brings",
     titleHint: "Emergency fund for the roof, the car and every other surprise the year brings",
     meter: { value: 4200, max: 10000, tone: "positive" },
   },
-};
+});
 
-export const WithoutMeter: Story = {
+export const WithoutMeter = meta.story({
   args: {
     primary: <Tag tone="neutral">Progress unavailable</Tag>,
     secondary: undefined,
     meter: null,
   },
-};
+});
 
-export const Deleting: Story = { args: { deletePending: true, deleteDisabled: true } };
+export const Deleting = meta.story({
+  args: { deletePending: true, deleteDisabled: true },
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import type { SpreadDirection } from "@/api/generated/model";
 import { useAppForm } from "@/components/form";
@@ -30,16 +30,13 @@ function Demo({ months, direction }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/SpreadFields",
   component: Demo,
   args: { months: null },
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Off: Story = {
+export const Off = meta.story({
   play: async ({ canvas }) => {
     const spread = await canvas.findByRole("combobox", { name: "Spread over" });
     await expect(spread).toHaveTextContent("Off");
@@ -53,9 +50,9 @@ export const Off: Story = {
       "demo-spread-custom",
     );
   },
-};
+});
 
-export const TwelveMonths: Story = {
+export const TwelveMonths = meta.story({
   args: { months: 12 },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("combobox", { name: "Spread over" })).toHaveTextContent(
@@ -65,23 +62,25 @@ export const TwelveMonths: Story = {
       "From the date's month on",
     );
   },
-};
+});
 
-export const PaidInArrears: Story = {
+export const PaidInArrears = meta.story({
   args: { months: 12, direction: "backward" },
   play: async ({ canvas }) => {
-    const direction = await canvas.findByRole("combobox", { name: "Months counted" });
+    const direction = await canvas.findByRole("combobox", {
+      name: "Months counted",
+    });
     await expect(direction).toHaveTextContent("Up to the date's month");
 
     await chooseOption(direction, "From the date's month on");
 
     await expect(direction).toHaveTextContent("From the date's month on");
   },
-};
+});
 
-export const CustomMonths: Story = {
+export const CustomMonths = meta.story({
   args: { months: 24 },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("spinbutton", { name: "Months" })).toHaveValue(24);
   },
-};
+});

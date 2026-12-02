@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Card } from "@/components/ui/card/card";
@@ -15,7 +15,7 @@ function RetryExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ErrorState",
   component: ErrorState,
   args: { onRetry: fn() },
@@ -26,24 +26,21 @@ const meta = {
       </Card>
     ),
   ],
-} satisfies Meta<typeof ErrorState>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
     await expect(args.onRetry).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const WithoutRetry: Story = {
+export const WithoutRetry = meta.story({
   args: { onRetry: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("alert")).toHaveTextContent("Could not load this.");
     await expect(canvas.queryByRole("button")).toBeNull();
   },
-};
+});
 
-export const CountsRetries: Story = { render: () => <RetryExample /> };
+export const CountsRetries = meta.story({ render: () => <RetryExample /> });

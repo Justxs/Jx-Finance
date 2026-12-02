@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { clearOpenMonthReview, emptyMonthReview, ids, openMonthReview } from "@/storybook/fixtures";
 import { CloseChecklist } from "./close-checklist";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/MonthClose/CloseChecklist",
   component: CloseChecklist,
   parameters: { layout: "padded" },
   args: { month: "2026-08", checklist: openMonthReview.checklist },
-} satisfies Meta<typeof CloseChecklist>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithOpenItems: Story = {
+export const WithOpenItems = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Categorize" })).toHaveAttribute(
       "href",
@@ -28,9 +25,9 @@ export const WithOpenItems: Story = {
     const open = canvas.getByRole("link", { name: "Categorize" }).closest("li");
     await expect(open?.querySelector("svg")).toHaveClass("text-muted-foreground");
   },
-};
+});
 
-export const WithPossibleDuplicates: Story = {
+export const WithPossibleDuplicates = meta.story({
   args: { checklist: { ...clearOpenMonthReview.checklist, duplicates: 2 } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("2 transactions look like duplicates")).toBeVisible();
@@ -39,24 +36,24 @@ export const WithPossibleDuplicates: Story = {
       expect.stringContaining("duplicates=true"),
     );
   },
-};
+});
 
-export const AllClear: Story = {
+export const AllClear = meta.story({
   args: { checklist: clearOpenMonthReview.checklist },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).toBeNull();
   },
-};
+});
 
-export const OpenItemsOnly: Story = {
+export const OpenItemsOnly = meta.story({
   args: { openOnly: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("No recurring entry is waiting")).toBeNull();
     await expect(canvas.getByRole("link", { name: "Categorize" })).toBeVisible();
   },
-};
+});
 
-export const FeaturesOff: Story = {
+export const FeaturesOff = meta.story({
   args: {
     checklist: {
       ...emptyMonthReview.checklist,
@@ -68,7 +65,7 @@ export const FeaturesOff: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
   },
-};
+});
 
 const accountStates = {
   ...emptyMonthReview.checklist,
@@ -90,7 +87,12 @@ const accountStates = {
       difference: "-12.30",
       currency: "eur",
       otherCurrencies: [
-        { currency: "usd", state: "differs", date: "2026-08-31", difference: "3.00" },
+        {
+          currency: "usd",
+          state: "differs",
+          date: "2026-08-31",
+          difference: "3.00",
+        },
       ],
     },
     {
@@ -114,7 +116,7 @@ const accountStates = {
   ],
 } satisfies typeof emptyMonthReview.checklist;
 
-export const AccountStates: Story = {
+export const AccountStates = meta.story({
   args: { checklist: accountStates },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/^Swedbank reconciled on/)).toBeVisible();
@@ -130,9 +132,9 @@ export const AccountStates: Story = {
     );
     await expect(canvas.getAllByRole("link", { name: "Import" })).toHaveLength(1);
   },
-};
+});
 
-export const OtherCurrencyOnly: Story = {
+export const OtherCurrencyOnly = meta.story({
   args: {
     checklist: {
       ...emptyMonthReview.checklist,
@@ -145,7 +147,12 @@ export const OtherCurrencyOnly: Story = {
           difference: null,
           currency: "eur",
           otherCurrencies: [
-            { currency: "usd", state: "reconciled", date: "2026-08-31", difference: "0.00" },
+            {
+              currency: "usd",
+              state: "reconciled",
+              date: "2026-08-31",
+              difference: "0.00",
+            },
           ],
         },
       ],
@@ -155,4 +162,4 @@ export const OtherCurrencyOnly: Story = {
     await expect(await canvas.findByText("Revolut: no statement in EUR yet")).toBeVisible();
     await expect(canvas.getByText(/^USD reconciled on/)).toBeVisible();
   },
-};
+});

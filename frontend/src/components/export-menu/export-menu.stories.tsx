@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import { getExportTransactionsPdfUrl, getExportTransactionsUrl } from "@/api/generated";
 import { getExportTransactionsPdfMockHandler } from "@/api/generated/transactions/transactions.msw";
@@ -8,26 +8,26 @@ import { ExportMenu } from "./export-menu";
 
 const csvUrl = getExportTransactionsUrl({ page: 1, pageSize: 20 });
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ExportMenu",
   component: ExportMenu,
-  args: { csvUrl, pdfUrl: getExportTransactionsPdfUrl({ page: 1, pageSize: 20 }) },
-} satisfies Meta<typeof ExportMenu>;
+  args: {
+    csvUrl,
+    pdfUrl: getExportTransactionsPdfUrl({ page: 1, pageSize: 20 }),
+  },
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Open: Story = {
+export const Open = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button"));
     await expect(await screen.findByRole("link", { name: /csv/i })).toHaveAttribute("href", csvUrl);
     await expect(screen.getByRole("button", { name: /pdf/i })).toBeEnabled();
   },
-};
+});
 
-export const PdfTooManyRows: Story = {
+export const PdfTooManyRows = meta.story({
   parameters: withHandlers(
     onRouteOf(getExportTransactionsPdfMockHandler(new Blob()), () =>
       problem(exportTooManyRowsProblem),
@@ -40,4 +40,4 @@ export const PdfTooManyRows: Story = {
     await expect(await screen.findByText(/Too many transactions for a PDF/u)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("link", { name: /csv/i })).toBeNull());
   },
-};
+});

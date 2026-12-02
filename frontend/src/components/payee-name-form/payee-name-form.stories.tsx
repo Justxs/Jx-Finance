@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getSetPayeeNameMockHandler } from "@/api/generated/payees/payees.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -6,23 +6,20 @@ import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { PayeeNameForm } from "./payee-name-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/PayeeNameForm",
   component: PayeeNameForm,
   args: { payee: "MAXIMA X, Ukmergės g. 1234", onClose: fn() },
   decorators: [withWidth("form")],
-} satisfies Meta<typeof PayeeNameForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Renaming = meta.story({ args: { initialName: "Maxima" } });
 
-export const Renaming: Story = { args: { initialName: "Maxima" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
-
-export const Saving: Story = {
+export const Saving = meta.story({
   play: async ({ canvas, args }) => {
     await expect(canvas.getByText(/MAXIMA X, Ukmergės g\. 1234/u)).toBeVisible();
     await fireEvent.change(canvas.getByRole("textbox", { name: "Name" }), {
@@ -31,9 +28,9 @@ export const Saving: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(args.onClose).toHaveBeenCalledTimes(1));
   },
-};
+});
 
-export const EmptyNameIsRefused: Story = {
+export const EmptyNameIsRefused = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await waitFor(() =>
@@ -41,18 +38,18 @@ export const EmptyNameIsRefused: Story = {
     );
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const SubmitPending: Story = {
+export const SubmitPending = meta.story({
   args: { initialName: "Maxima" },
   parameters: withHandlers(getSetPayeeNameMockHandler(pending)),
-};
+});
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   args: { initialName: "Maxima" },
   parameters: withHandlers(getSetPayeeNameMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByRole("alert")).toBeInTheDocument();
   },
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getCreatePersonalApiTokenMockHandler,
@@ -17,14 +17,11 @@ import { readBody, text } from "@/storybook/handlers/http";
 import { type Canvas, chooseOption, openedDialog } from "@/storybook/interactions";
 import { ApiTokensSection } from "./api-tokens-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/ApiTokensSection",
   component: ApiTokensSection,
   parameters: { layout: "padded", route: "/profile?section=security" },
-} satisfies Meta<typeof ApiTokensSection>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function editableHandlers() {
   let live: PersonalApiTokenResponse[] = personalApiTokens;
@@ -32,7 +29,10 @@ function editableHandlers() {
     getPersonalApiTokensMockHandler(() => live),
     getCreatePersonalApiTokenMockHandler(async ({ request }) => {
       const body = await readBody(request);
-      const created = { ...createdPersonalApiToken, name: text(body.name) ?? "" };
+      const created = {
+        ...createdPersonalApiToken,
+        name: text(body.name) ?? "",
+      };
       const access = text(body.access) === "readWrite" ? "readWrite" : "read";
       live = [{ ...created, access, lastUsedAt: null, isExpired: false }, ...live];
       return created;
@@ -47,7 +47,9 @@ function editableHandlers() {
 async function fillCreateForm(canvas: Canvas) {
   await userEvent.click(await canvas.findByRole("button", { name: "Create a token" }));
   const dialog = within(await openedDialog("dialog"));
-  await fireEvent.change(dialog.getByLabelText("Name"), { target: { value: "Power Query" } });
+  await fireEvent.change(dialog.getByLabelText("Name"), {
+    target: { value: "Power Query" },
+  });
   await fireEvent.change(dialog.getByLabelText("Current password"), {
     target: { value: "correct horse" },
   });
@@ -55,7 +57,7 @@ async function fillCreateForm(canvas: Canvas) {
   return dialog;
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Monthly spreadsheet")).toBeVisible();
     await expect(canvas.getByText("jxp_4fK2aQ9m…")).toBeVisible();
@@ -66,37 +68,37 @@ export const Default: Story = {
     await expect(canvas.getAllByText("Read and write", { selector: "span" })).toHaveLength(1);
     await expect(canvas.getAllByText("Read only", { selector: "span" })).toHaveLength(2);
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Nebegalioja")).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: withHandlers(getPersonalApiTokensMockHandler([])),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("No tokens yet.")).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getPersonalApiTokensMockHandler(pending)),
-};
+});
 
-export const LoadFailed: Story = {
+export const LoadFailed = meta.story({
   parameters: withHandlers(
     getPersonalApiTokensMockHandler(
       failWith({ ...serverErrorProblem, instance: "/api/auth/tokens" }),
     ),
   ),
-};
+});
 
-export const CreatesAToken: Story = {
+export const CreatesAToken = meta.story({
   parameters: { msw: { handlers: editableHandlers() } },
   play: async ({ canvas }) => {
     const dialog = await fillCreateForm(canvas);
@@ -114,9 +116,9 @@ export const CreatesAToken: Story = {
     );
     await expect(canvas.getByText("Power Query")).toBeVisible();
   },
-};
+});
 
-export const ReadAndWrite: Story = {
+export const ReadAndWrite = meta.story({
   parameters: { msw: { handlers: editableHandlers() } },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Create a token" }));
@@ -134,7 +136,9 @@ export const ReadAndWrite: Story = {
     await userEvent.click(screen.getByRole("option", { name: "90 days" }));
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
 
-    await fireEvent.change(dialog.getByLabelText("Name"), { target: { value: "Home Assistant" } });
+    await fireEvent.change(dialog.getByLabelText("Name"), {
+      target: { value: "Home Assistant" },
+    });
     await fireEvent.change(dialog.getByLabelText("Current password"), {
       target: { value: "correct horse" },
     });
@@ -146,9 +150,9 @@ export const ReadAndWrite: Story = {
       expect(canvas.getAllByText("Read and write", { selector: "span" })).toHaveLength(2),
     );
   },
-};
+});
 
-export const LimitReached: Story = {
+export const LimitReached = meta.story({
   parameters: withHandlers(
     getCreatePersonalApiTokenMockHandler(failWith(tokenLimitReachedProblem)),
   ),
@@ -159,9 +163,9 @@ export const LimitReached: Story = {
       "You already have 10 tokens. Revoke one first.",
     );
   },
-};
+});
 
-export const Revokes: Story = {
+export const Revokes = meta.story({
   parameters: { msw: { handlers: editableHandlers() } },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Revoke: Old budget script" }));
@@ -172,4 +176,4 @@ export const Revokes: Story = {
     await expect(await screen.findByText("Token revoked")).toBeInTheDocument();
     await waitFor(() => expect(canvas.queryByText("Old budget script")).toBeNull());
   },
-};
+});

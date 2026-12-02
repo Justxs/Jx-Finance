@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Label } from "@/components/ui/label/label";
 import { withWidth } from "@/storybook/decorators";
 import { Input } from "./input";
@@ -14,38 +14,45 @@ const inputTypes = [
   { type: "file", label: "File", value: undefined },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Input",
   component: Input,
   args: { "aria-label": "Description" },
   decorators: [withWidth("narrow")],
-} satisfies Meta<typeof Input>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story({
+  args: { defaultValue: "Maxima groceries" },
+});
 
-export const Default: Story = { args: { defaultValue: "Maxima groceries" } };
+export const Placeholder = meta.story({
+  args: { placeholder: "What was it for?" },
+});
 
-export const Placeholder: Story = { args: { placeholder: "What was it for?" } };
+export const Disabled = meta.story({
+  args: { defaultValue: "Locked", disabled: true },
+});
 
-export const Disabled: Story = { args: { defaultValue: "Locked", disabled: true } };
-
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { defaultValue: "LT12 7300 0101 2345 6789", readOnly: true },
-};
+});
 
-export const Invalid: Story = { args: { defaultValue: "abc", "aria-invalid": true } };
+export const Invalid = meta.story({
+  args: { defaultValue: "abc", "aria-invalid": true },
+});
 
-export const LongValue: Story = {
+export const LongValue = meta.story({
   args: {
     defaultValue:
       "A very long description that does not fit into the input and has to scroll horizontally",
   },
-};
+});
 
-export const DecimalInputMode: Story = { args: { inputMode: "decimal", placeholder: "0.00" } };
+export const DecimalInputMode = meta.story({
+  args: { inputMode: "decimal", placeholder: "0.00" },
+});
 
-export const Types: Story = {
+export const Types = meta.story({
   render: () => (
     <div className="space-y-3">
       {inputTypes.map((item) => (
@@ -56,4 +63,4 @@ export const Types: Story = {
       ))}
     </div>
   ),
-};
+});

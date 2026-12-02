@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { toast } from "sonner";
 import { withWidth } from "@/storybook/decorators";
 import {
@@ -12,7 +12,7 @@ import { toPreviewRows } from "./preview-rows";
 
 const rows = toPreviewRows(camtPreviewRows);
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportStatementBar",
   component: ImportStatementBar,
   args: {
@@ -23,33 +23,36 @@ const meta = {
     onSwitchAccount: (accountId) => toast.message(`Switch to ${accountId}`),
   },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof ImportStatementBar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const BalanceDiffers = meta.story();
 
-export const BalanceDiffers: Story = {};
-
-export const BalanceAgrees: Story = {
+export const BalanceAgrees = meta.story({
   args: { rows: rows.map((row) => ({ ...row, selected: !row.isDuplicate })) },
-};
+});
 
-export const OtherAccountsIban: Story = { args: { statement: camtPreviewOtherAccount.statement } };
+export const OtherAccountsIban = meta.story({
+  args: { statement: camtPreviewOtherAccount.statement },
+});
 
-export const IbanOfNoKnownAccount: Story = {
+export const IbanOfNoKnownAccount = meta.story({
   args: {
-    statement: { ...camtStatement, iban: "LT000000000000000001", ibanMatchesAccount: false },
+    statement: {
+      ...camtStatement,
+      iban: "LT000000000000000001",
+      ibanMatchesAccount: false,
+    },
   },
-};
+});
 
-export const SkippedAndUnreadableEntries: Story = {
+export const SkippedAndUnreadableEntries = meta.story({
   args: { statement: { ...camtStatement, notBooked: 3, unreadable: 1 } },
-};
+});
 
-export const LedgerInAnotherCurrency: Story = {
+export const LedgerInAnotherCurrency = meta.story({
   args: { statement: { ...camtStatement, ledgerBalanceAtClose: null } },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { statement: camtPreviewOtherAccount.statement, disabled: true },
-};
+});

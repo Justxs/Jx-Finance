@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, waitFor, within } from "storybook/test";
 import { getAccountsMockHandler } from "@/api/generated/accounts/accounts.msw";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
@@ -18,7 +18,9 @@ const memberHandlers = [
 
 async function searchBox() {
   const dialog = await openedDialog();
-  return within(dialog).getByRole("combobox", { name: "Search pages, records and actions" });
+  return within(dialog).getByRole("combobox", {
+    name: "Search pages, records and actions",
+  });
 }
 
 async function type(value: string) {
@@ -34,7 +36,7 @@ async function optionNames() {
     .map((option) => option.textContent ?? "");
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/CommandPalette/CommandPalette",
   component: CommandPalette,
   parameters: { layout: "fullscreen" },
@@ -42,12 +44,9 @@ const meta = {
     setCommandPaletteOpen(true);
     return () => setCommandPaletteOpen(false);
   },
-} satisfies Meta<typeof CommandPalette>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Open: Story = {
+export const Open = meta.story({
   play: async () => {
     const input = await searchBox();
     await expect(input).toHaveAttribute("aria-expanded", "true");
@@ -60,9 +59,9 @@ export const Open: Story = {
     await expect(names.some((name) => name.includes("New transaction"))).toBe(true);
     await expect(names.some((name) => name.includes("Tags"))).toBe(true);
   },
-};
+});
 
-export const Filtering: Story = {
+export const Filtering = meta.story({
   play: async () => {
     await type("kavines");
 
@@ -70,9 +69,9 @@ export const Filtering: Story = {
     await expect(names.some((name) => name.includes("Kavinės ir restoranai"))).toBe(true);
     await expect(names.some((name) => name.includes("New transaction"))).toBe(false);
   },
-};
+});
 
-export const KeyboardChoice: Story = {
+export const KeyboardChoice = meta.story({
   play: async () => {
     const input = await type("tags");
     const dialog = await openedDialog();
@@ -87,9 +86,9 @@ export const KeyboardChoice: Story = {
     await fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
-export const SearchTransactions: Story = {
+export const SearchTransactions = meta.story({
   play: async () => {
     await type("kavines");
     await waitFor(async () =>
@@ -101,9 +100,9 @@ export const SearchTransactions: Story = {
       expect.stringContaining("Search transactions for “qqqjjj”"),
     ]);
   },
-};
+});
 
-export const AdministratorOnlyEntries: Story = {
+export const AdministratorOnlyEntries = meta.story({
   play: async () => {
     await type("notification providers");
     await expect(
@@ -113,9 +112,9 @@ export const AdministratorOnlyEntries: Story = {
     await type("back up");
     await expect((await optionNames()).some((name) => name.includes("Back up now"))).toBe(true);
   },
-};
+});
 
-export const MemberWithoutSomeFeatures: Story = {
+export const MemberWithoutSomeFeatures = meta.story({
   parameters: { msw: { handlers: memberHandlers } },
   play: async () => {
     const dialog = await openedDialog();
@@ -129,9 +128,9 @@ export const MemberWithoutSomeFeatures: Story = {
     await expect(names.some((name) => name.includes("Investment tax summary"))).toBe(false);
     await expect(within(dialog).getAllByRole("option").length).toBeGreaterThan(5);
   },
-};
+});
 
-export const RecentsFirst: Story = {
+export const RecentsFirst = meta.story({
   beforeEach: () => {
     setCommandPaletteOpen(true);
     rememberCommand("page-tags");
@@ -144,17 +143,19 @@ export const RecentsFirst: Story = {
     await expect(names[0]).toContain("Trash");
     await expect(names[1]).toContain("Tags");
   },
-};
+});
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async () => {
     const dialog = await openedDialog();
-    await within(dialog).findByRole("combobox", { name: "Ieškoti puslapių, įrašų ir veiksmų" });
+    await within(dialog).findByRole("combobox", {
+      name: "Ieškoti puslapių, įrašų ir veiksmų",
+    });
   },
-};
+});
 
-export const QuickAdd: Story = {
+export const QuickAdd = meta.story({
   play: async () => {
     await type("12.50 maxima");
 
@@ -163,9 +164,9 @@ export const QuickAdd: Story = {
     );
     await expect((await optionNames())[0]).toContain("today");
   },
-};
+});
 
-export const QuickAddWithHiddenAmounts: Story = {
+export const QuickAddWithHiddenAmounts = meta.story({
   beforeEach: () => {
     setCommandPaletteOpen(true);
     savePreferences({ amountsHidden: true });
@@ -182,9 +183,9 @@ export const QuickAddWithHiddenAmounts: Story = {
     );
     await expect((await optionNames())[0]).not.toContain("12");
   },
-};
+});
 
-export const QuickAddWithoutAccounts: Story = {
+export const QuickAddWithoutAccounts = meta.story({
   parameters: withHandlers(getAccountsMockHandler([])),
   play: async () => {
     await type("kavines");
@@ -199,4 +200,4 @@ export const QuickAddWithoutAccounts: Story = {
       expect.stringContaining("Search transactions for “12.50 maxima”"),
     ]);
   },
-};
+});

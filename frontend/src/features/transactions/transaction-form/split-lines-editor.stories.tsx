@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import type { CategoryResponse, Currency } from "@/api/generated/model";
 import { useAppForm } from "@/components/form";
@@ -69,19 +69,16 @@ function SplitLinesHarness({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/SplitLinesEditor",
   component: SplitLinesHarness,
-} satisfies Meta<typeof SplitLinesHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const NoLines = meta.story({ args: { lines: [] } });
 
-export const NoLines: Story = { args: { lines: [] } };
-
-export const BalancesAgainstTheTotal: Story = {
+export const BalancesAgainstTheTotal = meta.story({
   args: {
     amount: "75",
     lines: [
@@ -98,9 +95,9 @@ export const BalancesAgainstTheTotal: Story = {
     await expect(canvas.getByRole("textbox", { name: "Amount, line 2" })).toHaveValue("23.00");
     await expect(canvas.getByText("Fully assigned")).toBeVisible();
   },
-};
+});
 
-export const OverAssigned: Story = {
+export const OverAssigned = meta.story({
   args: {
     amount: "10",
     lines: [{ id: "only", categoryId: "", amount: "12.50", description: "" }],
@@ -108,15 +105,17 @@ export const OverAssigned: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("€2.50 over")).toHaveClass("text-expense");
   },
-};
+});
 
-export const ManyLines: Story = { args: { lines: manyLines } };
+export const ManyLines = meta.story({ args: { lines: manyLines } });
 
-export const IncomeCategories: Story = { args: { type: "income", lines: manyLines.slice(0, 2) } };
+export const IncomeCategories = meta.story({
+  args: { type: "income", lines: manyLines.slice(0, 2) },
+});
 
-export const NoCategories: Story = { args: { categories: [] } };
+export const NoCategories = meta.story({ args: { categories: [] } });
 
-export const NotSplit: Story = {
+export const NotSplit = meta.story({
   args: { isSplit: false },
   render: (args) => (
     <div className="space-y-2">
@@ -126,4 +125,4 @@ export const NotSplit: Story = {
       <SplitLinesHarness {...args} />
     </div>
   ),
-};
+});

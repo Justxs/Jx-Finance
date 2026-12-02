@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
 import { z } from "zod";
 import { useAppForm } from "@/components/form/app-form";
@@ -49,23 +49,22 @@ function Demo({ hint, placeholder, type, disabled }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/TextField",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story({ args: { placeholder: "e.g. Groceries" } });
 
-export const Default: Story = { args: { placeholder: "e.g. Groceries" } };
+export const WithHint = meta.story({
+  args: { hint: "Shown on every report." },
+});
 
-export const WithHint: Story = { args: { hint: "Shown on every report." } };
+export const Password = meta.story({ args: { type: "password" } });
 
-export const Password: Story = { args: { type: "password" } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { hint: "Shown on every report." },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -75,4 +74,4 @@ export const Invalid: Story = {
     await fireEvent.change(input, { target: { value: "Groceries" } });
     await waitFor(() => expect(input).toHaveAttribute("aria-invalid", "false"));
   },
-};
+});

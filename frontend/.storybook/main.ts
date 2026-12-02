@@ -1,8 +1,8 @@
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ["../src/**/*.stories.tsx"],
-  addons: ["@storybook/addon-a11y", "@storybook/addon-themes", "msw-storybook-addon"],
+  addons: ["@storybook/addon-a11y", "@storybook/addon-themes"],
   staticDirs: [
     "./public",
     { from: "../public/favicon.svg", to: "/favicon.svg" },
@@ -16,6 +16,4 @@ const config: StorybookConfig = {
       .filter((plugin) => !(plugin && "name" in plugin && plugin.name.includes("tanstack-router")));
     return viteConfig;
   },
-};
-
-export default config;
+});

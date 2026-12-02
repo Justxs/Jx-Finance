@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import {
   getCreateTransactionGroupMockHandler,
@@ -22,7 +22,7 @@ import { GroupForm } from "./group-dialog";
 const created = fn();
 const renamed = fn();
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/GroupDialog",
   component: GroupForm,
   args: {
@@ -34,12 +34,9 @@ const meta = {
     onGrouped: fn(),
   },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof GroupForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const FromTheSelection: Story = {
+export const FromTheSelection = meta.story({
   parameters: withHandlers(
     getCreateTransactionGroupMockHandler(async ({ request }) => {
       created(await request.json());
@@ -62,28 +59,34 @@ export const FromTheSelection: Story = {
     );
     await waitFor(() => expect(args.onGrouped).toHaveBeenCalled());
   },
-};
+});
 
-export const FromARowWithGroups: Story = {
-  args: { target: { kind: "row", transactionId: ids.transactions.uncategorised } },
+export const FromARowWithGroups = meta.story({
+  args: {
+    target: { kind: "row", transactionId: ids.transactions.uncategorised },
+  },
   play: async ({ canvas }) => {
-    const existing = await canvas.findByRole("radio", { name: "Existing group" });
+    const existing = await canvas.findByRole("radio", {
+      name: "Existing group",
+    });
     await userEvent.click(existing);
     await expect(await canvas.findByRole("combobox", { name: "Existing group" })).toBeVisible();
   },
-};
+});
 
-export const FromARowWithNone: Story = {
-  args: { target: { kind: "row", transactionId: ids.transactions.uncategorised } },
+export const FromARowWithNone = meta.story({
+  args: {
+    target: { kind: "row", transactionId: ids.transactions.uncategorised },
+  },
   parameters: withHandlers(getTransactionGroupsMockHandler([])),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/You have no groups yet/)).toBeVisible();
     await expect(canvas.queryByRole("radiogroup")).toBeNull();
     await expect(canvas.getByLabelText("Group name")).toBeVisible();
   },
-};
+});
 
-export const Renaming: Story = {
+export const Renaming = meta.story({
   args: { target: { kind: "rename", group: tripGroup } },
   parameters: withHandlers(
     getRenameTransactionGroupMockHandler(async ({ params, request }) => {
@@ -107,9 +110,9 @@ export const Renaming: Story = {
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
     await expect(args.onGrouped).not.toHaveBeenCalled();
   },
-};
+});
 
-export const SharingWithTheHousehold: Story = {
+export const SharingWithTheHousehold = meta.story({
   parameters: withHandlers(
     getCreateTransactionGroupMockHandler(async ({ request }) => {
       created(await request.json());
@@ -128,43 +131,52 @@ export const SharingWithTheHousehold: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Group" }));
     await waitFor(() =>
       expect(created).toHaveBeenCalledWith(
-        expect.objectContaining({ scope: "shared", householdId: familyHousehold.id }),
+        expect.objectContaining({
+          scope: "shared",
+          householdId: familyHousehold.id,
+        }),
       ),
     );
   },
-};
+});
 
-export const RowOnAPersonalAccount: Story = {
+export const RowOnAPersonalAccount = meta.story({
   parameters: withHandlers(
     getCreateTransactionGroupMockHandler(failWith(referenceNotSharedProblem)),
   ),
   play: async ({ canvas, args }) => {
-    await fireEvent.change(canvas.getByLabelText("Group name"), { target: { value: "Atostogos" } });
+    await fireEvent.change(canvas.getByLabelText("Group name"), {
+      target: { value: "Atostogos" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Group" }));
     await expect(await canvas.findByRole("alert")).toBeVisible();
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   parameters: withHandlers(getCreateTransactionGroupMockHandler(pending)),
   play: async ({ canvas }) => {
-    await fireEvent.change(canvas.getByLabelText("Group name"), { target: { value: "Remontas" } });
+    await fireEvent.change(canvas.getByLabelText("Group name"), {
+      target: { value: "Remontas" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Group" }));
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: /Group/ })).toHaveAttribute("aria-busy", "true"),
     );
   },
-};
+});
 
-export const MemberTaken: Story = {
+export const MemberTaken = meta.story({
   parameters: withHandlers(getCreateTransactionGroupMockHandler(failWith(memberTakenProblem))),
   play: async ({ canvas, args }) => {
-    await fireEvent.change(canvas.getByLabelText("Group name"), { target: { value: "Remontas" } });
+    await fireEvent.change(canvas.getByLabelText("Group name"), {
+      target: { value: "Remontas" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Group" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "A row is already in another group. Remove it from that group first.",
     );
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});

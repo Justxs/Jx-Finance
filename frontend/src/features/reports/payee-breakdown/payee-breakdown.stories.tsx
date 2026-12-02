@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import {
@@ -8,26 +8,29 @@ import {
 } from "@/storybook/fixtures";
 import { PayeeBreakdown } from "./payee-breakdown";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/PayeeBreakdown",
   component: PayeeBreakdown,
-  args: { items: reportSummaryMonth.expenseByPayee, dateFrom: "2026-09-01", dateTo: "2026-09-30" },
+  args: {
+    items: reportSummaryMonth.expenseByPayee,
+    dateFrom: "2026-09-01",
+    dateTo: "2026-09-30",
+  },
   parameters: { route: "/reports" },
   decorators: [withWidth("card")],
-} satisfies Meta<typeof PayeeBreakdown>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
-    const payee = await canvas.findByRole("link", { name: "Būsto paskolos įmoka" });
+    const payee = await canvas.findByRole("link", {
+      name: "Būsto paskolos įmoka",
+    });
     await expect(payee).toHaveAttribute("href", expect.stringContaining("payee="));
     await expect(canvas.getAllByRole("listitem")).toHaveLength(8);
   },
-};
+});
 
-export const ShowAll: Story = {
+export const ShowAll = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /show all|rodyti visus/i }));
 
@@ -37,18 +40,20 @@ export const ShowAll: Story = {
     await expect(canvas.getByText(/no description|be aprašymo/i)).toBeInTheDocument();
     await expect(canvas.queryByRole("button", { name: /show all|rodyti visus/i })).toBeNull();
   },
-};
+});
 
-export const Year: Story = { args: { items: reportSummaryYear.expenseByPayee } };
+export const Year = meta.story({
+  args: { items: reportSummaryYear.expenseByPayee },
+});
 
-export const ComparedWithAnEarlierPeriod: Story = {
+export const ComparedWithAnEarlierPeriod = meta.story({
   args: { items: reportSummaryMonthCompared.expenseByPayee },
   play: async ({ canvas }) => {
     await expect((await canvas.findAllByText(/^(was|buvo) /i)).length).toBeGreaterThan(0);
   },
-};
+});
 
-export const APayeeOnlyTheEarlierPeriodHad: Story = {
+export const APayeeOnlyTheEarlierPeriodHad = meta.story({
   args: {
     items: [
       {
@@ -58,8 +63,20 @@ export const APayeeOnlyTheEarlierPeriodHad: Story = {
         comparisonAmount: "39.00",
         count: 0,
       },
-      { payeeKey: "bolt", label: "Bolt", amount: "12.40", comparisonAmount: "0.00", count: 3 },
-      { payeeKey: null, label: null, amount: "5.00", comparisonAmount: "5.00", count: 1 },
+      {
+        payeeKey: "bolt",
+        label: "Bolt",
+        amount: "12.40",
+        comparisonAmount: "0.00",
+        count: 3,
+      },
+      {
+        payeeKey: null,
+        label: null,
+        amount: "5.00",
+        comparisonAmount: "5.00",
+        count: 1,
+      },
     ],
   },
   play: async ({ canvas }) => {
@@ -67,6 +84,6 @@ export const APayeeOnlyTheEarlierPeriodHad: Story = {
     await expect(canvas.queryByRole("link", { name: /no description|be aprašymo/i })).toBeNull();
     await expect(canvas.getAllByText(/up from nothing|anksčiau nebuvo/i)).toHaveLength(1);
   },
-};
+});
 
-export const Empty: Story = { args: { items: [] } };
+export const Empty = meta.story({ args: { items: [] } });

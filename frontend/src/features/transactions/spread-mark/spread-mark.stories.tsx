@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { spreadTransaction } from "@/storybook/fixtures";
 import { SpreadMark } from "./spread-mark";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/SpreadMark",
   component: SpreadMark,
   parameters: { layout: "padded", route: "/transactions" },
   args: { transaction: spreadTransaction },
-} satisfies Meta<typeof SpreadMark>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const TwelveMonths: Story = {
+export const TwelveMonths = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Spread · 12 months")).toBeInTheDocument();
     await expect(
@@ -22,11 +19,15 @@ export const TwelveMonths: Story = {
       ),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const ThreeMonths: Story = {
+export const ThreeMonths = meta.story({
   args: {
-    transaction: { ...spreadTransaction, reportingAmount: "100.00", spreadMonths: 3 },
+    transaction: {
+      ...spreadTransaction,
+      reportingAmount: "100.00",
+      spreadMonths: 3,
+    },
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Spread · 3 months")).toBeInTheDocument();
@@ -36,46 +37,52 @@ export const ThreeMonths: Story = {
       ),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const ThirtySixMonths: Story = {
+export const ThirtySixMonths = meta.story({
   args: {
-    transaction: { ...spreadTransaction, reportingAmount: "1800.00", spreadMonths: 36 },
+    transaction: {
+      ...spreadTransaction,
+      reportingAmount: "1800.00",
+      spreadMonths: 36,
+    },
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Spread · 36 months")).toBeInTheDocument();
     await expect(canvas.getByText(/December 2028$/u)).toBeInTheDocument();
   },
-};
+});
 
-export const PaidInArrears: Story = {
+export const PaidInArrears = meta.story({
   args: { transaction: { ...spreadTransaction, spreadDirection: "backward" } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Spread · 12 months")).toBeInTheDocument();
     await expect(canvas.getByText(/February 2025 to January 2026$/u)).toBeInTheDocument();
   },
-};
+});
 
-export const RefundSpread: Story = {
+export const RefundSpread = meta.story({
   args: { transaction: { ...spreadTransaction, reportingAmount: "-120.00" } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Spread · 12 months")).toBeInTheDocument();
     await expect(canvas.getByText(/10\.00 a month in reports and budgets/u)).toBeInTheDocument();
   },
-};
+});
 
-export const InsideADateRange: Story = {
-  parameters: { route: "/transactions?dateFrom=2026-03-01&dateTo=2026-05-31&spreadOverlap=true" },
+export const InsideADateRange = meta.story({
+  parameters: {
+    route: "/transactions?dateFrom=2026-03-01&dateTo=2026-05-31&spreadOverlap=true",
+  },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText(/€90\.00 of it falls in the dates shown\.$/u),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const NotSpread: Story = {
+export const NotSpread = meta.story({
   args: { transaction: { ...spreadTransaction, spreadMonths: null } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText(/Spread/u)).toBeNull();
   },
-};
+});

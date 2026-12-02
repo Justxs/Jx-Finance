@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { getMonthReviewMockHandler } from "@/api/generated/month-close/month-close.msw";
 import { savePreferences } from "@/stores/preferences";
@@ -11,19 +11,16 @@ import { withHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
 import { MonthClosePrompt } from "./month-close-prompt";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/MonthClose/MonthClosePrompt",
   component: MonthClosePrompt,
   parameters: { layout: "padded", route: "/dashboard" },
   beforeEach: () => {
     savePreferences({ monthClosePromptHidden: undefined });
   },
-} satisfies Meta<typeof MonthClosePrompt>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithOpenItems: Story = {
+export const WithOpenItems = meta.story({
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("heading", { name: "August 2026 has ended" }),
@@ -42,9 +39,9 @@ export const WithOpenItems: Story = {
       "bg-primary",
     );
   },
-};
+});
 
-export const ClosingWithOpenItemsAsksFirst: Story = {
+export const ClosingWithOpenItemsAsksFirst = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Close August 2026" }));
     const dialog = await openedDialog("alertdialog");
@@ -52,13 +49,15 @@ export const ClosingWithOpenItemsAsksFirst: Story = {
       /show as changed after closing/,
     );
   },
-};
+});
 
-export const EverythingInOrder: Story = {
+export const EverythingInOrder = meta.story({
   parameters: withHandlers(getMonthReviewMockHandler(clearOpenMonthReview)),
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("heading", { name: "August 2026 is ready to close" }),
+      await canvas.findByRole("heading", {
+        name: "August 2026 is ready to close",
+      }),
     ).toBeVisible();
     await expect(canvas.getByText(/Everything is in order/)).toBeVisible();
     await expect(canvas.queryByRole("list")).toBeNull();
@@ -67,30 +66,32 @@ export const EverythingInOrder: Story = {
     );
     await expect(canvas.getByRole("link", { name: "Review month" })).not.toHaveClass("bg-primary");
   },
-};
+});
 
-export const ChangedAfterClosing: Story = {
+export const ChangedAfterClosing = meta.story({
   parameters: withHandlers(getMonthReviewMockHandler(closedChangedMonthReview)),
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("heading", { name: "August 2026 changed after closing" }),
+      await canvas.findByRole("heading", {
+        name: "August 2026 changed after closing",
+      }),
     ).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /^Close / })).toBeNull();
   },
-};
+});
 
-export const ClosedShowsNothing: Story = {
+export const ClosedShowsNothing = meta.story({
   parameters: withHandlers(getMonthReviewMockHandler(closedMonthReview)),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("heading")).toBeNull();
   },
-};
+});
 
-export const HiddenUntilNextMonth: Story = {
+export const HiddenUntilNextMonth = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Not now" }));
     await waitFor(() =>
       expect(canvas.queryByRole("heading", { name: "August 2026 has ended" })).toBeNull(),
     );
   },
-};
+});

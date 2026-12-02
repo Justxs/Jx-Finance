@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { TornEdge } from "./torn-edge";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/TornEdge",
   component: TornEdge,
   parameters: { layout: "fullscreen" },
@@ -12,11 +12,8 @@ const meta = {
       </div>
     </div>
   ),
-} satisfies Meta<typeof TornEdge>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const OnTheBand = meta.story();
 
-export const OnTheBand: Story = {};
-
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });

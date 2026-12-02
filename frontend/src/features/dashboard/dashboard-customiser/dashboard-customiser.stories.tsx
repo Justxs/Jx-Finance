@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   getDashboardLayoutMockHandler,
@@ -16,7 +16,7 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import type { Canvas } from "@/storybook/interactions";
 import { DashboardCustomiser, DashboardLayoutSection } from "./dashboard-customiser";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Dashboard/DashboardCustomiser",
   component: DashboardCustomiser,
   decorators: [withWidth("wide")],
@@ -24,10 +24,7 @@ const meta = {
     layout: defaultDashboardLayout,
     onDone: fn(),
   },
-} satisfies Meta<typeof DashboardCustomiser>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const cardList = /^(dashboard cards|suvestinės kortelės)$/i;
 
@@ -38,7 +35,7 @@ function listedTitles(canvas: Canvas) {
     .map((box) => box.closest("label")?.textContent ?? "");
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("checkbox")).toHaveLength(12);
     await expect(canvas.queryAllByRole("checkbox", { checked: false })).toHaveLength(0);
@@ -48,28 +45,30 @@ export const Default: Story = {
       }),
     ).toBeDisabled();
   },
-};
+});
 
-export const CustomOrder: Story = {
+export const CustomOrder = meta.story({
   args: { layout: customDashboardLayout },
   play: async ({ canvas }) => {
     await expect(listedTitles(canvas)[0]).toMatch(/balance by account|likutis pagal sąskaitą/i);
   },
-};
+});
 
-export const HiddenCards: Story = {
+export const HiddenCards = meta.story({
   args: { layout: hiddenCardsDashboardLayout },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("checkbox", { name: /income vs\. expenses|pajamos ir išlaidos/i }),
+      canvas.getByRole("checkbox", {
+        name: /income vs\. expenses|pajamos ir išlaidos/i,
+      }),
     ).not.toBeChecked();
     await expect(
       canvas.getByRole("checkbox", { name: /total balance|bendras likutis/i }),
     ).toBeChecked();
   },
-};
+});
 
-export const KeyboardReorder: Story = {
+export const KeyboardReorder = meta.story({
   play: async ({ canvas }) => {
     const down = canvas.getByRole("button", {
       name: /^(move down|nuleisti): (total balance|bendras likutis)$/i,
@@ -82,9 +81,9 @@ export const KeyboardReorder: Story = {
     await expect(listedTitles(canvas)[3]).toMatch(/total balance|bendras likutis/i);
     await expect(canvas.getByRole("status")).toHaveTextContent(/4/);
   },
-};
+});
 
-export const SaveSendsTheDraft: Story = {
+export const SaveSendsTheDraft = meta.story({
   args: { onDone: fn() },
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole("checkbox", { name: /total balance|bendras likutis/i }));
@@ -92,39 +91,43 @@ export const SaveSendsTheDraft: Story = {
 
     await waitFor(() => expect(args.onDone).toHaveBeenCalled());
   },
-};
+});
 
-export const Cancel: Story = {
+export const Cancel = meta.story({
   args: { onDone: fn() },
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^(cancel|atšaukti)$/i }));
     await expect(args.onDone).toHaveBeenCalled();
   },
-};
+});
 
-export const ResetToDefault: Story = {
+export const ResetToDefault = meta.story({
   args: { layout: customDashboardLayout, onDone: fn() },
   play: async ({ args, canvas }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /reset to default|atkurti numatytąjį/i }),
+      canvas.getByRole("button", {
+        name: /reset to default|atkurti numatytąjį/i,
+      }),
     );
     await waitFor(() => expect(args.onDone).toHaveBeenCalled());
   },
-};
+});
 
-export const ResetRestoresTheDraft: Story = {
+export const ResetRestoresTheDraft = meta.story({
   args: { layout: customDashboardLayout, onDone: undefined },
   play: async ({ canvas }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /reset to default|atkurti numatytąjį/i }),
+      canvas.getByRole("button", {
+        name: /reset to default|atkurti numatytąjį/i,
+      }),
     );
     await waitFor(() =>
       expect(listedTitles(canvas)[0]).toMatch(/getting started|pirmieji žingsniai/i),
     );
   },
-};
+});
 
-export const Saving: Story = {
+export const Saving = meta.story({
   parameters: withHandlers(getSaveDashboardLayoutMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^(save|išsaugoti)$/i }));
@@ -132,9 +135,9 @@ export const Saving: Story = {
       expect(canvas.getByRole("button", { name: /^(cancel|atšaukti)$/i })).toBeDisabled(),
     );
   },
-};
+});
 
-export const SaveError: Story = {
+export const SaveError = meta.story({
   parameters: withHandlers(
     getSaveDashboardLayoutMockHandler(failWith(serverErrorProblem)),
     getResetDashboardLayoutMockHandler(failWith(serverErrorProblem)),
@@ -146,9 +149,9 @@ export const SaveError: Story = {
     await expect(await canvas.findByRole("alert")).toBeInTheDocument();
     await expect(args.onDone).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getDashboardLayoutMockHandler(pending)),
   render: () => <DashboardLayoutSection />,
-};
+});

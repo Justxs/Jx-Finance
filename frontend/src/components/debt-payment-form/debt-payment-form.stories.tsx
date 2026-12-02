@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { getLinkDebtPaymentMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -12,7 +12,7 @@ import {
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { DebtPaymentForm } from "./debt-payment-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/DebtPaymentForm",
   component: DebtPaymentForm,
   args: {
@@ -21,31 +21,32 @@ const meta = {
     onClose: fn(),
   },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof DebtPaymentForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const EditingPayment = meta.story({
+  args: {
+    debts: [trackedMortgage],
+    transactionId: undefined,
+    payment: mortgagePayments[3],
+  },
+});
 
-export const EditingPayment: Story = {
-  args: { debts: [trackedMortgage], transactionId: undefined, payment: mortgagePayments[3] },
-};
+export const NoDebts = meta.story({ args: { debts: [] } });
 
-export const NoDebts: Story = { args: { debts: [] } };
-
-export const SubmitPending: Story = {
+export const SubmitPending = meta.story({
   parameters: withHandlers(getLinkDebtPaymentMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^(save|išsaugoti)$/i }));
   },
-};
+});
 
-export const AccountNotShared: Story = {
+export const AccountNotShared = meta.story({
   parameters: withHandlers(getLinkDebtPaymentMockHandler(failWith(referenceNotSharedProblem))),
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^(save|išsaugoti)$/i }));
     await expect(await canvas.findByRole("alert")).toBeVisible();
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});

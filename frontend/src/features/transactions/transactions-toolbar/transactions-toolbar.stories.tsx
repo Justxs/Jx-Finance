@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useSearch } from "@tanstack/react-router";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { getExportTransactionsPdfUrl, getExportTransactionsUrl } from "@/api/generated";
@@ -32,7 +32,7 @@ function ToolbarHarness(props: Readonly<HarnessProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionsToolbar",
   component: ToolbarHarness,
   args: {
@@ -42,25 +42,30 @@ const meta = {
   },
   parameters: { route: "/transactions" },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof ToolbarHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Filtered: Story = {
+export const Filtered = meta.story({
   args: {
-    exportUrl: getExportTransactionsUrl({ page: 1, pageSize: 20, type: "expense" }),
-    exportPdfUrl: getExportTransactionsPdfUrl({ page: 1, pageSize: 20, type: "expense" }),
+    exportUrl: getExportTransactionsUrl({
+      page: 1,
+      pageSize: 20,
+      type: "expense",
+    }),
+    exportPdfUrl: getExportTransactionsPdfUrl({
+      page: 1,
+      pageSize: 20,
+      type: "expense",
+    }),
   },
-};
+});
 
-export const Narrow: Story = {
+export const Narrow = meta.story({
   decorators: [withWidth("w-56")],
-};
+});
 
-export const SuggestCategories: Story = {
+export const SuggestCategories = meta.story({
   parameters: {
     route: "/transactions?uncategorized=true",
     ...withHandlers(
@@ -72,4 +77,4 @@ export const SuggestCategories: Story = {
     const dialog = within(await openedDialog());
     await expect(await dialog.findByText('by rule "Bolt Food"')).toBeVisible();
   },
-};
+});

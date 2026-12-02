@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import {
   getMeMockHandler,
@@ -8,7 +8,7 @@ import { currentUser, emailAlreadyVerifiedProblem, unverifiedUser } from "@/stor
 import { emailEnabledHandler, failWith, withHandlers } from "@/storybook/handlers";
 import { EmailVerificationBanner } from "./email-verification-banner";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/EmailVerificationBanner",
   component: EmailVerificationBanner,
   parameters: {
@@ -16,27 +16,26 @@ const meta = {
     route: "/dashboard",
     ...withHandlers(emailEnabledHandler, getMeMockHandler(unverifiedUser)),
   },
-} satisfies Meta<typeof EmailVerificationBanner>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Confirm your email address")).toBeInTheDocument();
     await expect(canvas.getByText(new RegExp(unverifiedUser.email, "u"))).toBeInTheDocument();
   },
-};
+});
 
-export const ResendingTheLink: Story = {
+export const ResendingTheLink = meta.story({
   play: async ({ canvas }) => {
-    const resend = await canvas.findByRole("button", { name: "Send the link again" });
+    const resend = await canvas.findByRole("button", {
+      name: "Send the link again",
+    });
     await userEvent.click(resend);
     await waitFor(() => expect(resend).toBeEnabled());
   },
-};
+});
 
-export const ResendRefusedBecauseItIsAlreadyConfirmed: Story = {
+export const ResendRefusedBecauseItIsAlreadyConfirmed = meta.story({
   parameters: withHandlers(
     emailEnabledHandler,
     getMeMockHandler(unverifiedUser),
@@ -48,22 +47,22 @@ export const ResendRefusedBecauseItIsAlreadyConfirmed: Story = {
       expect(canvas.getByRole("button", { name: "Send the link again" })).toBeEnabled(),
     );
   },
-};
+});
 
-export const HiddenWhenTheAddressIsConfirmed: Story = {
+export const HiddenWhenTheAddressIsConfirmed = meta.story({
   parameters: withHandlers(emailEnabledHandler, getMeMockHandler(currentUser)),
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.queryByText("Confirm your email address")).not.toBeInTheDocument(),
     );
   },
-};
+});
 
-export const HiddenWhenTheInstallationCannotSendEmail: Story = {
+export const HiddenWhenTheInstallationCannotSendEmail = meta.story({
   parameters: withHandlers(getMeMockHandler(unverifiedUser)),
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.queryByText("Confirm your email address")).not.toBeInTheDocument(),
     );
   },
-};
+});

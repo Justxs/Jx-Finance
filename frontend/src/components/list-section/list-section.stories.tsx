@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import { ListSection } from "./list-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ListSection",
   component: ListSection,
   args: {
@@ -16,15 +16,14 @@ const meta = {
     )),
   },
   decorators: [withWidth("form")],
-} satisfies Meta<typeof ListSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithDescription = meta.story({
+  args: {
+    description: "Tags cut across categories, so one purchase can carry several.",
+  },
+});
 
-export const WithDescription: Story = {
-  args: { description: "Tags cut across categories, so one purchase can carry several." },
-};
-
-export const Empty: Story = { args: { count: 0, children: null } };
+export const Empty = meta.story({ args: { count: 0, children: null } });

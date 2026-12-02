@@ -1,30 +1,27 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { getNetWorthMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { netWorth, netWorthWithOpenBalances } from "@/storybook/fixtures";
 import { errorHandlers, withHandlers } from "@/storybook/handlers";
 import { OpenBalancesToggle } from "./open-balances-toggle";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/OpenBalancesToggle",
   component: OpenBalancesToggle,
   parameters: { route: "/net-worth" },
-} satisfies Meta<typeof OpenBalancesToggle>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Counted: Story = {
+export const Counted = meta.story({
   parameters: withHandlers(getNetWorthMockHandler(netWorthWithOpenBalances)),
   play: async ({ canvas }) => {
     const toggle = await canvas.findByRole("button", { name: "Open balances" });
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
   },
-};
+});
 
-export const TurnsOn: Story = {
+export const TurnsOn = meta.story({
   parameters: withHandlers(getNetWorthMockHandler(netWorth)),
   play: async ({ canvas }) => {
     const toggle = await canvas.findByRole("button", { name: "Open balances" });
@@ -32,6 +29,8 @@ export const TurnsOn: Story = {
     await userEvent.click(toggle);
     await waitFor(() => expect(toggle).toBeEnabled());
   },
-};
+});
 
-export const LoadError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const LoadError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, within } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import {
@@ -8,26 +8,25 @@ import {
 } from "@/storybook/fixtures";
 import { BrokerImportResult } from "./import-result";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/BrokerImportResult",
   component: BrokerImportResult,
   args: { result: brokerImportResult },
   decorators: [withWidth("form")],
-} satisfies Meta<typeof BrokerImportResult>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Import finished.")).toBeVisible();
     await expect(canvas.queryByText("Check your holdings")).toBeNull();
   },
-};
+});
 
-export const NothingNew: Story = { args: { result: brokerImportNothingNew } };
+export const NothingNew = meta.story({
+  args: { result: brokerImportNothingNew },
+});
 
-export const WithWarnings: Story = {
+export const WithWarnings = meta.story({
   args: { result: brokerImportWithWarnings },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("2 stock splits booked.")).toBeVisible();
@@ -45,34 +44,36 @@ export const WithWarnings: Story = {
       canvas.getByText(/A split or a symbol change can be entered by hand/u),
     ).toBeVisible();
   },
-};
+});
 
-export const WithWarningsDark: Story = {
+export const WithWarningsDark = meta.story({
   args: { result: brokerImportWithWarnings },
   globals: { theme: "dark" },
-};
+});
 
-export const WithWarningsLithuanian: Story = {
+export const WithWarningsLithuanian = meta.story({
   args: { result: brokerImportWithWarnings },
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Susijungimas arba perėmimas: 1")).toBeVisible();
     await expect(canvas.getByText("Įrašyti 2 akcijų skaidymai.")).toBeVisible();
   },
-};
+});
 
-export const OnlySkippedActions: Story = {
+export const OnlySkippedActions = meta.story({
   args: { result: { ...brokerImportWithWarnings, positionMismatches: null } },
-};
+});
 
-export const OnlyMismatches: Story = {
-  args: { result: { ...brokerImportWithWarnings, skippedCorporateActions: [] } },
-};
+export const OnlyMismatches = meta.story({
+  args: {
+    result: { ...brokerImportWithWarnings, skippedCorporateActions: [] },
+  },
+});
 
-export const OnlySplitsImported: Story = {
+export const OnlySplitsImported = meta.story({
   args: { result: { ...brokerImportNothingNew, splits: 1, duplicates: 0 } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Import finished.")).toBeVisible();
     await expect(canvas.getByText("1 stock split booked.")).toBeVisible();
   },
-};
+});

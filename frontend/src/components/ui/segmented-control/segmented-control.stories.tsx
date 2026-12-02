@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
 import { SegmentedControl } from "./segmented-control";
@@ -21,22 +21,19 @@ function FlowExample({ disabled = false }: Readonly<{ disabled?: boolean }>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/SegmentedControl",
   component: FlowExample,
-} satisfies Meta<typeof FlowExample>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Choosing: Story = {
+export const Choosing = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Income" }));
     await expect(canvas.getByRole("radio", { name: "Income" })).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "Expense" })).not.toBeChecked();
   },
-};
+});

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import { ShareBars } from "./share-bars";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ShareBars",
   component: ShareBars,
   decorators: [withWidth("column")],
@@ -18,27 +18,34 @@ const meta = {
       { id: "cash", name: "Grynieji", amount: 185.5 },
     ],
   },
-} satisfies Meta<typeof ShareBars>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithNegative: Story = {
+export const WithNegative = meta.story({
   args: {
     rows: [
       { id: "checking", name: "Swedbank einamoji", amount: 2843.17 },
       { id: "card", name: "Kredito kortelė", amount: -412.3 },
     ],
   },
-};
+});
 
-export const WithDetail: Story = {
+export const WithDetail = meta.story({
   args: {
     rows: [
-      { id: "vwce", name: "VWCE", detail: "Vanguard FTSE All-World", amount: 11240.1 },
-      { id: "eunl", name: "EUNL", detail: "iShares Core MSCI World", amount: 4747.52 },
+      {
+        id: "vwce",
+        name: "VWCE",
+        detail: "Vanguard FTSE All-World",
+        amount: 11240.1,
+      },
+      {
+        id: "eunl",
+        name: "EUNL",
+        detail: "iShares Core MSCI World",
+        amount: 4747.52,
+      },
     ],
   },
-};
+});

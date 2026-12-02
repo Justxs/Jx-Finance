@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import type { Canvas } from "@/storybook/interactions";
 import { Meter } from "./meter";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Meter",
   component: Meter,
   args: { value: 68.75, max: 120, label: "Transportas" },
   decorators: [withWidth("card")],
-} satisfies Meta<typeof Meter>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function fill(canvas: Canvas) {
   const element = canvas.getByRole("meter").firstElementChild;
@@ -26,7 +23,7 @@ async function expectFill(canvas: Canvas, width: string) {
   await expect(fill(canvas).style.getPropertyValue("--meter-fill")).toBe(width);
 }
 
-export const Primary: Story = {
+export const Primary = meta.story({
   play: async ({ canvas, args }) => {
     const meter = canvas.getByRole("meter", { name: "Transportas" });
     await expect(meter).toHaveAttribute("aria-valuemin", "0");
@@ -34,41 +31,43 @@ export const Primary: Story = {
     await expect(meter).toHaveAttribute("aria-valuenow", "68.75");
     await expectFill(canvas, `${(args.value / args.max) * 100}%`);
   },
-};
+});
 
-export const Positive: Story = { args: { tone: "positive", value: 1875.5, max: 3200 } };
+export const Positive = meta.story({
+  args: { tone: "positive", value: 1875.5, max: 3200 },
+});
 
-export const OverLimit: Story = {
+export const OverLimit = meta.story({
   args: { tone: "negative", value: 204.11, max: 150 },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuenow", "150");
     await expectFill(canvas, "100%");
     await expect(fill(canvas)).toHaveClass("bg-destructive");
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { value: 0 },
   play: async ({ canvas }) => {
     await expectFill(canvas, "0%");
   },
-};
+});
 
-export const NegativeValue: Story = {
+export const NegativeValue = meta.story({
   args: { value: -5 },
   play: async ({ canvas }) => {
     await expectFill(canvas, "0%");
   },
-};
+});
 
-export const ZeroMax: Story = {
+export const ZeroMax = meta.story({
   args: { value: 10, max: 0 },
   play: async ({ canvas }) => {
     await expectFill(canvas, "0%");
   },
-};
+});
 
-export const Decorative: Story = {
+export const Decorative = meta.story({
   args: { label: undefined },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("meter")).toBeNull();
@@ -77,4 +76,4 @@ export const Decorative: Story = {
       "true",
     );
   },
-};
+});

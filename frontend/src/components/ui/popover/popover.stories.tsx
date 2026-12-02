@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button/button";
 import { Input } from "@/components/ui/input/input";
@@ -37,15 +37,12 @@ function ControlledExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Popover",
   component: Popover,
-} satisfies Meta<typeof Popover>;
+});
 
-export default meta;
-type Story = StoryObj;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Popover defaultOpen>
       <PopoverTrigger render={<Button variant="outline" />}>About budgets</PopoverTrigger>
@@ -59,9 +56,9 @@ export const Default: Story = {
       </PopoverContent>
     </Popover>
   ),
-};
+});
 
-export const Closed: Story = {
+export const Closed = meta.story({
   render: () => (
     <Popover>
       <PopoverTrigger render={<Button variant="outline" />}>Open popover</PopoverTrigger>
@@ -73,11 +70,11 @@ export const Closed: Story = {
       </PopoverContent>
     </Popover>
   ),
-};
+});
 
-export const WithForm: Story = { render: () => <ControlledExample /> };
+export const WithForm = meta.story({ render: () => <ControlledExample /> });
 
-export const Sides: Story = {
+export const Sides = meta.story({
   render: () => (
     <div className="grid grid-cols-2 gap-3 p-24">
       {sides.map((side) => (
@@ -90,9 +87,9 @@ export const Sides: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   render: () => (
     <Popover defaultOpen>
       <PopoverTrigger render={<Button variant="outline" />}>Import rules</PopoverTrigger>
@@ -111,4 +108,4 @@ export const LongContent: Story = {
       </PopoverContent>
     </Popover>
   ),
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getBrokerConnectionsMockHandler,
@@ -23,15 +23,17 @@ import { BROKER_UPLOAD_FILE_INPUT_ID } from "./upload-panel";
 const sampleReport =
   '<FlexQueryResponse queryName="Jx Finance" type="AF"><FlexStatements count="1" /></FlexQueryResponse>';
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/BrokerImportDialog",
   component: BrokerImportDialog,
   parameters: { layout: "fullscreen" },
-  args: { open: true, onOpenChange: fn(), accounts, accountId: brokerAccount.id },
-} satisfies Meta<typeof BrokerImportDialog>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+  args: {
+    open: true,
+    onOpenChange: fn(),
+    accounts,
+    accountId: brokerAccount.id,
+  },
+});
 
 async function openSyncTab() {
   await userEvent.click(await screen.findByRole("tab", { name: "Automatic sync" }));
@@ -43,14 +45,16 @@ async function uploadReport() {
   if (!fileInput) {
     throw new Error("The report file input is missing.");
   }
-  const file = new File([sampleReport], "flex-2026-09.xml", { type: "text/xml" });
+  const file = new File([sampleReport], "flex-2026-09.xml", {
+    type: "text/xml",
+  });
   await userEvent.upload(fileInput, file);
   await userEvent.click(submit);
 }
 
-export const Upload: Story = {};
+export const Upload = meta.story();
 
-export const TradeCsvUpload: Story = {
+export const TradeCsvUpload = meta.story({
   play: async () => {
     const dialog = within(await openedDialog());
     await userEvent.click(dialog.getByRole("tab", { name: "Other broker (CSV)" }));
@@ -71,13 +75,13 @@ export const TradeCsvUpload: Story = {
     await userEvent.click(panel.getByRole("button", { name: "Import" }));
     await expect(await dialog.findByText("14 trades imported.")).toBeInTheDocument();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const UploadResult: Story = {
+export const UploadResult = meta.story({
   play: async () => {
     await uploadReport();
     const dialog = within(await openedDialog());
@@ -90,9 +94,9 @@ export const UploadResult: Story = {
     ).toBeInTheDocument();
     await expect(result.getByText("1 row skipped.")).toBeInTheDocument();
   },
-};
+});
 
-export const UploadResultWithWarnings: Story = {
+export const UploadResultWithWarnings = meta.story({
   parameters: withHandlers(getImportBrokerReportMockHandler(brokerImportWithWarnings)),
   play: async () => {
     await uploadReport();
@@ -103,9 +107,9 @@ export const UploadResultWithWarnings: Story = {
     await expect(result.getByText("Merger or takeover: 1")).toBeVisible();
     await expect(result.getByRole("cell", { name: "NVDA" })).toBeVisible();
   },
-};
+});
 
-export const UploadWhileDatabaseBusy: Story = {
+export const UploadWhileDatabaseBusy = meta.story({
   parameters: withHandlers(getImportBrokerReportMockHandler(failWith(databaseBusyProblem))),
   play: async () => {
     await uploadReport();
@@ -115,9 +119,9 @@ export const UploadWhileDatabaseBusy: Story = {
     ).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Import" })).toBeEnabled();
   },
-};
+});
 
-export const SyncWhileDatabaseBusy: Story = {
+export const SyncWhileDatabaseBusy = meta.story({
   parameters: withHandlers(getSyncBrokerConnectionMockHandler(failWith(databaseBusyProblem))),
   play: async () => {
     await openSyncTab();
@@ -128,33 +132,33 @@ export const SyncWhileDatabaseBusy: Story = {
     ).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Sync now" })).toBeEnabled();
   },
-};
+});
 
-export const UploadNothingNew: Story = {
+export const UploadNothingNew = meta.story({
   parameters: withHandlers(getImportBrokerReportMockHandler(brokerImportNothingNew)),
   play: async () => {
     await uploadReport();
     await expect(await screen.findByText("Nothing new to import.")).toBeInTheDocument();
   },
-};
+});
 
-export const UploadWithoutFile: Story = {
+export const UploadWithoutFile = meta.story({
   play: async () => {
     await userEvent.click(await screen.findByRole("button", { name: "Import" }));
     await expect(await screen.findByText("Choose an XML file first.")).toBeInTheDocument();
   },
-};
+});
 
-export const ConnectionExisting: Story = {
+export const ConnectionExisting = meta.story({
   play: async () => {
     await openSyncTab();
     await expect(await screen.findByLabelText("Query ID")).toHaveValue("1284467");
     await expect(screen.getByLabelText("Flex token")).toHaveValue("");
     await expect(screen.getByRole("button", { name: "Sync now" })).toBeEnabled();
   },
-};
+});
 
-export const ConnectionSavedClearsToken: Story = {
+export const ConnectionSavedClearsToken = meta.story({
   play: async () => {
     await openSyncTab();
     const token = await screen.findByLabelText("Flex token");
@@ -164,9 +168,9 @@ export const ConnectionSavedClearsToken: Story = {
     await expect(await screen.findByText("Connection saved.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByLabelText("Flex token")).toHaveValue(""));
   },
-};
+});
 
-export const UploadPending: Story = {
+export const UploadPending = meta.story({
   parameters: withHandlers(getImportBrokerReportMockHandler(pending)),
   play: async () => {
     await uploadReport();
@@ -180,14 +184,14 @@ export const UploadPending: Story = {
       "true",
     );
   },
-};
+});
 
-export const ConnectionNew: Story = {
+export const ConnectionNew = meta.story({
   parameters: withHandlers(getBrokerConnectionsMockHandler([])),
   play: openSyncTab,
-};
+});
 
-export const ConnectionError: Story = {
+export const ConnectionError = meta.story({
   parameters: withHandlers(
     getBrokerConnectionsMockHandler([failedBrokerConnection]),
     getSyncBrokerConnectionMockHandler(failWith(brokerSyncProblem)),
@@ -201,28 +205,28 @@ export const ConnectionError: Story = {
     await waitFor(() => expect(screen.getAllByText(/token has expired/).length).toBeGreaterThan(1));
     await expect(screen.getByRole("button", { name: "Sync now" })).toBeEnabled();
   },
-};
+});
 
-export const SyncPending: Story = {
+export const SyncPending = meta.story({
   parameters: withHandlers(getSyncBrokerConnectionMockHandler(pending)),
   play: async () => {
     await openSyncTab();
     await userEvent.click(await screen.findByRole("button", { name: "Sync now" }));
     await expect(await screen.findByText(/can take up to a minute/)).toBeInTheDocument();
   },
-};
+});
 
-export const SyncResult: Story = {
+export const SyncResult = meta.story({
   play: async () => {
     await openSyncTab();
     await userEvent.click(await screen.findByRole("button", { name: "Sync now" }));
     await expect(await screen.findByText("Import finished.")).toBeInTheDocument();
   },
-};
+});
 
-export const HelpOpen: Story = {
+export const HelpOpen = meta.story({
   play: async () => {
     await userEvent.click(await screen.findByText("How to create the Flex Query"));
     await expect(await screen.findByText(/Activity Flex Query\./)).toBeVisible();
   },
-};
+});

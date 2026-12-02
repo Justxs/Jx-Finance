@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
 import { pendingInvitations } from "@/storybook/fixtures";
 import { InvitationRow } from "./invitation-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/InvitationRow",
   component: InvitationRow,
   parameters: { route: "/households" },
@@ -19,26 +19,25 @@ const meta = {
       <InvitationRow {...args} />
     </Rows>
   ),
-} satisfies Meta<typeof InvitationRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ args, canvas }) => {
     await expect(canvas.getByText("Waiting for an answer")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /Withdraw/ }));
     await expect(args.onWithdraw).toHaveBeenCalled();
   },
-};
+});
 
-export const AsOwner: Story = {
+export const AsOwner = meta.story({
   args: { invitation: { ...pendingInvitations[0]!, role: "owner" } },
-};
+});
 
-export const Withdrawing: Story = { args: { withdrawPending: true, withdrawDisabled: true } };
+export const Withdrawing = meta.story({
+  args: { withdrawPending: true, withdrawDisabled: true },
+});
 
-export const LongEmailNarrow: Story = {
+export const LongEmailNarrow = meta.story({
   args: {
     invitation: {
       ...pendingInvitations[0]!,
@@ -50,4 +49,4 @@ export const LongEmailNarrow: Story = {
       <InvitationRow {...args} />
     </Rows>
   ),
-};
+});

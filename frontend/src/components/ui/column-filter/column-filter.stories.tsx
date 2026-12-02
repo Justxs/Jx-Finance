@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox/checkbox";
 import { ColumnFilter, TextColumnFilter } from "./column-filter";
@@ -48,16 +48,17 @@ function CustomFilterExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/ColumnFilter",
   component: ColumnFilter,
-} satisfies Meta<typeof ColumnFilter>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <TextFilterExample /> });
 
-export const Default: Story = { render: () => <TextFilterExample /> };
+export const Active = meta.story({
+  render: () => <TextFilterExample initialValue="Maxima" />,
+});
 
-export const Active: Story = { render: () => <TextFilterExample initialValue="Maxima" /> };
-
-export const CustomContent: Story = { render: () => <CustomFilterExample /> };
+export const CustomContent = meta.story({
+  render: () => <CustomFilterExample />,
+});

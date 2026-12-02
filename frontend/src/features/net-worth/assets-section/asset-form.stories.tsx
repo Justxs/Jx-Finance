@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getCreateAssetMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -8,36 +8,33 @@ import { AssetForm } from "./asset-form";
 
 const car = assets[1]!;
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/AssetForm",
   component: AssetForm,
   args: { onClose: fn() },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof AssetForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Filled: Story = {
+export const Filled = meta.story({
   play: async ({ canvas }) => {
     const fields = canvas.getAllByRole("textbox");
     await userEvent.type(fields[0]!, "Three-room apartment in Zirmunai, 68 square metres");
     await userEvent.type(fields[1]!, "145000.00");
   },
-};
+});
 
-export const ValidationErrors: Story = {
+export const ValidationErrors = meta.story({
   play: async ({ canvas }) => {
     const fields = canvas.getAllByRole("textbox");
     await userEvent.type(fields[0]!, "x");
     await userEvent.clear(fields[0]!);
     await userEvent.type(fields[1]!, "12,3,4");
   },
-};
+});
 
-export const WithDepreciation: Story = {
+export const WithDepreciation = meta.story({
   play: async ({ canvas }) => {
     const fields = canvas.getAllByRole("textbox");
     await userEvent.type(fields[0]!, "Toyota Corolla 2021");
@@ -47,13 +44,13 @@ export const WithDepreciation: Story = {
     await userEvent.type(canvas.getByLabelText(/residual value/i), "3000");
     await expect(await canvas.findByText(/loses .*156\.25.* a month/i)).toBeVisible();
   },
-};
+});
 
-export const EditingDepreciation: Story = {
+export const EditingDepreciation = meta.story({
   args: { editing: car },
-};
+});
 
-export const SubmitPending: Story = {
+export const SubmitPending = meta.story({
   parameters: withHandlers(getCreateAssetMockHandler(pending)),
   play: async ({ canvas }) => {
     const fields = canvas.getAllByRole("textbox");
@@ -63,15 +60,20 @@ export const SubmitPending: Story = {
     await fireEvent.change(fields[1]!, { target: { value: "145000.00" } });
     await userEvent.click(canvas.getByRole("button", { name: /^(add|pridėti)$/i }));
   },
-};
+});
 
-export const DepreciationServerError: Story = {
+export const DepreciationServerError = meta.story({
   parameters: withHandlers(
     getCreateAssetMockHandler(
       failWith({
         status: 400,
         title: "One or more validation errors occurred.",
-        errors: [{ name: "depreciation.lifeMonths", reason: "Useful life is out of range." }],
+        errors: [
+          {
+            name: "depreciation.lifeMonths",
+            reason: "Useful life is out of range.",
+          },
+        ],
       }),
     ),
   ),
@@ -87,9 +89,9 @@ export const DepreciationServerError: Story = {
     await expect(canvas.getByText("Useful life is out of range.")).toBeVisible();
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
-};
+});
 
-export const SharedWithHousehold: Story = {
+export const SharedWithHousehold = meta.story({
   args: { editing: sharedAsset },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("combobox", { name: "Visibility" })).toHaveTextContent(
@@ -99,4 +101,4 @@ export const SharedWithHousehold: Story = {
       familyHousehold.name,
     );
   },
-};
+});

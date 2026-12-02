@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { FileUp, RefreshCw } from "lucide-react";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "./tabs";
 
@@ -25,13 +25,10 @@ function TabsStory() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Tabs",
   component: Tabs,
   render: () => <TabsStory />,
-} satisfies Meta<typeof Tabs>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

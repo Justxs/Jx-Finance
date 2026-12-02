@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { getMonthReviewMockHandler } from "@/api/generated/month-close/month-close.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -6,17 +6,14 @@ import { serverErrorProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { MonthCloseLine } from "./month-close-line";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/MonthClose/MonthCloseLine",
   component: MonthCloseLine,
   args: { month: "2026-08" },
   decorators: [withWidth("full")],
-} satisfies Meta<typeof MonthCloseLine>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const OpenMonth: Story = {
+export const OpenMonth = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("August 2026 has ended")).toBeVisible();
     await expect(canvas.getByText("7 lines still open.")).toBeVisible();
@@ -25,30 +22,30 @@ export const OpenMonth: Story = {
       expect.stringContaining("/reports/month?month=2026-08"),
     );
   },
-};
+});
 
-export const ClosedMonth: Story = {
+export const ClosedMonth = meta.story({
   args: { month: "2026-06" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("June 2026 is closed")).toBeVisible();
     await expect(canvas.getByText(/^Closed on /)).toBeVisible();
   },
-};
+});
 
-export const ChangedAfterClosing: Story = {
+export const ChangedAfterClosing = meta.story({
   args: { month: "2026-07" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("July 2026 changed after closing")).toBeVisible();
   },
-};
+});
 
-export const FailsQuietly: Story = {
+export const FailsQuietly = meta.story({
   parameters: withHandlers(getMonthReviewMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getMonthReviewMockHandler(pending)),
-};
+});

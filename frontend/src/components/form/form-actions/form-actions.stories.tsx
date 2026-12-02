@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn } from "storybook/test";
 import { useAppForm } from "@/components/form/app-form";
 import { Button } from "@/components/ui/button/button";
@@ -29,32 +29,29 @@ function Demo({ pending, span, extra, onCancel }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/FormActions",
   component: Demo,
   args: { onCancel: fn() },
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Pending = meta.story({ args: { pending: true } });
 
-export const Pending: Story = { args: { pending: true } };
+export const WithoutCancel = meta.story({ args: { onCancel: undefined } });
 
-export const WithoutCancel: Story = { args: { onCancel: undefined } };
+export const Spanning = meta.story({ args: { span: true } });
 
-export const Spanning: Story = { args: { span: true } };
-
-export const ExtraAction: Story = {
+export const ExtraAction = meta.story({
   args: { extra: true },
   play: async ({ canvas }) => {
     const names = canvas.getAllByRole("button").map((button) => button.textContent);
     await expect(names).toEqual(["Cancel", "Save and add another", "Save"]);
   },
-};
+});
 
-export const WithoutForm: Story = {
+export const WithoutForm = meta.story({
   render: ({ onCancel }) => (
     <div className="w-72">
       <FormActions onCancel={onCancel}>
@@ -66,4 +63,4 @@ export const WithoutForm: Story = {
     const names = canvas.getAllByRole("button").map((button) => button.textContent);
     await expect(names).toEqual(["Cancel", "Apply"]);
   },
-};
+});

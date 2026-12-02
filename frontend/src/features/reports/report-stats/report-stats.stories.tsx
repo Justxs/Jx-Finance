@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import {
@@ -9,7 +9,7 @@ import {
 } from "@/storybook/fixtures";
 import { ReportStats } from "./report-stats";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/ReportStats",
   component: ReportStats,
   parameters: { layout: "padded", route: "/reports" },
@@ -18,45 +18,46 @@ const meta = {
     totalExpense: reportSummaryMonth.totalExpense ?? "0",
     net: reportSummaryMonth.net ?? "0",
   },
-} satisfies Meta<typeof ReportStats>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Month = meta.story();
 
-export const Month: Story = {};
-
-export const Year: Story = {
+export const Year = meta.story({
   args: {
     totalIncome: reportSummaryYear.totalIncome ?? "0",
     totalExpense: reportSummaryYear.totalExpense ?? "0",
     net: reportSummaryYear.net ?? "0",
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     totalIncome: emptyReportSummary.totalIncome ?? "0",
     totalExpense: emptyReportSummary.totalExpense ?? "0",
     net: emptyReportSummary.net ?? "0",
   },
-};
+});
 
-export const NegativeNet: Story = {
+export const NegativeNet = meta.story({
   args: { totalIncome: "1200.00", totalExpense: "3480.55", net: "-2280.55" },
-};
+});
 
-export const LargeAmounts: Story = {
-  args: { totalIncome: "98765432.10", totalExpense: "87654321.09", net: "11111111.01" },
-};
+export const LargeAmounts = meta.story({
+  args: {
+    totalIncome: "98765432.10",
+    totalExpense: "87654321.09",
+    net: "11111111.01",
+  },
+});
 
-export const ComparedWithThePreviousPeriod: Story = {
+export const ComparedWithThePreviousPeriod = meta.story({
   args: { comparison: reportSummaryMonthCompared.comparison },
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText(/the earlier period|ankstesni/i)).toHaveLength(3);
   },
-};
+});
 
-export const ComparedWithNothing: Story = {
+export const ComparedWithNothing = meta.story({
   args: {
     comparison: {
       mode: "previousPeriod",
@@ -70,8 +71,8 @@ export const ComparedWithNothing: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText(/up from nothing|anksčiau nebuvo nieko/i)).toHaveLength(3);
   },
-};
+});
 
-export const Narrow: Story = {
+export const Narrow = meta.story({
   decorators: [withWidth("field")],
-};
+});

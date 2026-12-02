@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Button } from "@/components/ui/button/button";
 import { withWidth } from "@/storybook/decorators";
 import { PageHeader } from "./page-header";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/PageHeader",
   component: PageHeader,
   parameters: { layout: "padded" },
   args: { title: "Transactions" },
-} satisfies Meta<typeof PageHeader>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithActions: Story = {
+export const WithActions = meta.story({
   args: {
     children: (
       <>
@@ -24,9 +21,9 @@ export const WithActions: Story = {
       </>
     ),
   },
-};
+});
 
-export const LongTitleManyActions: Story = {
+export const LongTitleManyActions = meta.story({
   args: {
     title: "Recurring bills and subscriptions for the Kazlauskai family household in Vilnius",
     children: (
@@ -38,9 +35,9 @@ export const LongTitleManyActions: Story = {
       </>
     ),
   },
-};
+});
 
-export const NarrowContainer: Story = {
-  args: WithActions.args,
+export const NarrowContainer = meta.story({
+  args: WithActions.input.args,
   decorators: [withWidth("w-64 border border-dashed p-2")],
-};
+});

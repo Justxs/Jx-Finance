@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { ErrorState } from "@/components/error-state/error-state";
 import { PageHeader } from "@/components/page-header/page-header";
@@ -18,13 +18,10 @@ import {
   TableRow,
 } from "@/components/ui/table/table";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Data display",
   parameters: { layout: "padded" },
-} satisfies Meta;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const rows = [
   {
@@ -34,7 +31,13 @@ const rows = [
     category: "Food",
     amount: "-42.18",
   },
-  { id: "2", date: "17 Sept 2026", description: "Salary", category: "Income", amount: "2450.00" },
+  {
+    id: "2",
+    date: "17 Sept 2026",
+    description: "Salary",
+    category: "Income",
+    amount: "2450.00",
+  },
   {
     id: "3",
     date: "15 Sept 2026",
@@ -98,7 +101,7 @@ function TableExample() {
   );
 }
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: () => (
     <div className="space-y-6">
       <PageHeader title="Transactions">
@@ -109,7 +112,11 @@ export const Overview: Story = {
         items={[
           { label: "Total balance", value: "12840.55" },
           { label: "Income this month", value: "2450", tone: "text-secondary" },
-          { label: "Expenses this month", value: "1312.4", tone: "text-expense" },
+          {
+            label: "Expenses this month",
+            value: "1312.4",
+            tone: "text-expense",
+          },
           { label: "Loading value", value: undefined },
         ]}
       />
@@ -120,4 +127,4 @@ export const Overview: Story = {
       </Card>
     </div>
   ),
-};
+});

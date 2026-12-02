@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { getGettingStartedMockHandler } from "@/api/generated/dashboard/dashboard.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -6,16 +6,13 @@ import { gettingStartedDone, gettingStartedFresh } from "@/storybook/fixtures";
 import { loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { GettingStartedCard } from "./getting-started-card";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Dashboard/GettingStartedCard",
   component: GettingStartedCard,
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof GettingStartedCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/^(5 of 10 done|atlikta 5 iš 10)$/iu)).toBeVisible();
     await expect(canvas.queryByRole("link")).toBeNull();
@@ -26,32 +23,40 @@ export const Default: Story = {
       canvas.getByRole("button", { name: /^(hide card|slėpti kortelę)$/iu }),
     ).toBeVisible();
   },
-};
+});
 
-export const StepsShown: Story = {
+export const StepsShown = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /^(show steps|rodyti žingsnius)$/iu }),
+      await canvas.findByRole("button", {
+        name: /^(show steps|rodyti žingsnius)$/iu,
+      }),
     );
     await expect(canvas.getByRole("link", { name: /^(take a backup|padarykite)/iu })).toBeVisible();
     await expect(
-      canvas.queryByRole("link", { name: /^(add an account|pridėkite sąskaitą)$/iu }),
+      canvas.queryByRole("link", {
+        name: /^(add an account|pridėkite sąskaitą)$/iu,
+      }),
     ).toBeNull();
   },
-};
+});
 
-export const Fresh: Story = {
+export const Fresh = meta.story({
   parameters: withHandlers(getGettingStartedMockHandler(gettingStartedFresh)),
   play: async ({ canvas }) => {
     await expect(await canvas.findAllByRole("link")).toHaveLength(gettingStartedFresh.length);
     await expect(
-      canvas.queryByRole("button", { name: /^(show steps|rodyti žingsnius)$/iu }),
+      canvas.queryByRole("button", {
+        name: /^(show steps|rodyti žingsnius)$/iu,
+      }),
     ).toBeNull();
   },
-};
+});
 
-export const AllDone: Story = {
+export const AllDone = meta.story({
   parameters: withHandlers(getGettingStartedMockHandler(gettingStartedDone)),
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});

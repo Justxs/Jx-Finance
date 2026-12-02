@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { lt } from "react-day-picker/locale";
@@ -60,25 +60,26 @@ function MultipleExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Calendar",
   component: Calendar,
-} satisfies Meta<typeof Calendar>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <SingleExample /> });
 
-export const Default: Story = { render: () => <SingleExample /> };
+export const Range = meta.story({ render: () => <RangeExample /> });
 
-export const Range: Story = { render: () => <RangeExample /> };
+export const RangeTwoMonths = meta.story({
+  render: () => <RangeExample months={2} />,
+});
 
-export const RangeTwoMonths: Story = { render: () => <RangeExample months={2} /> };
+export const Multiple = meta.story({ render: () => <MultipleExample /> });
 
-export const Multiple: Story = { render: () => <MultipleExample /> };
+export const LithuanianLocale = meta.story({
+  render: () => <SingleExample lithuanian />,
+});
 
-export const LithuanianLocale: Story = { render: () => <SingleExample lithuanian /> };
-
-export const DropdownCaption: Story = {
+export const DropdownCaption = meta.story({
   render: () => (
     <Calendar
       mode="single"
@@ -90,9 +91,9 @@ export const DropdownCaption: Story = {
       className="rounded-md border"
     />
   ),
-};
+});
 
-export const DisabledDays: Story = {
+export const DisabledDays = meta.story({
   render: () => (
     <Calendar
       mode="single"
@@ -102,9 +103,9 @@ export const DisabledDays: Story = {
       className="rounded-md border"
     />
   ),
-};
+});
 
-export const WithWeekNumbersAndOutsideDaysHidden: Story = {
+export const WithWeekNumbersAndOutsideDaysHidden = meta.story({
   render: () => (
     <Calendar
       mode="single"
@@ -115,4 +116,4 @@ export const WithWeekNumbersAndOutsideDaysHidden: Story = {
       className="rounded-md border"
     />
   ),
-};
+});

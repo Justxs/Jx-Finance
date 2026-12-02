@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { Label } from "@/components/ui/label/label";
 import type { SelectOption } from "@/lib/options";
@@ -14,7 +14,10 @@ const firstAccount = accountOptions[0]?.value ?? "";
 
 const withDisabledOption: SelectOption[] = [
   { value: "", label: "No account" },
-  ...accountOptions.map((option, index) => ({ ...option, disabled: index === 1 })),
+  ...accountOptions.map((option, index) => ({
+    ...option,
+    disabled: index === 1,
+  })),
 ];
 
 const longLabelOptions: SelectOption[] = [
@@ -71,46 +74,43 @@ function SelectFieldExample({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/SelectField",
   component: SelectField,
-} satisfies Meta<typeof SelectField>;
+});
 
-export default meta;
-type Story = StoryObj;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <SelectFieldExample options={accountOptions} initialValue={firstAccount} />,
-};
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   render: () => <SelectFieldExample options={accountOptions} placeholder="Choose an account" />,
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => (
     <SelectFieldExample options={accountOptions} initialValue={firstAccount} disabled />
   ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: () => (
     <SelectFieldExample options={accountOptions} placeholder="Choose an account" invalid />
   ),
-};
+});
 
-export const Busy: Story = {
+export const Busy = meta.story({
   render: () => <SelectFieldExample options={[]} placeholder="Loading accounts" busy />,
-};
+});
 
-export const DisabledOption: Story = {
+export const DisabledOption = meta.story({
   render: () => <SelectFieldExample options={withDisabledOption} />,
-};
+});
 
-export const LongLabels: Story = {
+export const LongLabels = meta.story({
   render: () => <SelectFieldExample options={longLabelOptions} initialValue="long-1" />,
-};
+});
 
-export const ManyOptions: Story = {
+export const ManyOptions = meta.story({
   render: () => <SelectFieldExample options={manyOptions} initialValue="option-30" />,
-};
+});

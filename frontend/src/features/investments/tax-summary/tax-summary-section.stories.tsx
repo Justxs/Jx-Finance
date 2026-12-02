@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent } from "storybook/test";
 import { getExportTaxSummaryUrl } from "@/api/generated";
 import { getTaxSummaryMockHandler } from "@/api/generated/investments/investments.msw";
@@ -7,18 +7,15 @@ import { accounts, incompleteTaxSummary, taxSummary } from "@/storybook/fixtures
 import { errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { TaxSummarySection } from "./tax-summary-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/TaxSummarySection",
   component: TaxSummarySection,
   args: { accounts },
   parameters: { layout: "fullscreen", route: "/investments?view=taxSummary" },
   decorators: [withPageFrame],
-} satisfies Meta<typeof TaxSummarySection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Year 2026")).toBeVisible();
     await expect(canvas.getByText(/not tax advice/)).toBeVisible();
@@ -29,24 +26,24 @@ export const Default: Story = {
     await expect(canvas.getAllByText("MSFT").length).toBeGreaterThan(0);
     await expect(canvas.getAllByText(/2025.+·\s*3\s*·/).length).toBeGreaterThan(0);
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { route: "/investments?view=taxSummary&taxYear=2024" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Year 2024")).toBeVisible();
     await expect(canvas.getAllByText("Nothing was sold in this year.").length).toBeGreaterThan(0);
   },
-};
+});
 
-export const Incomplete: Story = {
+export const Incomplete = meta.story({
   parameters: withHandlers(getTaxSummaryMockHandler(incompleteTaxSummary)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/sold without a recorded purchase/)).toBeVisible();
   },
-};
+});
 
-export const MergerDisposal: Story = {
+export const MergerDisposal = meta.story({
   parameters: withHandlers(
     getTaxSummaryMockHandler({
       ...taxSummary,
@@ -58,9 +55,9 @@ export const MergerDisposal: Story = {
   play: async ({ canvas }) => {
     await expect((await canvas.findAllByText(/Cash from a merger/)).length).toBeGreaterThan(0);
   },
-};
+});
 
-export const ChoosesAccounts: Story = {
+export const ChoosesAccounts = meta.story({
   play: async ({ canvas }) => {
     await canvas.findByText("Year 2026");
     await userEvent.click(canvas.getByRole("button", { name: "Accounts: All accounts" }));
@@ -68,12 +65,16 @@ export const ChoosesAccounts: Story = {
 
     await expect(await canvas.findByText("Chosen: 1")).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { getCreateConversionMockHandler } from "@/api/generated/conversions/conversions.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -12,7 +12,7 @@ import {
 import { pending, withHandlers } from "@/storybook/handlers";
 import { ConversionForm } from "./conversion-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/ConversionForm",
   component: ConversionForm,
   args: {
@@ -22,18 +22,15 @@ const meta = {
     onClose: fn(),
   },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof ConversionForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
-
-export const Pending: Story = {
+export const Pending = meta.story({
   parameters: withHandlers(getCreateConversionMockHandler(pending)),
   play: async ({ canvas, args }) => {
     await userEvent.type(canvas.getByLabelText("Sold"), "1000");
@@ -43,15 +40,19 @@ export const Pending: Story = {
     await waitFor(() => expect(submit).toHaveAttribute("aria-busy", "true"));
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const SingleCurrencyAccount: Story = { args: { accountId: checkingAccount.id } };
+export const SingleCurrencyAccount = meta.story({
+  args: { accountId: checkingAccount.id },
+});
 
-export const NoAccounts: Story = { args: { accounts: [], accountId: undefined } };
+export const NoAccounts = meta.story({
+  args: { accounts: [], accountId: undefined },
+});
 
 const sent = fn();
 
-export const FilledWithFee: Story = {
+export const FilledWithFee = meta.story({
   parameters: withHandlers(
     getCreateConversionMockHandler(async ({ request }) => {
       sent(await request.json());
@@ -76,13 +77,13 @@ export const FilledWithFee: Story = {
       }),
     );
   },
-};
+});
 
-export const ValidationErrors: Story = {
+export const ValidationErrors = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.type(canvas.getByLabelText("Sold"), "abc");
     await expect(canvas.getByRole("button", { name: "Convert" })).toBeDisabled();
     await expect(args.onClose).not.toHaveBeenCalled();
     await expect(canvas.getByLabelText("Sold")).toHaveAttribute("aria-invalid", "true");
   },
-};
+});

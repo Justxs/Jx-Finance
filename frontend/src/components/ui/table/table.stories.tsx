@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect } from "storybook/test";
 import { Card } from "@/components/ui/card/card";
@@ -60,7 +60,7 @@ function SelectableExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Table",
   component: Table,
   parameters: { layout: "padded" },
@@ -71,12 +71,9 @@ const meta = {
       </Card>
     ),
   ],
-} satisfies Meta<typeof Table>;
+});
 
-export default meta;
-type Story = StoryObj;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Table>
       <AccountHeader />
@@ -85,9 +82,9 @@ export const Default: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   render: () => (
     <Table>
       <AccountHeader />
@@ -100,11 +97,11 @@ export const Empty: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
-export const SelectedRow: Story = { render: () => <SelectableExample /> };
+export const SelectedRow = meta.story({ render: () => <SelectableExample /> });
 
-export const LongCellContent: Story = {
+export const LongCellContent = meta.story({
   render: () => (
     <Table>
       <TableHeader>
@@ -130,9 +127,9 @@ export const LongCellContent: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
-export const WideScrolling: Story = {
+export const WideScrolling = meta.story({
   tags: ["browser-only"],
   render: () => (
     <Table label="Spending by month">
@@ -165,9 +162,9 @@ export const WideScrolling: Story = {
     await expect(region).toHaveAttribute("tabindex", "0");
     await expect(region).toContainElement(canvas.getByRole("table"));
   },
-};
+});
 
-export const FixedColumns: Story = {
+export const FixedColumns = meta.story({
   render: () => (
     <Table label="Accounts" columns={["w-40", undefined, "w-28", "w-32"]} className="min-w-120">
       <AccountHeader />
@@ -181,9 +178,9 @@ export const FixedColumns: Story = {
     await expect(table).toHaveClass("table-fixed");
     await expect(table.querySelectorAll("col")).toHaveLength(4);
   },
-};
+});
 
-export const WrappingNumericHeaders: Story = {
+export const WrappingNumericHeaders = meta.story({
   render: () => (
     <Table>
       <TableHeader>
@@ -206,4 +203,4 @@ export const WrappingNumericHeaders: Story = {
       </TableBody>
     </Table>
   ),
-};
+});

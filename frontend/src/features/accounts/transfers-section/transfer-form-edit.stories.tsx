@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getUpdateTransferMockHandler } from "@/api/generated/transfers/transfers.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -20,22 +20,21 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { type Canvas, chooseOption } from "@/storybook/interactions";
 import { TransferForm } from "./transfer-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/TransferForm/Edit",
   component: TransferForm,
   args: { accounts, transfer: manualTransfer, onClose: fn() },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof TransferForm>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function saveWithAmount(canvas: Canvas, amount: string) {
-  await fireEvent.change(canvas.getByLabelText("Amount"), { target: { value: amount } });
+  await fireEvent.change(canvas.getByLabelText("Amount"), {
+    target: { value: amount },
+  });
   await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText("Amount")).toHaveValue("400.00");
     await expect(canvas.getByLabelText("Description")).toHaveValue("Mėnesio taupymas");
@@ -47,30 +46,30 @@ export const Default: Story = {
     );
     await expect(canvas.getByRole("combobox", { name: "From" })).toBeEnabled();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const CrossCurrency: Story = {
+export const CrossCurrency = meta.story({
   args: { transfer: crossCurrencyTransfer },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText("Received")).toHaveValue("1084.20");
     await expect(canvas.getByLabelText("Received")).toBeEnabled();
   },
-};
+});
 
-export const AccountNoLongerVisible: Story = {
+export const AccountNoLongerVisible = meta.story({
   args: { accounts: [checkingAccount] },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("combobox", { name: "To" })).toHaveTextContent(
       "Account not available",
     );
   },
-};
+});
 
-export const ImportedFromSide: Story = {
+export const ImportedFromSide = meta.story({
   args: { transfer: importedFromTransfer },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/was imported into Swedbank einamoji/u)).toBeVisible();
@@ -81,9 +80,9 @@ export const ImportedFromSide: Story = {
     await expect(canvas.getByLabelText("Description")).toBeEnabled();
     await expect(canvas.getAllByText("Fixed by the import.").length).toBeGreaterThan(0);
   },
-};
+});
 
-export const ImportedToSideCrossCurrency: Story = {
+export const ImportedToSideCrossCurrency = meta.story({
   args: { transfer: importedToCrossCurrencyTransfer },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("combobox", { name: "To" })).toBeDisabled();
@@ -92,9 +91,9 @@ export const ImportedToSideCrossCurrency: Story = {
     await expect(canvas.getByLabelText("Amount")).toBeEnabled();
     await expect(canvas.getByRole("combobox", { name: "From" })).toBeEnabled();
   },
-};
+});
 
-export const ImportedBothSides: Story = {
+export const ImportedBothSides = meta.story({
   args: { transfer: importedBothTransfer },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/only the description can change/u)).toBeVisible();
@@ -103,18 +102,18 @@ export const ImportedBothSides: Story = {
     await expect(canvas.getByLabelText("Amount")).toBeDisabled();
     await expect(canvas.getByLabelText("Description")).toBeEnabled();
   },
-};
+});
 
-export const SavesChanges: Story = {
+export const SavesChanges = meta.story({
   play: async ({ canvas, args }) => {
     await chooseOption(canvas.getByRole("combobox", { name: "To" }), /Bendra/u);
     await saveWithAmount(canvas, "450,50");
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const RejectsSameAccount: Story = {
+export const RejectsSameAccount = meta.story({
   play: async ({ canvas, args }) => {
     await chooseOption(canvas.getByRole("combobox", { name: "To" }), checkingAccount.name);
 
@@ -124,9 +123,9 @@ export const RejectsSameAccount: Story = {
     await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   parameters: withHandlers(getUpdateTransferMockHandler(pending)),
   play: async ({ canvas }) => {
     await saveWithAmount(canvas, "410");
@@ -135,9 +134,9 @@ export const Pending: Story = {
       expect(canvas.getByRole("button", { name: "Save" })).toHaveAttribute("aria-busy", "true"),
     );
   },
-};
+});
 
-export const LockedValueRefused: Story = {
+export const LockedValueRefused = meta.story({
   parameters: withHandlers(getUpdateTransferMockHandler(failWith(transferLockedProblem))),
   play: async ({ canvas, args }) => {
     await saveWithAmount(canvas, "410");
@@ -146,9 +145,9 @@ export const LockedValueRefused: Story = {
     await expect(canvas.getByLabelText("Amount")).toHaveAttribute("aria-invalid", "true");
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const AmountMismatch: Story = {
+export const AmountMismatch = meta.story({
   args: { transfer: crossCurrencyTransfer },
   parameters: withHandlers(getUpdateTransferMockHandler(failWith(transferAmountMismatchProblem))),
   play: async ({ canvas }) => {
@@ -158,22 +157,22 @@ export const AmountMismatch: Story = {
       await canvas.findByText("Sent and received amounts must match in the same currency."),
     ).toBeVisible();
   },
-};
+});
 
-export const Forbidden: Story = {
+export const Forbidden = meta.story({
   parameters: withHandlers(getUpdateTransferMockHandler(failWith(transferForbiddenProblem))),
   play: async ({ canvas }) => {
     await saveWithAmount(canvas, "410");
 
     await expect(await canvas.findByText("You do not have permission to do this.")).toBeVisible();
   },
-};
+});
 
-export const TransferNoLongerExists: Story = {
+export const TransferNoLongerExists = meta.story({
   parameters: withHandlers(getUpdateTransferMockHandler(failWith(notFoundProblem))),
   play: async ({ canvas }) => {
     await saveWithAmount(canvas, "410");
 
     await expect(await canvas.findByRole("alert")).toBeVisible();
   },
-};
+});

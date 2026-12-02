@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, within } from "storybook/test";
 import {
   getBudgetSuggestionsMockHandler,
@@ -33,17 +33,14 @@ const manyBudgets = many(budgets, 14).map((item, index) => ({
       : `Category ${index + 1}`,
 }));
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Budgets/BudgetsPage",
   component: BudgetsPage,
   parameters: { layout: "fullscreen", route: "/budgets" },
   decorators: [withPageFrame],
-} satisfies Meta<typeof BudgetsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const lead = await canvas.findByText("1 of 5 budgets over");
     await expect(lead.nextElementSibling).toHaveTextContent("€54.11");
@@ -68,21 +65,25 @@ export const Default: Story = {
     await expect(canvas.getByText(/weekly|savaitinis/i)).toBeVisible();
     await expect(canvas.getByText(/carried|perkelta/i)).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { msw: { handlers: emptyHandlers } },
   play: async ({ canvas }) => {
     await canvas.findByText(/no budgets yet|biudžetų dar nėra/i);
     await expect(canvas.queryByText(/^Left this/u)).toBeNull();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const SuggestionsFail: Story = {
+export const SuggestionsFail = meta.story({
   parameters: withHandlers(getBudgetSuggestionsMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
@@ -90,9 +91,9 @@ export const SuggestionsFail: Story = {
     );
     await expect(canvas.getByText("Left this month")).toBeVisible();
   },
-};
+});
 
-export const AllOverLimit: Story = {
+export const AllOverLimit = meta.story({
   parameters: withHandlers(
     getBudgetsMockHandler([
       overLimitBudget,
@@ -116,9 +117,9 @@ export const AllOverLimit: Story = {
     await expect(rowFigure).toHaveClass("text-expense");
     await expect(canvas.getByText(/98\.40 spent of .*10\.00/u)).toBeVisible();
   },
-};
+});
 
-export const NoneOver: Story = {
+export const NoneOver = meta.story({
   parameters: withHandlers(
     getBudgetsMockHandler(budgets.filter((budget) => budget !== overLimitBudget)),
   ),
@@ -127,9 +128,9 @@ export const NoneOver: Story = {
     await expect(lead.nextElementSibling).toHaveClass("font-serif");
     await expect(canvas.queryByText(/budgets? over/u)).toBeNull();
   },
-};
+});
 
-export const ZeroLimit: Story = {
+export const ZeroLimit = meta.story({
   parameters: withHandlers(
     getBudgetsMockHandler([
       {
@@ -141,9 +142,9 @@ export const ZeroLimit: Story = {
       },
     ]),
   ),
-};
+});
 
-export const NegativeCarry: Story = {
+export const NegativeCarry = meta.story({
   parameters: withHandlers(
     getBudgetsMockHandler([
       {
@@ -159,34 +160,38 @@ export const NegativeCarry: Story = {
     const carry = await canvas.findByText(/carried|perkelta/i);
     await expect(carry).toHaveTextContent(/−\D*18[.,]00/u);
   },
-};
+});
 
-export const LongList: Story = {
+export const LongList = meta.story({
   parameters: withHandlers(getBudgetsMockHandler(manyBudgets)),
-};
+});
 
-export const AddDialogOpen: Story = {
+export const AddDialogOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /add budget|pridėti/i }));
     await openedDialog();
   },
-};
+});
 
-export const EditDialogOpen: Story = {
+export const EditDialogOpen = meta.story({
   play: async ({ canvas }) => {
-    const editButtons = await canvas.findAllByRole("button", { name: /^(edit|redaguoti):/i });
+    const editButtons = await canvas.findAllByRole("button", {
+      name: /^(edit|redaguoti):/i,
+    });
     await userEvent.click(editButtons[0]!);
     const dialog = await openedDialog();
     await expect(dialog).toHaveAccessibleName(`Edit budget: ${budgets[0]!.name}`);
   },
-};
+});
 
-export const DeletePending: Story = {
+export const DeletePending = meta.story({
   parameters: withHandlers(getDeleteBudgetMockHandler(pending)),
   play: async ({ canvas }) => {
-    const deleteButtons = await canvas.findAllByRole("button", { name: /^(delete|ištrinti):/i });
+    const deleteButtons = await canvas.findAllByRole("button", {
+      name: /^(delete|ištrinti):/i,
+    });
     await userEvent.click(deleteButtons[0]!);
     const dialog = await openedDialog("alertdialog");
     await userEvent.click(within(dialog).getByRole("button", { name: /delete|ištrinti/i }));
   },
-};
+});

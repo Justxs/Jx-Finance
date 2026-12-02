@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
 import { memberUser } from "@/storybook/fixtures";
 import { withHandlers } from "@/storybook/handlers";
 import { SettingsLayout } from "./settings-layout";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/SettingsLayout",
   component: SettingsLayout,
   parameters: { layout: "padded", route: "/settings" },
@@ -12,19 +12,19 @@ const meta = {
     current: "general",
     children: <p className="text-sm text-muted-foreground">Section content.</p>,
   },
-} satisfies Meta<typeof SettingsLayout>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Administrator = meta.story();
 
-export const Administrator: Story = {};
-
-export const PersonalSectionActive: Story = {
+export const PersonalSectionActive = meta.story({
   args: { current: "notifications" },
   parameters: { route: "/profile" },
-};
+});
 
-export const Member: Story = {
+export const Member = meta.story({
   args: { current: "account" },
-  parameters: { route: "/profile", ...withHandlers(getMeMockHandler(memberUser)) },
-};
+  parameters: {
+    route: "/profile",
+    ...withHandlers(getMeMockHandler(memberUser)),
+  },
+});

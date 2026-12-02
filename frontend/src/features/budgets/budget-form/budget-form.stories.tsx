@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import {
   getBudgetSuggestionsMockHandler,
@@ -21,19 +21,16 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { chooseOption } from "@/storybook/interactions";
 import { BudgetForm } from "./budget-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Budgets/BudgetForm",
   component: BudgetForm,
   args: { categories, tags, onClose: fn() },
   decorators: [withWidth("form")],
-} satisfies Meta<typeof BudgetForm>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const periodSelect = /^(period|periodiškumas)$/i;
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("textbox")).toHaveValue("312.00");
     await expect(canvas.getByText("Median of the last 6 months: €311.20")).toBeVisible();
@@ -44,38 +41,40 @@ export const Default: Story = {
       /median of the last 6 months/i,
     );
   },
-};
+});
 
-export const LimitOnATag: Story = {
+export const LimitOnATag = meta.story({
   parameters: withHandlers(getCreateBudgetMockHandler(async () => holidayTagBudget)),
   play: async ({ canvas, args }) => {
     await userEvent.click(await canvas.findByRole("radio", { name: "Tag" }));
     await expect(canvas.getByRole("combobox", { name: "Tag" })).toBeVisible();
     await expect(canvas.queryByRole("combobox", { name: /^category$/i })).not.toBeInTheDocument();
     await expect(canvas.getByText(/Every expense with this tag counts in full/u)).toBeVisible();
-    await fireEvent.change(canvas.getByRole("textbox"), { target: { value: "2000" } });
+    await fireEvent.change(canvas.getByRole("textbox"), {
+      target: { value: "2000" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Add budget" }));
     await waitFor(() => expect(args.onClose).toHaveBeenCalledTimes(1));
   },
-};
+});
 
-export const EditingATagBudget: Story = {
+export const EditingATagBudget = meta.story({
   args: { initial: holidayTagBudget },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("radio", { name: "Tag" })).toBeChecked();
     await expect(canvas.getByRole("combobox", { name: "Tag" })).toHaveTextContent("Atostogos 2026");
   },
-};
+});
 
-export const WithoutTags: Story = {
+export const WithoutTags = meta.story({
   args: { tags: [] },
   play: async ({ canvas }) => {
     await canvas.findByRole("textbox");
     await expect(canvas.queryByRole("radio", { name: "Tag" })).not.toBeInTheDocument();
   },
-};
+});
 
-export const PeriodChangeRefills: Story = {
+export const PeriodChangeRefills = meta.story({
   play: async ({ canvas }) => {
     const limit = await canvas.findByRole("textbox");
     await chooseOption(canvas.getByRole("combobox", { name: periodSelect }), /^weekly$/i);
@@ -85,9 +84,9 @@ export const PeriodChangeRefills: Story = {
     await waitFor(() => expect(limit).toHaveValue(""));
     await expect(canvas.getByText("Not enough history yet")).toBeVisible();
   },
-};
+});
 
-export const TypedLimitSurvivesPeriodChange: Story = {
+export const TypedLimitSurvivesPeriodChange = meta.story({
   play: async ({ canvas }) => {
     const limit = await canvas.findByRole("textbox");
     await fireEvent.change(limit, { target: { value: "250.00" } });
@@ -95,27 +94,27 @@ export const TypedLimitSurvivesPeriodChange: Story = {
     await canvas.findByText("Median of the last 6 weeks: €73.15");
     await expect(limit).toHaveValue("250.00");
   },
-};
+});
 
-export const NotEnoughHistory: Story = {
+export const NotEnoughHistory = meta.story({
   parameters: withHandlers(getBudgetSuggestionsMockHandler(youngBudgetSuggestions)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Not enough history yet")).toBeVisible();
     await expect(canvas.getByRole("textbox")).toHaveValue("");
   },
-};
+});
 
-export const EditShowsHistory: Story = {
+export const EditShowsHistory = meta.story({
   args: { initial: overLimitBudget },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Median of the last 6 months: €311.20")).toBeVisible();
     await expect(canvas.getByRole("textbox")).toHaveValue("150.00");
   },
-};
+});
 
-export const Edit: Story = { args: { initial: budgets[2] } };
+export const Edit = meta.story({ args: { initial: budgets[2] } });
 
-export const EditWeeklyWithRollover: Story = {
+export const EditWeeklyWithRollover = meta.story({
   args: { initial: weeklyRolloverBudget },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("checkbox", { name: /carry|perkelti/i })).toBeChecked();
@@ -123,29 +122,33 @@ export const EditWeeklyWithRollover: Story = {
       /weekly|savaitinis/i,
     );
   },
-};
+});
 
-export const EditOverLimit: Story = { args: { initial: overLimitBudget } };
+export const EditOverLimit = meta.story({ args: { initial: overLimitBudget } });
 
-export const NoExpenseCategories: Story = { args: { categories: incomeCategories } };
+export const NoExpenseCategories = meta.story({
+  args: { categories: incomeCategories },
+});
 
-export const NoCategories: Story = { args: { categories: [] } };
+export const NoCategories = meta.story({ args: { categories: [] } });
 
-export const ValidationError: Story = {
+export const ValidationError = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole("textbox"), "-5,5x");
   },
-};
+});
 
-export const SubmitPending: Story = {
+export const SubmitPending = meta.story({
   parameters: withHandlers(getCreateBudgetMockHandler(pending)),
   play: async ({ canvas }) => {
-    await fireEvent.change(canvas.getByRole("textbox"), { target: { value: "250.00" } });
+    await fireEvent.change(canvas.getByRole("textbox"), {
+      target: { value: "250.00" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: /add budget|pridėti biudžetą/i }));
   },
-};
+});
 
-export const ServerFieldError: Story = {
+export const ServerFieldError = meta.story({
   parameters: withHandlers(
     getCreateBudgetMockHandler(
       failWith(
@@ -171,10 +174,16 @@ export const ServerFieldError: Story = {
     await expect(limit).toHaveAttribute("aria-invalid", "false");
     await expect(message).not.toBeInTheDocument();
   },
-};
+});
 
-export const EditingShared: Story = {
-  args: { initial: { ...budgets[2]!, scope: "shared", householdId: familyHousehold.id } },
+export const EditingShared = meta.story({
+  args: {
+    initial: {
+      ...budgets[2]!,
+      scope: "shared",
+      householdId: familyHousehold.id,
+    },
+  },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("combobox", { name: "Visibility" })).toHaveTextContent(
       "Shared",
@@ -183,4 +192,4 @@ export const EditingShared: Story = {
       familyHousehold.name,
     );
   },
-};
+});

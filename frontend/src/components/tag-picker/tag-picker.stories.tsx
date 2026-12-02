@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import type { TagResponse } from "@/api/generated/model";
@@ -31,30 +31,27 @@ function TagPickerHarness({ tags: list, initial = NOTHING, onChange }: Readonly<
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/TagPicker",
   component: TagPickerHarness,
   args: { tags, onChange: fn() },
   decorators: [withWidth("card")],
-} satisfies Meta<typeof TagPickerHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const SomeChosen: Story = {
+export const SomeChosen = meta.story({
   args: { initial: [ids.tags.holiday, ids.tags.car] },
-};
+});
 
-export const NoTags: Story = { args: { tags: [] } };
+export const NoTags = meta.story({ args: { tags: [] } });
 
-export const WithSearch: Story = { args: { tags: manyTags } };
+export const WithSearch = meta.story({ args: { tags: manyTags } });
 
-export const ChoosingATag: Story = {
+export const ChoosingATag = meta.story({
   play: async ({ canvas, args }) => {
     const boxes = await canvas.findAllByRole("checkbox");
     await userEvent.click(boxes[0]!);
     await waitFor(() => expect(args.onChange).toHaveBeenCalledWith([ids.tags.holiday]));
   },
-};
+});

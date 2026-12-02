@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 
@@ -65,26 +65,29 @@ function ManyItemsExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Select",
   component: Select,
-} satisfies Meta<typeof Select>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <BasicExample /> });
 
-export const Default: Story = { render: () => <BasicExample /> };
+export const Placeholder = meta.story({
+  render: () => <BasicExample initialValue={null} />,
+});
 
-export const Placeholder: Story = { render: () => <BasicExample initialValue={null} /> };
+export const Small = meta.story({ render: () => <BasicExample size="sm" /> });
 
-export const Small: Story = { render: () => <BasicExample size="sm" /> };
+export const Disabled = meta.story({ render: () => <BasicExample disabled /> });
 
-export const Disabled: Story = { render: () => <BasicExample disabled /> };
+export const Invalid = meta.story({
+  render: () => <BasicExample initialValue={null} invalid />,
+});
 
-export const Invalid: Story = { render: () => <BasicExample initialValue={null} invalid /> };
-
-export const PopupBelowTrigger: Story = {
+export const PopupBelowTrigger = meta.story({
   render: () => <BasicExample alignItemWithTrigger={false} />,
-};
+});
 
-export const ManyItemsWithScrollButtons: Story = { render: () => <ManyItemsExample /> };
+export const ManyItemsWithScrollButtons = meta.story({
+  render: () => <ManyItemsExample />,
+});

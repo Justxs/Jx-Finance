@@ -1,21 +1,20 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Card } from "@/components/ui/card/card";
 import { RowsSkeleton, SectionSkeleton, Skeleton, TextSkeleton } from "./skeleton";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Skeleton",
   component: Skeleton,
   args: { className: "h-8 w-44" },
-} satisfies Meta<typeof Skeleton>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Circle = meta.story({
+  args: { className: "size-10 rounded-full" },
+});
 
-export const Circle: Story = { args: { className: "size-10 rounded-full" } };
-
-export const TextLines: Story = {
+export const TextLines = meta.story({
   render: () => (
     <div className="w-72">
       <TextSkeleton size="title" width="w-2/3" />
@@ -23,9 +22,9 @@ export const TextLines: Story = {
       <TextSkeleton size="xs" width="w-1/2" />
     </div>
   ),
-};
+});
 
-export const CardPlaceholder: Story = {
+export const CardPlaceholder = meta.story({
   render: () => (
     <Card className="w-80 space-y-4 p-5">
       <div className="flex items-center gap-3">
@@ -38,28 +37,28 @@ export const CardPlaceholder: Story = {
       <Skeleton className="h-32 w-full" />
     </Card>
   ),
-};
+});
 
-export const LedgerRows: Story = {
+export const LedgerRows = meta.story({
   render: () => (
     <div className="w-[min(90vw,36rem)]">
       <RowsSkeleton rows={5} />
     </div>
   ),
-};
+});
 
-export const TwoLineRows: Story = {
+export const TwoLineRows = meta.story({
   render: () => (
     <div className="w-[min(90vw,36rem)]">
       <RowsSkeleton rows={4} lines={2} />
     </div>
   ),
-};
+});
 
-export const TitledSection: Story = {
+export const TitledSection = meta.story({
   render: () => (
     <div className="w-[min(90vw,40rem)]">
       <SectionSkeleton rows={3} description />
     </div>
   ),
-};
+});

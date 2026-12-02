@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import type { CategoryBreakdownItem } from "@/api/generated/model";
 import { Card } from "@/components/ui/card/card";
@@ -20,7 +20,12 @@ const longItems: CategoryBreakdownItem[] = [
     categoryIcon: null,
     amount: "1234567.89",
   },
-  { categoryId: "short", categoryName: "Food", categoryIcon: null, amount: "42.10" },
+  {
+    categoryId: "short",
+    categoryName: "Food",
+    categoryIcon: null,
+    amount: "42.10",
+  },
 ];
 
 const withInvestmentGroup: CategoryBreakdownItem[] = [
@@ -34,7 +39,7 @@ const withInvestmentGroup: CategoryBreakdownItem[] = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/CategoryBreakdown",
   component: CategoryBreakdown,
   args: { items: categoryBreakdownItems },
@@ -45,22 +50,23 @@ const meta = {
       </Card>
     ),
   ],
-} satisfies Meta<typeof CategoryBreakdown>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({ args: { items: [] } });
 
-export const Empty: Story = { args: { items: [] } };
+export const SingleCategory = meta.story({
+  args: { items: categoryBreakdownItems.slice(0, 1) },
+});
 
-export const SingleCategory: Story = { args: { items: categoryBreakdownItems.slice(0, 1) } };
+export const GroupedIntoOther = meta.story({ args: { items: manyItems } });
 
-export const GroupedIntoOther: Story = { args: { items: manyItems } };
+export const LongNamesAndLargeAmounts = meta.story({
+  args: { items: longItems },
+});
 
-export const LongNamesAndLargeAmounts: Story = { args: { items: longItems } };
-
-export const SyntheticInvestmentGroup: Story = {
+export const SyntheticInvestmentGroup = meta.story({
   args: { items: withInvestmentGroup },
   play: async ({ canvas }) => {
     await expect(
@@ -68,13 +74,15 @@ export const SyntheticInvestmentGroup: Story = {
     ).toBeVisible();
     await expect(canvas.queryByText("Server name that is never shown")).toBeNull();
     await expect(
-      canvas.queryByRole("link", { name: /investment taxes|investicijų mokesčiai/i }),
+      canvas.queryByRole("link", {
+        name: /investment taxes|investicijų mokesčiai/i,
+      }),
     ).toBeNull();
     await expect(canvas.getAllByRole("link")).toHaveLength(2);
   },
-};
+});
 
-export const IncomeLinksFilterByIncome: Story = {
+export const IncomeLinksFilterByIncome = meta.story({
   args: {
     type: "income",
     items: [
@@ -100,11 +108,11 @@ export const IncomeLinksFilterByIncome: Story = {
     );
     await expect(canvas.getByText(/^(investment income|investicijų pajamos)$/i)).toBeVisible();
   },
-};
+});
 
-export const EmptyIncome: Story = { args: { type: "income", items: [] } };
+export const EmptyIncome = meta.story({ args: { type: "income", items: [] } });
 
-export const ComparedWithAnEarlierPeriod: Story = {
+export const ComparedWithAnEarlierPeriod = meta.story({
   args: {
     items: [
       { ...categoryBreakdownItems[0]!, comparisonAmount: "410.00" },
@@ -123,17 +131,27 @@ export const ComparedWithAnEarlierPeriod: Story = {
     await expect(canvas.getAllByText(/up from nothing|anksčiau nebuvo nieko/i)).toHaveLength(1);
     await expect(canvas.getAllByText(/the earlier period|ankstesni/i)).toHaveLength(3);
   },
-};
+});
 
-export const RefundsAboveSpending: Story = {
+export const RefundsAboveSpending = meta.story({
   args: {
     items: [
-      { categoryId: "food", categoryName: "Food", categoryIcon: "utensils", amount: "80.00" },
-      { categoryId: "clothes", categoryName: "Clothes", categoryIcon: "shirt", amount: "-35.00" },
+      {
+        categoryId: "food",
+        categoryName: "Food",
+        categoryIcon: "utensils",
+        amount: "80.00",
+      },
+      {
+        categoryId: "clothes",
+        categoryName: "Clothes",
+        categoryIcon: "shirt",
+        amount: "-35.00",
+      },
     ],
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("−€35.00")).toBeInTheDocument();
     await expect(canvas.getByText("100%")).toBeInTheDocument();
   },
-};
+});

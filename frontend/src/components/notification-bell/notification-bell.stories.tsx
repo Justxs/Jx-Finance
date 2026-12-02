@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, within } from "storybook/test";
 import type { NotificationResponse } from "@/api/generated/model";
 import { getNotificationsMockHandler } from "@/api/generated/notifications/notifications.msw";
@@ -31,7 +31,10 @@ function notificationsHandler(items: NotificationResponse[]) {
   });
 }
 
-const allRead: NotificationResponse[] = notifications.map((item) => ({ ...item, isRead: true }));
+const allRead: NotificationResponse[] = notifications.map((item) => ({
+  ...item,
+  isRead: true,
+}));
 
 const budgetAlerts: NotificationResponse[] = [
   budgetExceededNotification,
@@ -63,28 +66,27 @@ const manyUnread: NotificationResponse[] = Array.from({ length: 14 }, (_, index)
   createdAt: "2026-09-17T06:00:00Z",
 }));
 
-const meta = {
+const meta = preview.meta({
   title: "Components/NotificationBell",
   component: NotificationBell,
   decorators: [withWidth("flex h-96 w-[min(90vw,24rem)] items-start justify-end")],
-} satisfies Meta<typeof NotificationBell>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const AllRead: Story = {
+export const AllRead = meta.story({
   parameters: withHandlers(notificationsHandler(allRead)),
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const ManyUnread: Story = {
+export const ManyUnread = meta.story({
   parameters: withHandlers(notificationsHandler(manyUnread)),
-};
+});
 
-export const BudgetAlerts: Story = {
+export const BudgetAlerts = meta.story({
   parameters: withHandlers(notificationsHandler(budgetAlerts)),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /2 unread/i }));
@@ -97,9 +99,9 @@ export const BudgetAlerts: Story = {
     await expect(alerts[0]).toHaveTextContent("Weekly limit reached");
     await expect(alerts[1]).toHaveTextContent("Monthly limit: 80% used");
   },
-};
+});
 
-export const RecurringEntryReminders: Story = {
+export const RecurringEntryReminders = meta.story({
   parameters: withHandlers(notificationsHandler(recurringReminders)),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /3 unread/i }));
@@ -111,9 +113,9 @@ export const RecurringEntryReminders: Story = {
     await expect(entries[1]).toHaveTextContent("Expected");
     await expect(entries[2]).toHaveTextContent("Transfer due");
   },
-};
+});
 
-export const UnusualAmountsPriceRisesAndMonthClose: Story = {
+export const UnusualAmountsPriceRisesAndMonthClose = meta.story({
   parameters: withHandlers(
     notificationsHandler([
       unusualAmountNotification,
@@ -138,9 +140,9 @@ export const UnusualAmountsPriceRisesAndMonthClose: Story = {
       expect.stringContaining("/reports/month?month=2026-08"),
     );
   },
-};
+});
 
-export const LowBalanceForecast: Story = {
+export const LowBalanceForecast = meta.story({
   parameters: withHandlers(notificationsHandler([lowBalanceNotification])),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /1 unread/i }));
@@ -153,9 +155,9 @@ export const LowBalanceForecast: Story = {
     );
     await expect(entry).toHaveAttribute("href", expect.stringContaining("/accounts"));
   },
-};
+});
 
-export const WarrantyEnding: Story = {
+export const WarrantyEnding = meta.story({
   parameters: withHandlers(notificationsHandler([warrantyNotification])),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /1 unread/i }));
@@ -165,9 +167,9 @@ export const WarrantyEnding: Story = {
     await expect(entry).toHaveTextContent(/Warranty ends Oct 12, 2026/u);
     await expect(entry).toHaveAttribute("href", expect.stringContaining("/transactions"));
   },
-};
+});
 
-export const MonthlyDigest: Story = {
+export const MonthlyDigest = meta.story({
   parameters: withHandlers(notificationsHandler([monthlyDigestNotification])),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /1 unread/i }));
@@ -183,9 +185,9 @@ export const MonthlyDigest: Story = {
       expect.stringContaining("/reports/month?month=2026-08"),
     );
   },
-};
+});
 
-export const StatementWaitingInTheInbox: Story = {
+export const StatementWaitingInTheInbox = meta.story({
   parameters: withHandlers(notificationsHandler([importWaitingNotification])),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /1 unread/i }));
@@ -196,9 +198,9 @@ export const StatementWaitingInTheInbox: Story = {
     await expect(entry).toHaveTextContent("A bank statement is waiting for review");
     await expect(entry).toHaveAttribute("href", "/profile?section=import");
   },
-};
+});
 
-export const SidebarRow: Story = {
+export const SidebarRow = meta.story({
   args: { sidebar: "expanded" },
   decorators: [withWidth("flex h-96 w-58 flex-col justify-end")],
   play: async ({ canvas }) => {
@@ -206,13 +208,17 @@ export const SidebarRow: Story = {
 
     await expect(row).toHaveTextContent("Notifications");
   },
-};
+});
 
-export const SidebarCollapsed: Story = {
+export const SidebarCollapsed = meta.story({
   args: { sidebar: "collapsed" },
   decorators: [withWidth("flex h-96 w-16 flex-col justify-end px-2")],
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const LoadFailed: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const LoadFailed = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { SelectColumnFilter } from "./select-column-filter";
@@ -23,22 +23,21 @@ function TypeFilterExample({ initialValue = "" }: Readonly<{ initialValue?: Kind
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/SelectColumnFilter",
   component: SelectColumnFilter,
-} satisfies Meta<typeof SelectColumnFilter>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <TypeFilterExample /> });
 
-export const Default: Story = { render: () => <TypeFilterExample /> };
-
-export const Active: Story = {
+export const Active = meta.story({
   render: () => <TypeFilterExample initialValue="expense" />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filter by Type (now: Expense)" }));
-    const popup = await within(document.body).findByRole("dialog", { name: "Type" });
+    const popup = await within(document.body).findByRole("dialog", {
+      name: "Type",
+    });
     await userEvent.click(within(popup).getByRole("button", { name: "Clear" }));
     await expect(await canvas.findByText("Applied: none")).toBeInTheDocument();
   },
-};
+});

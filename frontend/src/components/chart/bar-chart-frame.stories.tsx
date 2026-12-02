@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Bar } from "recharts";
 import { withWidth } from "@/storybook/decorators";
 import { BarChartFrame } from "./bar-chart-frame";
@@ -31,7 +31,7 @@ function renderBars(items: readonly ChartSeries[]) {
   ));
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Chart/BarChartFrame",
   component: BarChartFrame,
   decorators: [withWidth("wide")],
@@ -43,11 +43,8 @@ const meta = {
     barCategoryGap: "20%",
     children: renderBars(series),
   },
-} satisfies Meta<typeof BarChartFrame>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Stacked = meta.story();
 
-export const Stacked: Story = {};
-
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });

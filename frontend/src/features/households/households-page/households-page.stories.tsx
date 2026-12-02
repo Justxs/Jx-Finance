@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getCreateHouseholdMockHandler,
@@ -23,31 +23,34 @@ import {
 import { openedDialog } from "@/storybook/interactions";
 import { HouseholdsPage } from "./households-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/HouseholdsPage",
   component: HouseholdsPage,
   parameters: { layout: "fullscreen", route: "/households" },
   decorators: [withPageFrame],
-} satisfies Meta<typeof HouseholdsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const OwnerOnly: Story = {
+export const OwnerOnly = meta.story({
   parameters: withHandlers(getHouseholdsMockHandler([familyHousehold])),
-};
+});
 
-export const MemberOnly: Story = {
+export const MemberOnly = meta.story({
   parameters: withHandlers(getHouseholdsMockHandler([gardenHousehold])),
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
 function createdHouseholdHandlers() {
   const created: HouseholdResponse[] = [];
@@ -71,40 +74,48 @@ function createdHouseholdHandlers() {
   ];
 }
 
-export const CreatesHousehold: Story = {
+export const CreatesHousehold = meta.story({
   parameters: { msw: { handlers: createdHouseholdHandlers() } },
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /create household|sukurti namų ūkį/i }),
+      await canvas.findByRole("button", {
+        name: /create household|sukurti namų ūkį/i,
+      }),
     );
     const dialog = await openedDialog();
     await fireEvent.change(within(dialog).getByRole("textbox"), {
       target: { value: "Summer house" },
     });
     await userEvent.click(
-      within(dialog).getByRole("button", { name: /create household|sukurti namų ūkį/i }),
+      within(dialog).getByRole("button", {
+        name: /create household|sukurti namų ūkį/i,
+      }),
     );
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(await canvas.findByText("Summer house")).toBeVisible();
   },
-};
+});
 
-export const CreateFails: Story = {
+export const CreateFails = meta.story({
   parameters: withHandlers(getCreateHouseholdMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /create household|sukurti namų ūkį/i }),
+      await canvas.findByRole("button", {
+        name: /create household|sukurti namų ūkį/i,
+      }),
     );
     const dialog = await openedDialog();
     await fireEvent.change(within(dialog).getByRole("textbox"), {
       target: { value: "Kazlauskų šeima" },
     });
     await userEvent.click(
-      within(dialog).getByRole("button", { name: /create household|sukurti namų ūkį/i }),
+      within(dialog).getByRole("button", {
+        name: /create household|sukurti namų ūkį/i,
+      }),
     );
 
     await expect(await within(dialog).findByRole("alert")).toBeVisible();
     await expect(dialog).toBeVisible();
   },
-};
+});

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { SummaryStats, SummaryStatsSkeleton } from "./summary-stats";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/SummaryStats",
   component: SummaryStats,
   parameters: { layout: "padded" },
@@ -13,14 +13,11 @@ const meta = {
       { label: "Expenses this month", value: "1312.4", tone: "text-expense" },
     ],
   },
-} satisfies Meta<typeof SummaryStats>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Loading: Story = {
+export const Loading = meta.story({
   args: {
     items: [
       { label: "Total balance", value: undefined },
@@ -28,13 +25,15 @@ export const Loading: Story = {
       { label: "Expenses this month", value: undefined },
     ],
   },
-};
+});
 
-export const Skeleton: Story = { render: () => <SummaryStatsSkeleton /> };
+export const Skeleton = meta.story({ render: () => <SummaryStatsSkeleton /> });
 
-export const SkeletonFourItems: Story = { render: () => <SummaryStatsSkeleton items={4} /> };
+export const SkeletonFourItems = meta.story({
+  render: () => <SummaryStatsSkeleton items={4} />,
+});
 
-export const WithDetails: Story = {
+export const WithDetails = meta.story({
   args: {
     items: [
       { label: "Value today", value: "16875", detail: "Vehicle" },
@@ -42,11 +41,13 @@ export const WithDetails: Story = {
       { label: "Fully depreciated on", value: undefined, text: "Aug 2033" },
     ],
   },
-};
+});
 
-export const SingleItem: Story = { args: { items: [{ label: "Net worth", value: "84210.07" }] } };
+export const SingleItem = meta.story({
+  args: { items: [{ label: "Net worth", value: "84210.07" }] },
+});
 
-export const ZeroAndNegative: Story = {
+export const ZeroAndNegative = meta.story({
   args: {
     items: [
       { label: "Balance", value: "0" },
@@ -56,9 +57,9 @@ export const ZeroAndNegative: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("−€532.19")).toHaveClass("text-expense");
   },
-};
+});
 
-export const LongLabelsAndLargeValues: Story = {
+export const LongLabelsAndLargeValues = meta.story({
   args: {
     items: [
       {
@@ -71,4 +72,4 @@ export const LongLabelsAndLargeValues: Story = {
       { label: "Transfers", value: "42" },
     ],
   },
-};
+});

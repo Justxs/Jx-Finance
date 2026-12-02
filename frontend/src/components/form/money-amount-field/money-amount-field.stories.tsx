@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent } from "storybook/test";
 import { z } from "zod";
 import { Currency } from "@/api/generated/model";
@@ -54,26 +54,27 @@ function Demo({ hint, disabled }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/MoneyAmountField",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithHint = meta.story({
+  args: { hint: "Charged on top of the amount." },
+});
 
-export const WithHint: Story = { args: { hint: "Charged on top of the amount." } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Invalid: Story = {
+export const Invalid = meta.story({
   play: async ({ canvas }) => {
-    await fireEvent.change(canvas.getByLabelText("Amount"), { target: { value: "abc" } });
+    await fireEvent.change(canvas.getByLabelText("Amount"), {
+      target: { value: "abc" },
+    });
     await expect(await canvas.findByText("Enter a positive amount.")).toHaveAttribute(
       "id",
       "demo-money-error",
     );
   },
-};
+});

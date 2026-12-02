@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getLeaveHouseholdMockHandler,
@@ -17,39 +17,38 @@ import { pending, withHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
 import { HouseholdCard } from "./household-card";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/HouseholdCard",
   component: HouseholdCard,
   parameters: { route: "/households" },
   args: { household: familyHousehold },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof HouseholdCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const OwnerView = meta.story();
 
-export const OwnerView: Story = {};
+export const MemberView = meta.story({ args: { household: gardenHousehold } });
 
-export const MemberView: Story = { args: { household: gardenHousehold } };
-
-export const LongNameOwnerView: Story = {
+export const LongNameOwnerView = meta.story({
   args: { household: { ...gardenHousehold, myRole: "owner" } },
-};
+});
 
-export const SoleOwner: Story = {
+export const SoleOwner = meta.story({
   args: { household: { ...familyHousehold, members: [householdMembers[0]!] } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Leave household" })).toBeNull();
   },
-};
+});
 
-export const NoPendingInvitations: Story = {
+export const NoPendingInvitations = meta.story({
   args: { household: { ...familyHousehold, invitations: [] } },
-};
+});
 
-export const NoMembers: Story = { args: { household: { ...familyHousehold, members: [] } } };
+export const NoMembers = meta.story({
+  args: { household: { ...familyHousehold, members: [] } },
+});
 
-export const ManyMembers: Story = {
+export const ManyMembers = meta.story({
   args: {
     household: {
       ...familyHousehold,
@@ -61,26 +60,28 @@ export const ManyMembers: Story = {
       })),
     },
   },
-};
+});
 
-export const NarrowOwnerView: Story = {
+export const NarrowOwnerView = meta.story({
   args: { household: { ...gardenHousehold, myRole: "owner" } },
   decorators: [withWidth("card")],
-};
+});
 
-export const SlowMutations: Story = {
+export const SlowMutations = meta.story({
   parameters: withHandlers(
     getRemoveMemberMockHandler(pending),
     getUpdateHouseholdMockHandler(pending),
     getWithdrawInvitationMockHandler(pending),
     getLeaveHouseholdMockHandler(pending),
   ),
-};
+});
 
-export const DeleteOffersUndo: Story = {
+export const DeleteOffersUndo = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /^(delete|ištrinti): kazlauskų šeima$/i }),
+      await canvas.findByRole("button", {
+        name: /^(delete|ištrinti): kazlauskų šeima$/i,
+      }),
     );
     const dialog = await openedDialog("alertdialog");
     await expect(
@@ -88,14 +89,16 @@ export const DeleteOffersUndo: Story = {
     ).toBeVisible();
     await userEvent.click(within(dialog).getByRole("button", { name: /delete|ištrinti/i }));
 
-    const undo = await screen.findByRole("button", { name: /^(undo|atšaukti)$/i });
+    const undo = await screen.findByRole("button", {
+      name: /^(undo|atšaukti)$/i,
+    });
     await userEvent.click(undo);
 
     await expect(await screen.findByText(/brought back|įrašas grąžintas/i)).toBeInTheDocument();
   },
-};
+});
 
-export const RemoveMemberAsksFirst: Story = {
+export const RemoveMemberAsksFirst = meta.story({
   play: async ({ canvas }) => {
     const name = householdMembers[1]!.displayName;
     await userEvent.click(canvas.getByRole("button", { name: `Delete: ${name}` }));
@@ -107,9 +110,9 @@ export const RemoveMemberAsksFirst: Story = {
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   },
-};
+});
 
-export const OpensActivity: Story = {
+export const OpensActivity = meta.story({
   play: async ({ canvas }) => {
     const toggle = canvas.getByRole("button", { name: "Show activity" });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -123,9 +126,9 @@ export const OpensActivity: Story = {
     await expect(await canvas.findByText(/changed Maxima, 42.18 EUR/u)).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Activity" })).toBeVisible();
   },
-};
+});
 
-export const WithdrawInvitationAsksFirst: Story = {
+export const WithdrawInvitationAsksFirst = meta.story({
   play: async ({ canvas }) => {
     const email = pendingInvitations[0]!.email;
     await expect(canvas.getByText(email)).toBeVisible();
@@ -137,9 +140,9 @@ export const WithdrawInvitationAsksFirst: Story = {
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   },
-};
+});
 
-export const LeaveAsksFirst: Story = {
+export const LeaveAsksFirst = meta.story({
   args: { household: gardenHousehold },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Leave household" }));
@@ -150,13 +153,13 @@ export const LeaveAsksFirst: Story = {
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   },
-};
+});
 
-export const InvitesMember: Story = {
+export const InvitesMember = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Invite" }));
 
     const dialog = await openedDialog();
     await expect(within(dialog).getByRole("heading", { name: "Invite a member" })).toBeVisible();
   },
-};
+});

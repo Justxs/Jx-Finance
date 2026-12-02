@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { z } from "zod";
 import { useAppForm } from "@/components/form/app-form";
@@ -38,21 +38,20 @@ function Demo({ initial = "", hint }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/DateField",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Filled = meta.story({ args: { initial: "2026-09-18" } });
 
-export const Filled: Story = { args: { initial: "2026-09-18" } };
+export const WithHint = meta.story({
+  args: { hint: "The day the money left the account." },
+});
 
-export const WithHint: Story = { args: { hint: "The day the money left the account." } };
-
-export const Invalid: Story = {
+export const Invalid = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(canvas.getByText("This field is required.")).toHaveAttribute(
@@ -60,4 +59,4 @@ export const Invalid: Story = {
       "demo-date-error",
     );
   },
-};
+});

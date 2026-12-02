@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import {
   getPreviewCategorizationRunMockHandler,
@@ -9,21 +9,18 @@ import { accounts, rulesRunNothing } from "@/storybook/fixtures";
 import { failWithStatus, pending, withHandlers } from "@/storybook/handlers";
 import { RunRulesDialog } from "./run-rules-dialog";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/CategorizationRules/RunRulesDialog",
   component: RunRulesDialog,
   args: { accounts, hasRules: true, onClose: fn() },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof RunRulesDialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithoutRules = meta.story({ args: { hasRules: false } });
 
-export const WithoutRules: Story = { args: { hasRules: false } };
-
-export const PreviewShowsWhatEachRuleWouldTouch: Story = {
+export const PreviewShowsWhatEachRuleWouldTouch = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
     await waitFor(() =>
@@ -31,9 +28,9 @@ export const PreviewShowsWhatEachRuleWouldTouch: Story = {
     );
     await expect(canvas.getByRole("button", { name: /apply to|pritaikyti/i })).toBeEnabled();
   },
-};
+});
 
-export const PreviewFindsNothing: Story = {
+export const PreviewFindsNothing = meta.story({
   parameters: withHandlers(getPreviewCategorizationRunMockHandler(rulesRunNothing)),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
@@ -43,16 +40,16 @@ export const PreviewFindsNothing: Story = {
       ),
     );
   },
-};
+});
 
-export const PreviewPending: Story = {
+export const PreviewPending = meta.story({
   parameters: withHandlers(getPreviewCategorizationRunMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
   },
-};
+});
 
-export const RecategorizeChangesThePreview: Story = {
+export const RecategorizeChangesThePreview = meta.story({
   play: async ({ canvas }) => {
     const toggle = await canvas.findByRole("checkbox", {
       name: /also replace categories|taip pat pakeisti/i,
@@ -64,20 +61,20 @@ export const RecategorizeChangesThePreview: Story = {
     await userEvent.click(toggle);
     await expect(canvas.queryByText(/in total|iš viso/i)).toBeNull();
   },
-};
+});
 
-export const ApplyRuns: Story = {
+export const ApplyRuns = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
     await userEvent.click(await canvas.findByRole("button", { name: /apply to|pritaikyti/i }));
   },
-};
+});
 
-export const ApplyFails: Story = {
+export const ApplyFails = meta.story({
   parameters: withHandlers(getRunCategorizationRulesMockHandler(failWithStatus(500))),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūrėti)$/i }));
     await userEvent.click(await canvas.findByRole("button", { name: /apply to|pritaikyti/i }));
     await expect(await canvas.findByRole("alert")).toBeInTheDocument();
   },
-};
+});

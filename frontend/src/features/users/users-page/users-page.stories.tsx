@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, userEvent, waitFor, within } from "storybook/test";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
 import {
@@ -28,47 +28,56 @@ import {
 import { chooseOption, first, openedDialog } from "@/storybook/interactions";
 import { UsersPage } from "./users-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Users/UsersPage",
   component: UsersPage,
   parameters: { layout: "fullscreen", route: "/users" },
   decorators: [withPageFrame],
-} satisfies Meta<typeof UsersPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const FilteredByRole = meta.story({
+  parameters: { route: "/users?role=Admin" },
+});
 
-export const FilteredByRole: Story = { parameters: { route: "/users?role=Admin" } };
+export const InactiveOnly = meta.story({
+  parameters: { route: "/users?isActive=false" },
+});
 
-export const InactiveOnly: Story = { parameters: { route: "/users?isActive=false" } };
+export const SearchNoMatches = meta.story({
+  parameters: { route: "/users?search=nobody" },
+});
 
-export const SearchNoMatches: Story = { parameters: { route: "/users?search=nobody" } };
-
-export const SortedByNameDescending: Story = {
+export const SortedByNameDescending = meta.story({
   parameters: { route: "/users?sort=displayName&direction=desc" },
-};
+});
 
-export const OnlyCurrentUser: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const OnlyCurrentUser = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const NoUsers: Story = {
+export const NoUsers = meta.story({
   parameters: withHandlers(getUsersMockHandler([])),
-};
+});
 
-export const SignedInAsAnotherAdmin: Story = {
+export const SignedInAsAnotherAdmin = meta.story({
   parameters: withHandlers(getMeMockHandler({ ...memberUser, role: UserRole.admin })),
-};
+});
 
-export const LongNamesAndInactive: Story = {
+export const LongNamesAndInactive = meta.story({
   parameters: withHandlers(getUsersMockHandler([longNameUser, inactiveUser])),
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const DeactivatesUserAfterConfirmation: Story = {
+export const DeactivatesUserAfterConfirmation = meta.story({
   play: async ({ canvas }) => {
     const deactivate = first(
       await canvas.findAllByRole("button", {
@@ -84,9 +93,9 @@ export const DeactivatesUserAfterConfirmation: Story = {
 
     await expect(await screen.findByText("User deactivated")).toBeInTheDocument();
   },
-};
+});
 
-export const CancelsDeactivation: Story = {
+export const CancelsDeactivation = meta.story({
   play: async ({ canvas }) => {
     const deactivate = first(
       await canvas.findAllByRole("button", {
@@ -100,9 +109,9 @@ export const CancelsDeactivation: Story = {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     await expect(deactivate).toBeEnabled();
   },
-};
+});
 
-export const DeactivationFails: Story = {
+export const DeactivationFails = meta.story({
   parameters: withHandlers(getDeactivateUserMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     const deactivate = first(
@@ -116,11 +125,11 @@ export const DeactivationFails: Story = {
 
     await expect(await screen.findByText(serverErrorProblem.title)).toBeInTheDocument();
   },
-};
+});
 
 const secondAdmin = { ...memberUser, role: UserRole.admin };
 
-export const DeactivatingLastAdministratorRefused: Story = {
+export const DeactivatingLastAdministratorRefused = meta.story({
   parameters: withHandlers(
     getUsersMockHandler([secondAdmin]),
     getDeactivateUserMockHandler(failWith(lastAdministratorProblem)),
@@ -138,9 +147,9 @@ export const DeactivatingLastAdministratorRefused: Story = {
     const refusals = await screen.findAllByText("At least one active administrator must remain.");
     await expect(refusals.length).toBeGreaterThan(0);
   },
-};
+});
 
-export const DemotingLastAdministratorRefused: Story = {
+export const DemotingLastAdministratorRefused = meta.story({
   parameters: withHandlers(
     getUsersMockHandler([secondAdmin]),
     getUpdateUserRoleMockHandler(failWith(lastAdministratorProblem)),
@@ -156,9 +165,9 @@ export const DemotingLastAdministratorRefused: Story = {
     const refusals = await screen.findAllByText("At least one active administrator must remain.");
     await expect(refusals.length).toBeGreaterThan(0);
   },
-};
+});
 
-export const ReactivatesUser: Story = {
+export const ReactivatesUser = meta.story({
   play: async ({ canvas }) => {
     const reactivate = first(
       await canvas.findAllByRole("button", {
@@ -169,9 +178,9 @@ export const ReactivatesUser: Story = {
 
     await expect(await screen.findByText("User reactivated")).toBeInTheDocument();
   },
-};
+});
 
-export const ReactivationPending: Story = {
+export const ReactivationPending = meta.story({
   parameters: withHandlers(getReactivateUserMockHandler(pending)),
   play: async ({ canvas }) => {
     const reactivate = first(
@@ -183,9 +192,9 @@ export const ReactivationPending: Story = {
 
     await waitFor(() => expect(reactivate).toHaveAttribute("aria-busy", "true"));
   },
-};
+});
 
-export const ResetsPassword: Story = {
+export const ResetsPassword = meta.story({
   play: async ({ canvas }) => {
     const reset = first(
       await canvas.findAllByRole("button", {
@@ -208,9 +217,9 @@ export const ResetsPassword: Story = {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await expect(await screen.findByText(/^Password reset\./u)).toBeInTheDocument();
   },
-};
+});
 
-export const ChangesRole: Story = {
+export const ChangesRole = meta.story({
   play: async ({ canvas }) => {
     const role = first(
       await canvas.findAllByRole("combobox", {
@@ -221,12 +230,14 @@ export const ChangesRole: Story = {
 
     await expect(await screen.findByText(/role updated|rolė atnaujinta/i)).toBeInTheDocument();
   },
-};
+});
 
-export const CreatesUser: Story = {
+export const CreatesUser = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /create user|sukurti naudotoją/i }),
+      await canvas.findByRole("button", {
+        name: /create user|sukurti naudotoją/i,
+      }),
     );
     const dialog = within(await openedDialog());
     await fireEvent.change(dialog.getByLabelText(/display name|rodomas vardas/i), {
@@ -242,4 +253,4 @@ export const CreatesUser: Story = {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
-};
+});

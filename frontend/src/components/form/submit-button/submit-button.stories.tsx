@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, waitFor } from "storybook/test";
 import { z } from "zod";
 import { useAppForm } from "@/components/form/app-form";
@@ -30,21 +30,20 @@ function Demo({ pending }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/SubmitButton",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Pending = meta.story({ args: { pending: true } });
 
-export const Pending: Story = { args: { pending: true } };
-
-export const DisabledWhileInvalid: Story = {
+export const DisabledWhileInvalid = meta.story({
   play: async ({ canvas }) => {
-    await fireEvent.change(canvas.getByLabelText("Name"), { target: { value: "" } });
+    await fireEvent.change(canvas.getByLabelText("Name"), {
+      target: { value: "" },
+    });
     await waitFor(() => expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled());
   },
-};
+});

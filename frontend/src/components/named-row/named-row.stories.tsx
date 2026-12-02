@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
 import { CategoryIcon } from "@/lib/category-icons";
 import { familyHousehold } from "@/storybook/fixtures";
 import { NamedRow } from "./named-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/NamedRow",
   component: NamedRow,
   args: {
@@ -24,30 +24,31 @@ const meta = {
       </Rows>
     </div>
   ),
-} satisfies Meta<typeof NamedRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Shared = meta.story({
+  args: { scope: "shared", householdId: familyHousehold.id },
+});
 
-export const Shared: Story = { args: { scope: "shared", householdId: familyHousehold.id } };
-
-export const SharedHouseholdMissing: Story = {
+export const SharedHouseholdMissing = meta.story({
   args: { scope: "shared", householdId: null },
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   args: {
     name: "Maistas",
     leading: <CategoryIcon icon="shopping-bag" className="shrink-0 text-muted-foreground" />,
   },
-};
+});
 
-export const LongName: Story = {
+export const LongName = meta.story({
   args: { name: "Namų ūkio prekės, remontas ir sodo priežiūra šį sezoną" },
-};
+});
 
-export const DeletePending: Story = { args: { deletePending: true, deleteDisabled: true } };
+export const DeletePending = meta.story({
+  args: { deletePending: true, deleteDisabled: true },
+});
 
-export const DeleteDisabled: Story = { args: { deleteDisabled: true } };
+export const DeleteDisabled = meta.story({ args: { deleteDisabled: true } });

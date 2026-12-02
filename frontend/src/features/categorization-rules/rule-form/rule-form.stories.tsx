@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import {
   getCreateCategorizationRuleMockHandler,
@@ -16,7 +16,7 @@ import {
 import { errorHandlers, failWithStatus, pending, withHandlers } from "@/storybook/handlers";
 import { RuleForm } from "./rule-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/CategorizationRules/RuleForm",
   component: RuleForm,
   args: {
@@ -26,31 +26,34 @@ const meta = {
     onClose: fn(),
   },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof RuleForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Editing = meta.story({
+  args: { initial: categorizationRules[1] },
+});
 
-export const Editing: Story = { args: { initial: categorizationRules[1] } };
+export const TagOnlyRule = meta.story({
+  args: { initial: categorizationRules[4] },
+});
 
-export const TagOnlyRule: Story = { args: { initial: categorizationRules[4] } };
+export const NoTagsYet = meta.story({ args: { tags: [] } });
 
-export const NoTagsYet: Story = { args: { tags: [] } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
-
-export const NameIsRequired: Story = {
+export const NameIsRequired = meta.story({
   play: async ({ canvas }) => {
     const name = await canvas.findByLabelText(/^(name|pavadinimas)$/i);
     await userEvent.type(name, "x");
     await userEvent.clear(name);
     await waitFor(() => expect(name).toHaveAttribute("aria-invalid", "true"));
   },
-};
+});
 
-export const SampleMatches: Story = {
+export const SampleMatches = meta.story({
   args: { initial: categorizationRules[0] },
   play: async ({ canvas }) => {
     await fireEvent.change(
@@ -62,9 +65,9 @@ export const SampleMatches: Story = {
       await canvas.findByText(/would set|nustatytų/i, { selector: "p" }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const SampleDoesNotMatch: Story = {
+export const SampleDoesNotMatch = meta.story({
   args: { initial: categorizationRules[0] },
   parameters: withHandlers(getTestCategorizationRuleMockHandler(ruleTestNoMatch)),
   play: async ({ canvas }) => {
@@ -77,9 +80,9 @@ export const SampleDoesNotMatch: Story = {
       await canvas.findByText(/would not match|nesutaptų/i, { selector: "p" }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const TesterFollowsThePattern: Story = {
+export const TesterFollowsThePattern = meta.story({
   args: { initial: categorizationRules[0] },
   play: async ({ canvas }) => {
     const tryIt = canvas.getByRole("button", { name: /^(try it|išbandyti)$/i });
@@ -102,9 +105,9 @@ export const TesterFollowsThePattern: Story = {
     await fireEvent.change(pattern, { target: { value: "" } });
     await waitFor(() => expect(tryIt).toBeDisabled());
   },
-};
+});
 
-export const SampleFailsOnTheAmount: Story = {
+export const SampleFailsOnTheAmount = meta.story({
   args: { initial: categorizationRules[1] },
   parameters: withHandlers(getTestCategorizationRuleMockHandler(ruleTestAmountOnly)),
   play: async ({ canvas }) => {
@@ -117,12 +120,14 @@ export const SampleFailsOnTheAmount: Story = {
     });
     await userEvent.click(canvas.getByRole("button", { name: /^(try it|išbandyti)$/i }));
     await expect(
-      await canvas.findByText(/outside the range|nepatenka į rėžį/i, { selector: "p" }),
+      await canvas.findByText(/outside the range|nepatenka į rėžį/i, {
+        selector: "p",
+      }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const SubmitPending: Story = {
+export const SubmitPending = meta.story({
   parameters: withHandlers(getCreateCategorizationRuleMockHandler(pending)),
   play: async ({ canvas }) => {
     await fireEvent.change(await canvas.findByLabelText(/^(name|pavadinimas)$/i), {
@@ -134,9 +139,9 @@ export const SubmitPending: Story = {
     await userEvent.click(canvas.getByRole("checkbox", { name: tags[0]!.name }));
     await userEvent.click(canvas.getByRole("button", { name: /^(add|pridėti)$/i }));
   },
-};
+});
 
-export const SubmitFails: Story = {
+export const SubmitFails = meta.story({
   parameters: withHandlers(getCreateCategorizationRuleMockHandler(failWithStatus(500))),
   play: async ({ canvas }) => {
     await fireEvent.change(await canvas.findByLabelText(/^(name|pavadinimas)$/i), {
@@ -149,4 +154,4 @@ export const SubmitFails: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /^(add|pridėti)$/i }));
     await expect(await canvas.findByRole("alert")).toBeInTheDocument();
   },
-};
+});

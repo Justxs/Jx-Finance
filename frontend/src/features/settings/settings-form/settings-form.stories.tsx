@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getUpdateSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { accounts, serverErrorProblem, settings } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { SettingsForm } from "./settings-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Settings/SettingsForm",
   component: SettingsForm,
   parameters: { layout: "padded", route: "/settings" },
@@ -15,19 +15,16 @@ const meta = {
     accounts,
     exchangeRates: null,
   },
-} satisfies Meta<typeof SettingsForm>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const instanceName = /installation name|sistemos pavadinimas/i;
 const save = /^(save|išsaugoti)$/i;
 
-export const General: Story = {};
+export const General = meta.story();
 
-export const Features: Story = { args: { section: "features" } };
+export const Features = meta.story({ args: { section: "features" } });
 
-export const PlacesSwitch: Story = {
+export const PlacesSwitch = meta.story({
   args: { section: "features" },
   play: async ({ canvas }) => {
     const places = await canvas.findByRole("checkbox", { name: "Places" });
@@ -36,17 +33,19 @@ export const PlacesSwitch: Story = {
     await userEvent.click(places);
     await expect(places).toBeChecked();
   },
-};
+});
 
-export const Currencies: Story = { args: { section: "currencies" } };
+export const Currencies = meta.story({ args: { section: "currencies" } });
 
-export const Regional: Story = { args: { section: "regional" } };
+export const Regional = meta.story({ args: { section: "regional" } });
 
-export const Defaults: Story = { args: { section: "defaults" } };
+export const Defaults = meta.story({ args: { section: "defaults" } });
 
-export const NoAccounts: Story = { args: { section: "defaults", accounts: [] } };
+export const NoAccounts = meta.story({
+  args: { section: "defaults", accounts: [] },
+});
 
-export const Saving: Story = {
+export const Saving = meta.story({
   parameters: withHandlers(getUpdateSettingsMockHandler(pending)),
   play: async ({ canvas }) => {
     await fireEvent.change(await canvas.findByLabelText(instanceName), {
@@ -56,15 +55,17 @@ export const Saving: Story = {
 
     await waitFor(() =>
       expect(
-        canvas.getByRole("button", { name: /discard changes|atmesti pakeitimus/i }),
+        canvas.getByRole("button", {
+          name: /discard changes|atmesti pakeitimus/i,
+        }),
       ).toBeDisabled(),
     );
   },
-};
+});
 
 const sent = fn();
 
-export const SavesTrimmedName: Story = {
+export const SavesTrimmedName = meta.story({
   parameters: withHandlers(
     getUpdateSettingsMockHandler(async ({ request }) => {
       sent(await request.json());
@@ -84,9 +85,9 @@ export const SavesTrimmedName: Story = {
     await expect(sent).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(canvas.getByRole("status")).toBeEmptyDOMElement());
   },
-};
+});
 
-export const SaveFails: Story = {
+export const SaveFails = meta.story({
   parameters: withHandlers(getUpdateSettingsMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await fireEvent.change(await canvas.findByLabelText(instanceName), {
@@ -97,17 +98,19 @@ export const SaveFails: Story = {
     await expect(await canvas.findByRole("alert")).toBeInTheDocument();
     await expect(canvas.getByRole("status")).not.toBeEmptyDOMElement();
   },
-};
+});
 
-export const DiscardRestoresValues: Story = {
+export const DiscardRestoresValues = meta.story({
   play: async ({ canvas }) => {
     const name = await canvas.findByLabelText(instanceName);
     await fireEvent.change(name, { target: { value: "Something else" } });
     await userEvent.click(
-      await canvas.findByRole("button", { name: /discard changes|atmesti pakeitimus/i }),
+      await canvas.findByRole("button", {
+        name: /discard changes|atmesti pakeitimus/i,
+      }),
     );
 
     await expect(name).toHaveValue(settings.instanceName ?? "");
     await expect(canvas.getByRole("status")).toBeEmptyDOMElement();
   },
-};
+});

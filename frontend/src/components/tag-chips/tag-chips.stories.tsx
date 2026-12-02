@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { byId } from "@/lib/options";
 import { withWidth } from "@/storybook/decorators";
 import { ids, tags } from "@/storybook/fixtures";
@@ -6,26 +6,23 @@ import { TagChips } from "./tag-chips";
 
 const tagById = byId(tags);
 
-const meta = {
+const meta = preview.meta({
   title: "Components/TagChips",
   component: TagChips,
   args: { tagIds: [ids.tags.holiday, ids.tags.car], tagById },
   decorators: [withWidth("card")],
-} satisfies Meta<typeof TagChips>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const One = meta.story({ args: { tagIds: [ids.tags.reimbursable] } });
 
-export const One: Story = { args: { tagIds: [ids.tags.reimbursable] } };
-
-export const Overflowing: Story = {
+export const Overflowing = meta.story({
   args: { tagIds: tags.map((tag) => tag.id) },
-};
+});
 
-export const UnknownTag: Story = {
+export const UnknownTag = meta.story({
   args: { tagIds: [ids.tags.holiday, "00000000-0000-4000-8000-000000000999"] },
-};
+});
 
-export const None: Story = { args: { tagIds: [] } };
+export const None = meta.story({ args: { tagIds: [] } });

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { z } from "zod";
 import { useAppForm } from "@/components/form/app-form";
@@ -13,7 +13,9 @@ function Demo({ hint, disabled }: Readonly<DemoProps>) {
     defaultValues: { household: "" },
     validators: [
       {
-        run: z.object({ household: z.string().min(1, "This field is required.") }),
+        run: z.object({
+          household: z.string().min(1, "This field is required."),
+        }),
         triggers: ["change"],
       },
     ],
@@ -50,21 +52,20 @@ function Demo({ hint, disabled }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/SelectFieldControl",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithHint = meta.story({
+  args: { hint: "Members of the household see this entry." },
+});
 
-export const WithHint: Story = { args: { hint: "Members of the household see this entry." } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Invalid: Story = {
+export const Invalid = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(canvas.getByRole("combobox")).toHaveAttribute(
@@ -73,4 +74,4 @@ export const Invalid: Story = {
     );
     await expect(canvas.getByText("This field is required.")).toBeVisible();
   },
-};
+});

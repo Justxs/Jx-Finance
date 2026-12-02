@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { getResetUserPasswordMockHandler } from "@/api/generated/users/users.msw";
 import {
@@ -13,14 +13,11 @@ import { failWith, failWithStatus, pending, withHandlers } from "@/storybook/han
 import { openedDialog } from "@/storybook/interactions";
 import { ResetPasswordDialog } from "./reset-password-dialog";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Users/ResetPasswordDialog",
   component: ResetPasswordDialog,
   args: { user: memberUser, onClose: fn() },
-} satisfies Meta<typeof ResetPasswordDialog>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function submitReset(currentPassword = adminPassword) {
   const dialog = within(await openedDialog());
@@ -36,7 +33,7 @@ async function submitReset(currentPassword = adminPassword) {
   return dialog;
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     const dialog = within(await openedDialog());
 
@@ -46,22 +43,22 @@ export const Default: Story = {
     );
     await expect(dialog.getByRole("checkbox", { name: /two-factor/u })).not.toBeChecked();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const LongName: Story = { args: { user: longNameUser } };
+export const LongName = meta.story({ args: { user: longNameUser } });
 
-export const Closed: Story = {
+export const Closed = meta.story({
   args: { user: null },
   play: async () => {
     await expect(screen.queryByRole("dialog")).toBeNull();
   },
-};
+});
 
-export const RejectsShortPassword: Story = {
+export const RejectsShortPassword = meta.story({
   play: async () => {
     const dialog = within(await openedDialog());
     const field = dialog.getByLabelText("Temporary password");
@@ -71,13 +68,15 @@ export const RejectsShortPassword: Story = {
     await expect(await dialog.findByText(/at least 8/iu)).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Reset password" })).toBeDisabled();
   },
-};
+});
 
-export const ResetsPasswordAndTwoFactor: Story = {
+export const ResetsPasswordAndTwoFactor = meta.story({
   play: async ({ args }) => {
     const dialog = within(await openedDialog());
     await userEvent.click(
-      dialog.getByRole("checkbox", { name: "Also reset two-factor authentication and passkeys" }),
+      dialog.getByRole("checkbox", {
+        name: "Also reset two-factor authentication and passkeys",
+      }),
     );
     await submitReset();
 
@@ -86,9 +85,9 @@ export const ResetsPasswordAndTwoFactor: Story = {
     ).toBeInTheDocument();
     await expect(args.onClose).toHaveBeenCalled();
   },
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   parameters: withHandlers(getResetUserPasswordMockHandler(pending)),
   play: async () => {
     const dialog = await submitReset();
@@ -101,9 +100,9 @@ export const Pending: Story = {
     );
     await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
   },
-};
+});
 
-export const WrongCurrentPassword: Story = {
+export const WrongCurrentPassword = meta.story({
   play: async ({ args }) => {
     const dialog = await submitReset("not-my-password");
 
@@ -112,9 +111,9 @@ export const WrongCurrentPassword: Story = {
     await expect(dialog.getByLabelText("Temporary password")).toHaveValue("Temporary-42-horse");
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const WeakPassword: Story = {
+export const WeakPassword = meta.story({
   parameters: withHandlers(getResetUserPasswordMockHandler(failWith(weakPasswordProblem))),
   play: async () => {
     const dialog = await submitReset();
@@ -123,18 +122,18 @@ export const WeakPassword: Story = {
     await waitFor(() => expect(field).toHaveAttribute("aria-invalid", "true"));
     await expect(dialog.getByText("Choose a stronger password.")).toBeVisible();
   },
-};
+});
 
-export const LockedOut: Story = {
+export const LockedOut = meta.story({
   parameters: withHandlers(getResetUserPasswordMockHandler(failWith(lockedOutProblem))),
   play: async () => {
     const dialog = await submitReset();
 
     await expect(await dialog.findByText(/Wait 15 minutes and try again/u)).toBeVisible();
   },
-};
+});
 
-export const ThrottledWithoutBody: Story = {
+export const ThrottledWithoutBody = meta.story({
   parameters: withHandlers(getResetUserPasswordMockHandler(failWithStatus(429))),
   play: async () => {
     const dialog = await submitReset();
@@ -143,13 +142,13 @@ export const ThrottledWithoutBody: Story = {
       await dialog.findByText("Too many attempts. Wait a moment and try again."),
     ).toBeVisible();
   },
-};
+});
 
-export const UserNoLongerExists: Story = {
+export const UserNoLongerExists = meta.story({
   parameters: withHandlers(getResetUserPasswordMockHandler(failWith(notFoundProblem))),
   play: async () => {
     const dialog = await submitReset();
 
     await expect(await dialog.findByRole("alert")).toBeVisible();
   },
-};
+});

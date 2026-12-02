@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { getAccountsMockHandler } from "@/api/generated/accounts/accounts.msw";
 import {
@@ -40,30 +40,29 @@ function daysFromNow(days: number) {
   return toIso(date);
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/RecurringBills/RecurringBillsPage",
   component: RecurringBillsPage,
   parameters: { layout: "fullscreen", route: "/recurring-bills" },
   decorators: [withPageFrame],
-} satisfies Meta<typeof RecurringBillsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
-
-export const ForecastTotals: Story = {
+export const ForecastTotals = meta.story({
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("Scheduled in the next 90 days: €2,158.59 out, €6,540.00 in"),
     ).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Next 90 days" })).toBeVisible();
   },
-};
+});
 
-export const TotalsAndPossiblyCancelled: Story = {
+export const TotalsAndPossiblyCancelled = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("€719.58")).toBeVisible();
     await expect(canvas.getByText("Costs per year")).toBeVisible();
@@ -74,13 +73,17 @@ export const TotalsAndPossiblyCancelled: Story = {
     await expect(within(row).getByText("Possibly cancelled")).toBeVisible();
     await expect(canvas.getAllByText("Possibly cancelled")).toHaveLength(1);
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const OnlyInactive: Story = {
+export const OnlyInactive = meta.story({
   parameters: withHandlers(getRecurringBillsMockHandler([inactiveBill])),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText("Inactive (1)"));
@@ -88,9 +91,9 @@ export const OnlyInactive: Story = {
     await expect(canvas.queryByRole("heading", { name: "Overdue" })).toBeNull();
     await expect(canvas.queryByText("Costs per month")).toBeNull();
   },
-};
+});
 
-export const GroupedByUrgency: Story = {
+export const GroupedByUrgency = meta.story({
   parameters: withHandlers(
     getRecurringBillsMockHandler([
       { ...variableBill, nextDueDate: daysFromNow(-3) },
@@ -112,18 +115,18 @@ export const GroupedByUrgency: Story = {
     await expect(within(later).getByText(transferBill.name)).toBeVisible();
     await expect(canvas.getByText("Inactive (1)")).toBeVisible();
   },
-};
+});
 
-export const NothingToSuggest: Story = {
+export const NothingToSuggest = meta.story({
   parameters: withHandlers(getSubscriptionCandidatesMockHandler([])),
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText(/nothing repeats often enough|kol kas nėra pakankamai/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const SuggestionCreatesAnEntry: Story = {
+export const SuggestionCreatesAnEntry = meta.story({
   parameters: withHandlers(getSubscriptionCandidatesMockHandler(subscriptionCandidates)),
   play: async ({ canvas }) => {
     const create = await canvas.findAllByRole("button", {
@@ -135,30 +138,34 @@ export const SuggestionCreatesAnEntry: Story = {
       "Lemon gym abonementas",
     );
   },
-};
+});
 
-export const LongList: Story = {
+export const LongList = meta.story({
   parameters: withHandlers(getRecurringBillsMockHandler(manyBills)),
-};
+});
 
-export const AddDialogOpen: Story = {
+export const AddDialogOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /add recurring entry|pridėti periodinį/i }),
+      await canvas.findByRole("button", {
+        name: /add recurring entry|pridėti periodinį/i,
+      }),
     );
     await openedDialog();
   },
-};
+});
 
-export const AddDialogWithoutAccounts: Story = {
+export const AddDialogWithoutAccounts = meta.story({
   parameters: withHandlers(getAccountsMockHandler([])),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /add recurring entry|pridėti periodinį/i }),
+      await canvas.findByRole("button", {
+        name: /add recurring entry|pridėti periodinį/i,
+      }),
     );
     await openedDialog();
   },
-};
+});
 
 async function openFromRow(canvas: Canvas, billName: string, label: RegExp) {
   const row = (await canvas.findAllByText(billName))
@@ -171,10 +178,12 @@ async function openFromRow(canvas: Canvas, billName: string, label: RegExp) {
   return openedDialog();
 }
 
-export const EditDialogOpen: Story = {
+export const EditDialogOpen = meta.story({
   play: async ({ canvas }) => {
     await chooseMenuItem(
-      await canvas.findByRole("button", { name: `Actions: ${dueSoonBill.name}` }),
+      await canvas.findByRole("button", {
+        name: `Actions: ${dueSoonBill.name}`,
+      }),
       "Edit",
     );
     const dialog = await openedDialog();
@@ -182,9 +191,9 @@ export const EditDialogOpen: Story = {
       dueSoonBill.name,
     );
   },
-};
+});
 
-export const MarkDoneFromTheList: Story = {
+export const MarkDoneFromTheList = meta.story({
   parameters: withHandlers(
     getSkipRecurringBillMockHandler(async ({ request }) => {
       skipped(await readBody(request));
@@ -193,7 +202,9 @@ export const MarkDoneFromTheList: Story = {
   ),
   play: async ({ canvas }) => {
     await chooseMenuItem(
-      await canvas.findByRole("button", { name: `Actions: ${overdueBill.name}` }),
+      await canvas.findByRole("button", {
+        name: `Actions: ${overdueBill.name}`,
+      }),
       "Mark as done",
     );
     await waitFor(() =>
@@ -206,21 +217,21 @@ export const MarkDoneFromTheList: Story = {
       await screen.findByText("Marked as done. The entry moved to its next date."),
     ).toBeVisible();
   },
-};
+});
 
-export const ConfirmDialogOpenTransfer: Story = {
+export const ConfirmDialogOpenTransfer = meta.story({
   play: async ({ canvas }) => {
     await openFromRow(canvas, transferBill.name, /^(record transfer|registruoti pervedimą)$/i);
   },
-};
+});
 
-export const ConfirmDialogOpenVariable: Story = {
+export const ConfirmDialogOpenVariable = meta.story({
   play: async ({ canvas }) => {
     await openFromRow(canvas, variableBill.name, /^(record payment|registruoti mokėjimą)$/i);
   },
-};
+});
 
-export const DeletePending: Story = {
+export const DeletePending = meta.story({
   parameters: withHandlers(getDeleteRecurringBillMockHandler(pending)),
   play: async ({ canvas }) => {
     const deleteButtons = await canvas.findAllByRole("button", {
@@ -230,4 +241,4 @@ export const DeletePending: Story = {
     const dialog = await openedDialog("alertdialog");
     await userEvent.click(within(dialog).getByRole("button", { name: /delete|ištrinti/i }));
   },
-};
+});

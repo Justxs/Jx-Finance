@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { DualCurrencyAmount } from "./dual-currency-amount";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/DualCurrencyAmount",
   component: DualCurrencyAmount,
   args: {
@@ -10,16 +10,13 @@ const meta = {
     secondaryValue: 1392.1,
     secondaryCurrency: "usd",
   },
-} satisfies Meta<typeof DualCurrencyAmount>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Strong = meta.story({ args: { strong: true } });
 
-export const Strong: Story = { args: { strong: true } };
-
-export const Approximate: Story = {
+export const Approximate = meta.story({
   args: {
     value: 1392.1,
     currency: "usd",
@@ -27,12 +24,12 @@ export const Approximate: Story = {
     secondaryCurrency: "eur",
     approximate: true,
   },
-};
+});
 
-export const SignedGain: Story = {
+export const SignedGain = meta.story({
   args: { value: -42.3, secondaryValue: -45.84, signed: true, strong: true },
-};
+});
 
-export const SameCurrency: Story = { args: { secondaryCurrency: "eur" } };
+export const SameCurrency = meta.story({ args: { secondaryCurrency: "eur" } });
 
-export const MissingSecondary: Story = { args: { secondaryValue: null } };
+export const MissingSecondary = meta.story({ args: { secondaryValue: null } });

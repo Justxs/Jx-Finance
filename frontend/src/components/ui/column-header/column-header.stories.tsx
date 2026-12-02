@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { TextColumnFilter } from "@/components/ui/column-filter/column-filter";
 import type { SortDirection } from "@/lib/sort";
@@ -40,44 +40,49 @@ function SortableExample({ withFilter }: Readonly<{ withFilter?: boolean }>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/ColumnHeader",
   component: ColumnHeader,
   args: { label: "Amount", sortKey: "amount", onSort: () => {} },
   decorators: [withWidth("text-sm font-medium text-muted-foreground")],
-} satisfies Meta<typeof ColumnHeader>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const SortedAscending = meta.story({
+  args: { activeSort: "amount", direction: "asc" },
+});
 
-export const SortedAscending: Story = { args: { activeSort: "amount", direction: "asc" } };
+export const SortedDescending = meta.story({
+  args: { activeSort: "amount", direction: "desc" },
+});
 
-export const SortedDescending: Story = { args: { activeSort: "amount", direction: "desc" } };
+export const NotSortable = meta.story({
+  args: { sortKey: undefined, onSort: undefined },
+});
 
-export const NotSortable: Story = { args: { sortKey: undefined, onSort: undefined } };
-
-export const WithFilter: Story = {
+export const WithFilter = meta.story({
   args: {
     filter: <TextColumnFilter label="Amount" value="" onChange={() => {}} />,
   },
-};
+});
 
-export const WithActiveFilter: Story = {
+export const WithActiveFilter = meta.story({
   args: {
     activeSort: "amount",
     direction: "desc",
     filter: <TextColumnFilter label="Amount" value="42" onChange={() => {}} />,
   },
-};
+});
 
-export const LongLabel: Story = {
+export const LongLabel = meta.story({
   args: { label: "Remaining budget after planned recurring bills" },
-};
+});
 
-export const InteractiveSorting: Story = { render: () => <SortableExample /> };
+export const InteractiveSorting = meta.story({
+  render: () => <SortableExample />,
+});
 
-export const InteractiveSortingWithFilter: Story = {
+export const InteractiveSortingWithFilter = meta.story({
   render: () => <SortableExample withFilter />,
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Bookmark } from "lucide-react";
 import { expect, fn, screen, userEvent, within } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
@@ -7,10 +7,14 @@ import { SavedListMenu } from "./saved-list-menu";
 
 const items = [
   { id: "1", name: "Groceries this month" },
-  { id: "2", name: "Renovation", note: "Names something that no longer exists" },
+  {
+    id: "2",
+    name: "Renovation",
+    note: "Names something that no longer exists",
+  },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/SavedListMenu",
   component: SavedListMenu,
   args: {
@@ -29,49 +33,48 @@ const meta = {
     onDelete: fn(),
   },
   decorators: [withWidth("field")],
-} satisfies Meta<typeof SavedListMenu>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function openMenu(canvas: Canvas, name: string | RegExp = /^Saved filters/) {
   await userEvent.click(canvas.getByRole("button", { name }));
 }
 
-export const Closed: Story = {};
+export const Closed = meta.story();
 
-export const Open: Story = {
+export const Open = meta.story({
   play: async ({ canvas }) => {
     await openMenu(canvas);
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { items: [], canSave: false },
   play: async ({ canvas }) => {
     await openMenu(canvas);
   },
-};
+});
 
-export const WithoutSaving: Story = {
+export const WithoutSaving = meta.story({
   args: { onSave: undefined, label: "Templates" },
   play: async ({ canvas }) => {
     await openMenu(canvas, /^Templates/);
   },
-};
+});
 
-export const Applying: Story = {
+export const Applying = meta.story({
   play: async ({ args, canvas }) => {
     await openMenu(canvas);
     await userEvent.click(
-      await screen.findByRole("button", { name: "Apply saved filter: Groceries this month" }),
+      await screen.findByRole("button", {
+        name: "Apply saved filter: Groceries this month",
+      }),
     );
 
     await expect(args.onApply).toHaveBeenCalledWith("1");
   },
-};
+});
 
-export const Renaming: Story = {
+export const Renaming = meta.story({
   play: async ({ args, canvas }) => {
     await openMenu(canvas);
     await userEvent.click(await screen.findByRole("button", { name: "Rename: Renovation" }));
@@ -82,9 +85,9 @@ export const Renaming: Story = {
 
     await expect(args.onRename).toHaveBeenCalledWith("2", "Kitchen");
   },
-};
+});
 
-export const DeletingAsksFirst: Story = {
+export const DeletingAsksFirst = meta.story({
   play: async ({ args, canvas }) => {
     await openMenu(canvas);
     await userEvent.click(await screen.findByRole("button", { name: "Delete: Renovation" }));
@@ -96,9 +99,9 @@ export const DeletingAsksFirst: Story = {
 
     await expect(args.onDelete).toHaveBeenCalledWith("2");
   },
-};
+});
 
-export const Saving: Story = {
+export const Saving = meta.story({
   play: async ({ args, canvas }) => {
     await openMenu(canvas);
     await userEvent.type(await screen.findByRole("textbox", { name: "Save filter" }), "September");
@@ -106,9 +109,9 @@ export const Saving: Story = {
 
     await expect(args.onSave).toHaveBeenCalledWith("September");
   },
-};
+});
 
-export const RenamingWithEnter: Story = {
+export const RenamingWithEnter = meta.story({
   play: async ({ args, canvas }) => {
     await openMenu(canvas);
     await userEvent.click(await screen.findByRole("button", { name: "Rename: Renovation" }));
@@ -118,13 +121,13 @@ export const RenamingWithEnter: Story = {
 
     await expect(args.onRename).toHaveBeenCalledWith("2", "Kitchen");
   },
-};
+});
 
-export const NothingToSave: Story = {
+export const NothingToSave = meta.story({
   args: { canSave: false },
   play: async ({ canvas }) => {
     await openMenu(canvas);
     await expect(await screen.findByText("Filter the list first.")).toBeVisible();
     await expect(screen.getByRole("button", { name: "Save filter" })).toBeDisabled();
   },
-};
+});

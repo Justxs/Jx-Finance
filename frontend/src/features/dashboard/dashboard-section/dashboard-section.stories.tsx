@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import { DashboardSection } from "./dashboard-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Dashboard/DashboardSection",
   component: DashboardSection,
   decorators: [withWidth("column")],
@@ -10,19 +10,18 @@ const meta = {
     title: "Budgets this month",
     children: <p className="text-sm text-muted-foreground">Section content.</p>,
   },
-} satisfies Meta<typeof DashboardSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithLink = meta.story({
+  args: { to: "/budgets", linkLabel: "Budgets" },
+});
 
-export const WithLink: Story = { args: { to: "/budgets", linkLabel: "Budgets" } };
-
-export const LongTitle: Story = {
+export const LongTitle = meta.story({
   args: {
     title: "Mokėtina per artimiausius šešis mėnesius pagal kiekvieną sąskaitą",
     to: "/recurring-bills",
     linkLabel: "Periodiniai mokėjimai",
   },
-};
+});

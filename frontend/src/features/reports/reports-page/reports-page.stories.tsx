@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, waitFor, within } from "storybook/test";
 import { presetRange } from "@/features/reports/report-filters/date-range-presets";
 import { withPageFrame } from "@/storybook/decorators";
@@ -13,23 +13,20 @@ function routeFor(range: { dateFrom: string; dateTo: string }, comparison?: stri
   return comparison ? `${base}&comparison=${comparison}` : base;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/ReportsPage",
   component: ReportsPage,
   parameters: { layout: "fullscreen", route: "/reports" },
   decorators: [withPageFrame],
-} satisfies Meta<typeof ReportsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const ThisMonth: Story = {};
+export const ThisMonth = meta.story();
 
 function columnOf(heading: HTMLElement) {
   return heading.closest('[data-slot="split-columns"] > div');
 }
 
-export const ListsBesideTheTrendAndTables: Story = {
+export const ListsBesideTheTrendAndTables = meta.story({
   play: async ({ canvas }) => {
     const trend = columnOf(await canvas.findByRole("heading", { name: "Trend" }));
     const lists = columnOf(canvas.getByRole("heading", { name: "Expense by category" }));
@@ -44,23 +41,27 @@ export const ListsBesideTheTrendAndTables: Story = {
     await expect(columns.map((column) => column === lists)).toEqual([true, true, false, false]);
     await expect(columns.map((column) => column === trend)).toEqual([false, false, true, true]);
   },
-};
+});
 
-export const LastMonth: Story = {
+export const LastMonth = meta.story({
   parameters: { route: routeFor(presetRange("lastMonth", today)) },
-};
+});
 
-export const ThisYearWithMonthBuckets: Story = {
+export const ThisYearWithMonthBuckets = meta.story({
   parameters: { route: routeFor(presetRange("thisYear", today)) },
-};
+});
 
-export const LastYear: Story = { parameters: { route: routeFor(presetRange("lastYear", today)) } };
+export const LastYear = meta.story({
+  parameters: { route: routeFor(presetRange("lastYear", today)) },
+});
 
-export const CustomRange: Story = {
-  parameters: { route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }) },
-};
+export const CustomRange = meta.story({
+  parameters: {
+    route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }),
+  },
+});
 
-export const ComparedWithThePreviousPeriod: Story = {
+export const ComparedWithThePreviousPeriod = meta.story({
   parameters: {
     route: routeFor({ dateFrom: "2026-09-01", dateTo: "2026-09-30" }, "previousPeriod"),
   },
@@ -71,17 +72,19 @@ export const ComparedWithThePreviousPeriod: Story = {
     ).toHaveTextContent(/previous period|ankstesniu laikotarpiu/i);
     await expect((await canvas.findAllByText(/^(was|buvo) /i)).length).toBeGreaterThan(0);
   },
-};
+});
 
-export const ComparedWithTheSamePeriodLastYear: Story = {
+export const ComparedWithTheSamePeriodLastYear = meta.story({
   parameters: {
     route: routeFor(presetRange("thisYear", today), "previousYear"),
   },
-};
+});
 
-export const ChoosesAComparison: Story = {
+export const ChoosesAComparison = meta.story({
   play: async ({ canvas }) => {
-    const select = await canvas.findByRole("combobox", { name: /compare with|palyginti su/i });
+    const select = await canvas.findByRole("combobox", {
+      name: /compare with|palyginti su/i,
+    });
 
     await chooseOption(select, /same period last year|tuo pačiu laikotarpiu pernai/i);
 
@@ -90,42 +93,57 @@ export const ChoosesAComparison: Story = {
     );
     await expect(await canvas.findByText(/compared with|palyginta su/i)).toBeVisible();
   },
-};
+});
 
-export const ShowsTheMoneyFlow: Story = {
+export const ShowsTheMoneyFlow = meta.story({
   play: async ({ canvas }) => {
-    const heading = await canvas.findByRole("heading", { name: /^(money flow|pinigų srautas)$/i });
+    const heading = await canvas.findByRole("heading", {
+      name: /^(money flow|pinigų srautas)$/i,
+    });
     const section = within(heading.closest("section")!);
 
     await expect(section.getByRole("img", { name: /saved|sutaupyta/i })).toBeInTheDocument();
   },
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const EmptyYearWithoutNetWorthHistory: Story = {
-  parameters: { route: routeFor(presetRange("thisYear", today)), msw: { handlers: emptyHandlers } },
-};
+export const EmptyYearWithoutNetWorthHistory = meta.story({
+  parameters: {
+    route: routeFor(presetRange("thisYear", today)),
+    msw: { handlers: emptyHandlers },
+  },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const ChangesPreset: Story = {
+export const ChangesPreset = meta.story({
   play: async ({ canvas }) => {
-    const preset = await canvas.findByRole("combobox", { name: /^(range|laikotarpis)$/i });
+    const preset = await canvas.findByRole("combobox", {
+      name: /^(range|laikotarpis)$/i,
+    });
     await expect(preset).toHaveTextContent(/this month|šis mėnuo/i);
 
     await chooseOption(preset, /last year|praėję metai/i);
 
     await waitFor(() => expect(preset).toHaveTextContent(/last year|praėję metai/i));
     await expect(
-      await canvas.findByRole("heading", { name: /net worth change|grynosios vertės pokytis/i }),
+      await canvas.findByRole("heading", {
+        name: /net worth change|grynosios vertės pokytis/i,
+      }),
     ).toBeVisible();
   },
-};
+});
 
-export const InvestmentIncomeIsAGroupWithoutALink: Story = {
+export const InvestmentIncomeIsAGroupWithoutALink = meta.story({
   play: async ({ canvas }) => {
     const heading = await canvas.findByRole("heading", {
       name: /income by category|pajamos pagal kategoriją/i,
@@ -134,15 +152,19 @@ export const InvestmentIncomeIsAGroupWithoutALink: Story = {
 
     await expect(section.getByText(/^(investment income|investicijų pajamos)$/i)).toBeVisible();
     await expect(
-      section.queryByRole("link", { name: /investment income|investicijų pajamos/i }),
+      section.queryByRole("link", {
+        name: /investment income|investicijų pajamos/i,
+      }),
     ).toBeNull();
     const links = section.getAllByRole("link").map((link) => link.getAttribute("href") ?? "");
     await expect(links.filter((href) => !href.includes("type=income"))).toEqual([]);
   },
-};
+});
 
-export const CategoryLinksCarryTheRange: Story = {
-  parameters: { route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }) },
+export const CategoryLinksCarryTheRange = meta.story({
+  parameters: {
+    route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }),
+  },
   play: async ({ canvas }) => {
     const section = await canvas.findByRole("heading", {
       name: /expense by category|išlaidos pagal kategoriją/i,
@@ -158,10 +180,12 @@ export const CategoryLinksCarryTheRange: Story = {
       ),
     ).toEqual([]);
   },
-};
+});
 
-export const PayeeLinksOpenTheLedgerForThatPayee: Story = {
-  parameters: { route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }) },
+export const PayeeLinksOpenTheLedgerForThatPayee = meta.story({
+  parameters: {
+    route: routeFor({ dateFrom: "2026-08-10", dateTo: "2026-09-12" }),
+  },
   play: async ({ canvas }) => {
     const section = await canvas.findByRole("heading", {
       name: /expense by payee|išlaidos pagal gavėją/i,
@@ -180,4 +204,4 @@ export const PayeeLinksOpenTheLedgerForThatPayee: Story = {
       ),
     ).toEqual([]);
   },
-};
+});

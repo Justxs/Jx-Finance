@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import type { AccountResponse, StatementFormat } from "@/api/generated/model";
@@ -47,33 +47,36 @@ function UploadFormHarness({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportUploadForm",
   component: UploadFormHarness,
-} satisfies Meta<typeof UploadFormHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const XmlStatement = meta.story({ args: { format: "camt053" } });
 
-export const XmlStatement: Story = { args: { format: "camt053" } };
+export const PreviewPending = meta.story({ args: { previewPending: true } });
 
-export const PreviewPending: Story = { args: { previewPending: true } };
+export const FileError = meta.story({
+  args: { fileError: "Choose a CSV file first." },
+});
 
-export const FileError: Story = { args: { fileError: "Choose a CSV file first." } };
+export const AfterPreview = meta.story({ args: { secondary: true } });
 
-export const AfterPreview: Story = { args: { secondary: true } };
+export const ConfirmInProgress = meta.story({
+  args: { secondary: true, disabled: true },
+});
 
-export const ConfirmInProgress: Story = { args: { secondary: true, disabled: true } };
+export const SingleAccount = meta.story({
+  args: { accounts: [checkingAccount] },
+});
 
-export const SingleAccount: Story = { args: { accounts: [checkingAccount] } };
-
-export const LongAccountNames: Story = {
+export const LongAccountNames = meta.story({
   args: {
     accounts: accounts.map((account) => ({
       ...account,
       name: `${account.name} with a considerably longer descriptive label than usual`,
     })),
   },
-};
+});

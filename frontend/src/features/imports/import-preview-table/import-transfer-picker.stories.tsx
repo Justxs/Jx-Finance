@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect } from "storybook/test";
 import type { ImportPreviewRow } from "@/api/generated/model";
@@ -81,29 +81,30 @@ function TransferPickerHarness({ row, accountId, singleAccount = false }: Readon
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportTransferPicker",
   component: TransferPickerHarness,
   args: { row: toState(savingsRow, {}), accountId: ids.accounts.checking },
-} satisfies Meta<typeof TransferPickerHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const TransferAccountChosen = meta.story({
+  args: {
+    row: toState(savingsRow, { transferAccountId: ids.accounts.savings }),
+  },
+});
 
-export const TransferAccountChosen: Story = {
-  args: { row: toState(savingsRow, { transferAccountId: ids.accounts.savings }) },
-};
-
-export const WithMatchingTransfer: Story = {
+export const WithMatchingTransfer = meta.story({
   args: {
     accountId: ids.accounts.shared,
-    row: toState(sharedContributionRow, { transferAccountId: ids.accounts.checking }),
+    row: toState(sharedContributionRow, {
+      transferAccountId: ids.accounts.checking,
+    }),
   },
-};
+});
 
-export const MatchSelected: Story = {
+export const MatchSelected = meta.story({
   args: {
     accountId: ids.accounts.shared,
     row: toState(sharedContributionRow, {
@@ -111,9 +112,9 @@ export const MatchSelected: Story = {
       existingTransferId: ids.transfers.toShared,
     }),
   },
-};
+});
 
-export const LinkedToEntry: Story = {
+export const LinkedToEntry = meta.story({
   args: {
     row: toState(
       {
@@ -133,23 +134,27 @@ export const LinkedToEntry: Story = {
       "Your entry of",
     );
   },
-};
+});
 
-export const NoOtherAccounts: Story = { args: { singleAccount: true } };
+export const NoOtherAccounts = meta.story({ args: { singleAccount: true } });
 
-export const MatchesLoading: Story = {
-  args: { row: toState(savingsRow, { transferAccountId: ids.accounts.savings }) },
+export const MatchesLoading = meta.story({
+  args: {
+    row: toState(savingsRow, { transferAccountId: ids.accounts.savings }),
+  },
   parameters: { msw: { handlers: loadingHandlers } },
-};
+});
 
-export const MatchesError: Story = {
-  args: { row: toState(savingsRow, { transferAccountId: ids.accounts.savings }) },
+export const MatchesError = meta.story({
+  args: {
+    row: toState(savingsRow, { transferAccountId: ids.accounts.savings }),
+  },
   parameters: { msw: { handlers: errorHandlers } },
-};
+});
 
 const reversalRow = camtPreviewRows.find((row) => row.isReversal);
 
-export const ProposedAsRefund: Story = {
+export const ProposedAsRefund = meta.story({
   args: {
     row: toPreviewRows(reversalRow ? [reversalRow] : [])[0] ?? toState(undefined, {}),
   },
@@ -161,4 +166,4 @@ export const ProposedAsRefund: Story = {
     await chooseOption(recordAs, "Income / expense");
     await expect(recordAs).toHaveTextContent("Income / expense");
   },
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getDebtsMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { getUpdateRecurringBillMockHandler } from "@/api/generated/recurring-bills/recurring-bills.msw";
@@ -24,39 +24,36 @@ import { RecurringBillForm } from "./recurring-bill-form";
 
 const longNameBill = recurringBills.find((bill) => bill.accountId === null) ?? dueSoonBill;
 
-const meta = {
+const meta = preview.meta({
   title: "Features/RecurringBills/RecurringBillForm/Edit",
   component: RecurringBillForm,
   args: { initial: dueSoonBill, accounts, categories, onClose: fn() },
   decorators: [withWidth("form")],
-} satisfies Meta<typeof RecurringBillForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText("Name")).toHaveValue(dueSoonBill.name);
     await expect(canvas.getByLabelText("Amount")).toHaveValue(dueSoonBill.amount);
     await expect(canvas.getByRole("checkbox", { name: "Active" })).toBeChecked();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const Variable: Story = { args: { initial: variableBill } };
+export const Variable = meta.story({ args: { initial: variableBill } });
 
-export const Inactive: Story = { args: { initial: inactiveBill } };
+export const Inactive = meta.story({ args: { initial: inactiveBill } });
 
-export const LongName: Story = { args: { initial: longNameBill } };
+export const LongName = meta.story({ args: { initial: longNameBill } });
 
-export const Income: Story = { args: { initial: incomeBill } };
+export const Income = meta.story({ args: { initial: incomeBill } });
 
-export const Transfer: Story = { args: { initial: transferBill } };
+export const Transfer = meta.story({ args: { initial: transferBill } });
 
-export const SwitchesAnExpenseToATransfer: Story = {
+export const SwitchesAnExpenseToATransfer = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Transfer" }));
 
@@ -70,9 +67,9 @@ export const SwitchesAnExpenseToATransfer: Story = {
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const SwitchesATransferToAnIncome: Story = {
+export const SwitchesATransferToAnIncome = meta.story({
   args: { initial: transferBill },
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Income" }));
@@ -84,17 +81,23 @@ export const SwitchesATransferToAnIncome: Story = {
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const NoAccountsOrCategories: Story = { args: { accounts: [], categories: [] } };
+export const NoAccountsOrCategories = meta.story({
+  args: { accounts: [], categories: [] },
+});
 
-export const InvalidValues: Story = {
+export const InvalidValues = meta.story({
   play: async ({ canvas, args }) => {
-    await fireEvent.change(canvas.getByLabelText("Amount"), { target: { value: "0" } });
+    await fireEvent.change(canvas.getByLabelText("Amount"), {
+      target: { value: "0" },
+    });
     await fireEvent.change(canvas.getByLabelText("Remind days before"), {
       target: { value: "400" },
     });
-    await fireEvent.change(canvas.getByLabelText("Name"), { target: { value: " " } });
+    await fireEvent.change(canvas.getByLabelText("Name"), {
+      target: { value: " " },
+    });
 
     await expect(await canvas.findByText(/Enter an amount greater than 0/u)).toBeVisible();
     await expect(canvas.getByText("Enter a whole number from 0 to 365.")).toBeVisible();
@@ -102,9 +105,9 @@ export const InvalidValues: Story = {
     await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ChangesEverything: Story = {
+export const ChangesEverything = meta.story({
   play: async ({ canvas, args }) => {
     await fireEvent.change(canvas.getByLabelText("Name"), {
       target: { value: "Telia internetas" },
@@ -114,15 +117,17 @@ export const ChangesEverything: Story = {
     await chooseOption(canvas.getByRole("combobox", { name: "Repeats" }), "Quarterly");
     await chooseOption(canvas.getByRole("combobox", { name: "Category" }), "No category");
     await chooseOption(canvas.getByRole("combobox", { name: "Account" }), "No default account");
-    await fireEvent.change(canvas.getByLabelText("Remind days before"), { target: { value: "7" } });
+    await fireEvent.change(canvas.getByLabelText("Remind days before"), {
+      target: { value: "7" },
+    });
     await userEvent.click(canvas.getByRole("checkbox", { name: "Active" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const SavePending: Story = {
+export const SavePending = meta.story({
   parameters: withHandlers(getUpdateRecurringBillMockHandler(pending)),
   play: async ({ canvas }) => {
     const save = canvas.getByRole("button", { name: "Save" });
@@ -130,9 +135,9 @@ export const SavePending: Story = {
 
     await waitFor(() => expect(save).toHaveAttribute("aria-busy", "true"));
   },
-};
+});
 
-export const ServerFieldError: Story = {
+export const ServerFieldError = meta.story({
   parameters: withHandlers(getUpdateRecurringBillMockHandler(failWith(billCategoryProblem))),
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -144,20 +149,20 @@ export const ServerFieldError: Story = {
     );
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const BillNoLongerExists: Story = {
+export const BillNoLongerExists = meta.story({
   parameters: withHandlers(getUpdateRecurringBillMockHandler(failWith(notFoundProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 
     await expect(await canvas.findByRole("alert")).toBeVisible();
   },
-};
+});
 
 const sent = fn();
 
-export const KeepsTheDebtWhileDebtsLoad: Story = {
+export const KeepsTheDebtWhileDebtsLoad = meta.story({
   args: { initial: mortgageBill },
   parameters: withHandlers(
     getDebtsMockHandler(pending),
@@ -167,17 +172,22 @@ export const KeepsTheDebtWhileDebtsLoad: Story = {
     }),
   ),
   play: async ({ canvas, args }) => {
-    await fireEvent.change(canvas.getByLabelText("Name"), { target: { value: "Mortgage" } });
+    await fireEvent.change(canvas.getByLabelText("Name"), {
+      target: { value: "Mortgage" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
     await expect(sent).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Mortgage", debtId: mortgageBill.debtId }),
+      expect.objectContaining({
+        name: "Mortgage",
+        debtId: mortgageBill.debtId,
+      }),
     );
   },
-};
+});
 
-export const PaysADebt: Story = {
+export const PaysADebt = meta.story({
   args: { initial: mortgageBill },
   parameters: withHandlers(getDebtsMockHandler([trackedMortgage])),
   play: async ({ canvas, args }) => {
@@ -188,4 +198,4 @@ export const PaysADebt: Story = {
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
