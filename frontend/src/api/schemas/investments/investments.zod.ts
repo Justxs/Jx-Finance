@@ -449,6 +449,63 @@ export const PortfolioResponse = zod.object({
 });
 
 /**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export const securitiesResponseLastPriceRegExp = new RegExp("^-?\\d+(\\.\\d{1,8})?$");
+
+export const SecuritiesResponseItem = zod.object({
+  id: zod.uuid(),
+  symbol: zod.string(),
+  name: zod.string(),
+  isin: zod.string().nullable(),
+  exchange: zod.string().nullable(),
+  type: zod.enum(["stock", "etf", "fund", "bond", "crypto", "other"]),
+  currency: zod.enum([
+    "eur",
+    "usd",
+    "gbp",
+    "chf",
+    "pln",
+    "sek",
+    "nok",
+    "dkk",
+    "czk",
+    "huf",
+    "ron",
+    "isk",
+    "try",
+    "jpy",
+    "cny",
+    "hkd",
+    "sgd",
+    "krw",
+    "inr",
+    "idr",
+    "myr",
+    "php",
+    "thb",
+    "aud",
+    "nzd",
+    "cad",
+    "mxn",
+    "brl",
+    "ils",
+    "zar",
+  ]),
+  lastPrice: zod.stringFormat("decimal", securitiesResponseLastPriceRegExp).nullable(),
+  lastPriceDate: zod.union([zod.null(), zod.iso.date()]),
+  priceSource: zod
+    .enum(["none", "eodhd", "kraken"])
+    .describe(
+      "Where the server fetches daily closing prices: none, eodhd (needs an API key under the market price settings) or kraken (crypto priced in EUR only). Administrators only.",
+    ),
+  priceSymbol: zod.string().nullable(),
+  priceSyncError: zod.string().nullable(),
+});
+export const SecuritiesResponse = zod.array(SecuritiesResponseItem);
+
+/**
  * Adds a stock, ETF, fund, bond or other instrument that trades can refer to. Open to every signed-in user, because recording a first trade needs it. Symbol and currency together must be unique; the operation only ever adds, it never changes an existing security. Only an administrator may set a price source; anyone else leaves it at none.
  * @summary Add a security
  */
@@ -581,63 +638,6 @@ export const CreateSecurityResponse = zod.object({
   priceSymbol: zod.string().nullable(),
   priceSyncError: zod.string().nullable(),
 });
-
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export const securitiesResponseLastPriceRegExp = new RegExp("^-?\\d+(\\.\\d{1,8})?$");
-
-export const SecuritiesResponseItem = zod.object({
-  id: zod.uuid(),
-  symbol: zod.string(),
-  name: zod.string(),
-  isin: zod.string().nullable(),
-  exchange: zod.string().nullable(),
-  type: zod.enum(["stock", "etf", "fund", "bond", "crypto", "other"]),
-  currency: zod.enum([
-    "eur",
-    "usd",
-    "gbp",
-    "chf",
-    "pln",
-    "sek",
-    "nok",
-    "dkk",
-    "czk",
-    "huf",
-    "ron",
-    "isk",
-    "try",
-    "jpy",
-    "cny",
-    "hkd",
-    "sgd",
-    "krw",
-    "inr",
-    "idr",
-    "myr",
-    "php",
-    "thb",
-    "aud",
-    "nzd",
-    "cad",
-    "mxn",
-    "brl",
-    "ils",
-    "zar",
-  ]),
-  lastPrice: zod.stringFormat("decimal", securitiesResponseLastPriceRegExp).nullable(),
-  lastPriceDate: zod.union([zod.null(), zod.iso.date()]),
-  priceSource: zod
-    .enum(["none", "eodhd", "kraken"])
-    .describe(
-      "Where the server fetches daily closing prices: none, eodhd (needs an API key under the market price settings) or kraken (crypto priced in EUR only). Administrators only.",
-    ),
-  priceSymbol: zod.string().nullable(),
-  priceSyncError: zod.string().nullable(),
-});
-export const SecuritiesResponse = zod.array(SecuritiesResponseItem);
 
 /**
  * Changes symbol, name, ISIN, exchange, type, currency or price source, and optionally the price. Securities are shared by every user of the installation, so only an administrator may change them; anyone who holds the security sets its price through the price operation instead. The currency cannot change once the security has transactions. Changing the price source or symbol clears the last fetch result, and the next fetch fills the history from the first trade.

@@ -246,17 +246,17 @@ export const getPortfolioMockHandler = (
   );
 };
 
-export const getCreateSecurityMockHandler = (
+export const getSecuritiesMockHandler = (
   overrideResponse?:
-    | SecurityResponse
+    | SecurityResponse[]
     | ((
-        info: Parameters<HttpResponseResolver<PathParams, SaveSecurityRequest>>[0],
-      ) => Promise<SecurityResponse> | SecurityResponse),
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<SecurityResponse[]> | SecurityResponse[]),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post<PathParams, SaveSecurityRequest>(
+  return http.get(
     "*/api/investments/securities",
-    async (info: Parameters<HttpResponseResolver<PathParams, SaveSecurityRequest>>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -270,17 +270,17 @@ export const getCreateSecurityMockHandler = (
   );
 };
 
-export const getSecuritiesMockHandler = (
+export const getCreateSecurityMockHandler = (
   overrideResponse?:
-    | SecurityResponse[]
+    | SecurityResponse
     | ((
-        info: Parameters<HttpResponseResolver>[0],
-      ) => Promise<SecurityResponse[]> | SecurityResponse[]),
+        info: Parameters<HttpResponseResolver<PathParams, SaveSecurityRequest>>[0],
+      ) => Promise<SecurityResponse> | SecurityResponse),
   options?: RequestHandlerOptions,
 ) => {
-  return http.get(
+  return http.post<PathParams, SaveSecurityRequest>(
     "*/api/investments/securities",
-    async (info: Parameters<HttpResponseResolver>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, SaveSecurityRequest>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -615,8 +615,8 @@ export const getInvestmentsMock = () => [
   getImportBrokerReportMockHandler(),
   getImportTradeCsvMockHandler(),
   getPortfolioMockHandler(),
-  getCreateSecurityMockHandler(),
   getSecuritiesMockHandler(),
+  getCreateSecurityMockHandler(),
   getUpdateSecurityMockHandler(),
   getSetSecurityPriceMockHandler(),
   getFindPriceSymbolMockHandler(),
