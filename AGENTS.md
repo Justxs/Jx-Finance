@@ -61,7 +61,7 @@ Put a wall-clock timeout on long commands. Never start Storybook browser test ru
 - Before you change how the UI looks, run the `/component-docs` skill and reuse the components it lists instead of building duplicates.
 - Write the stories by [Frontend tests](docs/architecture/testing.md#frontend-tests) and run them with `just test-stories`. Storybook's own `write-stories` and `test-stories` skills are not installed: they assume `msw-storybook-addon` and the browser-based Vitest addon, which this project does not use.
 - After a change the user can see, tell them: "Use the /ui-review skill to see the changed components in Storybook".
-- While Storybook runs, `@storybook/addon-mcp` serves the same tools at `/mcp` on its port, which `.mcp.json` registers on 6006; set `STORYBOOK_PORT=6016` before starting Claude Code to reach the `storybook-alt` instance.
+- While Storybook runs, `@storybook/addon-mcp` serves the same tools at `/mcp` on its port, which `.mcp.json` registers on 6006; set `STORYBOOK_PORT=6016` before starting Claude Code to reach the `storybook-alt` instance. Claude Code connects when the session starts, so when Storybook starts later, reconnect the server with `/mcp`; the skills' `vp exec storybook` commands work either way.
 
 ## Traps
 
