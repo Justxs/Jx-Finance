@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import {
   getSettingsMockHandler,
@@ -8,23 +8,20 @@ import {
   getFinishSetupMockHandler,
   getSetupReadinessMockHandler,
 } from "@/api/generated/setup/setup.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { serverErrorProblem, settingsWith } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { SetupWizard } from "./setup-wizard";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Settings/SetupWizard",
   component: SetupWizard,
   args: { step: "basics" },
-  parameters: { route: "/setup" },
+  parameters: { tanstack: { router: storyRouter("/setup") } },
   decorators: [withWidth("full")],
-} satisfies Meta<typeof SetupWizard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Basics: Story = {
+export const Basics = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("heading", { level: 1 })).toHaveTextContent(
       /^(the basics|pagrindai)$/iu,
@@ -34,9 +31,9 @@ export const Basics: Story = {
       "step",
     );
   },
-};
+});
 
-export const Features: Story = {
+export const Features = meta.story({
   args: { step: "features" },
   play: async ({ canvas }) => {
     const investments = await canvas.findByRole("checkbox", {
@@ -45,60 +42,64 @@ export const Features: Story = {
     await userEvent.click(investments);
     await expect(investments).not.toBeChecked();
   },
-};
+});
 
-export const FeaturesOnABareServer: Story = {
+export const FeaturesOnABareServer = meta.story({
   args: { step: "features" },
   parameters: withHandlers(getSetupReadinessMockHandler({ receiptReaderInstalled: false })),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/(needs tesseract|reikia tesseract)/iu)).toBeVisible();
     await expect(canvas.getByText(/(tile file|žemėlapio failo)/iu)).toBeVisible();
   },
-};
+});
 
-export const Notifications: Story = {
+export const Notifications = meta.story({
   args: { step: "notifications" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("tab", { name: /^(email|el\. paštas)/iu })).toBeVisible();
   },
-};
+});
 
-export const Start: Story = {
+export const Start = meta.story({
   args: { step: "start" },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("radio", { name: /^(demo data|pavyzdžiai)$/iu }));
     await expect(
-      canvas.getByRole("button", { name: /^(load demo data|įkelti pavyzdinius duomenis)$/iu }),
+      canvas.getByRole("button", {
+        name: /^(load demo data|įkelti pavyzdinius duomenis)$/iu,
+      }),
     ).toBeVisible();
   },
-};
+});
 
-export const StartWithDemoData: Story = {
+export const StartWithDemoData = meta.story({
   args: { step: "start" },
   parameters: withHandlers(getSettingsMockHandler(settingsWith({ demoData: true }))),
-};
+});
 
-export const Tour: Story = {
+export const Tour = meta.story({
   args: { step: "tour" },
   play: async ({ canvas }) => {
     await expect(await canvas.findAllByRole("heading", { level: 2 })).toHaveLength(5);
     await expect(
-      canvas.getByRole("button", { name: /^(go to the dashboard|eiti į suvestinę)$/iu }),
+      canvas.getByRole("button", {
+        name: /^(go to the dashboard|eiti į suvestinę)$/iu,
+      }),
     ).toBeVisible();
   },
-};
+});
 
-export const SaveFails: Story = {
+export const SaveFails = meta.story({
   parameters: withHandlers(
     getUpdateSettingsMockHandler(failWith({ ...serverErrorProblem, instance: "/api/settings" })),
   ),
-};
+});
 
-export const SavePending: Story = {
+export const SavePending = meta.story({
   parameters: withHandlers(getUpdateSettingsMockHandler(pending)),
-};
+});
 
-export const FinishPending: Story = {
+export const FinishPending = meta.story({
   args: { step: "tour" },
   parameters: withHandlers(getFinishSetupMockHandler(pending)),
-};
+});

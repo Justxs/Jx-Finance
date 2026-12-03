@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   getDebtPaymentCandidatesMockHandler,
@@ -6,7 +6,7 @@ import {
   getDebtScheduleMockHandler,
   getDebtsMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   debts,
   familyHousehold,
@@ -27,46 +27,48 @@ import {
 } from "@/storybook/handlers";
 import { DebtSchedulePage } from "./debt-schedule-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtSchedulePage",
   component: DebtSchedulePage,
   args: { debtId: ids.debts.mortgage },
-  parameters: { layout: "fullscreen", route: "/net-worth/debts/story" },
+  parameters: {
+    layout: "fullscreen",
+    tanstack: { router: storyRouter("/net-worth/debts/$debtId") },
+  },
   decorators: [withPageFrame],
-} satisfies Meta<typeof DebtSchedulePage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("heading", { name: "Būsto paskola (Swedbank)" }),
     ).toBeInTheDocument();
     await expect(canvas.getByRole("region", { name: /^(payments|įmokos)$/i })).toBeInTheDocument();
   },
-};
+});
 
-export const NotTrackingSkipsPayments: Story = {
+export const NotTrackingSkipsPayments = meta.story({
   parameters: withHandlers(getDebtPaymentsMockHandler(pending)),
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("img", { name: /^(remaining balance|likęs skolos likutis)/i }),
+      await canvas.findByRole("img", {
+        name: /^(remaining balance|likęs skolos likutis)/i,
+      }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const ZeroRate: Story = {
+export const ZeroRate = meta.story({
   args: { debtId: zeroRateDebt.id },
   parameters: withHandlers(getDebtsMockHandler([...debts, zeroRateDebt])),
-};
+});
 
-export const Linear: Story = {
+export const Linear = meta.story({
   args: { debtId: linearDebt.id },
   parameters: withHandlers(getDebtsMockHandler([...debts, linearDebt])),
-};
+});
 
-export const PayingExtra: Story = {
+export const PayingExtra = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(
       await canvas.findByLabelText(/extra each month|papildomai kas mėnesį/i),
@@ -81,9 +83,9 @@ export const PayingExtra: Story = {
       schedule.getAllByRole("columnheader", { name: /overpayment|permoka/i }),
     ).toHaveLength(1);
   },
-};
+});
 
-export const IncompleteTerms: Story = {
+export const IncompleteTerms = meta.story({
   args: { debtId: ids.debts.carLease },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/^Add the loan amount, interest rate/u)).toBeVisible();
@@ -93,27 +95,31 @@ export const IncompleteTerms: Story = {
     await expect(canvas.getByText("€6,200.00")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Add balance" })).toBeVisible();
   },
-};
+});
 
-export const UnknownDebt: Story = {
+export const UnknownDebt = meta.story({
   args: { debtId: ids.debts.studentLoan },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ScheduleLoading: Story = {
+export const ScheduleLoading = meta.story({
   parameters: withHandlers(getDebtScheduleMockHandler(pending)),
-};
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const ScheduleFails: Story = {
+export const ScheduleFails = meta.story({
   parameters: withHandlers(getDebtScheduleMockHandler(failWith(serverErrorProblem))),
-};
+});
 
 const tracking = getDebtsMockHandler([trackedMortgage, ...debts.slice(1)]);
 
-export const TrackingPayments: Story = {
+export const TrackingPayments = meta.story({
   parameters: withHandlers(tracking),
   play: async ({ canvas }) => {
     const payments = await canvas.findByRole("region", {
@@ -124,20 +130,24 @@ export const TrackingPayments: Story = {
       0,
     );
   },
-};
+});
 
-export const TrackingWithMissingRate: Story = {
+export const TrackingWithMissingRate = meta.story({
   parameters: withHandlers(getDebtsMockHandler([{ ...trackedMortgage, trackedIncomplete: true }])),
-};
+});
 
-export const TrackingWithUnavailablePayments: Story = {
+export const TrackingWithUnavailablePayments = meta.story({
   parameters: withHandlers(getDebtsMockHandler([{ ...trackedMortgage, unavailablePayments: 2 }])),
-};
+});
 
-export const TrackingPaidOff: Story = {
+export const TrackingPaidOff = meta.story({
   parameters: withHandlers(
     getDebtsMockHandler([
-      { ...trackedMortgage, outstandingAmount: "900.00", trackedBalance: "0.00" },
+      {
+        ...trackedMortgage,
+        outstandingAmount: "900.00",
+        trackedBalance: "0.00",
+      },
     ]),
     getDebtPaymentsMockHandler([
       {
@@ -149,27 +159,33 @@ export const TrackingPaidOff: Story = {
       },
     ]),
   ),
-};
+});
 
-export const TrackingWithoutSchedule: Story = {
+export const TrackingWithoutSchedule = meta.story({
   args: { debtId: ids.debts.carLease },
   parameters: withHandlers(
     getDebtsMockHandler(
       debts.map((debt) =>
         debt.id === ids.debts.carLease
-          ? { ...debt, tracksPayments: true, trackedBalance: debt.outstandingAmount }
+          ? {
+              ...debt,
+              tracksPayments: true,
+              trackedBalance: debt.outstandingAmount,
+            }
           : debt,
       ),
     ),
     getDebtPaymentsMockHandler([]),
   ),
-};
+});
 
-export const LinkingPayments: Story = {
+export const LinkingPayments = meta.story({
   parameters: withHandlers(tracking),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /^(link payments|susieti įmokas)$/i }),
+      await canvas.findByRole("button", {
+        name: /^(link payments|susieti įmokas)$/i,
+      }),
     );
     const body = within(document.body);
     const [first] = await body.findAllByRole("checkbox");
@@ -177,28 +193,30 @@ export const LinkingPayments: Story = {
     await userEvent.click(body.getByRole("button", { name: /link 1 payment|susieti 1 įmoką/i }));
     await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
-export const NoCandidates: Story = {
+export const NoCandidates = meta.story({
   parameters: withHandlers(tracking, getDebtPaymentCandidatesMockHandler([])),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /^(link payments|susieti įmokas)$/i }),
+      await canvas.findByRole("button", {
+        name: /^(link payments|susieti įmokas)$/i,
+      }),
     );
   },
-};
+});
 
-export const PaymentsLoading: Story = {
+export const PaymentsLoading = meta.story({
   parameters: withHandlers(tracking, getDebtPaymentsMockHandler(pending)),
-};
+});
 
-export const PaymentsFail: Story = {
+export const PaymentsFail = meta.story({
   parameters: withHandlers(tracking, getDebtPaymentsMockHandler(failWith(serverErrorProblem))),
-};
+});
 
-export const SharedWithHousehold: Story = {
+export const SharedWithHousehold = meta.story({
   parameters: withHandlers(getDebtsMockHandler([sharedTrackedMortgage, ...debts.slice(1)])),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(`Shared · ${familyHousehold.name}`)).toBeVisible();
   },
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { getImportMyDataMockHandler } from "@/api/generated/users/users.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -6,14 +6,11 @@ import { importTargetNotEmptyProblem } from "@/storybook/fixtures";
 import { failWith, withHandlers } from "@/storybook/handlers";
 import { ExportDataPanel, IMPORT_FILE_INPUT_ID } from "./export-data-panel";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/ExportDataPanel",
   component: ExportDataPanel,
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof ExportDataPanel>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function importFile() {
   const fileInput = document.querySelector<HTMLInputElement>(`#${IMPORT_FILE_INPUT_ID}`);
@@ -22,11 +19,13 @@ async function importFile() {
   }
   await userEvent.upload(
     fileInput,
-    new File(["PK"], "jx-finance-export-2026-09-18.zip", { type: "application/zip" }),
+    new File(["PK"], "jx-finance-export-2026-09-18.zip", {
+      type: "application/zip",
+    }),
   );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Download my data" })).toHaveAttribute(
       "href",
@@ -39,9 +38,9 @@ export const Default: Story = {
       canvas.getByText("Includes a double-entry journal (Beancount) you can open in Fava."),
     ).toBeVisible();
   },
-};
+});
 
-export const WithAttachments: Story = {
+export const WithAttachments = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("checkbox", { name: "Include attached files" }));
 
@@ -50,9 +49,9 @@ export const WithAttachments: Story = {
       "/api/users/me/export?attachments=true",
     );
   },
-};
+});
 
-export const Imported: Story = {
+export const Imported = meta.story({
   play: async ({ canvas }) => {
     await importFile();
     await userEvent.click(canvas.getByRole("button", { name: "Import my data" }));
@@ -63,17 +62,17 @@ export const Imported: Story = {
       "Records left out because they pointed at data outside the file: 3.",
     );
   },
-};
+});
 
-export const ImportWithoutFile: Story = {
+export const ImportWithoutFile = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Import my data" }));
 
     await expect(await canvas.findByText("Choose the zip file first.")).toBeVisible();
   },
-};
+});
 
-export const ImportIntoLedgerWithData: Story = {
+export const ImportIntoLedgerWithData = meta.story({
   parameters: withHandlers(getImportMyDataMockHandler(failWith(importTargetNotEmptyProblem))),
   play: async ({ canvas }) => {
     await importFile();
@@ -85,6 +84,6 @@ export const ImportIntoLedgerWithData: Story = {
       ),
     ).toBeVisible();
   },
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import QRCode from "qrcode";
 import { type ComponentProps, Suspense, use } from "react";
 import { fn } from "storybook/test";
@@ -18,7 +18,7 @@ function SetupWithGeneratedQr(props: Readonly<SetupProps>) {
   return <TwoFactorSetup {...props} qrDataUrl={props.qrDataUrl || generated} />;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/TwoFactorSetup",
   component: TwoFactorSetup,
   args: {
@@ -34,20 +34,17 @@ const meta = {
       </Suspense>
     </div>
   ),
-} satisfies Meta<typeof TwoFactorSetup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const LongSharedKey: Story = {
+export const LongSharedKey = meta.story({
   args: {
     sharedKey: "JBSWY3DPEHPK3PXPK5TQMZXW6YTBONQXJBSWY3DPEHPK3PXPK5TQMZXW6YTBONQXJBSWY3DPEHPK3PXP",
   },
-};
+});
 
-export const Narrow: Story = {
+export const Narrow = meta.story({
   render: (args) => (
     <div className="w-64">
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
@@ -55,16 +52,19 @@ export const Narrow: Story = {
       </Suspense>
     </div>
   ),
-};
+});
 
-export const InvalidCodeAfterSubmit: Story = {
+export const InvalidCodeAfterSubmit = meta.story({
   parameters: withHandlers(
     getEnableTwoFactorMockHandler(
-      failWith({ ...validationProblem, detail: "The verification code is invalid." }),
+      failWith({
+        ...validationProblem,
+        detail: "The verification code is invalid.",
+      }),
     ),
   ),
-};
+});
 
-export const PendingAfterSubmit: Story = {
+export const PendingAfterSubmit = meta.story({
   parameters: withHandlers(getEnableTwoFactorMockHandler(pending)),
-};
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   buildTagBreakdownItems,
   reportSummaryMonthCompared,
@@ -11,48 +11,62 @@ import { TagBreakdown } from "./tag-breakdown";
 
 const monthItems = buildTagBreakdownItems(transactions);
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/TagBreakdown",
   component: TagBreakdown,
   args: { items: monthItems, dateFrom: "2026-09-01", dateTo: "2026-09-30" },
-  parameters: { route: "/reports" },
+  parameters: { tanstack: { router: storyRouter("/reports") } },
   decorators: [withWidth("card")],
-} satisfies Meta<typeof TagBreakdown>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/untagged|be žymos/i)).toBeInTheDocument();
   },
-};
+});
 
-export const Year: Story = { args: { items: reportSummaryYear.expenseByTag } };
+export const Year = meta.story({
+  args: { items: reportSummaryYear.expenseByTag },
+});
 
-export const OnlyUntagged: Story = {
+export const OnlyUntagged = meta.story({
   args: { items: [{ tagId: null, tagName: "Untagged", amount: "120.00" }] },
-};
+});
 
-export const Empty: Story = { args: { items: [] } };
+export const Empty = meta.story({ args: { items: [] } });
 
-export const ComparedWithAnEarlierPeriod: Story = {
+export const ComparedWithAnEarlierPeriod = meta.story({
   args: { items: reportSummaryMonthCompared.expenseByTag },
   play: async ({ canvas }) => {
     await expect((await canvas.findAllByText(/^(was|buvo) /i)).length).toBeGreaterThan(0);
   },
-};
+});
 
-export const ATagOnlyTheEarlierPeriodHad: Story = {
+export const ATagOnlyTheEarlierPeriodHad = meta.story({
   args: {
     items: [
-      { tagId: "tag-now", tagName: "Renovation", amount: "240.00", comparisonAmount: "60.00" },
-      { tagId: "tag-gone", tagName: "Holiday", amount: "0.00", comparisonAmount: "820.00" },
-      { tagId: null, tagName: "Untagged", amount: "18.00", comparisonAmount: "0.00" },
+      {
+        tagId: "tag-now",
+        tagName: "Renovation",
+        amount: "240.00",
+        comparisonAmount: "60.00",
+      },
+      {
+        tagId: "tag-gone",
+        tagName: "Holiday",
+        amount: "0.00",
+        comparisonAmount: "820.00",
+      },
+      {
+        tagId: null,
+        tagName: "Untagged",
+        amount: "18.00",
+        comparisonAmount: "0.00",
+      },
     ],
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("link", { name: "Holiday" })).toBeVisible();
     await expect(canvas.getAllByText(/up from nothing|anksčiau nebuvo nieko/i)).toHaveLength(1);
   },
-};
+});

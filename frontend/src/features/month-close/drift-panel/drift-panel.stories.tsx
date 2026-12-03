@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import type { MonthDrift } from "@/api/generated/model";
 import {
@@ -17,17 +17,14 @@ function driftOf(review: { drift: MonthDrift | null }): MonthDrift {
 
 const changed = driftOf(closedChangedMonthReview);
 
-const meta = {
+const meta = preview.meta({
   title: "Features/MonthClose/DriftPanel",
   component: DriftPanel,
   parameters: { layout: "padded" },
   args: { drift: changed, figures: closedChangedMonthReview.figures },
-} satisfies Meta<typeof DriftPanel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Changed: Story = {
+export const Changed = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.getByText("Added")).toBeVisible();
@@ -36,29 +33,35 @@ export const Changed: Story = {
       expect.stringContaining("dateFrom=2026-08-30"),
     );
   },
-};
+});
 
-export const MoreRowsThanShown: Story = {
+export const MoreRowsThanShown = meta.story({
   args: { drift: { ...changed, rowCount: 140 } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/latest 4 of 140 changed rows/)).toBeVisible();
   },
-};
+});
 
-export const FiguresUnchanged: Story = {
-  args: { drift: { ...changed, totals: driftOf(closedMonthReview).totals, categories: [] } },
+export const FiguresUnchanged = meta.story({
+  args: {
+    drift: {
+      ...changed,
+      totals: driftOf(closedMonthReview).totals,
+      categories: [],
+    },
+  },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText("The changes left the month's figures as they were."),
     ).toBeVisible();
     await expect(canvas.queryByRole("table")).toBeNull();
   },
-};
+});
 
-export const CurrencyChanged: Story = {
+export const CurrencyChanged = meta.story({
   args: { drift: driftOf(currencyChangedMonthReview) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("note")).toHaveTextContent(/USD/);
     await expect(canvas.queryByRole("table")).toBeNull();
   },
-};
+});

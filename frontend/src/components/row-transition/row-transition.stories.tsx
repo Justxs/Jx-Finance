@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { startTransition, useState } from "react";
 import { Button } from "@/components/ui/button/button";
 import { Rows } from "@/components/ui/rows/rows";
 import { RowTransition } from "./row-transition";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/RowTransition",
   component: RowTransition,
   parameters: { providers: "none" },
-} satisfies Meta<typeof RowTransition>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const names = ["Maistas", "Transportas", "Pramogos", "Komunaliniai mokesčiai", "Sveikata"];
 
@@ -52,7 +49,7 @@ function Demo() {
   );
 }
 
-export const AddAndRemove: Story = {
+export const AddAndRemove = meta.story({
   args: { children: null },
   render: () => <Demo />,
-};
+});

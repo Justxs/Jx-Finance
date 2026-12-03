@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button/button";
@@ -55,16 +55,17 @@ function AlertDialogExample({ long, initiallyOpen = true }: Readonly<ExampleProp
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/AlertDialog",
   component: AlertDialog,
-} satisfies Meta<typeof AlertDialog>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <AlertDialogExample /> });
 
-export const Default: Story = { render: () => <AlertDialogExample /> };
+export const Closed = meta.story({
+  render: () => <AlertDialogExample initiallyOpen={false} />,
+});
 
-export const Closed: Story = { render: () => <AlertDialogExample initiallyOpen={false} /> };
-
-export const LongContent: Story = { render: () => <AlertDialogExample long /> };
+export const LongContent = meta.story({
+  render: () => <AlertDialogExample long />,
+});

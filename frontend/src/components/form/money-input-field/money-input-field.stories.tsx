@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent } from "storybook/test";
 import { z } from "zod";
 import { useAppForm } from "@/components/form/app-form";
@@ -14,7 +14,9 @@ function Demo({ initial = "", hint }: Readonly<DemoProps>) {
     defaultValues: { amount: initial },
     validators: [
       {
-        run: z.object({ amount: z.string().refine(isPositiveMoney, "Enter a positive amount.") }),
+        run: z.object({
+          amount: z.string().refine(isPositiveMoney, "Enter a positive amount."),
+        }),
         triggers: ["change"],
       },
     ],
@@ -29,26 +31,27 @@ function Demo({ initial = "", hint }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/MoneyInputField",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Filled = meta.story({ args: { initial: "1084,20" } });
 
-export const Filled: Story = { args: { initial: "1084,20" } };
+export const WithHint = meta.story({
+  args: { hint: "Leave empty when there was no fee." },
+});
 
-export const WithHint: Story = { args: { hint: "Leave empty when there was no fee." } };
-
-export const Invalid: Story = {
+export const Invalid = meta.story({
   play: async ({ canvas }) => {
-    await fireEvent.change(canvas.getByLabelText("Amount"), { target: { value: "-5x" } });
+    await fireEvent.change(canvas.getByLabelText("Amount"), {
+      target: { value: "-5x" },
+    });
     await expect(await canvas.findByText("Enter a positive amount.")).toHaveAttribute(
       "id",
       "demo-amount-error",
     );
   },
-};
+});

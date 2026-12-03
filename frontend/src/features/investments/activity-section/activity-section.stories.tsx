@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { getInvestmentTransactionsMockHandler } from "@/api/generated/investments/investments.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -18,21 +18,20 @@ import {
 import { chooseOption, openedDialog } from "@/storybook/interactions";
 import { ActivitySection } from "./activity-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/ActivitySection",
   component: ActivitySection,
   args: { accounts },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof ActivitySection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const SingleAccount = meta.story({
+  args: { accountId: brokerAccount.id },
+});
 
-export const SingleAccount: Story = { args: { accountId: brokerAccount.id } };
-
-export const WithSplit: Story = {
+export const WithSplit = meta.story({
   parameters: withHandlers(
     getInvestmentTransactionsMockHandler({
       items: [splitEntry, ...investmentTransactions.slice(0, 4)],
@@ -41,9 +40,9 @@ export const WithSplit: Story = {
       total: 5,
     }),
   ),
-};
+});
 
-export const WithCorporateActions: Story = {
+export const WithCorporateActions = meta.story({
   parameters: withHandlers(
     getInvestmentTransactionsMockHandler({
       items: [...corporateActionEntries, ...investmentTransactions.slice(0, 2)],
@@ -60,27 +59,33 @@ export const WithCorporateActions: Story = {
     await expect(canvas.getAllByText("Cost share not set")).toHaveLength(2);
     await expect(canvas.getByRole("button", { name: /^Edit: Merger · IGN1L/ })).toBeInTheDocument();
   },
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: investmentsEmptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: investmentsEmptyHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const LoadError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const LoadError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const FilteredByType: Story = {
+export const FilteredByType = meta.story({
   play: async ({ canvas }) => {
     await chooseOption(await canvas.findByLabelText("Entry type"), "Sell");
     await waitFor(() => expect(canvas.queryByText("Interest")).not.toBeInTheDocument());
     await expect(canvas.getByText("+$1,405.70")).toBeInTheDocument();
   },
-};
+});
 
-export const DeleteOffersUndo: Story = {
+export const DeleteOffersUndo = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Delete: Sell · MSFT, / }));
     const dialog = await openedDialog("alertdialog");
@@ -91,4 +96,4 @@ export const DeleteOffersUndo: Story = {
 
     await expect(await screen.findByText("Brought back")).toBeInTheDocument();
   },
-};
+});

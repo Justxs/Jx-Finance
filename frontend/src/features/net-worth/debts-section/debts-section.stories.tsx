@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { screen, userEvent, within } from "storybook/test";
 import {
   getDeleteDebtMockHandler,
   getDebtsMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { debts, many } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -18,42 +18,47 @@ import { DebtsSection } from "./debts-section";
 
 const manyItems = many(debts, 15);
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtsSection",
   component: DebtsSection,
-  parameters: { route: "/net-worth" },
+  parameters: { tanstack: { router: storyRouter("/net-worth") } },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof DebtsSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
-
-export const LongList: Story = {
+export const LongList = meta.story({
   parameters: withHandlers(getDebtsMockHandler(manyItems)),
-};
+});
 
-export const AddDialogOpen: Story = {
+export const AddDialogOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /add debt|pridėti skolą/i }));
     await openedDialog();
   },
-};
+});
 
-export const DeletePending: Story = {
+export const DeletePending = meta.story({
   parameters: withHandlers(getDeleteDebtMockHandler(pending)),
   play: async ({ canvas }) => {
-    const menus = await canvas.findAllByRole("button", { name: /^(actions|veiksmai):/i });
+    const menus = await canvas.findAllByRole("button", {
+      name: /^(actions|veiksmai):/i,
+    });
     await userEvent.click(menus[0]!);
     await userEvent.click(await screen.findByRole("menuitem", { name: /^(delete|ištrinti)$/i }));
     const dialog = await openedDialog("alertdialog");
     await userEvent.click(within(dialog).getByRole("button", { name: /delete|ištrinti/i }));
   },
-};
+});

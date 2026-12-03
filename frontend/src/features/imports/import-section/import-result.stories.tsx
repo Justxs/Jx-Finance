@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { differingReconciliation, ids, matchedReconciliation } from "@/storybook/fixtures";
 import { ImportResultPanel } from "./import-result";
@@ -13,16 +13,13 @@ const result = {
   dateTo: "2026-09-18",
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportResultPanel",
   component: ImportResultPanel,
   args: { result, onLeave: fn(), onImportAnother: fn() },
-} satisfies Meta<typeof ImportResultPanel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, args }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent(/^Imported 6 rows\.$/);
     const categorize = canvas.getByRole("link", { name: "Categorize 2 rows" });
@@ -40,43 +37,43 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Import another file" }));
     await expect(args.onImportAnother).toHaveBeenCalled();
   },
-};
+});
 
-export const EverythingCategorized: Story = {
+export const EverythingCategorized = meta.story({
   args: { result: { ...result, uncategorized: 0 } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("link", { name: "View imported rows" })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: /^Categorize/ })).not.toBeInTheDocument();
   },
-};
+});
 
-export const SingleRow: Story = {
+export const SingleRow = meta.story({
   args: { result: { ...result, imported: 1, uncategorized: 1 } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent(/^Imported 1 row\.$/);
     await expect(canvas.getByRole("link", { name: "Categorize 1 row" })).toBeVisible();
   },
-};
+});
 
-export const WithSkippedDuplicates: Story = {
+export const WithSkippedDuplicates = meta.story({
   args: { result: { ...result, skipped: 2 } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent(
       "Imported 6 rows. 2 duplicates skipped.",
     );
   },
-};
+});
 
-export const WithLinkedEntries: Story = {
+export const WithLinkedEntries = meta.story({
   args: { result: { ...result, linked: 2 } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent(
       "Imported 6 rows. 2 linked to entries you made by hand.",
     );
   },
-};
+});
 
-export const OnlyDuplicates: Story = {
+export const OnlyDuplicates = meta.story({
   args: { result: { ...result, imported: 0, skipped: 3, uncategorized: 0 } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent(/^3 duplicates skipped\.$/);
@@ -84,11 +81,14 @@ export const OnlyDuplicates: Story = {
       canvas.queryByRole("link", { name: "View imported rows" }),
     ).not.toBeInTheDocument();
   },
-};
+});
 
-export const StatementMatches: Story = {
+export const StatementMatches = meta.story({
   args: {
-    result: { ...result, reconciliation: { ...matchedReconciliation, source: "statement" } },
+    result: {
+      ...result,
+      reconciliation: { ...matchedReconciliation, source: "statement" },
+    },
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/^Balance matches the statement on/)).toBeVisible();
@@ -98,13 +98,13 @@ export const StatementMatches: Story = {
       expect.stringContaining("/reports/month?month=2026-08"),
     );
   },
-};
+});
 
-export const StatementDiffers: Story = {
+export const StatementDiffers = meta.story({
   args: { result: { ...result, reconciliation: differingReconciliation } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/^The statement differs by €12.30 on/)).toHaveClass(
       "text-expense",
     );
   },
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   getCreateInvestmentTransactionMockHandler,
@@ -18,22 +18,19 @@ import { pending, withHandlers } from "@/storybook/handlers";
 import { type Canvas, chooseOption, openedDialog } from "@/storybook/interactions";
 import { InvestmentEntryForm } from "./investment-entry-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/InvestmentEntryForm",
   component: InvestmentEntryForm,
   args: { accounts, accountId: brokerAccount.id, onClose: fn() },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof InvestmentEntryForm>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function choose(canvas: Canvas, label: string | RegExp, option: string | RegExp) {
   await chooseOption(await canvas.findByLabelText(label), option);
 }
 
-function ofType(label: string): Story {
-  return { play: ({ canvas }) => choose(canvas, "Entry type", label) };
+function chooseType(label: string) {
+  return ({ canvas }: { canvas: Canvas }) => choose(canvas, "Entry type", label);
 }
 
 async function fillBuy(canvas: Canvas) {
@@ -42,27 +39,27 @@ async function fillBuy(canvas: Canvas) {
   await userEvent.type(await canvas.findByLabelText("Price per share (EUR)"), "98,40");
 }
 
-export const Buy: Story = {};
+export const Buy = meta.story({});
 
-export const Sell: Story = ofType("Sell");
+export const Sell = meta.story({ play: chooseType("Sell") });
 
-export const Dividend: Story = ofType("Dividend");
+export const Dividend = meta.story({ play: chooseType("Dividend") });
 
-export const WithholdingTax: Story = ofType("Withholding tax");
+export const WithholdingTax = meta.story({ play: chooseType("Withholding tax") });
 
-export const Interest: Story = ofType("Interest");
+export const Interest = meta.story({ play: chooseType("Interest") });
 
-export const Fee: Story = ofType("Fee");
+export const Fee = meta.story({ play: chooseType("Fee") });
 
-export const Split: Story = ofType("Split");
+export const Split = meta.story({ play: chooseType("Split") });
 
-export const SymbolChange: Story = ofType("Symbol change");
+export const SymbolChange = meta.story({ play: chooseType("Symbol change") });
 
-export const Merger: Story = ofType("Merger");
+export const Merger = meta.story({ play: chooseType("Merger") });
 
-export const SpinOff: Story = ofType("Spin-off");
+export const SpinOff = meta.story({ play: chooseType("Spin-off") });
 
-export const Pending: Story = {
+export const Pending = meta.story({
   parameters: withHandlers(getCreateInvestmentTransactionMockHandler(pending)),
   play: async ({ canvas, args }) => {
     await fillBuy(canvas);
@@ -71,22 +68,22 @@ export const Pending: Story = {
     await waitFor(() => expect(submit).toHaveAttribute("aria-busy", "true"));
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const NoSecurities: Story = { parameters: withHandlers(getSecuritiesMockHandler([])) };
+export const NoSecurities = meta.story({ parameters: withHandlers(getSecuritiesMockHandler([])) });
 
-export const DefaultsToInvestmentAccount: Story = {
+export const DefaultsToInvestmentAccount = meta.story({
   args: { accountId: undefined },
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("Account")).toHaveTextContent(brokerAccount.name);
   },
-};
+});
 
-export const SwitchingTypeChangesFields: Story = {
+export const SwitchingTypeChangesFields = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("Quantity")).toBeInTheDocument();
     await expect(canvas.getByLabelText("Price per share")).toBeInTheDocument();
@@ -103,7 +100,7 @@ export const SwitchingTypeChangesFields: Story = {
     await expect(canvas.getByText("2 for a 2-for-1 split.")).toBeInTheDocument();
     await expect(canvas.getByText("No cash movement")).toBeInTheDocument();
   },
-};
+});
 
 const sent = fn();
 
@@ -113,7 +110,7 @@ const sentMerger = fn();
 
 const sentSpinOff = fn();
 
-export const SpinOffWithoutAllocation: Story = {
+export const SpinOffWithoutAllocation = meta.story({
   parameters: withHandlers(
     getCreateInvestmentTransactionMockHandler(async ({ request }) => {
       sentSpinOff(await request.json());
@@ -140,9 +137,9 @@ export const SpinOffWithoutAllocation: Story = {
       }),
     );
   },
-};
+});
 
-export const MergerForSharesAndCash: Story = {
+export const MergerForSharesAndCash = meta.story({
   parameters: withHandlers(
     getCreateInvestmentTransactionMockHandler(async ({ request }) => {
       sentMerger(await request.json());
@@ -181,9 +178,9 @@ export const MergerForSharesAndCash: Story = {
       }),
     );
   },
-};
+});
 
-export const ImportedMergerTakesOnlyTheCostShare: Story = {
+export const ImportedMergerTakesOnlyTheCostShare = meta.story({
   args: { editing: corporateActionEntries[1] },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/Only the share of the cost/)).toBeInTheDocument();
@@ -193,9 +190,9 @@ export const ImportedMergerTakesOnlyTheCostShare: Story = {
       await canvas.findByText("Enter a percentage from 0 to 100 with up to 6 decimals."),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const SymbolChangeMovesTheHolding: Story = {
+export const SymbolChangeMovesTheHolding = meta.story({
   parameters: withHandlers(
     getCreateInvestmentTransactionMockHandler(async ({ request }) => {
       sentSymbolChange(await request.json());
@@ -224,9 +221,9 @@ export const SymbolChangeMovesTheHolding: Story = {
       }),
     );
   },
-};
+});
 
-export const BuyShowsCashEffect: Story = {
+export const BuyShowsCashEffect = meta.story({
   parameters: withHandlers(
     getCreateInvestmentTransactionMockHandler(async ({ request }) => {
       sent(await request.json());
@@ -252,26 +249,26 @@ export const BuyShowsCashEffect: Story = {
       }),
     );
   },
-};
+});
 
-export const DividendUsesSecurityCurrency: Story = {
+export const DividendUsesSecurityCurrency = meta.story({
   play: async ({ canvas }) => {
     await choose(canvas, "Entry type", "Dividend");
     await choose(canvas, "Security", new RegExp(`^${usStock.symbol}`));
     await userEvent.type(await canvas.findByLabelText("Amount (USD)"), "9.96");
     await expect(await canvas.findByText("+$9.96")).toBeInTheDocument();
   },
-};
+});
 
-export const ValidationErrors: Story = {
+export const ValidationErrors = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Add entry" }));
     await expect(await canvas.findByText("Choose a security.")).toBeInTheDocument();
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const AddedSecurityBecomesSelected: Story = {
+export const AddedSecurityBecomesSelected = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Add security" }));
 
@@ -282,4 +279,4 @@ export const AddedSecurityBecomesSelected: Story = {
 
     await waitFor(() => expect(canvas.getByLabelText("Security")).toHaveTextContent(/^IWDA/));
   },
-};
+});

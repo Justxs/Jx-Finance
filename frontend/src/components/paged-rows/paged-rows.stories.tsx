@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import { PagedRows } from "./paged-rows";
 
 const names = ["Everyday → Savings", "Savings → Everyday", "Everyday → Investments"];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/PagedRows",
   component: PagedRows,
   args: {
@@ -20,17 +20,20 @@ const meta = {
     )),
   },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof PagedRows>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const LastPage = meta.story({
+  args: { paging: { page: 3, setPage: fn(), stale: false } },
+});
 
-export const LastPage: Story = { args: { paging: { page: 3, setPage: fn(), stale: false } } };
+export const SinglePage = meta.story({ args: { pages: 1 } });
 
-export const SinglePage: Story = { args: { pages: 1 } };
+export const Stale = meta.story({
+  args: { paging: { page: 2, setPage: fn(), stale: true } },
+});
 
-export const Stale: Story = { args: { paging: { page: 2, setPage: fn(), stale: true } } };
-
-export const Empty: Story = { args: { count: 0, pages: 1, children: null } };
+export const Empty = meta.story({
+  args: { count: 0, pages: 1, children: null },
+});

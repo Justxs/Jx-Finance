@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { TextLink } from "./text-link";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/TextLink",
   component: TextLink,
-} satisfies Meta<typeof TextLink>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const InASentence: Story = {
+export const InASentence = meta.story({
   render: () => (
     <p className="text-sm text-muted-foreground">
       No budgets yet. <TextLink to="/budgets">Add a budget</TextLink>
     </p>
   ),
-};
+});

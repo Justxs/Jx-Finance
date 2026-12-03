@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import {
   getDebtsMockHandler,
   getNetWorthHistoryMockHandler,
 } from "@/api/generated/net-worth/net-worth.msw";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { serverErrorProblem } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -14,28 +14,31 @@ import {
 } from "@/storybook/handlers";
 import { NetWorthPage } from "./net-worth-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/NetWorthPage",
   component: NetWorthPage,
-  parameters: { layout: "fullscreen", route: "/net-worth" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/net-worth") } },
   decorators: [withPageFrame],
-} satisfies Meta<typeof NetWorthPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
-
-export const OnlyHistoryFails: Story = {
+export const OnlyHistoryFails = meta.story({
   parameters: withHandlers(getNetWorthHistoryMockHandler(failWith(serverErrorProblem))),
-};
+});
 
-export const AssetsWithoutDebts: Story = {
+export const AssetsWithoutDebts = meta.story({
   parameters: withHandlers(getDebtsMockHandler([])),
-};
+});

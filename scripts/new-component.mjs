@@ -30,34 +30,31 @@ export function ${component}({ title }: ${component}Props) {
   );
 }
 `,
-  [`${name}.stories.tsx`]: `import type { Meta, StoryObj } from "@storybook/react-vite";
+  [`${name}.stories.tsx`]: `import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "@/storybook/handlers";
 import { ${component} } from "./${name}";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/${pascal(feature)}/${component}",
   component: ${component},
   args: { title: "${component}" },
-} satisfies Meta<typeof ${component}>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "${component}" })).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({ parameters: { msw: { handlers: emptyHandlers } } });
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({ parameters: { msw: { handlers: loadingHandlers } } });
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({ parameters: { msw: { handlers: errorHandlers } } });
 `,
   [`${name}.test.tsx`]: `import { screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { mockApi, renderInApp } from "@/test/api";
 import { ${component} } from "./${name}";
 

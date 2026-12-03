@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { Button } from "@/components/ui/button/button";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
@@ -52,33 +52,34 @@ function ModalExample({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Modal",
   component: Modal,
-} satisfies Meta<typeof Modal>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <ModalExample /> });
 
-export const Default: Story = { render: () => <ModalExample /> };
-
-export const WithDescription: Story = {
+export const WithDescription = meta.story({
   render: () => <ModalExample description="Accounts hold balances in a single currency." />,
-};
+});
 
-export const Closed: Story = { render: () => <ModalExample initiallyOpen={false} /> };
+export const Closed = meta.story({
+  render: () => <ModalExample initiallyOpen={false} />,
+});
 
-export const ScrollingContent: Story = { render: () => <ModalExample fields={24} /> };
+export const ScrollingContent = meta.story({
+  render: () => <ModalExample fields={24} />,
+});
 
-export const LongTitle: Story = {
+export const LongTitle = meta.story({
   render: () => (
     <ModalExample
       title="Edit the recurring bill for the shared household electricity and heating contract"
       description="A long description that wraps over several lines so the header spacing next to the close button can be checked at narrow widths."
     />
   ),
-};
+});
 
-export const Wide: Story = {
+export const Wide = meta.story({
   render: () => <ModalExample className="sm:max-w-3xl" fields={6} />,
-};
+});

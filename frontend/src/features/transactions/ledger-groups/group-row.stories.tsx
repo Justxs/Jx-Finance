@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { toast } from "sonner";
 import { expect, screen, userEvent, within } from "storybook/test";
 import type { LedgerItemResponse, TransactionGroupMembersParams } from "@/api/generated/model";
@@ -7,6 +7,7 @@ import { useInlineCategory } from "@/components/category-cell/category-cell";
 import { useTransactionRowDialogs } from "@/features/transactions/transaction-row-actions/transaction-row-actions";
 import { TransactionsTable } from "@/features/transactions/transactions-table/transactions-table";
 import { useTransactionColumns } from "@/features/transactions/transactions-table/use-transaction-columns";
+import { storyRouter } from "@/storybook/decorators";
 import {
   accounts,
   categories,
@@ -67,19 +68,16 @@ function LedgerHarness({ items, filter = NO_FILTER }: Readonly<HarnessProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/GroupRow",
   component: LedgerHarness,
   args: { items: ledgerItemsOf(transactions.slice(0, 8), [tripGroup]) },
-  parameters: { layout: "fullscreen", route: "/transactions" },
-} satisfies Meta<typeof LedgerHarness>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/transactions") } },
+});
 
 const toggleName = "Show the 3 rows of Kelionė į Rygą";
 
-export const Collapsed: Story = {
+export const Collapsed = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: toggleName })).toHaveAttribute(
       "aria-expanded",
@@ -89,9 +87,9 @@ export const Collapsed: Story = {
     await expect(canvas.getByText("−€300.40")).toBeVisible();
     await expect(canvas.queryByText("Hotel Bergs, Ryga")).toBeNull();
   },
-};
+});
 
-export const Expanded: Story = {
+export const Expanded = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: toggleName }));
     await expect(await canvas.findByText("Hotel Bergs, Ryga")).toBeVisible();
@@ -103,16 +101,16 @@ export const Expanded: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Hotel Bergs, Ryga" }));
     await expect(await screen.findByRole("menuitem", { name: "Remove from group" })).toBeVisible();
   },
-};
+});
 
-export const SharedWithHousehold: Story = {
+export const SharedWithHousehold = meta.story({
   args: { items: ledgerItemsOf(transactions.slice(0, 8), [sharedTripGroup]) },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(`Shared · ${familyHousehold.name}`)).toBeVisible();
   },
-};
+});
 
-export const PartialMatch: Story = {
+export const PartialMatch = meta.story({
   args: {
     items: ledgerItemsOf(transactions.slice(0, 4), [partlyMatchingTripGroup]),
     filter: { search: "Circle K" },
@@ -123,17 +121,17 @@ export const PartialMatch: Story = {
     await expect(await canvas.findByText("Circle K Ryga – degalai")).toBeVisible();
     await expect(canvas.queryByText("Hotel Bergs, Ryga")).toBeNull();
   },
-};
+});
 
-export const MembersPending: Story = {
+export const MembersPending = meta.story({
   parameters: withHandlers(getTransactionGroupMembersMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: toggleName }));
     await expect(await canvas.findByRole("status", { name: "Loading" })).toBeInTheDocument();
   },
-};
+});
 
-export const MembersError: Story = {
+export const MembersError = meta.story({
   parameters: withHandlers(getTransactionGroupMembersMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: toggleName }));
@@ -141,9 +139,9 @@ export const MembersError: Story = {
     await expect(alert).toHaveTextContent("The rows of Kelionė į Rygą could not be loaded.");
     await expect(within(alert).getByRole("button", { name: /^Try again/ })).toBeVisible();
   },
-};
+});
 
-export const Ungrouping: Story = {
+export const Ungrouping = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("button", { name: "Rename group: Kelionė į Rygą" }),
@@ -153,4 +151,4 @@ export const Ungrouping: Story = {
     await expect(dialog.getByText("Kelionė į Rygą")).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Ungroup" })).toBeVisible();
   },
-};
+});

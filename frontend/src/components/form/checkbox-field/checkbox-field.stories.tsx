@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { useAppForm } from "@/components/form/app-form";
 
@@ -28,23 +28,22 @@ function Demo({ hint, tone, disabled }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/CheckboxField",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithHint = meta.story({
+  args: { hint: "Runs shortly after midnight." },
+});
 
-export const WithHint: Story = { args: { hint: "Runs shortly after midnight." } };
+export const Muted = meta.story({ args: { tone: "muted" } });
 
-export const Muted: Story = { args: { tone: "muted" } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Toggled: Story = {
+export const Toggled = meta.story({
   args: { hint: "Runs shortly after midnight." },
   play: async ({ canvas }) => {
     const checkbox = canvas.getByRole("checkbox", { name: "Sync every day" });
@@ -52,4 +51,4 @@ export const Toggled: Story = {
     await userEvent.click(checkbox);
     await expect(checkbox).toBeChecked();
   },
-};
+});

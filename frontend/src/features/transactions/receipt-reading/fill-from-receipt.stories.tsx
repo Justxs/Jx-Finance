@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import type { ProblemDetails } from "@/api/generated/model";
 import { getReadReceiptMockHandler } from "@/api/generated/receipts/receipts.msw";
@@ -23,13 +23,18 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { first, openedDialog } from "@/storybook/interactions";
 
 const readySettings = getSettingsMockHandler(
-  settingsWith({ receiptReadingReady: true, features: { receiptReading: true } }),
+  settingsWith({
+    receiptReadingReady: true,
+    features: { receiptReading: true },
+  }),
 );
 
 const maximaPayment = transactions.find((item) => item.id === ids.transactions.maxima);
 
 function receiptPhoto() {
-  return new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "maxima.jpg", { type: "image/jpeg" });
+  return new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "maxima.jpg", {
+    type: "image/jpeg",
+  });
 }
 
 async function pickReceipt() {
@@ -40,18 +45,22 @@ function failingRead(problem: ProblemDetails) {
   return withHandlers(readySettings, getReadReceiptMockHandler(failWith(problem)));
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/FillFromReceipt",
   component: TransactionForm,
-  args: { accounts, categories, tags, pending: false, onSubmit: fn(), onCancel: fn() },
+  args: {
+    accounts,
+    categories,
+    tags,
+    pending: false,
+    onSubmit: fn(),
+    onCancel: fn(),
+  },
   decorators: [withWidth("w-[min(42rem,90vw)]")],
   parameters: withHandlers(readySettings),
-} satisfies Meta<typeof TransactionForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const ReadsAPickedFile: Story = {
+export const ReadsAPickedFile = meta.story({
   args: { onReceiptFile: fn() },
   play: async ({ canvas, args }) => {
     await pickReceipt();
@@ -66,9 +75,9 @@ export const ReadsAPickedFile: Story = {
     await expect(food).toHaveValue("10.15");
     await expect(health).toHaveValue("8.06");
   },
-};
+});
 
-export const ReadsAnEmailReceiptWithoutAttachingIt: Story = {
+export const ReadsAnEmailReceiptWithoutAttachingIt = meta.story({
   args: { onReceiptFile: fn() },
   play: async ({ canvas, args }) => {
     await userEvent.upload(
@@ -81,9 +90,9 @@ export const ReadsAnEmailReceiptWithoutAttachingIt: Story = {
     await expect(args.onReceiptFile).toHaveBeenCalledWith(null);
     await expect(canvas.getByLabelText("Description")).toHaveValue("MAXIMA LT, UAB");
   },
-};
+});
 
-export const FillsARefundFromAReturnReceipt: Story = {
+export const FillsARefundFromAReturnReceipt = meta.story({
   parameters: withHandlers(readySettings, getReadReceiptMockHandler(receiptReadingReturn)),
   play: async ({ canvas }) => {
     await pickReceipt();
@@ -95,9 +104,9 @@ export const FillsARefundFromAReturnReceipt: Story = {
     await expect(canvas.getByLabelText("Amount")).toHaveValue("4.79");
     await expect(canvas.queryByRole("checkbox", { name: "Split into categories" })).toBeNull();
   },
-};
+});
 
-export const ReadsTheAttachedReceipt: Story = {
+export const ReadsTheAttachedReceipt = meta.story({
   args: { initial: maximaPayment },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("combobox", { name: "Receipt file" })).toHaveTextContent(
@@ -111,9 +120,9 @@ export const ReadsTheAttachedReceipt: Story = {
       expect(canvas.getByRole("checkbox", { name: "Split into categories" })).toBeChecked(),
     );
   },
-};
+});
 
-export const FillsThePlaceAndOffersThePhotoLocation: Story = {
+export const FillsThePlaceAndOffersThePhotoLocation = meta.story({
   parameters: withHandlers(
     getSettingsMockHandler(
       settingsWith({
@@ -138,9 +147,9 @@ export const FillsThePlaceAndOffersThePhotoLocation: Story = {
     await expect(await canvas.findByText(/Location saved/u)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Use the photo's location" })).toBeNull();
   },
-};
+});
 
-export const Reading: Story = {
+export const Reading = meta.story({
   parameters: withHandlers(readySettings, getReadReceiptMockHandler(pending)),
   play: async ({ canvas }) => {
     await pickReceipt();
@@ -152,9 +161,9 @@ export const Reading: Story = {
       expect(canvas.queryByText("Reading the receipt, this takes a few seconds.")).toBeNull(),
     );
   },
-};
+});
 
-export const AlreadyInTheLedger: Story = {
+export const AlreadyInTheLedger = meta.story({
   args: { onSplitCandidate: fn() },
   parameters: withHandlers(readySettings, getReadReceiptMockHandler(receiptReadingWithCandidate)),
   play: async ({ args }) => {
@@ -163,17 +172,17 @@ export const AlreadyInTheLedger: Story = {
     await userEvent.click(screen.getByRole("button", { name: "Split that payment instead" }));
     await waitFor(() => expect(args.onSplitCandidate).toHaveBeenCalled());
   },
-};
+});
 
-export const Unreadable: Story = {
+export const Unreadable = meta.story({
   parameters: failingRead(receiptUnreadableProblem),
   play: async ({ canvas }) => {
     await pickReceipt();
     await expect(await canvas.findByRole("alert")).toHaveTextContent(/sharper, straight photo/u);
   },
-};
+});
 
-export const UnsupportedFile: Story = {
+export const UnsupportedFile = meta.story({
   parameters: failingRead(receiptUnsupportedFileProblem),
   play: async ({ canvas }) => {
     await pickReceipt();
@@ -181,27 +190,27 @@ export const UnsupportedFile: Story = {
       /cannot be read as a receipt/u,
     );
   },
-};
+});
 
-export const EngineUnavailable: Story = {
+export const EngineUnavailable = meta.story({
   parameters: failingRead(receiptEngineUnavailableProblem),
   play: async ({ canvas }) => {
     await pickReceipt();
     await expect(await canvas.findByRole("alert")).toHaveTextContent(/no Tesseract/u);
   },
-};
+});
 
-export const HiddenUntilReady: Story = {
+export const HiddenUntilReady = meta.story({
   parameters: withHandlers(getSettingsMockHandler(settingsWith({ receiptReadingReady: false }))),
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("Description")).toBeVisible();
     await expect(canvas.queryByLabelText(/Fill from receipt/u)).toBeNull();
   },
-};
+});
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Užpildyti iš kvito")).toBeVisible();
   },
-};
+});

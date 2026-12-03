@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { getPlacesMockHandler } from "@/api/generated/transactions/transactions.msw";
 import { useAppForm } from "@/components/form";
@@ -24,7 +24,11 @@ function Demo({ place = "", latitude = null, longitude = null }: Readonly<DemoPr
     <FormGrid className="w-xl">
       <PlaceField
         form={form}
-        fields={{ place: "place", latitude: "latitude", longitude: "longitude" }}
+        fields={{
+          place: "place",
+          latitude: "latitude",
+          longitude: "longitude",
+        }}
         idPrefix="demo"
         className="col-span-full"
       />
@@ -76,16 +80,13 @@ function browser(secure: boolean, outcome?: Outcome) {
 
 const atRimi = { latitude: 54.716123, longitude: 25.277941 };
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/PlaceField",
   component: Demo,
   args: {},
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Suggestions: Story = {
+export const Suggestions = meta.story({
   beforeEach: browser(true),
   play: async ({ canvas, canvasElement }) => {
     const input = await canvas.findByRole("combobox", { name: "Place" });
@@ -97,9 +98,9 @@ export const Suggestions: Story = {
     );
     await expect(canvas.getByRole("button", { name: "Use my location" })).toBeEnabled();
   },
-};
+});
 
-export const NoSuggestions: Story = {
+export const NoSuggestions = meta.story({
   parameters: withHandlers(getPlacesMockHandler([])),
   play: async ({ canvas, canvasElement }) => {
     await userEvent.type(await canvas.findByRole("combobox", { name: "Place" }), "Turgus");
@@ -108,9 +109,9 @@ export const NoSuggestions: Story = {
     );
     await expect(canvas.getByRole("combobox", { name: "Place" })).toHaveValue("Turgus");
   },
-};
+});
 
-export const LocatedWithANearbyName: Story = {
+export const LocatedWithANearbyName = meta.story({
   parameters: withHandlers(getPlacesMockHandler(nearbyPlaceSuggestions)),
   beforeEach: browser(true, atRimi),
   play: async ({ canvas }) => {
@@ -122,9 +123,9 @@ export const LocatedWithANearbyName: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Remove the saved location" }));
     await expect(canvas.queryByText(/Location saved/u)).toBeNull();
   },
-};
+});
 
-export const LocatedWithoutAName: Story = {
+export const LocatedWithoutAName = meta.story({
   beforeEach: browser(true, atRimi),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Use my location" }));
@@ -132,9 +133,9 @@ export const LocatedWithoutAName: Story = {
     await expect(await canvas.findByText(/Location saved/u)).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: "Place" })).toHaveValue("");
   },
-};
+});
 
-export const APlaceAlreadyTypedIsKept: Story = {
+export const APlaceAlreadyTypedIsKept = meta.story({
   args: { place: "Turgus" },
   parameters: withHandlers(getPlacesMockHandler(nearbyPlaceSuggestions)),
   beforeEach: browser(true, atRimi),
@@ -144,9 +145,9 @@ export const APlaceAlreadyTypedIsKept: Story = {
     await expect(await canvas.findByText(/Location saved/u)).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: "Place" })).toHaveValue("Turgus");
   },
-};
+});
 
-export const Denied: Story = {
+export const Denied = meta.story({
   beforeEach: browser(true, { code: PERMISSION_DENIED }),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Use my location" }));
@@ -156,9 +157,9 @@ export const Denied: Story = {
     );
     await expect(canvas.queryByText(/Location saved/u)).toBeNull();
   },
-};
+});
 
-export const TimedOut: Story = {
+export const TimedOut = meta.story({
   beforeEach: browser(true, { code: TIMEOUT }),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Use my location" }));
@@ -167,19 +168,19 @@ export const TimedOut: Story = {
       "Your location could not be found in time.",
     );
   },
-};
+});
 
-export const InsecureContext: Story = {
+export const InsecureContext = meta.story({
   beforeEach: browser(false),
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("combobox", { name: "Place" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Use my location" })).toBeNull();
   },
-};
+});
 
-export const SavedLocation: Story = {
+export const SavedLocation = meta.story({
   args: { place: RIMI, latitude: atRimi.latitude, longitude: atRimi.longitude },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/Location saved/u)).toBeVisible();
   },
-};
+});

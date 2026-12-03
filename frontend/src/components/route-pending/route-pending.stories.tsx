@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import { RoutePending } from "./route-pending";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/RoutePending",
   component: RoutePending,
   parameters: { layout: "padded" },
-} satisfies Meta<typeof RoutePending>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const NarrowContainer: Story = {
+export const NarrowContainer = meta.story({
   decorators: [withWidth("w-56")],
-};
+});

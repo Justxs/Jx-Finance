@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getUpdateConversionMockHandler } from "@/api/generated/conversions/conversions.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -17,22 +17,21 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { type Canvas, chooseOption } from "@/storybook/interactions";
 import { ConversionForm } from "./conversion-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/ConversionForm/Edit",
   component: ConversionForm,
   args: { accounts, categories, conversion: conversionWithFee, onClose: fn() },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof ConversionForm>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function saveWithBought(canvas: Canvas, amount: string) {
-  await fireEvent.change(canvas.getByLabelText("Bought"), { target: { value: amount } });
+  await fireEvent.change(canvas.getByLabelText("Bought"), {
+    target: { value: amount },
+  });
   await userEvent.click(canvas.getByRole("button", { name: "Save" }));
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText("Sold")).toHaveValue("2500.00");
     await expect(canvas.getByLabelText("Bought")).toHaveValue("2710.40");
@@ -45,25 +44,27 @@ export const Default: Story = {
       brokerAccount.name,
     );
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const WithoutFee: Story = {
+export const WithoutFee = meta.story({
   args: { conversion: conversionWithoutFee },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText("Fee (optional)")).toHaveValue("");
     await expect(canvas.getByRole("combobox", { name: "Fee category" })).toBeDisabled();
   },
-};
+});
 
-export const NoCategories: Story = { args: { categories: [] } };
+export const NoCategories = meta.story({ args: { categories: [] } });
 
-export const ClearsTheFee: Story = {
+export const ClearsTheFee = meta.story({
   play: async ({ canvas, args }) => {
-    await fireEvent.change(canvas.getByLabelText("Fee (optional)"), { target: { value: "" } });
+    await fireEvent.change(canvas.getByLabelText("Fee (optional)"), {
+      target: { value: "" },
+    });
     await waitFor(() =>
       expect(canvas.getByRole("combobox", { name: "Fee category" })).toBeDisabled(),
     );
@@ -71,12 +72,14 @@ export const ClearsTheFee: Story = {
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const AddsFeeWithCategory: Story = {
+export const AddsFeeWithCategory = meta.story({
   args: { conversion: conversionWithoutFee },
   play: async ({ canvas, args }) => {
-    await fireEvent.change(canvas.getByLabelText("Fee (optional)"), { target: { value: "1,50" } });
+    await fireEvent.change(canvas.getByLabelText("Fee (optional)"), {
+      target: { value: "1,50" },
+    });
     const category = canvas.getByRole("combobox", { name: "Fee category" });
     await waitFor(() => expect(category).toBeEnabled());
     await chooseOption(category, "Apsipirkimas");
@@ -84,18 +87,18 @@ export const AddsFeeWithCategory: Story = {
 
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const RejectsSameCurrency: Story = {
+export const RejectsSameCurrency = meta.story({
   play: async ({ canvas }) => {
     await chooseOption(canvas.getByRole("combobox", { name: "Bought currency" }), /^EUR/u);
 
     await expect(await canvas.findByText("Choose two different currencies.")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
   },
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   parameters: withHandlers(getUpdateConversionMockHandler(pending)),
   play: async ({ canvas }) => {
     await saveWithBought(canvas, "2712");
@@ -104,9 +107,9 @@ export const Pending: Story = {
       expect(canvas.getByRole("button", { name: "Save" })).toHaveAttribute("aria-busy", "true"),
     );
   },
-};
+});
 
-export const FeeWasSplitByHand: Story = {
+export const FeeWasSplitByHand = meta.story({
   parameters: withHandlers(getUpdateConversionMockHandler(failWith(conversionFeeSplitProblem))),
   play: async ({ canvas, args }) => {
     await saveWithBought(canvas, "2712");
@@ -114,9 +117,9 @@ export const FeeWasSplitByHand: Story = {
     await expect(await canvas.findByText(/Change it under Transactions instead/u)).toBeVisible();
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const RateUnavailable: Story = {
+export const RateUnavailable = meta.story({
   parameters: withHandlers(
     getUpdateConversionMockHandler(failWith(conversionRateUnavailableProblem)),
   ),
@@ -125,22 +128,22 @@ export const RateUnavailable: Story = {
 
     await expect(await canvas.findByText(/No exchange rate for that date/u)).toBeVisible();
   },
-};
+});
 
-export const ImportedMeanwhile: Story = {
+export const ImportedMeanwhile = meta.story({
   parameters: withHandlers(getUpdateConversionMockHandler(failWith(conversionReadOnlyProblem))),
   play: async ({ canvas }) => {
     await saveWithBought(canvas, "2712");
 
     await expect(await canvas.findByText("Imported entries cannot be edited.")).toBeVisible();
   },
-};
+});
 
-export const ConversionNoLongerExists: Story = {
+export const ConversionNoLongerExists = meta.story({
   parameters: withHandlers(getUpdateConversionMockHandler(failWith(notFoundProblem))),
   play: async ({ canvas }) => {
     await saveWithBought(canvas, "2712");
 
     await expect(await canvas.findByRole("alert")).toBeVisible();
   },
-};
+});

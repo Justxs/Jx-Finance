@@ -1,8 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getCreateSharedExpenseMockHandler } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import {
   alreadySplitProblem,
   currentUser,
@@ -15,10 +16,10 @@ import { SplitExpenseForm } from "./split-expense-dialog";
 
 const purchase = { ...sharedPurchase, sharedExpense: null };
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/SplitExpenseForm",
   component: SplitExpenseForm,
-  parameters: { route: "/transactions" },
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
   args: { transaction: purchase, onClose: fn() },
   render: (args) => (
     <Card className="w-[36rem] max-w-full p-6">
@@ -27,25 +28,24 @@ const meta = {
       </QueryBoundary>
     </Card>
   ),
-} satisfies Meta<typeof SplitExpenseForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ args, canvas }) => {
     await expect(await canvas.findByText(`${currentUser.displayName} pays €45.00`)).toBeVisible();
     await expect(canvas.getByText(`${memberUser.displayName} pays €45.00`)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const ByShares: Story = {
+export const ByShares = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("radio", { name: "By shares" }));
     await fireEvent.change(
-      canvas.getByRole("textbox", { name: `Shares of ${currentUser.displayName}` }),
+      canvas.getByRole("textbox", {
+        name: `Shares of ${currentUser.displayName}`,
+      }),
       {
         target: { value: "2" },
       },
@@ -53,19 +53,23 @@ export const ByShares: Story = {
     await expect(await canvas.findByText(`${currentUser.displayName} pays €60.00`)).toBeVisible();
     await expect(canvas.getByText(`${memberUser.displayName} pays €30.00`)).toBeVisible();
   },
-};
+});
 
-export const ExactAmountsThatDoNotAddUp: Story = {
+export const ExactAmountsThatDoNotAddUp = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("radio", { name: "Exact amounts" }));
     await fireEvent.change(
-      canvas.getByRole("textbox", { name: `Amount of ${currentUser.displayName}` }),
+      canvas.getByRole("textbox", {
+        name: `Amount of ${currentUser.displayName}`,
+      }),
       {
         target: { value: "50" },
       },
     );
     await fireEvent.change(
-      canvas.getByRole("textbox", { name: `Amount of ${memberUser.displayName}` }),
+      canvas.getByRole("textbox", {
+        name: `Amount of ${memberUser.displayName}`,
+      }),
       {
         target: { value: "30" },
       },
@@ -74,27 +78,29 @@ export const ExactAmountsThatDoNotAddUp: Story = {
       await canvas.findByText("The amounts add up to €80.00, not €90.00."),
     ).toBeVisible();
   },
-};
+});
 
-export const OnlyThePayer: Story = {
+export const OnlyThePayer = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("checkbox", { name: `${memberUser.displayName} takes part` }),
+      await canvas.findByRole("checkbox", {
+        name: `${memberUser.displayName} takes part`,
+      }),
     );
     await expect(canvas.queryByText(`${memberUser.displayName} pays €45.00`)).toBeNull();
     await expect(canvas.getByText(`${currentUser.displayName} pays €90.00`)).toBeVisible();
   },
-};
+});
 
-export const UpdateAfterTheAmountChanged: Story = {
+export const UpdateAfterTheAmountChanged = meta.story({
   args: { transaction: outdatedSharedPurchase },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(`${currentUser.displayName} pays €48.20`)).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: "Household" })).toBeDisabled();
   },
-};
+});
 
-export const AlreadySplit: Story = {
+export const AlreadySplit = meta.story({
   parameters: withHandlers(getCreateSharedExpenseMockHandler(failWith(alreadySplitProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Save" }));
@@ -102,9 +108,9 @@ export const AlreadySplit: Story = {
       "This expense is already split.",
     );
   },
-};
+});
 
-export const Saving: Story = {
+export const Saving = meta.story({
   parameters: withHandlers(getCreateSharedExpenseMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Save" }));
@@ -112,14 +118,14 @@ export const Saving: Story = {
       expect(canvas.getByRole("button", { name: /save/i })).toHaveAttribute("aria-busy", "true"),
     );
   },
-};
+});
 
-export const NoHousehold: Story = {
+export const NoHousehold = meta.story({
   parameters: { msw: { handlers: emptyHandlers } },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Save" }));
     await expect(await canvas.findByText("Choose who takes part.")).toBeVisible();
   },
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });

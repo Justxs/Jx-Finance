@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
 import { RecordRow } from "./record-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/RecordRow",
   component: RecordRow,
   args: {
@@ -21,12 +21,9 @@ const meta = {
       <RecordRow {...args} />
     </Rows>
   ),
-} satisfies Meta<typeof RecordRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: `Edit: ${args.label}` }));
     await userEvent.click(canvas.getByRole("button", { name: `Delete: ${args.label}` }));
@@ -34,13 +31,18 @@ export const Default: Story = {
     await expect(args.onEdit).toHaveBeenCalledOnce();
     await expect(args.onDelete).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const ReadOnly: Story = {
-  args: { onEdit: undefined, note: "Imported from the broker, so it cannot be edited." },
+export const ReadOnly = meta.story({
+  args: {
+    onEdit: undefined,
+    note: "Imported from the broker, so it cannot be edited.",
+  },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /^Edit/u })).toBeNull();
   },
-};
+});
 
-export const Deleting: Story = { args: { deletePending: true, deleteDisabled: true } };
+export const Deleting = meta.story({
+  args: { deletePending: true, deleteDisabled: true },
+});

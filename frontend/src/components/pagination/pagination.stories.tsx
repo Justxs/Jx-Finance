@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Card } from "@/components/ui/card/card";
@@ -10,7 +10,7 @@ function PaginationExample({ pages }: Readonly<{ pages: number }>) {
   return <Pagination page={page} pages={pages} onPageChange={setPage} />;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Pagination",
   component: Pagination,
   args: { page: 1, pages: 7, onPageChange: fn() },
@@ -21,22 +21,21 @@ const meta = {
       </Card>
     ),
   ],
-} satisfies Meta<typeof Pagination>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story({
+  render: () => <PaginationExample pages={7} />,
+});
 
-export const Default: Story = { render: () => <PaginationExample pages={7} /> };
-
-export const FirstPage: Story = {
+export const FirstPage = meta.story({
   args: { page: 1 },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Previous" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Next" })).toBeEnabled();
   },
-};
+});
 
-export const MiddlePage: Story = {
+export const MiddlePage = meta.story({
   args: { page: 4 },
   play: async ({ canvas, args }) => {
     await expect(canvas.getByRole("textbox", { name: "Page" })).toHaveValue("4");
@@ -47,34 +46,36 @@ export const MiddlePage: Story = {
     await expect(args.onPageChange).toHaveBeenNthCalledWith(1, 3);
     await expect(args.onPageChange).toHaveBeenNthCalledWith(2, 5);
   },
-};
+});
 
-export const LastPage: Story = {
+export const LastPage = meta.story({
   args: { page: 7 },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Previous" })).toBeEnabled();
     await expect(canvas.getByRole("button", { name: "Next" })).toBeDisabled();
   },
-};
+});
 
-export const SinglePage: Story = {
+export const SinglePage = meta.story({
   args: { page: 1, pages: 1 },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText(/^Page/u)).toBeNull();
     await expect(canvas.queryByRole("button")).toBeNull();
   },
-};
+});
 
-export const LargePageCount: Story = { args: { page: 1284, pages: 25000 } };
+export const LargePageCount = meta.story({
+  args: { page: 1284, pages: 25000 },
+});
 
-export const WithRange: Story = {
+export const WithRange = meta.story({
   args: { page: 2, pages: 9, range: { total: 438, pageSize: 50 } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("51–100 of 438")).toBeVisible();
   },
-};
+});
 
-export const GoToPage: Story = {
+export const GoToPage = meta.story({
   args: { page: 2, pages: 9 },
   play: async ({ canvas, args }) => {
     const input = canvas.getByRole("textbox", { name: "Page" });
@@ -85,12 +86,12 @@ export const GoToPage: Story = {
 
     await expect(args.onPageChange).toHaveBeenCalledWith(7);
   },
-};
+});
 
-export const FewPagesHaveNoPageInput: Story = {
+export const FewPagesHaveNoPageInput = meta.story({
   args: { page: 2, pages: 3 },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Page 2 of 3")).toBeVisible();
     await expect(canvas.queryByRole("textbox")).toBeNull();
   },
-};
+});

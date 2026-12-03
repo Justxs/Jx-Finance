@@ -1,15 +1,16 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { getUpdateMemberRoleMockHandler } from "@/api/generated/households/households.msw";
 import { Rows } from "@/components/ui/rows/rows";
+import { storyRouter } from "@/storybook/decorators";
 import { familyHousehold, gardenHousehold, householdMembers } from "@/storybook/fixtures";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { MemberRow } from "./member-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/MemberRow",
   component: MemberRow,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   args: {
     householdId: familyHousehold.id ?? "",
     member: householdMembers[1]!,
@@ -23,36 +24,39 @@ const meta = {
       <MemberRow {...args} />
     </Rows>
   ),
-} satisfies Meta<typeof MemberRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const OwnerView = meta.story();
 
-export const OwnerView: Story = {};
+export const OwnerViewOfOwner = meta.story({
+  args: { member: householdMembers[0]! },
+});
 
-export const OwnerViewOfOwner: Story = { args: { member: householdMembers[0]! } };
+export const MemberView = meta.story({ args: { isOwnerView: false } });
 
-export const MemberView: Story = { args: { isOwnerView: false } };
-
-export const MemberViewOfOwner: Story = {
+export const MemberViewOfOwner = meta.story({
   args: { isOwnerView: false, member: householdMembers[0]! },
-};
+});
 
-export const LongNameAndEmail: Story = { args: { member: gardenHousehold.members[0]! } };
+export const LongNameAndEmail = meta.story({
+  args: { member: gardenHousehold.members[0]! },
+});
 
-export const LongNameMemberViewNarrow: Story = {
+export const LongNameMemberViewNarrow = meta.story({
   args: { isOwnerView: false, member: gardenHousehold.members[0]! },
   render: (args) => (
     <Rows className="w-72">
       <MemberRow {...args} />
     </Rows>
   ),
-};
+});
 
-export const RemovePending: Story = { args: { removePending: true, removeDisabled: true } };
+export const RemovePending = meta.story({
+  args: { removePending: true, removeDisabled: true },
+});
 
-export const RemoveDisabled: Story = { args: { removeDisabled: true } };
+export const RemoveDisabled = meta.story({ args: { removeDisabled: true } });
 
-export const RoleChangePendingAfterSelect: Story = {
+export const RoleChangePendingAfterSelect = meta.story({
   parameters: withHandlers(getUpdateMemberRoleMockHandler(pending)),
-};
+});

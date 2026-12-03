@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Label } from "@/components/ui/label/label";
@@ -13,7 +13,7 @@ function ControlledIconPicker({ initial }: Readonly<{ initial: string | null }>)
   return <IconPicker aria-labelledby={LABEL_ID} value={value} onChange={setValue} />;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Categories/IconPicker",
   component: IconPicker,
   args: { value: null, onChange: fn(), "aria-labelledby": LABEL_ID },
@@ -28,29 +28,26 @@ const meta = {
       );
     },
   ],
-} satisfies Meta<typeof IconPicker>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("radiogroup", { name: "Icon" })).toBeVisible();
     await expect(canvas.getByRole("radio", { name: "No icon" })).toBeChecked();
   },
-};
+});
 
-export const Selected: Story = {
+export const Selected = meta.story({
   args: { value: "shopping-bag" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Selected: Shopping bag")).toBeVisible();
     await expect(canvas.getByRole("radio", { name: "Shopping bag" })).toBeChecked();
   },
-};
+});
 
-export const UnknownValue: Story = { args: { value: "not-a-real-icon" } };
+export const UnknownValue = meta.story({ args: { value: "not-a-real-icon" } });
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
   render: () => <ControlledIconPicker initial="coffee" />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Coffee" }));
@@ -60,9 +57,9 @@ export const Interactive: Story = {
     await expect(canvas.getByText("No icon selected")).toBeVisible();
     await expect(canvas.getByRole("radio", { name: "No icon" })).toBeChecked();
   },
-};
+});
 
-export const ChoosesWithArrowKeys: Story = {
+export const ChoosesWithArrowKeys = meta.story({
   render: () => <ControlledIconPicker initial={null} />,
   play: async ({ canvas }) => {
     const radios = canvas.getAllByRole("radio");
@@ -76,8 +73,8 @@ export const ChoosesWithArrowKeys: Story = {
     await expect(radios[1]).toBeChecked();
     await expect(canvas.queryByText("No icon selected")).toBeNull();
   },
-};
+});
 
-export const NarrowContainer: Story = {
+export const NarrowContainer = meta.story({
   decorators: [withWidth("w-40")],
-};
+});

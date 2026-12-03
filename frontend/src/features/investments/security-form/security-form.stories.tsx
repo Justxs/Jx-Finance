@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
 import {
@@ -20,28 +20,27 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import type { Canvas } from "@/storybook/interactions";
 import { SecurityForm } from "./security-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/SecurityForm",
   component: SecurityForm,
   args: { onClose: fn(), onSaved: fn() },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof SecurityForm>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function fillNewSecurity(canvas: Canvas) {
   await userEvent.type(await canvas.findByLabelText("Symbol"), "iwda");
   await userEvent.type(canvas.getByLabelText("Name"), "iShares Core MSCI World UCITS ETF");
 }
 
-export const Create: Story = {};
+export const Create = meta.story();
 
-export const Edit: Story = { args: { initial: usStock } };
+export const Edit = meta.story({ args: { initial: usStock } });
 
-export const EditWithoutPrice: Story = { args: { initial: unpricedStock } };
+export const EditWithoutPrice = meta.story({
+  args: { initial: unpricedStock },
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   args: { initial: usStock },
   parameters: withHandlers(getUpdateSecurityMockHandler(pending)),
   play: async ({ canvas }) => {
@@ -49,15 +48,15 @@ export const Pending: Story = {
     await userEvent.click(submit);
     await waitFor(() => expect(submit).toHaveAttribute("aria-busy", "true"));
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
 const sent = fn();
 
-export const SubmitsNormalisedValues: Story = {
+export const SubmitsNormalisedValues = meta.story({
   parameters: withHandlers(
     getCreateSecurityMockHandler(async ({ request }) => {
       sent(await request.json());
@@ -81,17 +80,17 @@ export const SubmitsNormalisedValues: Story = {
       }),
     );
   },
-};
+});
 
-export const InvalidIsin: Story = {
+export const InvalidIsin = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(await canvas.findByLabelText("ISIN (optional)"), "NOT-AN-ISIN");
     await userEvent.tab();
     await expect(await canvas.findByText(/Enter a valid ISIN/)).toBeInTheDocument();
   },
-};
+});
 
-export const SymbolAlreadyExists: Story = {
+export const SymbolAlreadyExists = meta.story({
   parameters: withHandlers(getCreateSecurityMockHandler(failWith(duplicateSecurityProblem))),
   play: async ({ canvas, args }) => {
     await fillNewSecurity(canvas);
@@ -99,26 +98,26 @@ export const SymbolAlreadyExists: Story = {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("This already exists.");
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const WithPriceSource: Story = {
+export const WithPriceSource = meta.story({
   args: { initial: worldEtf },
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("Price symbol")).toHaveValue("VWCE.XETRA");
     const find = canvas.getByRole("button", { name: /Find/u });
     await waitFor(() => expect(find).toBeEnabled());
   },
-};
+});
 
-export const KrakenForEuroCrypto: Story = {
+export const KrakenForEuroCrypto = meta.story({
   args: { initial: euroCoin },
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("Price symbol")).toHaveValue("XBTEUR");
     await expect(canvas.queryByRole("button", { name: /Find/u })).toBeNull();
   },
-};
+});
 
-export const FindCandidates: Story = {
+export const FindCandidates = meta.story({
   args: { initial: { ...worldEtf, priceSymbol: "" } },
   play: async ({ canvas }) => {
     const find = await canvas.findByRole("button", { name: /Find/u });
@@ -127,9 +126,9 @@ export const FindCandidates: Story = {
     await userEvent.click(await screen.findByRole("button", { name: /VWRP\.LSE/u }));
     await waitFor(() => expect(canvas.getByLabelText("Price symbol")).toHaveValue("VWRP.LSE"));
   },
-};
+});
 
-export const FindError: Story = {
+export const FindError = meta.story({
   args: { initial: worldEtf },
   parameters: withHandlers(getFindPriceSymbolMockHandler(failWith(marketPricesUnavailableProblem))),
   play: async ({ canvas }) => {
@@ -140,12 +139,12 @@ export const FindError: Story = {
       "The price source cannot be reached right now.",
     );
   },
-};
+});
 
-export const MemberSeesNoPriceSource: Story = {
+export const MemberSeesNoPriceSource = meta.story({
   parameters: withHandlers(getMeMockHandler(memberUser)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("Symbol")).toBeInTheDocument();
     await expect(canvas.queryByText("Price source")).toBeNull();
   },
-};
+});

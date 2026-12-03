@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import {
   getCreateCategoryMockHandler,
@@ -21,29 +21,26 @@ const sharedCategory = categories.find((item) => item.scope === "shared")!;
 const noIconCategory = categories.find((item) => item.icon === null)!;
 const incomeCategory = categories.find((item) => item.type === "income")!;
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Categories/CategoryForm",
   component: CategoryForm,
   args: { categories, onClose: fn() },
   decorators: [withWidth("form")],
-} satisfies Meta<typeof CategoryForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Editing = meta.story({ args: { initial: personalCategory } });
 
-export const Editing: Story = { args: { initial: personalCategory } };
-
-export const GroupUnderAParent: Story = {
+export const GroupUnderAParent = meta.story({
   play: async ({ canvas }) => {
     const parent = await canvas.findByRole("combobox", { name: "Group under" });
     await expect(parent).toHaveTextContent("No group (top level)");
     await expect(canvas.getByText(/include its sub-categories/u)).toBeVisible();
   },
-};
+});
 
-export const ChangingTheTypeClearsTheGroup: Story = {
+export const ChangingTheTypeClearsTheGroup = meta.story({
   play: async ({ canvas }) => {
     const parent = await canvas.findByRole("combobox", { name: "Group under" });
     await chooseOption(parent, "Transportas");
@@ -53,67 +50,79 @@ export const ChangingTheTypeClearsTheGroup: Story = {
 
     await expect(parent).toHaveTextContent("No group (top level)");
   },
-};
+});
 
-export const ParentOfOthersHasNoGroupField: Story = {
+export const ParentOfOthersHasNoGroupField = meta.story({
   args: { initial: personalCategory },
   play: async ({ canvas }) => {
     await canvas.findByRole("textbox", { name: "Name" });
     await expect(canvas.queryByRole("combobox", { name: "Group under" })).not.toBeInTheDocument();
   },
-};
+});
 
-export const EditingShared: Story = { args: { initial: sharedCategory } };
+export const EditingShared = meta.story({ args: { initial: sharedCategory } });
 
-export const EditingWithoutIcon: Story = { args: { initial: noIconCategory } };
+export const EditingWithoutIcon = meta.story({
+  args: { initial: noIconCategory },
+});
 
-export const EditingIncome: Story = { args: { initial: incomeCategory } };
+export const EditingIncome = meta.story({ args: { initial: incomeCategory } });
 
-export const NoHouseholds: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const NoHouseholds = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const FilledWithIcon: Story = {
+export const FilledWithIcon = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(await canvas.findByRole("textbox"), "Pets and veterinary care");
     await userEvent.click(canvas.getByRole("radio", { name: "Coffee" }));
     await expect(canvas.getByRole("radiogroup", { name: "Icon" })).toBeVisible();
     await expect(canvas.getByRole("radio", { name: "Coffee" })).toBeChecked();
   },
-};
+});
 
-export const ValidationError: Story = {
+export const ValidationError = meta.story({
   play: async ({ canvas }) => {
     const name = await canvas.findByRole("textbox");
     await userEvent.type(name, "x");
     await userEvent.clear(name);
     await waitFor(() => expect(name).toHaveAttribute("aria-invalid", "true"));
   },
-};
+});
 
-export const SubmitPending: Story = {
+export const SubmitPending = meta.story({
   parameters: withHandlers(getCreateCategoryMockHandler(pending)),
   play: async ({ canvas }) => {
-    await fireEvent.change(await canvas.findByRole("textbox"), { target: { value: "Pets" } });
+    await fireEvent.change(await canvas.findByRole("textbox"), {
+      target: { value: "Pets" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: /^(add|pridėti)$/i }));
   },
-};
+});
 
-export const EditHidesType: Story = {
+export const EditHidesType = meta.story({
   args: { initial: personalCategory },
   play: async ({ canvas, canvasElement }) => {
     await canvas.findByRole("textbox");
     await expect(canvasElement.querySelector("#category-type")).toBeNull();
   },
-};
+});
 
-export const SavePending: Story = {
+export const SavePending = meta.story({
   args: { initial: personalCategory },
   parameters: withHandlers(getUpdateCategoryMockHandler(pending)),
   play: async ({ canvas }) => {
-    await fireEvent.change(await canvas.findByRole("textbox"), { target: { value: "Maistas" } });
+    await fireEvent.change(await canvas.findByRole("textbox"), {
+      target: { value: "Maistas" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: /^(save|išsaugoti)$/i }));
   },
-};
+});

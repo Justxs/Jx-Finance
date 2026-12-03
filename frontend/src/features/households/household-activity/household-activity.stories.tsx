@@ -1,25 +1,22 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { getHouseholdAuditMockHandler } from "@/api/generated/households/households.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { familyHousehold, householdAuditEvents, memberUser } from "@/storybook/fixtures";
 import { errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { emptyPage } from "@/storybook/handlers/lists";
 import { chooseOption } from "@/storybook/interactions";
 import { HouseholdActivity } from "./household-activity";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/HouseholdActivity",
   component: HouseholdActivity,
-  parameters: { layout: "padded", route: "/households" },
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/households") } },
   args: { householdId: familyHousehold.id, members: familyHousehold.members },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof HouseholdActivity>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText(`${memberUser.displayName} changed Maxima, 42.18 EUR`),
@@ -39,11 +36,11 @@ export const Default: Story = {
     await expect(canvas.getAllByRole("listitem")).toHaveLength(10);
     await expect(canvas.getByText(`1–10 of ${householdAuditEvents.length}`)).toBeVisible();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await expect(
@@ -56,22 +53,26 @@ export const Lithuanian: Story = {
       canvas.getByText(/^Šarūnas Kazlauskas, per Home Assistant, ištrynė/u),
     ).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: withHandlers(getHouseholdAuditMockHandler(emptyPage)),
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("Nothing has happened in this household yet."),
     ).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const LoadFailed: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const LoadFailed = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const Paged: Story = {
+export const Paged = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/^1–10 of /u)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
@@ -79,9 +80,9 @@ export const Paged: Story = {
     await expect(await canvas.findByText(/created the household Šeima/u)).toBeVisible();
     await expect(canvas.getAllByRole("listitem")).toHaveLength(householdAuditEvents.length - 10);
   },
-};
+});
 
-export const FilterByMemberAndKind: Story = {
+export const FilterByMemberAndKind = meta.story({
   play: async ({ canvas }) => {
     await canvas.findByText(/^1–10 of /u);
 
@@ -100,4 +101,4 @@ export const FilterByMemberAndKind: Story = {
     await chooseOption(canvas.getByLabelText("Kind"), "Household");
     await expect(await canvas.findByText("No activity matches these filters.")).toBeVisible();
   },
-};
+});

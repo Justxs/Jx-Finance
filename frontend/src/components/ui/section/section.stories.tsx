@@ -1,25 +1,22 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Button } from "@/components/ui/button/button";
 import { Section, SectionHeader, SectionTitle, TitledSection } from "./section";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Section",
   component: Section,
-} satisfies Meta<typeof Section>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Section className="w-[min(90vw,32rem)]">
       <SectionTitle className="mb-4">Spending by category</SectionTitle>
       <p className="text-sm text-muted-foreground">Groceries, transport and everything else.</p>
     </Section>
   ),
-};
+});
 
-export const WithHeaderAction: Story = {
+export const WithHeaderAction = meta.story({
   render: () => (
     <Section className="w-[min(90vw,32rem)]">
       <SectionHeader title="Transfers">
@@ -30,17 +27,17 @@ export const WithHeaderAction: Story = {
       <p className="text-sm text-muted-foreground">Money moved between your own accounts.</p>
     </Section>
   ),
-};
+});
 
-export const PanelSurface: Story = {
+export const PanelSurface = meta.story({
   render: () => (
     <Section as="div" className="w-[min(90vw,32rem)]">
       <p className="text-sm">A panel is the same surface without a heading of its own.</p>
     </Section>
   ),
-};
+});
 
-export const Nested: Story = {
+export const Nested = meta.story({
   render: () => (
     <Section className="w-[min(90vw,32rem)] space-y-4">
       <SectionTitle>Outer section</SectionTitle>
@@ -51,9 +48,9 @@ export const Nested: Story = {
       </Section>
     </Section>
   ),
-};
+});
 
-export const InsideDialog: Story = {
+export const InsideDialog = meta.story({
   render: () => (
     <div role="dialog" aria-label="Example" className="w-[min(90vw,32rem)] border p-4">
       <Section>
@@ -62,9 +59,9 @@ export const InsideDialog: Story = {
       </Section>
     </div>
   ),
-};
+});
 
-export const Titled: Story = {
+export const Titled = meta.story({
   render: () => (
     <div className="w-[min(90vw,32rem)]">
       <TitledSection
@@ -76,4 +73,4 @@ export const Titled: Story = {
       </TitledSection>
     </div>
   ),
-};
+});

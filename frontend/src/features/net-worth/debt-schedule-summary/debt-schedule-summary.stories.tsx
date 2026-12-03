@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent } from "storybook/test";
 import { getUpdateDebtMockHandler } from "@/api/generated/net-worth/net-worth.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -14,56 +14,61 @@ import { DebtScheduleSummary } from "./debt-schedule-summary";
 
 const [mortgage] = debts;
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtScheduleSummary",
   component: DebtScheduleSummary,
   args: { debt: mortgage ?? linearDebt, schedule: mortgageSchedule },
   decorators: [withWidth("full")],
-} satisfies Meta<typeof DebtScheduleSummary>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const MatchesRecordedBalance: Story = {
+export const MatchesRecordedBalance = meta.story({
   args: {
     debt: { ...linearDebt, outstandingAmount: linearSchedule.scheduledBalance },
     schedule: linearSchedule,
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.queryByRole("button", { name: /scheduled balance|pagal grafiką/i }),
+      canvas.queryByRole("button", {
+        name: /scheduled balance|pagal grafiką/i,
+      }),
     ).toBeNull();
   },
-};
+});
 
-export const UsingScheduledBalance: Story = {
+export const UsingScheduledBalance = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /use scheduled balance|naudoti likutį/i }),
+      canvas.getByRole("button", {
+        name: /use scheduled balance|naudoti likutį/i,
+      }),
     );
     await expect(
       await screen.findByText(/outstanding amount set to|likusi suma pakeista/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const UpdatePending: Story = {
+export const UpdatePending = meta.story({
   parameters: withHandlers(getUpdateDebtMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /use scheduled balance|naudoti likutį/i }),
+      canvas.getByRole("button", {
+        name: /use scheduled balance|naudoti likutį/i,
+      }),
     );
   },
-};
+});
 
-export const UpdateFails: Story = {
+export const UpdateFails = meta.story({
   parameters: withHandlers(getUpdateDebtMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: /use scheduled balance|naudoti likutį/i }),
+      canvas.getByRole("button", {
+        name: /use scheduled balance|naudoti likutį/i,
+      }),
     );
     await expect(await canvas.findByRole("alert")).toBeInTheDocument();
   },
-};
+});

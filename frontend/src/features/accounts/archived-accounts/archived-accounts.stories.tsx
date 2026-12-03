@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import {
   getArchivedAccountsMockHandler,
   getRestoreAccountMockHandler,
 } from "@/api/generated/accounts/accounts.msw";
 import type { ArchivedAccountResponse } from "@/api/generated/model";
+import { storyRouter } from "@/storybook/decorators";
 import { archivedAccounts, checkingAccount, problemOf } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -17,14 +18,11 @@ import {
 } from "@/storybook/handlers";
 import { ArchivedAccounts } from "./archived-accounts";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/ArchivedAccounts",
   component: ArchivedAccounts,
-  parameters: { layout: "padded", route: "/accounts" },
-} satisfies Meta<typeof ArchivedAccounts>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/accounts") } },
+});
 
 function restorableHandlers() {
   let live: ArchivedAccountResponse[] = archivedAccounts;
@@ -38,7 +36,7 @@ function restorableHandlers() {
   ];
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const summary = await canvas.findByText("Show 2 accounts");
     await userEvent.click(summary);
@@ -51,31 +49,35 @@ export const Default: Story = {
     await expect(canvas.getByText("Only its owner can restore it")).toBeVisible();
     await expect(canvas.getByText(/Kazlauskų šeima/u)).toBeVisible();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText("Rodyti 2 sąskaitas"));
     await expect(canvas.getByRole("button", { name: "Atkurti: Senoji SEB kortelė" })).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { msw: { handlers: emptyHandlers } },
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(canvasElement.querySelector('[data-slot="skeleton"]')).toBeNull());
     await expect(canvas.queryByText(/Archived accounts/u)).toBeNull();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const LoadFailed: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const LoadFailed = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const RestoringTakesTheRowOut: Story = {
+export const RestoringTakesTheRowOut = meta.story({
   parameters: { msw: { handlers: restorableHandlers() } },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText("Show 2 accounts"));
@@ -85,20 +87,22 @@ export const RestoringTakesTheRowOut: Story = {
     await waitFor(() => expect(canvas.queryByText("Senoji SEB kortelė")).toBeNull());
     await expect(canvas.getByText("Show 1 account")).toBeVisible();
   },
-};
+});
 
-export const RestorePending: Story = {
+export const RestorePending = meta.story({
   parameters: withHandlers(getRestoreAccountMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText("Show 2 accounts"));
-    const restore = canvas.getByRole("button", { name: "Restore: Senoji SEB kortelė" });
+    const restore = canvas.getByRole("button", {
+      name: "Restore: Senoji SEB kortelė",
+    });
     await userEvent.click(restore);
 
     await waitFor(() => expect(restore).toHaveAttribute("aria-busy", "true"));
   },
-};
+});
 
-export const RestoreRefused: Story = {
+export const RestoreRefused = meta.story({
   parameters: withHandlers(
     getRestoreAccountMockHandler(
       failWith(
@@ -118,4 +122,4 @@ export const RestoreRefused: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Restore: Senoji SEB kortelė" })).toBeEnabled();
   },
-};
+});

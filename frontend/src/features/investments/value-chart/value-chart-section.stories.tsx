@@ -1,24 +1,21 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, waitFor } from "storybook/test";
 import { getValueHistoryMockHandler } from "@/api/generated/investments/investments.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { partialValueHistory, valueHistory } from "@/storybook/fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { query } from "@/storybook/handlers/http";
 import { chooseOption } from "@/storybook/interactions";
 import { ValueChartSection } from "./value-chart-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/ValueChartSection",
   component: ValueChartSection,
-  parameters: { route: "/investments" },
+  parameters: { tanstack: { router: storyRouter("/investments") } },
   decorators: [withWidth("w-[min(48rem,calc(100vw-3rem))]")],
-} satisfies Meta<typeof ValueChartSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("img", {
@@ -28,33 +25,37 @@ export const Default: Story = {
     await expect(canvas.getByText("Market value", { selector: "li" })).toBeVisible();
     await expect(canvas.getByText("Invested", { selector: "li" })).toBeVisible();
   },
-};
+});
 
-export const Partial: Story = {
+export const Partial = meta.story({
   parameters: withHandlers(getValueHistoryMockHandler(partialValueHistory)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/had no price or exchange rate yet/)).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { msw: { handlers: emptyHandlers } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Nothing was held in this range.")).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
 const requested: string[] = [];
 
-export const ChangesRange: Story = {
+export const ChangesRange = meta.story({
   parameters: withHandlers(
     getValueHistoryMockHandler(({ request }) => {
       requested.push(query(request).get("from") ?? "");
@@ -68,4 +69,4 @@ export const ChangesRange: Story = {
 
     await waitFor(() => expect(requested).toContain("1970-01-01"));
   },
-};
+});

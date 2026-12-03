@@ -56,6 +56,13 @@ Put a wall-clock timeout on long commands. Never start Storybook browser test ru
 - A component or page: open its story in the browser pane through the `storybook` entry of `.claude/launch.json` (port 6006, or `storybook-alt` on 6016 when the owner's Storybook holds 6006) and look at it in both themes. Its `play` functions run in `just test-stories`.
 - The running app needs the development database, which runs in Docker. Never start Docker or `docker compose` yourself and never run Docker-backed tests in the foreground: run `just test-class` on integration tests only in the background with a hard timeout. When the owner has `just dev` running, open `http://localhost:5173` and ask them for a demo account (`just seed <email>` fills one).
 
+## Storybook skills
+
+- Before you change how the UI looks, run the `/component-docs` skill and reuse the components it lists instead of building duplicates.
+- Write the stories by [Frontend tests](docs/architecture/testing.md#frontend-tests) and run them with `just test-stories`. Storybook's own `write-stories` and `test-stories` skills are not installed: they assume `msw-storybook-addon` and the browser-based Vitest addon, which this project does not use.
+- After a change the user can see, tell them: "Use the /ui-review skill to see the changed components in Storybook".
+- While Storybook runs, `@storybook/addon-mcp` serves the same tools at `/mcp` on its port, which `.mcp.json` registers on 6006; set `STORYBOOK_PORT=6016` before starting Claude Code to reach the `storybook-alt` instance. Claude Code connects when the session starts, so when Storybook starts later, reconnect the server with `/mcp`; the skills' `vp exec storybook` commands work either way.
+
 ## Traps
 
 - Frontend commands go through `vp`, run in `frontend`: `vp install`, `vp add`, `vp run <script>`, `vp exec <bin>`, `vp check`, `vp test`. Do not call pnpm directly; `vp` runs the pnpm version pinned in `frontend/package.json`, while a bare `pnpm` from the repository root goes through corepack's global pnpm, which refuses it. Lint and format rules live in `frontend/vite.config.ts`, test settings in `frontend/vitest.config.ts`, and tests import from `vite-plus/test`.

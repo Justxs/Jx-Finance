@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, userEvent, waitFor, within } from "storybook/test";
 import { getSetSecurityPriceMockHandler } from "@/api/generated/investments/investments.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -14,44 +14,47 @@ import { failWith, withHandlers } from "@/storybook/handlers";
 import { openedDialog, type Canvas } from "@/storybook/interactions";
 import { PositionsSection } from "./positions-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/PositionsSection",
   component: PositionsSection,
   args: { holdings: portfolio.holdings, reportingCurrency: "eur", accounts },
   decorators: [withWidth("full")],
-} satisfies Meta<typeof PositionsSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithoutPrice = meta.story({
+  args: { holdings: incompletePortfolio.holdings },
+});
 
-export const WithoutPrice: Story = { args: { holdings: incompletePortfolio.holdings } };
-
-export const SameSecurityOnTwoAccounts: Story = {
+export const SameSecurityOnTwoAccounts = meta.story({
   args: { holdings: [...portfolio.holdings, losingHolding] },
-};
+});
 
-export const OnlyClosedPositions: Story = { args: { holdings: [closedHolding] } };
+export const OnlyClosedPositions = meta.story({
+  args: { holdings: [closedHolding] },
+});
 
-export const Empty: Story = { args: { holdings: [] } };
+export const Empty = meta.story({ args: { holdings: [] } });
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const ClosedPositionsOpen: Story = {
+export const ClosedPositionsOpen = meta.story({
   tags: ["browser-only"],
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByText("Closed positions (1)"));
     const symbols = await canvas.findAllByText("ASML");
     await expect(symbols.some((symbol) => symbol.offsetParent !== null)).toBe(true);
   },
-};
+});
 
-export const UpdatePrice: Story = {
+export const UpdatePrice = meta.story({
   play: async ({ canvas }) => {
-    const buttons = await canvas.findAllByRole("button", { name: /Update price: VWCE/ });
+    const buttons = await canvas.findAllByRole("button", {
+      name: /Update price: VWCE/,
+    });
     const visible = buttons.find((button) => button.offsetParent !== null) ?? buttons[0];
     if (!visible) {
       throw new Error("The price button is missing.");
@@ -60,10 +63,12 @@ export const UpdatePrice: Story = {
     const dialog = within(await openedDialog());
     await expect(await dialog.findByLabelText("Last price (EUR)")).toHaveValue("128.46");
   },
-};
+});
 
 async function openPriceDialog(canvas: Canvas) {
-  const buttons = await canvas.findAllByRole("button", { name: /Update price: VWCE/ });
+  const buttons = await canvas.findAllByRole("button", {
+    name: /Update price: VWCE/,
+  });
   const visible = buttons.find((button) => button.offsetParent !== null) ?? buttons[0];
   if (!visible) {
     throw new Error("The price button is missing.");
@@ -72,16 +77,16 @@ async function openPriceDialog(canvas: Canvas) {
   return within(await openedDialog());
 }
 
-export const PriceDialogListsHistory: Story = {
+export const PriceDialogListsHistory = meta.story({
   play: async ({ canvas }) => {
     const dialog = await openPriceDialog(canvas);
 
     await expect(await dialog.findByRole("heading", { name: "Price history" })).toBeVisible();
     await expect(await dialog.findAllByRole("button", { name: /^Delete: / })).toHaveLength(4);
   },
-};
+});
 
-export const SavesPrice: Story = {
+export const SavesPrice = meta.story({
   play: async ({ canvas }) => {
     const dialog = await openPriceDialog(canvas);
     await fireEvent.change(await dialog.findByLabelText("Last price (EUR)"), {
@@ -91,9 +96,9 @@ export const SavesPrice: Story = {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
-export const PriceRefusedForSomeoneElsesSecurity: Story = {
+export const PriceRefusedForSomeoneElsesSecurity = meta.story({
   parameters: withHandlers(getSetSecurityPriceMockHandler(failWith(securityNotHeldProblem))),
   play: async ({ canvas }) => {
     const dialog = await openPriceDialog(canvas);
@@ -104,4 +109,4 @@ export const PriceRefusedForSomeoneElsesSecurity: Story = {
 
     await expect(await dialog.findByText(/Only someone who holds this security/u)).toBeVisible();
   },
-};
+});

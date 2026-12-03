@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, within } from "storybook/test";
 import { getDismissSubscriptionCandidateMockHandler } from "@/api/generated/recurring-bills/recurring-bills.msw";
 import {
@@ -11,49 +11,54 @@ import { failWithStatus, pending, withHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
 import { SubscriptionSuggestions } from "./subscription-suggestions";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/RecurringBills/SubscriptionSuggestions",
   component: SubscriptionSuggestions,
   args: { candidates: subscriptionCandidates, accounts, categories },
-} satisfies Meta<typeof SubscriptionSuggestions>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({ args: { candidates: [] } });
 
-export const Empty: Story = { args: { candidates: [] } };
+export const OneCandidate = meta.story({
+  args: { candidates: [spotifyCandidate] },
+});
 
-export const OneCandidate: Story = { args: { candidates: [spotifyCandidate] } };
-
-export const CreateDialogIsPrefilled: Story = {
+export const CreateDialogIsPrefilled = meta.story({
   args: { candidates: [spotifyCandidate] },
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /create entry|sukurti įrašą/i }),
+      await canvas.findByRole("button", {
+        name: /create entry|sukurti įrašą/i,
+      }),
     );
     const dialog = await openedDialog();
     await expect(within(dialog).getByLabelText(/^(name|pavadinimas)$/i)).toHaveValue("Spotify ab");
     await expect(within(dialog).getByLabelText(/^(amount|suma)$/i)).toHaveValue("10.99");
   },
-};
+});
 
-export const DismissPending: Story = {
+export const DismissPending = meta.story({
   parameters: withHandlers(getDismissSubscriptionCandidateMockHandler(pending)),
   play: async ({ canvas }) => {
-    const buttons = await canvas.findAllByRole("button", { name: /^(dismiss|atmesti):/i });
+    const buttons = await canvas.findAllByRole("button", {
+      name: /^(dismiss|atmesti):/i,
+    });
     await userEvent.click(buttons[0]!);
     await expect(buttons[1]!).toBeDisabled();
   },
-};
+});
 
-export const DismissFails: Story = {
+export const DismissFails = meta.story({
   parameters: withHandlers(getDismissSubscriptionCandidateMockHandler(failWithStatus(500))),
   play: async ({ canvas }) => {
-    const buttons = await canvas.findAllByRole("button", { name: /^(dismiss|atmesti):/i });
+    const buttons = await canvas.findAllByRole("button", {
+      name: /^(dismiss|atmesti):/i,
+    });
     await userEvent.click(buttons[0]!);
     await expect(
       await canvas.findAllByRole("button", { name: /^(dismiss|atmesti):/i }),
     ).toHaveLength(subscriptionCandidates.length);
   },
-};
+});

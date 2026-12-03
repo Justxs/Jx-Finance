@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import type { Currency } from "@/api/generated/model";
 import { useAppForm } from "@/components/form/app-form";
@@ -29,19 +29,16 @@ function Demo({ hint, all }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/CurrencyField",
   component: Demo,
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const AllCurrencies = meta.story({ args: { all: true } });
 
-export const AllCurrencies: Story = { args: { all: true } };
-
-export const WithHint: Story = {
+export const WithHint = meta.story({
   args: { hint: "Cannot be changed later." },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("combobox", { name: "Currency" })).toHaveAttribute(
@@ -49,4 +46,4 @@ export const WithHint: Story = {
       "demo-currency-hint",
     );
   },
-};
+});

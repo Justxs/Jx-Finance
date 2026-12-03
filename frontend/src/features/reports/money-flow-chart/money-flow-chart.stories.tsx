@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { type MoneyFlowKind, moneyFlowGraph } from "@/features/reports/money-flow/money-flow-graph";
 import { withWidth } from "@/storybook/decorators";
@@ -17,19 +17,19 @@ const flowLabels: Record<MoneyFlowKind, string> = {
 
 const graph = moneyFlowGraph(reportSummaryMonth);
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/MoneyFlowChart",
   component: MoneyFlowChart,
   args: {
-    nodes: graph.nodes.map((node) => ({ ...node, label: node.label || flowLabels[node.kind] })),
+    nodes: graph.nodes.map((node) => ({
+      ...node,
+      label: node.label || flowLabels[node.kind],
+    })),
     links: graph.links,
     moneyBack: graph.moneyBack,
     onSelect: fn(),
   },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof MoneyFlowChart>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

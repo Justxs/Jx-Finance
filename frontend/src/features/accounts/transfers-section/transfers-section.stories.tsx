@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { type ComponentProps, useState } from "react";
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -48,46 +48,51 @@ function StatefulTransfersSection(args: ComponentProps<typeof TransfersSection>)
   return <TransfersSection {...args} addOpen={addOpen} onAddOpenChange={handleAddOpenChange} />;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/TransfersSection",
   component: TransfersSection,
   parameters: { layout: "fullscreen" },
   args: { accounts, addOpen: false, onAddOpenChange: fn() },
   decorators: [withPageFrame],
   render: (args) => <StatefulTransfersSection {...args} />,
-} satisfies Meta<typeof TransfersSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
-
-export const Paginated: Story = {
+export const Paginated = meta.story({
   parameters: withHandlers(getTransfersMockHandler(manyTransfersPage)),
-};
+});
 
-export const UnknownAccounts: Story = { args: { accounts: [] } };
+export const UnknownAccounts = meta.story({ args: { accounts: [] } });
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const CreatePending: Story = {
+export const CreatePending = meta.story({
   parameters: withHandlers(getCreateTransferMockHandler(pending)),
-};
+});
 
-export const EditsTransfer: Story = {
+export const EditsTransfer = meta.story({
   play: async ({ canvas }) => {
     const edit = first(await canvas.findAllByRole("button", { name: /^Edit: .*Taupomoji/u }));
     await userEvent.click(edit);
 
     const dialog = within(await openedDialog());
     await expect(dialog.getByLabelText("Description")).toHaveValue("Mėnesio taupymas");
-    await fireEvent.change(dialog.getByLabelText("Description"), { target: { value: "Taupymas" } });
+    await fireEvent.change(dialog.getByLabelText("Description"), {
+      target: { value: "Taupymas" },
+    });
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   },
-};
+});

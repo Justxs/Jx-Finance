@@ -1,7 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Suspense } from "react";
 import { getMeMockHandler } from "@/api/generated/auth/auth.msw";
 import { savePreferences } from "@/stores/preferences";
+import { storyRouter } from "@/storybook/decorators";
 import { longNameUser, memberUser } from "@/storybook/fixtures";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { AppSidebar, AppSidebarSkeleton } from "./app-sidebar";
@@ -19,7 +20,7 @@ function SidebarExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/AppSidebar",
   component: AppSidebar,
   parameters: { layout: "fullscreen" },
@@ -27,28 +28,29 @@ const meta = {
   beforeEach: () => {
     savePreferences({ sidebarCollapsed: false });
   },
-} satisfies Meta<typeof AppSidebar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const ActiveRoute = meta.story({
+  parameters: { tanstack: { router: storyRouter("/transactions") } },
+});
 
-export const ActiveRoute: Story = { parameters: { route: "/transactions" } };
-
-export const Collapsed: Story = {
+export const Collapsed = meta.story({
   beforeEach: () => {
     savePreferences({ sidebarCollapsed: true });
     return () => savePreferences({ sidebarCollapsed: false });
   },
-};
+});
 
-export const Loading: Story = { parameters: withHandlers(getMeMockHandler(pending)) };
+export const Loading = meta.story({
+  parameters: withHandlers(getMeMockHandler(pending)),
+});
 
-export const MemberWithoutUsersLink: Story = {
+export const MemberWithoutUsersLink = meta.story({
   parameters: withHandlers(getMeMockHandler(memberUser)),
-};
+});
 
-export const LongUserName: Story = {
+export const LongUserName = meta.story({
   parameters: withHandlers(getMeMockHandler(longNameUser)),
-};
+});

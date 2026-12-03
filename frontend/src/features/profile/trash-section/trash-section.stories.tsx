@@ -1,7 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 import type { ErrorCode, TrashEntryResponse } from "@/api/generated/model";
 import { getRestoreDeletedMockHandler, getTrashMockHandler } from "@/api/generated/trash/trash.msw";
+import { storyRouter } from "@/storybook/decorators";
 import { problemOf, recordedTrashEntries, trashEntries } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -15,14 +16,11 @@ import { query, readBody } from "@/storybook/handlers/http";
 import { paginate } from "@/storybook/handlers/lists";
 import { TrashSection } from "./trash-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/TrashSection",
   component: TrashSection,
-  parameters: { layout: "padded", route: "/profile" },
-} satisfies Meta<typeof TrashSection>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/profile") } },
+});
 
 function cannotRestore(status: 400 | 409, code: ErrorCode, reason: string) {
   return failWith(
@@ -46,7 +44,7 @@ function restorableHandlers() {
   ];
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Maxima, 42.18 EUR")).toBeVisible();
     await expect(canvas.getAllByText("Transaction")).toHaveLength(1);
@@ -55,29 +53,29 @@ export const Default: Story = {
     await expect(canvas.getByText("Sell 3 MSFT, 2026-07-15")).toBeVisible();
     await expect(canvas.getAllByRole("button", { name: /^Restore:/u })).toHaveLength(10);
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Valiutos keitimas")).toBeVisible();
     await expect(canvas.getByText("Investicijų įrašas")).toBeVisible();
     await expect(canvas.getAllByRole("button", { name: /^Atkurti:/u })).toHaveLength(10);
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { msw: { handlers: emptyHandlers } },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("You have not deleted anything in the last 30 days."),
     ).toBeVisible();
   },
-};
+});
 
-export const Paged: Story = {
+export const Paged = meta.story({
   parameters: withHandlers(
     getTrashMockHandler(({ request }) =>
       paginate(
@@ -96,13 +94,17 @@ export const Paged: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
     await waitFor(() => expect(canvas.getByText(/^11–20 of /u)).toBeVisible());
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const LoadFailed: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const LoadFailed = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const RestoringTakesTheRowOut: Story = {
+export const RestoringTakesTheRowOut = meta.story({
   parameters: { msw: { handlers: restorableHandlers() } },
   play: async ({ canvas }) => {
     await userEvent.click(
@@ -113,9 +115,9 @@ export const RestoringTakesTheRowOut: Story = {
     await waitFor(() => expect(canvas.queryByText("Maxima, 42.18 EUR")).toBeNull());
     await expect(canvas.getByText("Atostogos Ispanijoje")).toBeVisible();
   },
-};
+});
 
-export const RestoreRefused: Story = {
+export const RestoreRefused = meta.story({
   parameters: withHandlers(
     getRestoreDeletedMockHandler(
       cannotRestore(400, "restore.referenceMissing", "The account this belonged to is archived."),
@@ -131,9 +133,9 @@ export const RestoreRefused: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Maxima, 42.18 EUR")).toBeVisible();
   },
-};
+});
 
-export const InvestmentRestoreRefused: Story = {
+export const InvestmentRestoreRefused = meta.story({
   parameters: withHandlers(
     getRestoreDeletedMockHandler(
       cannotRestore(
@@ -145,15 +147,17 @@ export const InvestmentRestoreRefused: Story = {
   ),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "Restore: Sell 3 MSFT, 2026-07-15" }),
+      await canvas.findByRole("button", {
+        name: "Restore: Sell 3 MSFT, 2026-07-15",
+      }),
     );
 
     await expect(await screen.findByText("Later sales depend on this entry.")).toBeInTheDocument();
     await expect(canvas.getByText("Sell 3 MSFT, 2026-07-15")).toBeVisible();
   },
-};
+});
 
-export const RecordedKinds: Story = {
+export const RecordedKinds = meta.story({
   parameters: withHandlers(
     getTrashMockHandler(({ request }) => paginate(recordedTrashEntries, query(request))),
     getRestoreDeletedMockHandler(
@@ -167,7 +171,9 @@ export const RecordedKinds: Story = {
     await expect(canvas.getByText("Categorization rule")).toBeVisible();
     await expect(canvas.getByText("Household")).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("button", { name: "Restore: Atostogos, 7 transactions" }),
+      canvas.getByRole("button", {
+        name: "Restore: Atostogos, 7 transactions",
+      }),
     );
 
     await expect(
@@ -175,4 +181,4 @@ export const RecordedKinds: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Atostogos, 7 transactions")).toBeVisible();
   },
-};
+});

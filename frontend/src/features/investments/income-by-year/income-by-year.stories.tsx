@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import { portfolio } from "@/storybook/fixtures";
 import { IncomeByYear } from "./income-by-year";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/IncomeByYear",
   component: IncomeByYear,
   args: { years: portfolio.years, currency: portfolio.reportingCurrency },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof IncomeByYear>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const RealisedLoss: Story = {
+export const RealisedLoss = meta.story({
   args: {
     years: [
       {
@@ -28,8 +25,8 @@ export const RealisedLoss: Story = {
       },
     ],
   },
-};
+});
 
-export const Empty: Story = { args: { years: [] } };
+export const Empty = meta.story({ args: { years: [] } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });

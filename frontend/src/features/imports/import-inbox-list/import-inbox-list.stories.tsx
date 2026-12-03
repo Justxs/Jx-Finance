@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import preview from "#.storybook/preview";
+import { expect, fn, screen, userEvent, waitFor, within, mocked } from "storybook/test";
 import {
   getDismissImportInboxFileMockHandler,
   getImportPreviewMockHandler,
@@ -14,17 +14,14 @@ const swedbankFile = first(inboxFiles);
 const previewed = fn();
 const dismissed = fn();
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportInboxList",
   component: ImportInboxList,
   decorators: [withWidth("panel")],
   args: { items: inboxFiles, accounts, onReview: fn() },
-} satisfies Meta<typeof ImportInboxList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const list = within(await canvas.findByRole("region", { name: "Waiting in the inbox" }));
     await expect(list.getByText("swedbank-2026-09.xml")).toBeVisible();
@@ -32,9 +29,9 @@ export const Default: Story = {
     await expect(list.getByText(/^Taupomoji sąskaita · arrived /u)).toBeVisible();
     await expect(list.getAllByRole("button", { name: /^Review: /u })).toHaveLength(2);
   },
-};
+});
 
-export const Reviewing: Story = {
+export const Reviewing = meta.story({
   parameters: withHandlers(
     getImportPreviewMockHandler(async ({ request }) => {
       const form = await request.formData();
@@ -54,15 +51,15 @@ export const Reviewing: Story = {
       format: swedbankFile.format,
       mappingId: null,
     });
-    const [review] = args.onReview.mock.lastCall ?? [];
+    const [review] = mocked(args.onReview).mock.lastCall ?? [];
     await expect(review).toEqual(
       expect.objectContaining({ item: swedbankFile, preview: importPreview }),
     );
     await expect(review?.file.name).toBe(swedbankFile.fileName);
   },
-};
+});
 
-export const Dismissing: Story = {
+export const Dismissing = meta.story({
   parameters: withHandlers(
     getDismissImportInboxFileMockHandler(({ params }) => {
       dismissed(params.id);
@@ -70,7 +67,9 @@ export const Dismissing: Story = {
   ),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: `Dismiss: ${swedbankFile.fileName}` }),
+      await canvas.findByRole("button", {
+        name: `Dismiss: ${swedbankFile.fileName}`,
+      }),
     );
     const dialog = within(await openedDialog("alertdialog"));
     await expect(dialog.getByText("Dismiss this statement?")).toBeVisible();
@@ -83,29 +82,35 @@ export const Dismissing: Story = {
       canvas.getByRole("button", { name: `Dismiss: ${swedbankFile.fileName}` }),
     );
     await userEvent.click(
-      within(await openedDialog("alertdialog")).getByRole("button", { name: "Dismiss" }),
+      within(await openedDialog("alertdialog")).getByRole("button", {
+        name: "Dismiss",
+      }),
     );
     await waitFor(() => expect(dismissed).toHaveBeenCalledWith(swedbankFile.id));
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { items: [] },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("region", { name: "Waiting in the inbox" })).toBeNull();
   },
-};
+});
 
-export const Phone: Story = {
+export const Phone = meta.story({
   decorators: [withWidth("w-[343px]")],
   parameters: {
     viewport: {
       options: {
-        phone: { name: "Phone 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
+        phone: {
+          name: "Phone 375",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
       },
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });

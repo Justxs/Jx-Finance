@@ -1,15 +1,30 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import { CHART_COLOR_MUTED, CHART_COLOR_POSITIVE, CHART_COLOR_PRIMARY } from "./chart-theme";
 import { type TimeSeriesLine, TimeSeriesLineChart } from "./time-series-line-chart";
 
 const valueSeries: TimeSeriesLine[] = [
-  { key: "value", label: "Market value", color: CHART_COLOR_PRIMARY, shape: "line" },
-  { key: "cost", label: "Cost basis", color: CHART_COLOR_POSITIVE, shape: "line" },
+  {
+    key: "value",
+    label: "Market value",
+    color: CHART_COLOR_PRIMARY,
+    shape: "line",
+  },
+  {
+    key: "cost",
+    label: "Cost basis",
+    color: CHART_COLOR_POSITIVE,
+    shape: "line",
+  },
 ];
 
 const paceSeries: TimeSeriesLine[] = [
-  { key: "current", label: "This month", color: CHART_COLOR_PRIMARY, shape: "line" },
+  {
+    key: "current",
+    label: "This month",
+    color: CHART_COLOR_PRIMARY,
+    shape: "line",
+  },
   {
     key: "previous",
     label: "Last month",
@@ -31,7 +46,7 @@ const days = Array.from({ length: 30 }, (_, index) => ({
   previous: Math.round(index * 52 + (index % 5) * 25),
 }));
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Chart/TimeSeriesLineChart",
   component: TimeSeriesLineChart,
   decorators: [withWidth("wide")],
@@ -42,18 +57,15 @@ const meta = {
     legend: true,
     yDomain: ["auto", "auto"],
   },
-} satisfies Meta<typeof TimeSeriesLineChart>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Dates = meta.story();
 
-export const Dates: Story = {};
-
-export const SingleLine: Story = {
+export const SingleLine = meta.story({
   args: { series: valueSeries.slice(0, 1), legend: false },
-};
+});
 
-export const DayStepsWithComparison: Story = {
+export const DayStepsWithComparison = meta.story({
   args: {
     data: days,
     series: paceSeries,
@@ -63,6 +75,6 @@ export const DayStepsWithComparison: Story = {
     curve: "stepAfter",
     formatLabel: (day) => `Day ${day}`,
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });

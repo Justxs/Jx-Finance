@@ -1,15 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Card } from "./card";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Card",
   component: Card,
-} satisfies Meta<typeof Card>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Card className="w-80 p-6">
       <p className="text-sm font-medium">Sign in</p>
@@ -18,12 +15,12 @@ export const Default: Story = {
       </p>
     </Card>
   ),
-};
+});
 
-export const AsSection: Story = {
+export const AsSection = meta.story({
   render: () => (
     <Card as="section" aria-label="Summary" className="w-80 p-4">
       <p className="text-sm">Rendered as a section element.</p>
     </Card>
   ),
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import {
   linearSchedule,
@@ -8,22 +8,19 @@ import {
 } from "@/storybook/fixtures";
 import { DebtPaymentSplitChart } from "./debt-payment-split-chart";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtPaymentSplitChart",
   component: DebtPaymentSplitChart,
   args: { plan: mortgageSchedule.plan },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof DebtPaymentSplitChart>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Linear = meta.story({ args: { plan: linearSchedule.plan } });
 
-export const Linear: Story = { args: { plan: linearSchedule.plan } };
+export const ZeroRate = meta.story({ args: { plan: zeroRateSchedule.plan } });
 
-export const ZeroRate: Story = { args: { plan: zeroRateSchedule.plan } };
-
-export const WithOverpayments: Story = {
+export const WithOverpayments = meta.story({
   args: { plan: mortgageScheduleWithExtra.withExtra ?? mortgageSchedule.plan },
-};
+});

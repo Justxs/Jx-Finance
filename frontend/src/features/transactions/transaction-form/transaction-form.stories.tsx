@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
@@ -84,37 +84,45 @@ function MutationBackedForm(args: Readonly<ComponentProps<typeof TransactionForm
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionForm",
   component: TransactionForm,
-  args: { accounts, categories, tags, pending: false, onSubmit: fn(), onCancel: fn() },
+  args: {
+    accounts,
+    categories,
+    tags,
+    pending: false,
+    onSubmit: fn(),
+    onCancel: fn(),
+  },
   decorators: [withWidth("w-[min(42rem,90vw)]")],
-} satisfies Meta<typeof TransactionForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const EditExpense = meta.story({ args: { initial: transactions[0] } });
 
-export const EditExpense: Story = { args: { initial: transactions[0] } };
+export const EditIncome = meta.story({ args: { initial: incomeTransaction } });
 
-export const EditIncome: Story = { args: { initial: incomeTransaction } };
+export const EditSplit = meta.story({ args: { initial: splitTransaction } });
 
-export const EditSplit: Story = { args: { initial: splitTransaction } };
+export const EditUncategorised = meta.story({
+  args: { initial: uncategorisedTransaction },
+});
 
-export const EditUncategorised: Story = { args: { initial: uncategorisedTransaction } };
+export const LongDescription = meta.story({
+  args: { initial: longDescriptionTransaction },
+});
 
-export const LongDescription: Story = { args: { initial: longDescriptionTransaction } };
-
-export const SplitTotalMismatch: Story = {
+export const SplitTotalMismatch = meta.story({
   args: { initial: { ...splitTransaction, amount: "999.99" } },
   play: async ({ canvas, args }) => {
     await submitForm(canvas);
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
-export const SplitTurnedIntoIncomeDropsExpenseCategories: Story = {
+export const SplitTurnedIntoIncomeDropsExpenseCategories = meta.story({
   args: { initial: splitTransaction },
   play: async ({ canvas, args }) => {
     await userEvent.click(await canvas.findByRole("radio", { name: "Income" }));
@@ -131,32 +139,34 @@ export const SplitTurnedIntoIncomeDropsExpenseCategories: Story = {
       ),
     );
   },
-};
+});
 
-export const Pending: Story = { args: { initial: transactions[0], pending: true } };
+export const Pending = meta.story({
+  args: { initial: transactions[0], pending: true },
+});
 
-export const WithStatementPayee: Story = {
+export const WithStatementPayee = meta.story({
   args: { initial: { ...transactions[0]!, payee: "MAXIMA LT, UAB" } },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("Payee on the bank statement: MAXIMA LT, UAB"),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const WithoutCancel: Story = { args: { onCancel: undefined } };
+export const WithoutCancel = meta.story({ args: { onCancel: undefined } });
 
-export const NoCategories: Story = { args: { categories: [] } };
+export const NoCategories = meta.story({ args: { categories: [] } });
 
-export const NoAccounts: Story = { args: { accounts: [] } };
+export const NoAccounts = meta.story({ args: { accounts: [] } });
 
-export const NoTags: Story = { args: { tags: [] } };
+export const NoTags = meta.story({ args: { tags: [] } });
 
-export const WithAddAnother: Story = {
+export const WithAddAnother = meta.story({
   args: { onSubmitAndAddAnother: fn(async () => true) },
-};
+});
 
-export const PrefilledFromADuplicate: Story = {
+export const PrefilledFromADuplicate = meta.story({
   args: { prefill: duplicateDraft(splitTransaction) },
   play: async ({ canvas }) => {
     const amounts = await canvas.findAllByLabelText(/^Amount(, line \d+)?$/u);
@@ -166,12 +176,14 @@ export const PrefilledFromADuplicate: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Split into categories" })).toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: "Buto remontas" })).toBeChecked();
   },
-};
+});
 
-export const SaveAsTemplate: Story = {
+export const SaveAsTemplate = meta.story({
   args: { onSaveAsTemplate: fn() },
   play: async ({ canvas, args }) => {
-    await fireEvent.change(await canvas.findByLabelText("Amount"), { target: { value: "12,50" } });
+    await fireEvent.change(await canvas.findByLabelText("Amount"), {
+      target: { value: "12,50" },
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Save as template" }));
     await userEvent.type(await canvas.findByLabelText("Template name"), "Weekly shop");
     await userEvent.click(canvas.getByRole("button", { name: "Save template" }));
@@ -183,9 +195,9 @@ export const SaveAsTemplate: Story = {
     );
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
-export const SaveAsTemplateHiddenWhenEditing: Story = {
+export const SaveAsTemplateHiddenWhenEditing = meta.story({
   args: { initial: transactions[0], onSaveAsTemplate: fn() },
   play: async ({ canvas }) => {
     await canvas.findByLabelText("Amount");
@@ -193,9 +205,9 @@ export const SaveAsTemplateHiddenWhenEditing: Story = {
       canvas.queryByRole("button", { name: "Save as template" }),
     ).not.toBeInTheDocument();
   },
-};
+});
 
-export const SaveAndAddAnother: Story = {
+export const SaveAndAddAnother = meta.story({
   args: { onSubmitAndAddAnother: fn(async () => true) },
   play: async ({ canvas, args }) => {
     const amount = await canvas.findByLabelText("Amount");
@@ -209,9 +221,9 @@ export const SaveAndAddAnother: Story = {
     await expect(amount).toHaveFocus();
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
-export const EditingANote: Story = {
+export const EditingANote = meta.story({
   args: { initial: transactions[7] },
   play: async ({ canvas, args }) => {
     const note = await canvas.findByLabelText("Note");
@@ -220,20 +232,25 @@ export const EditingANote: Story = {
     await submitForm(canvas);
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ note: "Tomo gimtadienis", description: "Forum Cinemas Vingis" }),
+        expect.objectContaining({
+          note: "Tomo gimtadienis",
+          description: "Forum Cinemas Vingis",
+        }),
       ),
     );
   },
-};
+});
 
-export const EditingAPlace: Story = {
+export const EditingAPlace = meta.story({
   args: { initial: transactions[0] },
   parameters: withHandlers(getSettingsMockHandler(settingsWith({ features: { locations: true } }))),
   play: async ({ canvas, args }) => {
     const place = await canvas.findByRole("combobox", { name: "Place" });
     await expect(place).toHaveValue("Maxima X, Ukmergės g. 282, Vilnius");
     await expect(canvas.getByText(/Location saved/u)).toBeVisible();
-    await fireEvent.change(place, { target: { value: "  Maxima X, Ukmergės g. 282  " } });
+    await fireEvent.change(place, {
+      target: { value: "  Maxima X, Ukmergės g. 282  " },
+    });
     await submitForm(canvas);
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
@@ -245,24 +262,24 @@ export const EditingAPlace: Story = {
       ),
     );
   },
-};
+});
 
-export const PlaceHiddenWhileTheSwitchIsOff: Story = {
+export const PlaceHiddenWhileTheSwitchIsOff = meta.story({
   args: { initial: transactions[0] },
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("Note")).toBeVisible();
     await expect(canvas.queryByRole("combobox", { name: "Place" })).toBeNull();
   },
-};
+});
 
-export const ValidationErrors: Story = {
+export const ValidationErrors = meta.story({
   play: async ({ canvas, args }) => {
     await submitForm(canvas);
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ServerLineError: Story = {
+export const ServerLineError = meta.story({
   args: {
     initial: splitTransaction,
     onSubmit: fn(() => Promise.reject(splitLineProblem)),
@@ -282,9 +299,9 @@ export const ServerLineError: Story = {
     await expect(alert).toHaveTextContent("The month is closed for this account.");
     await expect(alert).not.toHaveTextContent("Enter an amount greater than 0, e.g. 12.34.");
   },
-};
+});
 
-export const RecordRefundOfAPurchase: Story = {
+export const RecordRefundOfAPurchase = meta.story({
   args: { prefill: refundDraft(transactions[0] ?? linkedRefund) },
   play: async ({ canvas, args }) => {
     await expect(await canvas.findByRole("radio", { name: "Refund" })).toBeChecked();
@@ -294,7 +311,9 @@ export const RecordRefundOfAPurchase: Story = {
       canvas.queryByRole("checkbox", { name: "Split into categories" }),
     ).not.toBeInTheDocument();
 
-    await fireEvent.change(canvas.getByLabelText("Amount"), { target: { value: "10,00" } });
+    await fireEvent.change(canvas.getByLabelText("Amount"), {
+      target: { value: "10,00" },
+    });
     await submitForm(canvas);
 
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
@@ -307,9 +326,9 @@ export const RecordRefundOfAPurchase: Story = {
       }),
     );
   },
-};
+});
 
-export const EditLinkedRefund: Story = {
+export const EditLinkedRefund = meta.story({
   args: { initial: linkedRefund },
   play: async ({ canvas, args }) => {
     await expect(await canvas.findByRole("radio", { name: "Refund" })).toBeChecked();
@@ -319,21 +338,24 @@ export const EditLinkedRefund: Story = {
 
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
     await expect(args.onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: "-29.95", refundOfTransactionId: null }),
+      expect.objectContaining({
+        amount: "-29.95",
+        refundOfTransactionId: null,
+      }),
     );
   },
-};
+});
 
-export const EditUnlinkedRefund: Story = {
+export const EditUnlinkedRefund = meta.story({
   args: { initial: unlinkedRefund },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("radio", { name: "Refund" })).toBeChecked();
     await expect(canvas.getByLabelText("Amount")).toHaveValue("5.00");
     await expect(canvas.queryByText(/^Refund of /u)).not.toBeInTheDocument();
   },
-};
+});
 
-export const SpreadOverTwelveMonths: Story = {
+export const SpreadOverTwelveMonths = meta.story({
   play: async ({ canvas, args }) => {
     await fireEvent.change(await canvas.findByLabelText("Amount"), {
       target: { value: "360.00" },
@@ -347,9 +369,9 @@ export const SpreadOverTwelveMonths: Story = {
       ),
     );
   },
-};
+});
 
-export const EditSpread: Story = {
+export const EditSpread = meta.story({
   args: { initial: spreadTransaction },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("combobox", { name: "Spread over" })).toHaveTextContent(
@@ -364,9 +386,9 @@ export const EditSpread: Story = {
       "12 months",
     );
   },
-};
+});
 
-export const SuggestsACategory: Story = {
+export const SuggestsACategory = meta.story({
   args: { prefill: { accountId: ids.accounts.checking, amount: "12.40" } },
   parameters: learnedCategoriesOn,
   beforeEach: () => suggestionRequested.mockClear(),
@@ -389,11 +411,15 @@ export const SuggestsACategory: Story = {
       amount: "12.40",
     });
   },
-};
+});
 
-export const NoSuggestionForARefund: Story = {
+export const NoSuggestionForARefund = meta.story({
   args: {
-    prefill: { accountId: ids.accounts.checking, type: "expense", amount: "-5.00" },
+    prefill: {
+      accountId: ids.accounts.checking,
+      type: "expense",
+      amount: "-5.00",
+    },
   },
   parameters: learnedCategoriesOn,
   beforeEach: () => suggestionRequested.mockClear(),
@@ -408,4 +434,4 @@ export const NoSuggestionForARefund: Story = {
       expect.objectContaining({ type: "expense" }),
     );
   },
-};
+});

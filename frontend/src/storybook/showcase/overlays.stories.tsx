@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog/confirm-delete-dialog";
@@ -8,10 +8,7 @@ import { FormGrid } from "@/components/ui/form-grid/form-grid";
 import { Input } from "@/components/ui/input/input";
 import { Label } from "@/components/ui/label/label";
 
-const meta = { title: "Components/Overlays" } satisfies Meta;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: "Components/Overlays" });
 
 function OverlaysExample() {
   const [editing, setEditing] = useState(false);
@@ -68,4 +65,4 @@ function OverlaysExample() {
   );
 }
 
-export const Overview: Story = { render: () => <OverlaysExample /> };
+export const Overview = meta.story({ render: () => <OverlaysExample /> });

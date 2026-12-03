@@ -1,9 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { getAccountsMockHandler } from "@/api/generated/accounts/accounts.msw";
 import { getCreateSettlementMockHandler } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Card } from "@/components/ui/card/card";
+import { storyRouter } from "@/storybook/decorators";
 import {
   accounts,
   familyHousehold,
@@ -16,11 +17,15 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { chooseOption } from "@/storybook/interactions";
 import { SettlementForm } from "./settlement-dialog";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/SettlementForm",
   component: SettlementForm,
-  parameters: { route: "/households" },
-  args: { household: familyHousehold, payment: settleUp.payments[0], onClose: fn() },
+  parameters: { tanstack: { router: storyRouter("/households") } },
+  args: {
+    household: familyHousehold,
+    payment: settleUp.payments[0],
+    onClose: fn(),
+  },
   render: (args) => (
     <Card className="w-[36rem] max-w-full p-6">
       <QueryBoundary fallback={null}>
@@ -28,25 +33,22 @@ const meta = {
       </QueryBoundary>
     </Card>
   ),
-} satisfies Meta<typeof SettlementForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("textbox", { name: "Amount" })).toHaveValue("42.50");
   },
-};
+});
 
-export const RecordsAPayment: Story = {
+export const RecordsAPayment = meta.story({
   play: async ({ args, canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Record payment" }));
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const NoVisibleAccountOfTheOtherMember: Story = {
+export const NoVisibleAccountOfTheOtherMember = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("checkbox", { name: "Also record a transfer" }));
     await expect(
@@ -56,18 +58,18 @@ export const NoVisibleAccountOfTheOtherMember: Story = {
     ).toBeVisible();
     await expect(canvas.queryByRole("combobox", { name: "From account" })).toBeNull();
   },
-};
+});
 
-export const WithATransfer: Story = {
+export const WithATransfer = meta.story({
   parameters: withHandlers(getAccountsMockHandler([...accounts, partnerSharedAccount])),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("checkbox", { name: "Also record a transfer" }));
     await expect(await canvas.findByRole("combobox", { name: "From account" })).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: "To account" })).toBeVisible();
   },
-};
+});
 
-export const ChangingTheCurrencyClearsTheAccounts: Story = {
+export const ChangingTheCurrencyClearsTheAccounts = meta.story({
   parameters: withHandlers(getAccountsMockHandler([...accounts, partnerSharedAccount])),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("checkbox", { name: "Also record a transfer" }));
@@ -82,11 +84,11 @@ export const ChangingTheCurrencyClearsTheAccounts: Story = {
       "Choose an account",
     );
   },
-};
+});
 
-export const WithoutASuggestion: Story = { args: { payment: undefined } };
+export const WithoutASuggestion = meta.story({ args: { payment: undefined } });
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   parameters: withHandlers(getCreateSettlementMockHandler(failWith(settlementAccountOwnerProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Record payment" }));
@@ -94,9 +96,9 @@ export const ServerError: Story = {
       "The money must leave an account of the payer and arrive in an account of the payee.",
     );
   },
-};
+});
 
-export const Saving: Story = {
+export const Saving = meta.story({
   parameters: withHandlers(getCreateSettlementMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Record payment" }));
@@ -107,4 +109,4 @@ export const Saving: Story = {
       ),
     );
   },
-};
+});

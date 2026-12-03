@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Disclosure } from "./disclosure";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Disclosure",
   component: Disclosure,
   args: {
@@ -12,15 +12,15 @@ const meta = {
       </p>
     ),
   },
-} satisfies Meta<typeof Disclosure>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const DefaultOpen = meta.story({ args: { defaultOpen: true } });
 
-export const DefaultOpen: Story = { args: { defaultOpen: true } };
-
-export const Divided: Story = {
-  args: { className: "mt-6 border-t pt-3 text-sm", summary: "How do I set up a Flex Query?" },
-};
+export const Divided = meta.story({
+  args: {
+    className: "mt-6 border-t pt-3 text-sm",
+    summary: "How do I set up a Flex Query?",
+  },
+});

@@ -316,14 +316,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: [
-          "**/*.stories.tsx",
-          ".storybook/**",
-          "*.config.ts",
-          "src/routes/**",
-          "e2e/**",
-          "lint/**",
-        ],
+        files: [".storybook/**", "*.config.ts", "src/routes/**", "e2e/**", "lint/**"],
         rules: {
           "import/no-default-export": "off",
         },

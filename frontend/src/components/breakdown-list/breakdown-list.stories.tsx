@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { BreakdownList } from "./breakdown-list";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/BreakdownList",
   component: BreakdownList,
   decorators: [withWidth("card")],
-  parameters: { route: "/reports" },
+  parameters: { tanstack: { router: storyRouter("/reports") } },
   args: {
     dateFrom: "2026-09-01",
     dateTo: "2026-09-30",
@@ -29,19 +29,16 @@ const meta = {
       { key: "other", name: "Other", amount: 64.5, icon: "shapes" },
     ],
   },
-} satisfies Meta<typeof BreakdownList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Groceries" })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Other" })).not.toBeInTheDocument();
   },
-};
+});
 
-export const Compared: Story = {
+export const Compared = meta.story({
   args: {
     rows: [
       {
@@ -51,25 +48,48 @@ export const Compared: Story = {
         comparisonAmount: 400,
         filter: { tagIds: "00000000-0000-4000-8000-000000000003" },
       },
-      { key: "untagged", name: "Untagged", amount: 120, comparisonAmount: 180, muted: true },
+      {
+        key: "untagged",
+        name: "Untagged",
+        amount: 120,
+        comparisonAmount: 180,
+        muted: true,
+      },
     ],
   },
-};
+});
 
-export const Income: Story = {
+export const Income = meta.story({
   args: {
     type: "income",
     rows: [
-      { key: "salary", name: "Salary", amount: 3200, comparisonAmount: 3000, icon: "banknote" },
-      { key: "interest", name: "Interest", amount: 42.5, comparisonAmount: 50, icon: "piggy-bank" },
+      {
+        key: "salary",
+        name: "Salary",
+        amount: 3200,
+        comparisonAmount: 3000,
+        icon: "banknote",
+      },
+      {
+        key: "interest",
+        name: "Interest",
+        amount: 42.5,
+        comparisonAmount: 50,
+        icon: "piggy-bank",
+      },
     ],
   },
-};
+});
 
-export const CategoryBelowZero: Story = {
+export const CategoryBelowZero = meta.story({
   args: {
     rows: [
-      { key: "groceries", name: "Groceries", amount: 100, icon: "shopping-cart" },
+      {
+        key: "groceries",
+        name: "Groceries",
+        amount: 100,
+        icon: "shopping-cart",
+      },
       { key: "clothes", name: "Clothes", amount: -60, icon: "shirt" },
     ],
   },
@@ -78,4 +98,4 @@ export const CategoryBelowZero: Story = {
     await expect(canvas.getByText("−€60.00")).toBeInTheDocument();
     await expect(canvas.queryByText("-60%")).not.toBeInTheDocument();
   },
-};
+});

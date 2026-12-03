@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import { ForecastWhatIf } from "./forecast-what-if";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ForecastWhatIf",
   component: ForecastWhatIf,
   args: {
@@ -15,18 +15,15 @@ const meta = {
     onChange: fn(),
   },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof ForecastWhatIf>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Closed = meta.story();
 
-export const Closed: Story = {};
-
-export const Shown: Story = {
+export const Shown = meta.story({
   args: { whatIf: { accountId: "account", amount: -1400, date: "2026-10-03" } },
-};
+});
 
-export const SendsANegativeAmount: Story = {
+export const SendsANegativeAmount = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByText("Try a payment"));
     const submit = canvas.getByRole("button", { name: "Show in forecast" });
@@ -39,4 +36,4 @@ export const SendsANegativeAmount: Story = {
       date: "2026-09-18",
     });
   },
-};
+});

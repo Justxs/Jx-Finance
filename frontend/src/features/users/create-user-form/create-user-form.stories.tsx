@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { fn } from "storybook/test";
 import { getCreateUserMockHandler } from "@/api/generated/users/users.msw";
 import { Modal } from "@/components/modal";
@@ -7,7 +7,7 @@ import { validationProblem } from "@/storybook/fixtures";
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { CreateUserForm } from "./create-user-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Users/CreateUserForm",
   component: CreateUserForm,
   args: { onClose: fn() },
@@ -16,37 +16,37 @@ const meta = {
       <CreateUserForm {...args} />
     </Card>
   ),
-} satisfies Meta<typeof CreateUserForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Narrow: Story = {
+export const Narrow = meta.story({
   render: (args) => (
     <Card className="w-72 p-4">
       <CreateUserForm {...args} />
     </Card>
   ),
-};
+});
 
-export const InModal: Story = {
+export const InModal = meta.story({
   render: (args) => (
     <Modal open onOpenChange={args.onClose} title="Add user">
       <CreateUserForm {...args} />
     </Modal>
   ),
-};
+});
 
-export const ValidationErrorAfterSubmit: Story = {
+export const ValidationErrorAfterSubmit = meta.story({
   parameters: withHandlers(
     getCreateUserMockHandler(
-      failWith({ ...validationProblem, detail: "A user with this email already exists." }),
+      failWith({
+        ...validationProblem,
+        detail: "A user with this email already exists.",
+      }),
     ),
   ),
-};
+});
 
-export const PendingAfterSubmit: Story = {
+export const PendingAfterSubmit = meta.story({
   parameters: withHandlers(getCreateUserMockHandler(pending)),
-};
+});

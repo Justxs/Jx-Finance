@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn } from "storybook/test";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import { accounts, checkingAccount, ids, sharedAccount } from "@/storybook/fixtures";
 import { AccountsTable } from "./accounts-table";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/AccountsTable",
   component: AccountsTable,
-  parameters: { layout: "fullscreen", route: "/accounts" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/accounts") } },
   args: {
     accounts,
     stale: false,
@@ -22,27 +22,32 @@ const meta = {
     ),
   },
   decorators: [withPageFrame],
-} satisfies Meta<typeof AccountsTable>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({ args: { accounts: [] } });
 
-export const Empty: Story = { args: { accounts: [] } };
-
-export const FilteredNoMatches: Story = {
+export const FilteredNoMatches = meta.story({
   args: { accounts: [] },
-  parameters: { route: "/accounts?search=nothing&type=cash" },
-};
+  parameters: {
+    tanstack: { router: storyRouter("/accounts", { search: "nothing", type: "cash" }) },
+  },
+});
 
-export const Sorted: Story = { parameters: { route: "/accounts?sort=name&direction=asc" } };
+export const Sorted = meta.story({
+  parameters: {
+    tanstack: { router: storyRouter("/accounts", { sort: "name", direction: "asc" }) },
+  },
+});
 
-export const Stale: Story = { args: { stale: true } };
+export const Stale = meta.story({ args: { stale: true } });
 
-export const Deleting: Story = { args: { deletingId: ids.accounts.savings } };
+export const Deleting = meta.story({
+  args: { deletingId: ids.accounts.savings },
+});
 
-export const CreditCard: Story = {
+export const CreditCard = meta.story({
   args: {
     accounts: [
       checkingAccount,
@@ -61,9 +66,9 @@ export const CreditCard: Story = {
   play: async ({ canvas }) => {
     await expect((await canvas.findAllByText(/Owed €450.20|Skola 450,20/u))[0]).toBeVisible();
   },
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   args: {
     accounts: [
       {
@@ -76,12 +81,12 @@ export const LongContent: Story = {
       sharedAccount,
     ],
   },
-};
+});
 
 const longLithuanianName =
   "Šeimos bendra einamoji sąskaita kasdienėms išlaidoms, komunaliniams mokesčiams ir vaikų būrelių įmokoms";
 
-export const ManyCurrenciesLongName: Story = {
+export const ManyCurrenciesLongName = meta.story({
   args: {
     accounts: [
       {
@@ -109,4 +114,4 @@ export const ManyCurrenciesLongName: Story = {
     await Promise.all(names.map((name) => expect(name).toHaveClass("wrap-break-word")));
     await expect(canvas.getAllByText(/^IDR\s7,890,123,456(?:\.00)?$/u)).not.toHaveLength(0);
   },
-};
+});

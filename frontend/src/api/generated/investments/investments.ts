@@ -1048,92 +1048,6 @@ export function usePortfolioSuspense<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getCreateSecurityUrl = () => {
-  return `/api/investments/securities`;
-};
-
-/**
- * Adds a stock, ETF, fund, bond or other instrument that trades can refer to. Open to every signed-in user, because recording a first trade needs it. Symbol and currency together must be unique; the operation only ever adds, it never changes an existing security. Only an administrator may set a price source; anyone else leaves it at none.
- * @summary Add a security
- */
-export const createSecurity = async (
-  saveSecurityRequest: SaveSecurityRequest,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<SecurityResponse> => {
-  return customFetch<SecurityResponse>(getCreateSecurityUrl(), {
-    ...options,
-    method: "POST",
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    body: JSON.stringify(saveSecurityRequest),
-  });
-};
-
-export const getCreateSecurityMutationKey = () => ["createSecurity"] as const;
-
-export const getCreateSecurityMutationOptions = <
-  TError = ErrorType<ProblemDetails>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createSecurity>>,
-    TError,
-    CreateSecurityMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createSecurity>>,
-  TError,
-  CreateSecurityMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateSecurityMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createSecurity>>,
-    CreateSecurityMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return createSecurity(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type CreateSecurityMutationResult = NonNullable<Awaited<ReturnType<typeof createSecurity>>>;
-export type CreateSecurityMutationBody = SaveSecurityRequest;
-export type CreateSecurityMutationError = ErrorType<ProblemDetails>;
-export type CreateSecurityMutationVariables = { data: SaveSecurityRequest };
-
-/**
- * Adds a stock, ETF, fund, bond or other instrument that trades can refer to. Open to every signed-in user, because recording a first trade needs it. Symbol and currency together must be unique; the operation only ever adds, it never changes an existing security. Only an administrator may set a price source; anyone else leaves it at none.
- * @summary Add a security
- */
-export const useCreateSecurity = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createSecurity>>,
-      TError,
-      CreateSecurityMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createSecurity>>,
-  TError,
-  CreateSecurityMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateSecurityMutationOptions(options), queryClient);
-};
 export const getSecuritiesUrl = (params?: SecuritiesParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1381,6 +1295,92 @@ export function useSecuritiesSuspense<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getCreateSecurityUrl = () => {
+  return `/api/investments/securities`;
+};
+
+/**
+ * Adds a stock, ETF, fund, bond or other instrument that trades can refer to. Open to every signed-in user, because recording a first trade needs it. Symbol and currency together must be unique; the operation only ever adds, it never changes an existing security. Only an administrator may set a price source; anyone else leaves it at none.
+ * @summary Add a security
+ */
+export const createSecurity = async (
+  saveSecurityRequest: SaveSecurityRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<SecurityResponse> => {
+  return customFetch<SecurityResponse>(getCreateSecurityUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(saveSecurityRequest),
+  });
+};
+
+export const getCreateSecurityMutationKey = () => ["createSecurity"] as const;
+
+export const getCreateSecurityMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSecurity>>,
+    TError,
+    CreateSecurityMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSecurity>>,
+  TError,
+  CreateSecurityMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateSecurityMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSecurity>>,
+    CreateSecurityMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createSecurity(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSecurityMutationResult = NonNullable<Awaited<ReturnType<typeof createSecurity>>>;
+export type CreateSecurityMutationBody = SaveSecurityRequest;
+export type CreateSecurityMutationError = ErrorType<ProblemDetails>;
+export type CreateSecurityMutationVariables = { data: SaveSecurityRequest };
+
+/**
+ * Adds a stock, ETF, fund, bond or other instrument that trades can refer to. Open to every signed-in user, because recording a first trade needs it. Symbol and currency together must be unique; the operation only ever adds, it never changes an existing security. Only an administrator may set a price source; anyone else leaves it at none.
+ * @summary Add a security
+ */
+export const useCreateSecurity = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createSecurity>>,
+      TError,
+      CreateSecurityMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createSecurity>>,
+  TError,
+  CreateSecurityMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateSecurityMutationOptions(options), queryClient);
+};
 export const getUpdateSecurityUrl = (id: string) => {
   return `/api/investments/securities/${id}`;
 };

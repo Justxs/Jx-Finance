@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { FieldError } from "@/components/ui/field-error";
 import { Label } from "@/components/ui/label/label";
@@ -38,24 +38,29 @@ function DatePickerExample({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/DatePicker",
   component: DatePicker,
-} satisfies Meta<typeof DatePicker>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <DatePickerExample /> });
 
-export const Default: Story = { render: () => <DatePickerExample /> };
+export const Empty = meta.story({
+  render: () => <DatePickerExample initialValue="" />,
+});
 
-export const Empty: Story = { render: () => <DatePickerExample initialValue="" /> };
-
-export const CustomPlaceholder: Story = {
+export const CustomPlaceholder = meta.story({
   render: () => <DatePickerExample initialValue="" placeholder="No end date" />,
-};
+});
 
-export const Disabled: Story = { render: () => <DatePickerExample disabled /> };
+export const Disabled = meta.story({
+  render: () => <DatePickerExample disabled />,
+});
 
-export const Invalid: Story = { render: () => <DatePickerExample initialValue="" invalid /> };
+export const Invalid = meta.story({
+  render: () => <DatePickerExample initialValue="" invalid />,
+});
 
-export const NarrowContainer: Story = { render: () => <DatePickerExample className="w-28" /> };
+export const NarrowContainer = meta.story({
+  render: () => <DatePickerExample className="w-28" />,
+});

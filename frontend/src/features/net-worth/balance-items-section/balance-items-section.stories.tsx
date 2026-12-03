@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "@/components/ui/button/button";
 import { withWidth } from "@/storybook/decorators";
@@ -41,7 +41,7 @@ const items: BalanceItem<unknown>[] = [
   ),
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/BalanceItemsSection",
   component: BalanceItemsSection,
   args: {
@@ -54,31 +54,30 @@ const meta = {
     form: StubForm,
   },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof BalanceItemsSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const ExpenseTone: Story = {
+export const ExpenseTone = meta.story({
   args: { title: "Debts", addLabel: "Add debt", tone: "expense" },
-};
+});
 
-export const Empty: Story = { args: { items: [] } };
+export const Empty = meta.story({ args: { items: [] } });
 
-export const DeletePending: Story = {
-  args: { deleteMutation: { mutate: fn(), isPending: true, variables: { id: "2" } } },
-};
+export const DeletePending = meta.story({
+  args: {
+    deleteMutation: { mutate: fn(), isPending: true, variables: { id: "2" } },
+  },
+});
 
-export const AddDialogOpen: Story = {
+export const AddDialogOpen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add asset" }));
     await openedDialog();
   },
-};
+});
 
-export const SharedWithHousehold: Story = {
+export const SharedWithHousehold = meta.story({
   args: {
     items: [
       { ...items[0]!, scope: "shared", householdId: familyHousehold.id },
@@ -88,4 +87,4 @@ export const SharedWithHousehold: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(`Shared · ${familyHousehold.name}`)).toBeVisible();
   },
-};
+});

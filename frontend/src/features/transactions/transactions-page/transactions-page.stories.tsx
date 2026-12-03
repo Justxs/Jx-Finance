@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { getCreateTransactionGroupMockHandler } from "@/api/generated/transaction-groups/transaction-groups.msw";
 import {
@@ -10,7 +10,7 @@ import {
 } from "@/api/generated/transactions/transactions.msw";
 import { getRestoreTransactionsMockHandler } from "@/api/generated/trash/trash.msw";
 import { savedFilters, transactionTemplates } from "@/features/transactions/transaction-views";
-import { withPageFrame } from "@/storybook/decorators";
+import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   ids,
   ledgerItemsOf,
@@ -35,45 +35,54 @@ import {
 } from "@/storybook/interactions";
 import { TransactionsPage } from "./transactions-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionsPage",
   component: TransactionsPage,
-  parameters: { layout: "fullscreen", route: "/transactions" },
+  parameters: { layout: "fullscreen", tanstack: { router: storyRouter("/transactions") } },
   decorators: [withPageFrame],
-} satisfies Meta<typeof TransactionsPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const SecondPage = meta.story({
+  parameters: { tanstack: { router: storyRouter("/transactions", { page: 2 }) } },
+});
 
-export const SecondPage: Story = { parameters: { route: "/transactions?page=2" } };
-
-export const PastTheLastPage: Story = {
-  parameters: { route: "/transactions?page=999" },
+export const PastTheLastPage = meta.story({
+  parameters: { tanstack: { router: storyRouter("/transactions", { page: 999 }) } },
   play: async ({ canvas }) => {
     await expect(await canvas.findAllByRole("button", { name: /^Actions: / })).not.toHaveLength(0);
     await expect(canvas.getByRole("button", { name: "Next" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Previous" })).toBeEnabled();
   },
-};
+});
 
-export const FilteredExpenses: Story = {
-  parameters: { route: "/transactions?type=expense&sort=amount&direction=desc" },
-};
+export const FilteredExpenses = meta.story({
+  parameters: {
+    tanstack: {
+      router: storyRouter("/transactions", { type: "expense", sort: "amount", direction: "desc" }),
+    },
+  },
+});
 
-export const FilteredByDateRange: Story = {
-  parameters: { route: "/transactions?dateFrom=2026-09-01&dateTo=2026-09-07" },
-};
+export const FilteredByDateRange = meta.story({
+  parameters: {
+    tanstack: {
+      router: storyRouter("/transactions", { dateFrom: "2026-09-01", dateTo: "2026-09-07" }),
+    },
+  },
+});
 
-export const NoSearchMatches: Story = {
-  parameters: { route: "/transactions?search=does-not-exist" },
-};
+export const NoSearchMatches = meta.story({
+  parameters: { tanstack: { router: storyRouter("/transactions", { search: "does-not-exist" }) } },
+});
 
-export const AddDialogFromUrl: Story = { parameters: { route: "/transactions?new=true" } };
+export const AddDialogFromUrl = meta.story({
+  parameters: { tanstack: { router: storyRouter("/transactions", { new: true }) } },
+});
 
-export const SaveAndAddAnother: Story = {
-  parameters: { route: "/transactions?new=true" },
+export const SaveAndAddAnother = meta.story({
+  parameters: { tanstack: { router: storyRouter("/transactions", { new: true }) } },
   play: async () => {
     const dialog = within(await openedDialog());
     const amount = await dialog.findByLabelText("Amount");
@@ -83,9 +92,9 @@ export const SaveAndAddAnother: Story = {
     await expect(screen.getByRole("dialog")).not.toHaveAttribute("data-closed");
     await waitFor(() => expect(amount).toHaveFocus());
   },
-};
+});
 
-export const BulkSelection: Story = {
+export const BulkSelection = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const boxes = await canvas.findAllByRole("checkbox", { name: /^Select: / });
     const enabled = boxes.filter((box) => box.getAttribute("aria-disabled") !== "true");
@@ -114,9 +123,9 @@ export const BulkSelection: Story = {
     await user.keyboard("{/Shift}");
     await expect(await canvas.findByText("5 selected")).toBeVisible();
   },
-};
+});
 
-export const SelectionKeptAcrossASort: Story = {
+export const SelectionKeptAcrossASort = meta.story({
   play: async ({ canvas }) => {
     const boxes = await canvas.findAllByRole("checkbox", { name: /^Select: / });
     const enabled = boxes.filter((box) => box.getAttribute("aria-disabled") !== "true");
@@ -129,11 +138,11 @@ export const SelectionKeptAcrossASort: Story = {
     await canvas.findByRole("button", { name: "Sort Date ascending" });
     await expect(await canvas.findByText("2 selected")).toBeVisible();
   },
-};
+});
 
 const grouped = fn();
 
-export const GroupingTwoSelectedRows: Story = {
+export const GroupingTwoSelectedRows = meta.story({
   parameters: withHandlers(
     getCreateTransactionGroupMockHandler(async ({ request }) => {
       grouped(await request.json());
@@ -142,7 +151,9 @@ export const GroupingTwoSelectedRows: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findAllByRole("button", { name: "Show the 3 rows of Kelionė į Rygą" }),
+      await canvas.findAllByRole("button", {
+        name: "Show the 3 rows of Kelionė į Rygą",
+      }),
     ).not.toHaveLength(0);
     const boxes = await canvas.findAllByRole("checkbox", { name: /^Select: / });
     const enabled = boxes.filter((box) => box.getAttribute("aria-disabled") !== "true");
@@ -167,7 +178,7 @@ export const GroupingTwoSelectedRows: Story = {
     );
     await waitFor(() => expect(canvas.queryByText("2 selected")).not.toBeInTheDocument());
   },
-};
+});
 
 async function selectTwoRows(canvas: Canvas) {
   const boxes = await canvas.findAllByRole("checkbox", { name: /^Select: / });
@@ -177,7 +188,7 @@ async function selectTwoRows(canvas: Canvas) {
   return within(canvas.getByRole("group", { name: "Selected transactions" }));
 }
 
-export const MovingSelectedRowsWithARefusal: Story = {
+export const MovingSelectedRowsWithARefusal = meta.story({
   parameters: withHandlers(
     getBulkMoveTransactionsMockHandler({
       moved: 1,
@@ -208,11 +219,11 @@ export const MovingSelectedRowsWithARefusal: Story = {
     ).toBeVisible();
     await waitFor(() => expect(canvas.queryByText("2 selected")).not.toBeInTheDocument());
   },
-};
+});
 
 const deletedIds = fn();
 
-export const DeletingSelectedRowsAndUndoingWithARefusal: Story = {
+export const DeletingSelectedRowsAndUndoingWithARefusal = meta.story({
   parameters: withHandlers(
     getBulkDeleteTransactionsMockHandler(async ({ request }) => {
       deletedIds(await request.json());
@@ -250,10 +261,12 @@ export const DeletingSelectedRowsAndUndoingWithARefusal: Story = {
       screen.getByText("The account or category this entry needs is gone. Restore that first."),
     ).toBeVisible();
   },
-};
+});
 
-export const SavingAndApplyingAFilter: Story = {
-  parameters: { route: "/transactions?type=expense&search=lidl" },
+export const SavingAndApplyingAFilter = meta.story({
+  parameters: {
+    tanstack: { router: storyRouter("/transactions", { type: "expense", search: "lidl" }) },
+  },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Saved filters/ }));
     await userEvent.type(
@@ -274,30 +287,38 @@ export const SavingAndApplyingAFilter: Story = {
 
     await userEvent.click(await canvas.findByRole("button", { name: /^Saved filters/ }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "Apply saved filter: Lidl expenses" }),
+      await screen.findByRole("button", {
+        name: "Apply saved filter: Lidl expenses",
+      }),
     );
 
     await waitFor(() => expect(canvas.getByRole("list", { name: "Active filters" })).toBeVisible());
   },
-};
+});
 
-export const RemovingOneActiveFilter: Story = {
-  parameters: { route: "/transactions?type=expense&search=lidl" },
+export const RemovingOneActiveFilter = meta.story({
+  parameters: {
+    tanstack: { router: storyRouter("/transactions", { type: "expense", search: "lidl" }) },
+  },
   play: async ({ canvas }) => {
     const active = await canvas.findByRole("list", { name: "Active filters" });
     await expect(within(active).getByText("“lidl”")).toBeVisible();
     await expect(
-      canvas.getByRole("button", { name: "Filter by Description (now: “lidl”)" }),
+      canvas.getByRole("button", {
+        name: "Filter by Description (now: “lidl”)",
+      }),
     ).toBeInTheDocument();
     await userEvent.click(
-      within(active).getByRole("button", { name: "Remove filter Type: Expense" }),
+      within(active).getByRole("button", {
+        name: "Remove filter Type: Expense",
+      }),
     );
     await waitFor(() => expect(within(active).queryByText("Expense")).not.toBeInTheDocument());
     await expect(within(active).getByText("“lidl”")).toBeVisible();
   },
-};
+});
 
-export const SavedFilterNamingADeletedCategory: Story = {
+export const SavedFilterNamingADeletedCategory = meta.story({
   beforeEach: () => {
     savedFilters.save("Renovation", {
       filter: { categoryId: "44444444-0000-4000-8000-000000000099" },
@@ -312,13 +333,13 @@ export const SavedFilterNamingADeletedCategory: Story = {
     await waitFor(() => expect(canvas.getByRole("list", { name: "Active filters" })).toBeVisible());
     await expect(canvas.getAllByRole("table")[0]).toBeVisible();
   },
-};
+});
 
 const keptPair = fn();
 
-export const KeepingBothPossibleDuplicates: Story = {
+export const KeepingBothPossibleDuplicates = meta.story({
   parameters: {
-    route: "/transactions?duplicates=true",
+    tanstack: { router: storyRouter("/transactions", { duplicates: true }) },
     ...withHandlers(
       getLedgerMockHandler({
         items: ledgerItemsOf(possibleDuplicatePair),
@@ -344,9 +365,9 @@ export const KeepingBothPossibleDuplicates: Story = {
       await screen.findByText("Kept both. This pair will not be offered again."),
     ).toBeVisible();
   },
-};
+});
 
-export const DuplicatingASplitRow: Story = {
+export const DuplicatingASplitRow = meta.story({
   play: async ({ canvas }) => {
     const actions = await canvas.findAllByRole("button", {
       name: `Actions: ${splitTransaction.description ?? ""}`,
@@ -360,9 +381,9 @@ export const DuplicatingASplitRow: Story = {
     await expect(dialog.getByRole("checkbox", { name: "Split into categories" })).toBeChecked();
     await expect(dialog.getByRole("checkbox", { name: "Buto remontas" })).toBeChecked();
   },
-};
+});
 
-export const CreatingFromATemplate: Story = {
+export const CreatingFromATemplate = meta.story({
   beforeEach: () => {
     transactionTemplates.save("Weekly shop", {
       values: {
@@ -380,7 +401,9 @@ export const CreatingFromATemplate: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Templates/ }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "New transaction from template: Weekly shop" }),
+      await screen.findByRole("button", {
+        name: "New transaction from template: Weekly shop",
+      }),
     );
 
     const dialog = within(await openedDialog());
@@ -388,14 +411,16 @@ export const CreatingFromATemplate: Story = {
     await expect(dialog.getByLabelText("Description")).toHaveValue("Maxima");
     await expect(dialog.getByRole("checkbox", { name: "Automobilis" })).toBeChecked();
   },
-};
+});
 
-export const SavingATemplateFromTheForm: Story = {
-  parameters: { route: "/transactions?new=true" },
+export const SavingATemplateFromTheForm = meta.story({
+  parameters: { tanstack: { router: storyRouter("/transactions", { new: true }) } },
   play: async () => {
     const dialog = within(await openedDialog());
 
-    await fireEvent.change(await dialog.findByLabelText("Amount"), { target: { value: "42,18" } });
+    await fireEvent.change(await dialog.findByLabelText("Amount"), {
+      target: { value: "42,18" },
+    });
     await userEvent.click(dialog.getByRole("button", { name: "Save as template" }));
     await userEvent.type(await dialog.findByLabelText("Template name"), "Weekly shop");
     await userEvent.click(dialog.getByRole("button", { name: "Save template" }));
@@ -405,9 +430,9 @@ export const SavingATemplateFromTheForm: Story = {
     );
     await expect(transactionTemplates.read()[0]?.values.amount).toBe("42.18");
   },
-};
+});
 
-export const TemplateStillValidates: Story = {
+export const TemplateStillValidates = meta.story({
   beforeEach: () => {
     transactionTemplates.save("Empty shape", {
       values: {
@@ -425,7 +450,9 @@ export const TemplateStillValidates: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Templates/ }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "New transaction from template: Empty shape" }),
+      await screen.findByRole("button", {
+        name: "New transaction from template: Empty shape",
+      }),
     );
 
     const dialog = within(await openedDialog());
@@ -438,14 +465,20 @@ export const TemplateStillValidates: Story = {
     await fireEvent.change(amount, { target: { value: "12,50" } });
     await waitFor(() => expect(dialog.getByRole("button", { name: "Add" })).toBeEnabled());
   },
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const CreatePending: Story = {
+export const CreatePending = meta.story({
   parameters: withHandlers(getCreateTransactionMockHandler(pending)),
-};
+});

@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import {
   getDisableTwoFactorMockHandler,
   getMeMockHandler,
   getSetupTwoFactorMockHandler,
 } from "@/api/generated/auth/auth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import {
   currentUserWithTwoFactor,
   serverErrorProblem,
@@ -13,45 +13,48 @@ import {
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { TwoFactorSettings } from "./two-factor-settings";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/TwoFactorSettings",
   component: TwoFactorSettings,
-  parameters: { route: "/profile" },
+  parameters: { tanstack: { router: storyRouter("/profile") } },
   decorators: [withWidth("column")],
-} satisfies Meta<typeof TwoFactorSettings>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Disabled = meta.story();
 
-export const Disabled: Story = {};
-
-export const Enabled: Story = {
+export const Enabled = meta.story({
   parameters: withHandlers(getMeMockHandler(currentUserWithTwoFactor)),
-};
+});
 
-export const WrongPasswordOnEnable: Story = {
+export const WrongPasswordOnEnable = meta.story({
   parameters: withHandlers(
     getSetupTwoFactorMockHandler(
-      failWith({ ...validationProblem, detail: "Current password is incorrect." }),
+      failWith({
+        ...validationProblem,
+        detail: "Current password is incorrect.",
+      }),
     ),
   ),
-};
+});
 
-export const WrongPasswordOnDisable: Story = {
+export const WrongPasswordOnDisable = meta.story({
   parameters: withHandlers(
     getMeMockHandler(currentUserWithTwoFactor),
     getDisableTwoFactorMockHandler(
-      failWith({ ...validationProblem, detail: "Current password is incorrect." }),
+      failWith({
+        ...validationProblem,
+        detail: "Current password is incorrect.",
+      }),
     ),
   ),
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getMeMockHandler(pending)),
-};
+});
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   parameters: withHandlers(
     getMeMockHandler(failWith({ ...serverErrorProblem, instance: "/api/auth/me" })),
   ),
-};
+});

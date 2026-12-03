@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { i18n } from "@/lib/i18n";
 import { AMOUNT_MASK } from "@/lib/mask-amount";
@@ -7,19 +7,16 @@ import { fonts, palettes, textSizes, themes } from "@/stores/theme-store";
 import { SAMPLE_AMOUNT, withSampleAmount } from "@/storybook/decorators";
 import { AppearancePicker } from "./appearance-picker";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/AppearancePicker",
   component: AppearancePicker,
   parameters: { layout: "padded" },
   beforeEach() {
     savePreferences({ myShare: false });
   },
-} satisfies Meta<typeof AppearancePicker>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("radiogroup")).toEqual([
       canvas.getByRole("radiogroup", { name: "Theme" }),
@@ -50,13 +47,13 @@ export const Default: Story = {
     await expect(canvas.getByRole("radio", { name: "Default" })).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "Full amount" })).toBeChecked();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const ChoosePalette: Story = {
+export const ChoosePalette = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Sepia" }));
     await expect(canvas.getByRole("radio", { name: "Sepia" })).toBeChecked();
@@ -64,9 +61,9 @@ export const ChoosePalette: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "Ledger navy" }));
     await expect(document.documentElement.dataset.palette).toBeUndefined();
   },
-};
+});
 
-export const ChooseFontAndSize: Story = {
+export const ChooseFontAndSize = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "System" }));
     await userEvent.click(canvas.getByRole("radio", { name: "Large" }));
@@ -78,9 +75,9 @@ export const ChooseFontAndSize: Story = {
     await expect(document.documentElement.dataset.font).toBeUndefined();
     await expect(document.documentElement.dataset.textSize).toBeUndefined();
   },
-};
+});
 
-export const ChooseThemeAndLanguage: Story = {
+export const ChooseThemeAndLanguage = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
     await expect(document.documentElement).toHaveClass("dark");
@@ -91,9 +88,9 @@ export const ChooseThemeAndLanguage: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "English" }));
     await expect(i18n.language).toBe("en");
   },
-};
+});
 
-export const HideAmounts: Story = {
+export const HideAmounts = meta.story({
   decorators: [withSampleAmount],
   play: async ({ canvas }) => {
     await expect(canvas.getByText(SAMPLE_AMOUNT)).toBeInTheDocument();
@@ -102,9 +99,9 @@ export const HideAmounts: Story = {
     await expect(readPreferences().amountsHidden).toBe(true);
     await expect(await canvas.findByText(`−€${AMOUNT_MASK}`)).toBeInTheDocument();
   },
-};
+});
 
-export const ShowHiddenAmounts: Story = {
+export const ShowHiddenAmounts = meta.story({
   globals: { amounts: "hidden" },
   decorators: [withSampleAmount],
   play: async ({ canvas }) => {
@@ -114,9 +111,9 @@ export const ShowHiddenAmounts: Story = {
     await expect(readPreferences().amountsHidden).toBe(false);
     await expect(await canvas.findByText(SAMPLE_AMOUNT)).toBeInTheDocument();
   },
-};
+});
 
-export const ChooseRowsPerPage: Story = {
+export const ChooseRowsPerPage = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("radio", { name: "Installation default (20)" })).toBeChecked();
     await userEvent.click(canvas.getByRole("radio", { name: "50" }));
@@ -125,9 +122,9 @@ export const ChooseRowsPerPage: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "Installation default (20)" }));
     await expect(readPreferences().pageSize).toBeUndefined();
   },
-};
+});
 
-export const ChooseMyShare: Story = {
+export const ChooseMyShare = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "My share" }));
     await expect(canvas.getByRole("radio", { name: "My share" })).toBeChecked();
@@ -135,4 +132,4 @@ export const ChooseMyShare: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "Full amount" }));
     await expect(readPreferences().myShare).toBe(false);
   },
-};
+});

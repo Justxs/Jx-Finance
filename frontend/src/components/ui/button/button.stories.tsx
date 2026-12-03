@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "./button";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/Button",
   component: Button,
   args: { children: "Save changes" },
@@ -19,20 +19,20 @@ const meta = {
         "link-muted",
       ],
     },
-    size: { control: "select", options: ["default", "sm", "lg", "icon", "icon-sm", "inline"] },
+    size: {
+      control: "select",
+      options: ["default", "sm", "lg", "icon", "icon-sm", "inline"],
+    },
   },
-} satisfies Meta<typeof Button>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Pending = meta.story({ args: { pending: true } });
 
-export const Pending: Story = { args: { pending: true } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Variants: Story = {
+export const Variants = meta.story({
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button>Default</Button>
@@ -50,9 +50,9 @@ export const Variants: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
       <Button size="sm">Small</Button>
@@ -66,13 +66,13 @@ export const Sizes: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   render: () => (
     <Button>
       <Plus />
       Add transaction
     </Button>
   ),
-};
+});

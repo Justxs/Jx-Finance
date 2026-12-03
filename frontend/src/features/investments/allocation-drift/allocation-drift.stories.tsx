@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import { AllocationDrift } from "./allocation-drift";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/AllocationDrift",
   component: AllocationDrift,
   decorators: [withWidth("form")],
@@ -15,12 +15,9 @@ const meta = {
       { id: "bond", name: "Bond", value: 0, target: 10 },
     ],
   },
-} satisfies Meta<typeof AllocationDrift>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/Target 60%/)).toBeVisible();
     await expect(canvas.getByText(/18\.4 points above/)).toBeVisible();
@@ -29,9 +26,9 @@ export const Default: Story = {
       canvas.getByText("Arithmetic on recorded holdings at their last prices, not advice."),
     ).toBeVisible();
   },
-};
+});
 
-export const SplitsANewAmount: Story = {
+export const SplitsANewAmount = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "New amount to invest" }), "1000");
     await expect(canvas.getByText(/Add €922\.79/)).toBeVisible();
@@ -39,11 +36,13 @@ export const SplitsANewAmount: Story = {
     await expect(canvas.getAllByText(/^Add €/)).toHaveLength(2);
     await expect(canvas.getByRole("status")).toHaveTextContent("€1,000.00 goes to the buckets");
   },
-};
+});
 
-export const RefusesAnInvalidAmount: Story = {
+export const RefusesAnInvalidAmount = meta.story({
   play: async ({ canvas }) => {
-    const amount = canvas.getByRole("textbox", { name: "New amount to invest" });
+    const amount = canvas.getByRole("textbox", {
+      name: "New amount to invest",
+    });
     await userEvent.type(amount, "12.345");
     await expect(amount).toHaveAttribute("aria-invalid", "true");
     await expect(
@@ -51,25 +50,29 @@ export const RefusesAnInvalidAmount: Story = {
     ).toBeVisible();
     await expect(canvas.queryByText(/^Add /)).toBeNull();
   },
-};
+});
 
-export const NothingHeldYet: Story = {
+export const NothingHeldYet = meta.story({
   args: {
     rows: [
       { id: "etf", name: "ETF", value: 0, target: 80 },
       { id: "bond", name: "Bond", value: 0, target: 20 },
     ],
   },
-};
+});
 
-export const Phone: Story = {
+export const Phone = meta.story({
   decorators: [withWidth("w-[343px]")],
   parameters: {
     viewport: {
       options: {
-        phone: { name: "Phone 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
+        phone: {
+          name: "Phone 375",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
       },
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
-};
+});

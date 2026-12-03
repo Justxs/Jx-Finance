@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Check } from "lucide-react";
 import { expect, fn, userEvent } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import { InlineNameInput } from "./inline-name-input";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/InlineNameInput",
   component: InlineNameInput,
   args: {
@@ -16,16 +16,13 @@ const meta = {
     onSubmit: fn(),
   },
   decorators: [withWidth("field")],
-} satisfies Meta<typeof InlineNameInput>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story({});
 
-export const Default: Story = {};
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Renaming: Story = {
+export const Renaming = meta.story({
   args: {
     label: "Name",
     submitLabel: "Save",
@@ -35,9 +32,9 @@ export const Renaming: Story = {
     className: "gap-1",
     onCancel: fn(),
   },
-};
+});
 
-export const SubmitsOnEnter: Story = {
+export const SubmitsOnEnter = meta.story({
   play: async ({ args, canvas }) => {
     const field = canvas.getByRole("textbox", { name: "Save filter" });
 
@@ -46,23 +43,23 @@ export const SubmitsOnEnter: Story = {
     await expect(args.onSubmit).toHaveBeenCalledWith("September");
     await expect(field).toHaveValue("");
   },
-};
+});
 
-export const IgnoresBlankName: Story = {
+export const IgnoresBlankName = meta.story({
   play: async ({ args, canvas }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Save filter" }), "   {Enter}");
 
     await expect(args.onSubmit).not.toHaveBeenCalled();
     await expect(canvas.getByRole("button", { name: "Save filter" })).toBeDisabled();
   },
-};
+});
 
-export const Cancelling: Story = {
-  args: { ...Renaming.args },
+export const Cancelling = meta.story({
+  args: { ...Renaming.input.args },
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
 
     await expect(args.onCancel).toHaveBeenCalled();
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});

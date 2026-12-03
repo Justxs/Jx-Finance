@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, within } from "storybook/test";
 import {
   getPlacesMockHandler,
@@ -10,52 +10,55 @@ import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { openedDialog } from "@/storybook/interactions";
 import { PlacesSection } from "./places-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Places/PlacesSection",
   component: PlacesSection,
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof PlacesSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Maxima Ukmerges")).toBeVisible();
     await expect(canvas.getByText("14 transactions")).toBeVisible();
     await expect(canvas.getByText("1 transaction")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Merge (0)" })).toBeDisabled();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: withHandlers(getPlacesMockHandler([])),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/no places yet/i)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /merge/i })).toBeNull();
   },
-};
+});
 
-export const Loading: Story = { parameters: withHandlers(getPlacesMockHandler(pending)) };
+export const Loading = meta.story({
+  parameters: withHandlers(getPlacesMockHandler(pending)),
+});
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   parameters: withHandlers(getPlacesMockHandler(failWith(serverErrorProblem))),
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const Phone: Story = {
+export const Phone = meta.story({
   parameters: {
     viewport: {
       options: {
-        phone: { name: "Phone 375", styles: { width: "375px", height: "812px" }, type: "mobile" },
+        phone: {
+          name: "Phone 375",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
       },
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
-};
+});
 
-export const RenameDialog: Story = {
+export const RenameDialog = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Edit: Maxima Ukmerges" }));
     const dialog = within(await openedDialog());
@@ -67,12 +70,14 @@ export const RenameDialog: Story = {
       dialog.getByText("2 transactions you entered will read this place."),
     ).toBeVisible();
   },
-};
+});
 
-export const MergeWithPreview: Story = {
+export const MergeWithPreview = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("checkbox", { name: "Select Maxima X, Ukmergės g. 282, Vilnius" }),
+      await canvas.findByRole("checkbox", {
+        name: "Select Maxima X, Ukmergės g. 282, Vilnius",
+      }),
     );
     await userEvent.click(canvas.getByRole("checkbox", { name: "Select Maxima Ukmerges" }));
     await userEvent.click(canvas.getByRole("checkbox", { name: "Select Maxima X Ukmergės g." }));
@@ -87,9 +92,9 @@ export const MergeWithPreview: Story = {
     ).toBeVisible();
     await expect(dialog.getAllByRole("listitem")).toHaveLength(3);
   },
-};
+});
 
-export const MergeError: Story = {
+export const MergeError = meta.story({
   parameters: withHandlers(getRenamePlaceMockHandler(failWith(placeNameTooLongProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("checkbox", { name: "Select Maxima Ukmerges" }));
@@ -102,4 +107,4 @@ export const MergeError: Story = {
       "true",
     );
   },
-};
+});

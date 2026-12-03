@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { withWidth } from "@/storybook/decorators";
 import { ShareRow } from "./share-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ShareRow",
   component: ShareRow,
   decorators: [withWidth("column")],
@@ -18,16 +18,15 @@ const meta = {
       <ShareRow {...args} />
     </ul>
   ),
-} satisfies Meta<typeof ShareRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WideAmount = meta.story({
+  args: { amount: "€1,234,567.89", wideAmount: true },
+});
 
-export const WideAmount: Story = { args: { amount: "€1,234,567.89", wideAmount: true } };
-
-export const WithNote: Story = {
+export const WithNote = meta.story({
   args: {
     note: (
       <span className="shrink-0 text-right text-xs text-expense tabular-nums">€62.90 over</span>
@@ -36,12 +35,12 @@ export const WithNote: Story = {
     tone: "negative",
     meterLabel: "Groceries",
   },
-};
+});
 
-export const WithFooter: Story = {
+export const WithFooter = meta.story({
   args: {
     children: (
       <p className="mt-1 text-right text-xs text-muted-foreground tabular-nums">was €280.00</p>
     ),
   },
-};
+});

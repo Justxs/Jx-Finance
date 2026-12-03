@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { getUpdateAccountMockHandler } from "@/api/generated/accounts/accounts.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -12,40 +12,43 @@ import {
 } from "@/storybook/handlers";
 import { AccountForm } from "./account-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Accounts/AccountForm",
   component: AccountForm,
   args: { onClose: fn() },
   decorators: [withWidth("dialog")],
-} satisfies Meta<typeof AccountForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const EditPersonal = meta.story({ args: { initial: checkingAccount } });
 
-export const EditPersonal: Story = { args: { initial: checkingAccount } };
+export const EditShared = meta.story({ args: { initial: sharedAccount } });
 
-export const EditShared: Story = { args: { initial: sharedAccount } };
-
-export const CreditCard: Story = {
-  args: { initial: { ...checkingAccount, type: "creditCard", startingBalance: "-300.00" } },
+export const CreditCard = meta.story({
+  args: {
+    initial: {
+      ...checkingAccount,
+      type: "creditCard",
+      startingBalance: "-300.00",
+    },
+  },
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText(/what you owe on the card|kiek esate skolingi/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const SavesChanges: Story = {
+export const SavesChanges = meta.story({
   args: { initial: checkingAccount },
   play: async ({ canvas, args }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Save" }));
     await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   args: { initial: checkingAccount },
   parameters: withHandlers(getUpdateAccountMockHandler(pending)),
   play: async ({ canvas, args }) => {
@@ -54,9 +57,9 @@ export const Pending: Story = {
     await waitFor(() => expect(save).toHaveAttribute("aria-busy", "true"));
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   args: {
     initial: {
       ...checkingAccount,
@@ -67,14 +70,14 @@ export const LongContent: Story = {
         ),
     },
   },
-};
+});
 
-export const NoHouseholds: Story = {
+export const NoHouseholds = meta.story({
   args: { initial: sharedAccount },
   parameters: { msw: { handlers: emptyHandlers } },
-};
+});
 
-export const ValidationErrors: Story = {
+export const ValidationErrors = meta.story({
   play: async ({ canvas, args }) => {
     const buttons = await canvas.findAllByRole("button");
     const submit = buttons.find((button) => button.getAttribute("type") === "submit");
@@ -83,8 +86,12 @@ export const ValidationErrors: Story = {
     }
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});

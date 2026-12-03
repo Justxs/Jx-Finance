@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { getCreateCsvMappingMockHandler } from "@/api/generated/imports/imports.msw";
 import { withWidth } from "@/storybook/decorators";
@@ -15,7 +15,7 @@ import { failWith, withHandlers } from "@/storybook/handlers";
 import { chooseOption } from "@/storybook/interactions";
 import { CsvMappingForm } from "./csv-mapping-form";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/CsvMappingForm",
   component: CsvMappingForm,
   args: {
@@ -26,12 +26,9 @@ const meta = {
     onCancel: fn(),
   },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof CsvMappingForm>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const SignedAmount: Story = {
+export const SignedAmount = meta.story({
   play: async ({ canvas, args }) => {
     await fireEvent.change(await canvas.findByLabelText(/^(name|pavadinimas)$/i), {
       target: { value: "Revolut" },
@@ -42,9 +39,9 @@ export const SignedAmount: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /save and preview|išsaugoti/i }));
     await waitFor(() => expect(args.onSaved).toHaveBeenCalled());
   },
-};
+});
 
-export const CardStatement: Story = {
+export const CardStatement = meta.story({
   args: { inspection: cardInspection },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("radio", { name: /card statement|kortelės/i }));
@@ -52,9 +49,9 @@ export const CardStatement: Story = {
       await canvas.findByText(/12.50 is a purchase|12,50 yra pirkinys/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const DebitAndCredit: Story = {
+export const DebitAndCredit = meta.story({
   args: { inspection: cardInspection },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("radio", { name: /debit and credit|debetas/i }));
@@ -66,18 +63,20 @@ export const DebitAndCredit: Story = {
       await canvas.findAllByText(/choose the column this needs|pasirinkite reikiamą/i),
     ).not.toHaveLength(0);
   },
-};
+});
 
-export const AmountWithDirection: Story = {
+export const AmountWithDirection = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("radio", { name: /amount and direction|suma ir kryptis/i }),
+      await canvas.findByRole("radio", {
+        name: /amount and direction|suma ir kryptis/i,
+      }),
     );
     await expect(await canvas.findByLabelText(/direction value|krypties reikšmė/i)).toBeVisible();
   },
-};
+});
 
-export const WithoutHeaderRow: Story = {
+export const WithoutHeaderRow = meta.story({
   args: { inspection: headerlessInspection },
   play: async ({ canvas, args }) => {
     const noHeader = await canvas.findByRole("checkbox", {
@@ -92,9 +91,9 @@ export const WithoutHeaderRow: Story = {
       expect.objectContaining({ noHeaderRow: false, skipLines: 0 }),
     );
   },
-};
+});
 
-export const AmbiguousDateFormat: Story = {
+export const AmbiguousDateFormat = meta.story({
   args: { inspection: cardInspection },
   play: async ({ canvas }) => {
     await expect(
@@ -102,19 +101,21 @@ export const AmbiguousDateFormat: Story = {
     ).toBeVisible();
     await chooseOption(canvas.getByLabelText(/^(date format|datos formatas)$/i), "MM/dd/yyyy");
   },
-};
+});
 
-export const SavedMappingFits: Story = {
+export const SavedMappingFits = meta.story({
   args: { inspection: revolutInspectionFitting, fitting: csvMappings },
   play: async ({ canvas, args }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: /use revolut|naudoti revolut/i }),
+      await canvas.findByRole("button", {
+        name: /use revolut|naudoti revolut/i,
+      }),
     );
     await expect(args.onUse).toHaveBeenCalledWith(revolutMapping);
   },
-};
+});
 
-export const EditingWithoutFile: Story = {
+export const EditingWithoutFile = meta.story({
   args: { inspection: undefined, initial: revolutMapping, onRead: undefined },
   play: async ({ canvas }) => {
     await expect(await canvas.findByDisplayValue("Revolut")).toBeVisible();
@@ -122,9 +123,9 @@ export const EditingWithoutFile: Story = {
       canvas.getByText(/without a reference column|be nuorodos stulpelio/i),
     ).toBeVisible();
   },
-};
+});
 
-export const ServerRefusesTheMapping: Story = {
+export const ServerRefusesTheMapping = meta.story({
   parameters: withHandlers(getCreateCsvMappingMockHandler(failWith(csvMappingIncompleteProblem))),
   play: async ({ canvas }) => {
     await fireEvent.change(await canvas.findByLabelText(/^(name|pavadinimas)$/i), {
@@ -133,4 +134,4 @@ export const ServerRefusesTheMapping: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /save and preview|išsaugoti/i }));
     await expect(await canvas.findByRole("alert")).toBeVisible();
   },
-};
+});

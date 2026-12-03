@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { Label } from "@/components/ui/label/label";
 import { type DateRange, DateRangePicker } from "./date-range-picker";
@@ -39,36 +39,37 @@ function DateRangePickerExample({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/DateRangePicker",
   component: DateRangePicker,
-} satisfies Meta<typeof DateRangePicker>;
+});
 
-export default meta;
-type Story = StoryObj;
+export const Default = meta.story({ render: () => <DateRangePickerExample /> });
 
-export const Default: Story = { render: () => <DateRangePickerExample /> };
+export const Empty = meta.story({
+  render: () => <DateRangePickerExample initialValue={emptyRange} />,
+});
 
-export const Empty: Story = { render: () => <DateRangePickerExample initialValue={emptyRange} /> };
-
-export const CustomPlaceholder: Story = {
+export const CustomPlaceholder = meta.story({
   render: () => <DateRangePickerExample initialValue={emptyRange} placeholder="All time" />,
-};
+});
 
-export const OnlyStartPicked: Story = {
+export const OnlyStartPicked = meta.story({
   render: () => <DateRangePickerExample initialValue={{ from: "2026-09-10", to: "" }} />,
-};
+});
 
-export const OnlyEndSet: Story = {
+export const OnlyEndSet = meta.story({
   render: () => <DateRangePickerExample initialValue={{ from: "", to: "2026-09-18" }} />,
-};
+});
 
-export const AcrossYears: Story = {
+export const AcrossYears = meta.story({
   render: () => <DateRangePickerExample initialValue={{ from: "2025-10-01", to: "2026-09-30" }} />,
-};
+});
 
-export const Disabled: Story = { render: () => <DateRangePickerExample disabled /> };
+export const Disabled = meta.story({
+  render: () => <DateRangePickerExample disabled />,
+});
 
-export const NarrowContainer: Story = {
+export const NarrowContainer = meta.story({
   render: () => <DateRangePickerExample className="w-36" />,
-};
+});

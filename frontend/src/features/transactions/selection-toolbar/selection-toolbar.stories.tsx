@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import {
@@ -15,7 +15,7 @@ import { SelectionToolbar } from "./selection-toolbar";
 const expenses = transactions.filter((item) => item.type === "expense" && !item.isSplit);
 const incomes = transactions.filter((item) => item.type === "income" && !item.isSplit);
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/SelectionToolbar",
   component: SelectionToolbar,
   args: {
@@ -35,16 +35,15 @@ const meta = {
     onClear: fn(),
   },
   decorators: [withWidth("w-[min(56rem,92vw)]")],
-} satisfies Meta<typeof SelectionToolbar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const OneType = meta.story();
 
-export const OneType: Story = {};
+export const IncomeOnly = meta.story({
+  args: { selected: incomes.slice(0, 1) },
+});
 
-export const IncomeOnly: Story = { args: { selected: incomes.slice(0, 1) } };
-
-export const MixedTypes: Story = {
+export const MixedTypes = meta.story({
   args: { selected: [...expenses.slice(0, 2), ...incomes.slice(0, 1)] },
   play: async ({ canvas }) => {
     await expect(
@@ -54,9 +53,9 @@ export const MixedTypes: Story = {
     ).toHaveClass("line-clamp-2");
     await expect(canvas.queryByRole("button", { name: "Set category" })).toBeNull();
   },
-};
+});
 
-export const Idle: Story = {
+export const Idle = meta.story({
   args: { selected: [] },
   play: async ({ canvasElement }) => {
     const toolbar = canvasElement.querySelector("[data-slot=selection-toolbar]");
@@ -64,13 +63,13 @@ export const Idle: Story = {
     await expect(toolbar).toHaveAttribute("aria-hidden", "true");
     await expect(toolbar).toHaveAttribute("inert");
   },
-};
+});
 
-export const Pending: Story = { args: { pending: true } };
+export const Pending = meta.story({ args: { pending: true } });
 
-export const MovePending: Story = { args: { movePending: true } };
+export const MovePending = meta.story({ args: { movePending: true } });
 
-export const DeletePending: Story = {
+export const DeletePending = meta.story({
   args: { deletePending: true },
   play: async ({ canvas }) => {
     const others = [/^Set category$/u, /^More$/u, /^Clear/u];
@@ -78,14 +77,14 @@ export const DeletePending: Story = {
       others.map((name) => expect(canvas.getByRole("button", { name })).toBeDisabled()),
     );
   },
-};
+});
 
-export const Narrow: Story = {
+export const Narrow = meta.story({
   args: { selected: [...expenses.slice(0, 2), ...incomes.slice(0, 1)] },
   decorators: [withWidth("card")],
-};
+});
 
-export const MovingToAnotherAccount: Story = {
+export const MovingToAnotherAccount = meta.story({
   args: { selected: [...expenses.slice(0, 2), ...incomes.slice(0, 1)] },
   play: async ({ args, canvas }) => {
     await chooseMenuItem(canvas.getByRole("button", { name: "More" }), "Move to account");
@@ -102,17 +101,17 @@ export const MovingToAnotherAccount: Story = {
 
     await waitFor(() => expect(args.onMove).toHaveBeenCalledWith(savingsAccount.id));
   },
-};
+});
 
-export const DeletingTheSelection: Story = {
+export const DeletingTheSelection = meta.story({
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
 
     await expect(args.onDelete).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const SettingTags: Story = {
+export const SettingTags = meta.story({
   play: async ({ args, canvas }) => {
     await chooseMenuItem(canvas.getByRole("button", { name: "More" }), "Set tags");
     const dialog = within(await openedDialog());
@@ -121,9 +120,9 @@ export const SettingTags: Story = {
 
     await waitFor(() => expect(args.onApplyTags).toHaveBeenCalledWith([ids.tags.car]));
   },
-};
+});
 
-export const GroupNeedsTwoRows: Story = {
+export const GroupNeedsTwoRows = meta.story({
   args: { selected: expenses.slice(0, 1) },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "More" }));
@@ -132,4 +131,4 @@ export const GroupNeedsTwoRows: Story = {
       "true",
     );
   },
-};
+});

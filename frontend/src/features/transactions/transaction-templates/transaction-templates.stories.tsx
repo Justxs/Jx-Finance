@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, screen, userEvent } from "storybook/test";
 import { transactionTemplates } from "@/features/transactions/transaction-views";
 import { withWidth } from "@/storybook/decorators";
@@ -17,29 +17,26 @@ const weeklyShop = {
   lines: null,
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionTemplates",
   component: TransactionTemplates,
   args: { onUse: fn() },
   decorators: [withWidth("field")],
-} satisfies Meta<typeof TransactionTemplates>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function openMenu(canvas: Canvas) {
   await userEvent.click(canvas.getByRole("button", { name: /^Templates/ }));
 }
 
-export const Closed: Story = {};
+export const Closed = meta.story();
 
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvas }) => {
     await openMenu(canvas);
   },
-};
+});
 
-export const WithTemplates: Story = {
+export const WithTemplates = meta.story({
   beforeEach: () => {
     transactionTemplates.save("Weekly shop", { values: weeklyShop });
     transactionTemplates.save("Rent", {
@@ -49,16 +46,18 @@ export const WithTemplates: Story = {
   play: async ({ canvas }) => {
     await openMenu(canvas);
   },
-};
+});
 
-export const StartingFromATemplate: Story = {
+export const StartingFromATemplate = meta.story({
   beforeEach: () => {
     transactionTemplates.save("Weekly shop", { values: weeklyShop });
   },
   play: async ({ args, canvas }) => {
     await openMenu(canvas);
     await userEvent.click(
-      await screen.findByRole("button", { name: "New transaction from template: Weekly shop" }),
+      await screen.findByRole("button", {
+        name: "New transaction from template: Weekly shop",
+      }),
     );
 
     await expect(args.onUse).toHaveBeenCalledWith(
@@ -71,4 +70,4 @@ export const StartingFromATemplate: Story = {
       }),
     );
   },
-};
+});

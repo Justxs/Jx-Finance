@@ -1,4 +1,4 @@
-import type { StoryContext } from "@storybook/react-vite";
+import type { StoryContext } from "@storybook/tanstack-react";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 
 export type Canvas = StoryContext["canvas"];

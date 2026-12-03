@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor } from "storybook/test";
 import {
   getAcceptHouseholdInvitationMockHandler,
   getHouseholdInvitationsMockHandler,
 } from "@/api/generated/households/households.msw";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
+import { storyRouter } from "@/storybook/decorators";
 import { receivedInvitations, serverErrorProblem } from "@/storybook/fixtures";
 import {
   emptyHandlers,
@@ -16,10 +17,10 @@ import {
 } from "@/storybook/handlers";
 import { ReceivedInvitations } from "./received-invitations";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Households/ReceivedInvitations",
   component: ReceivedInvitations,
-  parameters: { route: "/households" },
+  parameters: { tanstack: { router: storyRouter("/households") } },
   render: () => (
     <div className="w-[40rem] max-w-full">
       <QueryBoundary fallback={null} errorSubject="Invitations">
@@ -27,12 +28,9 @@ const meta = {
       </QueryBoundary>
     </div>
   ),
-} satisfies Meta<typeof ReceivedInvitations>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Draugų butas Vilniuje")).toBeVisible();
     await expect(canvas.getByText(/Invited by/)).toBeVisible();
@@ -41,9 +39,9 @@ export const Default: Story = {
       expect(canvas.getByRole("button", { name: "Decline: Draugų butas Vilniuje" })).toBeDisabled(),
     );
   },
-};
+});
 
-export const Several: Story = {
+export const Several = meta.story({
   parameters: withHandlers(
     getHouseholdInvitationsMockHandler([
       ...receivedInvitations,
@@ -55,23 +53,31 @@ export const Several: Story = {
       },
     ]),
   ),
-};
+});
 
-export const Accepting: Story = {
+export const Accepting = meta.story({
   parameters: withHandlers(getAcceptHouseholdInvitationMockHandler(pending)),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "Accept: Draugų butas Vilniuje" }),
+      await canvas.findByRole("button", {
+        name: "Accept: Draugų butas Vilniuje",
+      }),
     );
   },
-};
+});
 
-export const AcceptFails: Story = {
+export const AcceptFails = meta.story({
   parameters: withHandlers(getAcceptHouseholdInvitationMockHandler(failWith(serverErrorProblem))),
-};
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});

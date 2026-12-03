@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
 import {
   getSendTestTelegramMockHandler,
   getTelegramSettingsMockHandler,
   getUpdateTelegramSettingsMockHandler,
 } from "@/api/generated/settings/settings.msw";
+import { storyRouter } from "@/storybook/decorators";
 import {
   serverErrorProblem,
   telegramBotRemovedProblem,
@@ -16,53 +17,56 @@ import {
 import { failWith, pending, withHandlers } from "@/storybook/handlers";
 import { TelegramSection } from "./telegram-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Settings/TelegramSection",
   component: TelegramSection,
-  parameters: { layout: "padded", route: "/settings" },
-} satisfies Meta<typeof TelegramSection>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+  parameters: { layout: "padded", tanstack: { router: storyRouter("/settings") } },
+});
 
 const token = "123456789:AAEhBP0av18z2kPqhh1EbM3Xyh9ZNeC9Q1k";
 
-export const Configured: Story = {
+export const Configured = meta.story({
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("checkbox", { name: "Send notifications to Telegram" }),
+      await canvas.findByRole("checkbox", {
+        name: "Send notifications to Telegram",
+      }),
     ).toBeChecked();
     await expect(canvas.getByLabelText("Bot token")).toHaveValue("");
     await expect(canvas.getByLabelText("Group chat id")).toHaveValue("-1001234567890");
     await expect(canvas.getByText(/Last message delivered/u)).toBeInTheDocument();
   },
-};
+});
 
-export const NotSetUp: Story = {
+export const NotSetUp = meta.story({
   parameters: withHandlers(getTelegramSettingsMockHandler(telegramSettingsEmpty)),
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("checkbox", { name: "Send notifications to Telegram" }),
+      await canvas.findByRole("checkbox", {
+        name: "Send notifications to Telegram",
+      }),
     ).not.toBeChecked();
     await expect(canvas.getByRole("button", { name: /Send a test message/u })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
   },
-};
+});
 
-export const SwitchingOnNeedsATokenAndAGroup: Story = {
+export const SwitchingOnNeedsATokenAndAGroup = meta.story({
   parameters: withHandlers(getTelegramSettingsMockHandler(telegramSettingsEmpty)),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("checkbox", { name: "Send notifications to Telegram" }),
+      await canvas.findByRole("checkbox", {
+        name: "Send notifications to Telegram",
+      }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findAllByText("This field is required.")).toHaveLength(2);
   },
-};
+});
 
-export const SavingABot: Story = {
+export const SavingABot = meta.story({
   parameters: withHandlers(getTelegramSettingsMockHandler(telegramSettingsEmpty)),
   play: async ({ canvas }) => {
     const field = await canvas.findByLabelText("Bot token");
@@ -75,58 +79,62 @@ export const SavingABot: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(field).toHaveValue(""));
   },
-};
+});
 
-export const TestSent: Story = {
+export const TestSent = meta.story({
   play: async ({ canvas }) => {
-    const test = await canvas.findByRole("button", { name: /Send a test message/u });
+    const test = await canvas.findByRole("button", {
+      name: /Send a test message/u,
+    });
     await userEvent.click(test);
     await waitFor(() => expect(test).toBeEnabled());
   },
-};
+});
 
-export const TestRefused: Story = {
+export const TestRefused = meta.story({
   parameters: withHandlers(getSendTestTelegramMockHandler(failWith(telegramBotRemovedProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /Send a test message/u }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(/removed from the group/u);
   },
-};
+});
 
-export const RemovedFromTheGroup: Story = {
+export const RemovedFromTheGroup = meta.story({
   parameters: withHandlers(getTelegramSettingsMockHandler(telegramSettingsRemoved)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent(/removed from the group/u);
   },
-};
+});
 
-export const Unreadable: Story = {
+export const Unreadable = meta.story({
   parameters: withHandlers(getTelegramSettingsMockHandler(telegramSettingsUnreadable)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent(/can no longer be read/u);
   },
-};
+});
 
-export const LastDeliveryFailed: Story = {
+export const LastDeliveryFailed = meta.story({
   parameters: withHandlers(getTelegramSettingsMockHandler(telegramSettingsFailing)),
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText(/Last problem: Telegram answered 502/u),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const SaveFails: Story = {
+export const SaveFails = meta.story({
   parameters: withHandlers(getUpdateTelegramSettingsMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("checkbox", { name: "Send notifications to Telegram" }),
+      await canvas.findByRole("checkbox", {
+        name: "Send notifications to Telegram",
+      }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByRole("alert")).toBeInTheDocument();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getTelegramSettingsMockHandler(pending)),
-};
+});

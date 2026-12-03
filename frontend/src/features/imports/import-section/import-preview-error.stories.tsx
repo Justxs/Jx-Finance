@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { ApiError } from "@/api/client";
 import { withWidth } from "@/storybook/decorators";
 import { importFormatProblem, serverErrorProblem } from "@/storybook/fixtures";
 import { ImportPreviewError } from "./import-preview-error";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportPreviewError",
   component: ImportPreviewError,
   args: {
@@ -13,16 +13,13 @@ const meta = {
     format: "swedbankCsv",
   },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof ImportPreviewError>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const WrongFormat = meta.story();
 
-export const WrongFormat: Story = {};
+export const WrongXmlFormat = meta.story({ args: { format: "camt053" } });
 
-export const WrongXmlFormat: Story = { args: { format: "camt053" } };
-
-export const NoStatementForAccount: Story = {
+export const NoStatementForAccount = meta.story({
   args: {
     format: "camt053",
     error: new ApiError({
@@ -41,9 +38,9 @@ export const NoStatementForAccount: Story = {
       "LT647044001231465456, LT307044060001234567",
     );
   },
-};
+});
 
-export const FileRejected: Story = {
+export const FileRejected = meta.story({
   args: {
     error: new ApiError({
       status: 400,
@@ -56,8 +53,10 @@ export const FileRejected: Story = {
       ],
     }),
   },
-};
+});
 
-export const ServerError: Story = {
-  args: { error: new ApiError({ status: 500, title: serverErrorProblem.title }) },
-};
+export const ServerError = meta.story({
+  args: {
+    error: new ApiError({ status: 500, title: serverErrorProblem.title }),
+  },
+});

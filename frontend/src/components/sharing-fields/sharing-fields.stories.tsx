@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, waitFor } from "storybook/test";
 import { getHouseholdsMockHandler } from "@/api/generated/households/households.msw";
 import type { Scope } from "@/api/generated/model";
@@ -32,18 +32,17 @@ function Demo({ scope }: Readonly<DemoProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/SharingFields",
   component: Demo,
   args: { scope: "personal" },
-} satisfies Meta<typeof Demo>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Personal: Story = {
+export const Personal = meta.story({
   play: async ({ canvas }) => {
-    const visibility = await canvas.findByRole("combobox", { name: "Visibility" });
+    const visibility = await canvas.findByRole("combobox", {
+      name: "Visibility",
+    });
     await expect(visibility).toHaveAttribute("id", "demo-scope");
     await expect(canvas.queryByRole("combobox", { name: "Household" })).toBeNull();
 
@@ -54,15 +53,15 @@ export const Personal: Story = {
       "demo-household",
     );
   },
-};
+});
 
-export const Shared: Story = { args: { scope: "shared" } };
+export const Shared = meta.story({ args: { scope: "shared" } });
 
-export const NoHouseholds: Story = {
+export const NoHouseholds = meta.story({
   parameters: withHandlers(getHouseholdsMockHandler([])),
   play: async ({ canvasElement }) => {
     await waitFor(() =>
       expect(canvasElement.querySelector("[data-slot=form-grid]")).toBeEmptyDOMElement(),
     );
   },
-};
+});

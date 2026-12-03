@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Rows } from "@/components/ui/rows/rows";
 import { Tag } from "@/components/ui/tag/tag";
 import { TimelineRow } from "./timeline-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/TimelineRow",
   component: TimelineRow,
   args: {
@@ -16,24 +16,21 @@ const meta = {
       <TimelineRow {...args} />
     </Rows>
   ),
-} satisfies Meta<typeof TimelineRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithSubtitle: Story = {
+export const WithSubtitle = meta.story({
   args: { title: "Rimi", subtitle: "Groceries · Swedbank einamoji" },
-};
+});
 
-export const WithBadge: Story = {
+export const WithBadge = meta.story({
   args: { badge: <Tag tone="negative">Overdue</Tag> },
-};
+});
 
-export const LongTitle: Story = {
+export const LongTitle = meta.story({
   args: {
     title: "Bendra šeimos sąskaita kasdienėms išlaidoms ir komunaliniams mokesčiams",
     subtitle: "Household goods, repairs, garden maintenance and everything else",
   },
-};
+});

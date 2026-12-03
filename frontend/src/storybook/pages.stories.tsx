@@ -1,76 +1,85 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { AppAt } from "./decorators";
 import { ids } from "./fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "./handlers";
 
-const meta = {
+const meta = preview.meta({
   title: "Pages/App",
   component: AppAt,
   parameters: { layout: "fullscreen", providers: "none" },
-} satisfies Meta<typeof AppAt>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Dashboard = meta.story({ args: { path: "/dashboard" } });
 
-export const Dashboard: Story = { args: { path: "/dashboard" } };
+export const Transactions = meta.story({ args: { path: "/transactions" } });
 
-export const Transactions: Story = { args: { path: "/transactions" } };
+export const Accounts = meta.story({ args: { path: "/accounts" } });
 
-export const Accounts: Story = { args: { path: "/accounts" } };
+export const Categories = meta.story({ args: { path: "/categories" } });
 
-export const Categories: Story = { args: { path: "/categories" } };
+export const Tags = meta.story({ args: { path: "/tags" } });
 
-export const Tags: Story = { args: { path: "/tags" } };
+export const CategorizationRules = meta.story({
+  args: { path: "/categorization-rules" },
+});
 
-export const CategorizationRules: Story = { args: { path: "/categorization-rules" } };
+export const Budgets = meta.story({ args: { path: "/budgets" } });
 
-export const Budgets: Story = { args: { path: "/budgets" } };
+export const Goals = meta.story({ args: { path: "/goals" } });
 
-export const Goals: Story = { args: { path: "/goals" } };
+export const RecurringBills = meta.story({
+  args: { path: "/recurring-bills" },
+});
 
-export const RecurringBills: Story = { args: { path: "/recurring-bills" } };
+export const NetWorth = meta.story({ args: { path: "/net-worth" } });
 
-export const NetWorth: Story = { args: { path: "/net-worth" } };
+export const DebtSchedule = meta.story({
+  args: { path: `/net-worth/debts/${ids.debts.mortgage}` },
+});
 
-export const DebtSchedule: Story = { args: { path: `/net-worth/debts/${ids.debts.mortgage}` } };
+export const Investments = meta.story({ args: { path: "/investments" } });
 
-export const Investments: Story = { args: { path: "/investments" } };
+export const Reports = meta.story({ args: { path: "/reports" } });
 
-export const Reports: Story = { args: { path: "/reports" } };
+export const MonthClose = meta.story({
+  args: { path: "/reports/month?month=2026-08" },
+});
 
-export const MonthClose: Story = { args: { path: "/reports/month?month=2026-08" } };
+export const Households = meta.story({ args: { path: "/households" } });
 
-export const Households: Story = { args: { path: "/households" } };
+export const Users = meta.story({ args: { path: "/users" } });
 
-export const Users: Story = { args: { path: "/users" } };
+export const Profile = meta.story({ args: { path: "/profile" } });
 
-export const Profile: Story = { args: { path: "/profile" } };
+export const Login = meta.story({
+  args: { path: "/login", authenticated: false },
+});
 
-export const Login: Story = { args: { path: "/login", authenticated: false } };
+export const Setup = meta.story({
+  args: { path: "/setup", authenticated: false, needsSetup: true },
+});
 
-export const Setup: Story = { args: { path: "/setup", authenticated: false, needsSetup: true } };
-
-export const DashboardEmpty: Story = {
+export const DashboardEmpty = meta.story({
   args: { path: "/dashboard" },
   parameters: { msw: { handlers: emptyHandlers } },
-};
+});
 
-export const DashboardLoading: Story = {
+export const DashboardLoading = meta.story({
   args: { path: "/dashboard" },
   parameters: { msw: { handlers: loadingHandlers } },
-};
+});
 
-export const DashboardError: Story = {
+export const DashboardError = meta.story({
   args: { path: "/dashboard" },
   parameters: { msw: { handlers: errorHandlers } },
-};
+});
 
-export const TransactionsEmpty: Story = {
+export const TransactionsEmpty = meta.story({
   args: { path: "/transactions" },
   parameters: { msw: { handlers: emptyHandlers } },
-};
+});
 
-export const TransactionsError: Story = {
+export const TransactionsError = meta.story({
   args: { path: "/transactions" },
   parameters: { msw: { handlers: errorHandlers } },
-};
+});

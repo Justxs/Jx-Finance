@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import { ProgressRowsSkeleton } from "@/components/progress-row/progress-row";
 import { withWidth } from "@/storybook/decorators";
 import { PanelRows, PanelRowsSkeleton } from "./panel-rows";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/PanelRows",
   component: PanelRows,
   decorators: [withWidth("column")],
@@ -18,28 +18,25 @@ const meta = {
       </>
     ),
   },
-} satisfies Meta<typeof PanelRows>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { count: 0 },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No budgets yet.")).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   render: () => (
     <PanelRowsSkeleton>
       <ProgressRowsSkeleton rows={3} />
     </PanelRowsSkeleton>
   ),
-};
+});

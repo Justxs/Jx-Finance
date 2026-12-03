@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn } from "storybook/test";
 import { transactionRow } from "@/features/transactions/ledger-groups/ledger-rows";
 import { withWidth } from "@/storybook/decorators";
@@ -22,7 +22,7 @@ const accountNames = new Map(accounts.map((account) => [account.id, account.name
 const categoryById = new Map(categories.map((category) => [category.id, category]));
 const tagById = new Map(tags.map((tag) => [tag.id, tag]));
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionsList",
   component: TransactionsList,
   args: {
@@ -42,14 +42,11 @@ const meta = {
   },
   parameters: { layout: "fullscreen" },
   decorators: [withWidth("mx-auto w-full max-w-[23.4375rem] px-4 py-4")],
-} satisfies Meta<typeof TransactionsList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const LongLithuanianText: Story = {
+export const LongLithuanianText = meta.story({
   args: {
     rows: [
       longDescriptionTransaction,
@@ -70,19 +67,23 @@ export const LongLithuanianText: Story = {
     ].map(transactionRow),
   },
   globals: { locale: "lt" },
-};
+});
 
-export const Empty: Story = { args: { rows: [] } };
+export const Empty = meta.story({ args: { rows: [] } });
 
-export const FilteredNoMatches: Story = { args: { rows: [], filtered: true } };
+export const FilteredNoMatches = meta.story({
+  args: { rows: [], filtered: true },
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   args: { isPlaceholder: true },
-};
+});
 
-export const Deleting: Story = { args: { deletingId: transactions[1]?.id ?? null } };
+export const Deleting = meta.story({
+  args: { deletingId: transactions[1]?.id ?? null },
+});
 
-export const OptimisticRow: Story = {
+export const OptimisticRow = meta.story({
   args: {
     rows: transactions
       .slice(0, 4)
@@ -91,11 +92,13 @@ export const OptimisticRow: Story = {
       )
       .map(transactionRow),
   },
-};
+});
 
-export const Refunds: Story = { args: { rows: refundTransactions.map(transactionRow) } };
+export const Refunds = meta.story({
+  args: { rows: refundTransactions.map(transactionRow) },
+});
 
-export const FoundByReceiptItem: Story = {
+export const FoundByReceiptItem = meta.story({
   args: { rows: [transactionRow(receiptItemTransaction)], filtered: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("SENUKAI")).toBeInTheDocument();
@@ -103,7 +106,7 @@ export const FoundByReceiptItem: Story = {
       canvas.getByText(/^Receipt item: DYSON V8 dulkių siurblys · warranty until .*2028$/u),
     ).toBeInTheDocument();
   },
-};
+});
 
 const groupHandlers = {
   onToggle: fn(),
@@ -112,7 +115,7 @@ const groupHandlers = {
   focusRef: () => undefined,
 };
 
-export const WithGroup: Story = {
+export const WithGroup = meta.story({
   args: {
     rows: [
       transactionRow(transactions[0]!),
@@ -122,13 +125,15 @@ export const WithGroup: Story = {
     groups: groupHandlers,
   },
   play: async ({ canvas }) => {
-    const toggle = canvas.getByRole("button", { name: "Show the 3 rows of Kelionė į Rygą" });
+    const toggle = canvas.getByRole("button", {
+      name: "Show the 3 rows of Kelionė į Rygą",
+    });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(canvas.getByText("−€300.40")).toBeInTheDocument();
   },
-};
+});
 
-export const WithExpandedGroup: Story = {
+export const WithExpandedGroup = meta.story({
   args: {
     rows: [
       { kind: "group", group: partlyMatchingTripGroup, expanded: true },
@@ -143,4 +148,4 @@ export const WithExpandedGroup: Story = {
     ).toHaveAttribute("aria-expanded", "true");
     await expect(canvas.getByText(/1 of 3 match/)).toBeInTheDocument();
   },
-};
+});

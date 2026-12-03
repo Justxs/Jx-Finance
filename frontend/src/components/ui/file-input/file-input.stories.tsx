@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { ScanText } from "lucide-react";
 import { useState } from "react";
 import { expect, fireEvent } from "storybook/test";
@@ -23,50 +23,54 @@ function FileInputExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "UI/FileInput",
   component: FileInput,
   args: { id: "file-input-story", placeholder: "Choose a Swedbank CSV export" },
   decorators: [withWidth("column")],
-} satisfies Meta<typeof FileInput>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const CsvOnly = meta.story({ args: { accept: ".csv" } });
 
-export const CsvOnly: Story = { args: { accept: ".csv" } };
-
-export const LongPlaceholder: Story = {
+export const LongPlaceholder = meta.story({
   args: {
     placeholder:
       "Choose the CSV statement exported from your Swedbank internet bank for the period you want to import",
   },
-};
+});
 
-export const Compact: Story = { args: { className: "min-h-16" } };
+export const Compact = meta.story({ args: { className: "min-h-16" } });
 
-export const ButtonVariant: Story = {
+export const ButtonVariant = meta.story({
   args: { variant: "button", icon: ScanText, placeholder: "Fill from receipt" },
-};
+});
 
-export const DisabledButton: Story = {
-  args: { variant: "button", icon: ScanText, placeholder: "Fill from receipt", disabled: true },
+export const DisabledButton = meta.story({
+  args: {
+    variant: "button",
+    icon: ScanText,
+    placeholder: "Fill from receipt",
+    disabled: true,
+  },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText("Fill from receipt")).toBeDisabled();
   },
-};
+});
 
-export const DraggingOver: Story = {
+export const DraggingOver = meta.story({
   args: { dropPlaceholder: "Drop to attach" },
   play: async ({ canvas }) => {
     await fireEvent.dragEnter(canvas.getByLabelText("Choose a Swedbank CSV export"));
     await expect(canvas.getByText("Drop to attach")).toBeVisible();
   },
-};
+});
 
-export const NarrowContainer: Story = {
+export const NarrowContainer = meta.story({
   decorators: [withWidth("w-40")],
-};
+});
 
-export const ReportsSelectedFile: Story = { render: () => <FileInputExample /> };
+export const ReportsSelectedFile = meta.story({
+  render: () => <FileInputExample />,
+});

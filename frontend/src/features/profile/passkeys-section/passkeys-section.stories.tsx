@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fireEvent, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getAddPasskeyMockHandler,
@@ -8,6 +8,7 @@ import {
   getRenamePasskeyMockHandler,
 } from "@/api/generated/auth/auth.msw";
 import type { PasskeyResponse } from "@/api/generated/model";
+import { storyRouter } from "@/storybook/decorators";
 import {
   passkeyLimitReachedProblem,
   passkeyOptions,
@@ -26,15 +27,15 @@ import { type Canvas, openedDialog } from "@/storybook/interactions";
 import { browserWithoutPasskeys, fakePasskeyBrowser } from "@/storybook/passkeys";
 import { PasskeysSection } from "./passkeys-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Profile/PasskeysSection",
   component: PasskeysSection,
-  parameters: { layout: "padded", route: "/profile?section=security" },
+  parameters: {
+    layout: "padded",
+    tanstack: { router: storyRouter("/profile", { section: "security" }) },
+  },
   beforeEach: fakePasskeyBrowser(),
-} satisfies Meta<typeof PasskeysSection>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function editableHandlers() {
   let live: PasskeyResponse[] = passkeys;
@@ -70,7 +71,7 @@ async function submitPassword(canvas: Canvas) {
   await userEvent.click(canvas.getByRole("button", { name: "Add a passkey" }));
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Chrome 140 on Windows")).toBeVisible();
     await expect(canvas.getByText("Synced across devices")).toBeVisible();
@@ -78,44 +79,44 @@ export const Default: Story = {
     await expect(canvas.getByText("This device only")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Add a passkey" })).toBeDisabled();
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Tik šiame įrenginyje")).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: withHandlers(getPasskeysMockHandler([])),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("No passkeys yet.")).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: withHandlers(getPasskeysMockHandler(pending)),
-};
+});
 
-export const LoadFailed: Story = {
+export const LoadFailed = meta.story({
   parameters: withHandlers(
     getPasskeysMockHandler(failWith({ ...serverErrorProblem, instance: "/api/auth/passkeys" })),
   ),
-};
+});
 
-export const UnsupportedBrowser: Story = {
+export const UnsupportedBrowser = meta.story({
   beforeEach: browserWithoutPasskeys,
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/This browser cannot create passkeys/u)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Add a passkey" })).toBeNull();
     await expect(await canvas.findByText("YubiKey 5C")).toBeVisible();
   },
-};
+});
 
-export const UnavailableInstallation: Story = {
+export const UnavailableInstallation = meta.story({
   parameters: withHandlers(passkeysOffHandler),
   play: async ({ canvas }) => {
     await expect(
@@ -123,9 +124,9 @@ export const UnavailableInstallation: Story = {
     ).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Add a passkey" })).toBeNull();
   },
-};
+});
 
-export const AddsAPasskey: Story = {
+export const AddsAPasskey = meta.story({
   parameters: { msw: { handlers: editableHandlers() } },
   play: async ({ canvas }) => {
     await submitPassword(canvas);
@@ -134,9 +135,9 @@ export const AddsAPasskey: Story = {
     await waitFor(() => expect(canvas.getAllByRole("button", { name: /^Edit:/u })).toHaveLength(3));
     await expect(canvas.getByLabelText("Current password")).toHaveValue("");
   },
-};
+});
 
-export const AlreadyOnThisAuthenticator: Story = {
+export const AlreadyOnThisAuthenticator = meta.story({
   beforeEach: fakePasskeyBrowser("alreadyRegistered"),
   play: async ({ canvas }) => {
     await submitPassword(canvas);
@@ -145,9 +146,9 @@ export const AlreadyOnThisAuthenticator: Story = {
       "This authenticator already holds a passkey for your account.",
     );
   },
-};
+});
 
-export const CancelledQuietly: Story = {
+export const CancelledQuietly = meta.story({
   beforeEach: fakePasskeyBrowser("cancelled"),
   play: async ({ canvas }) => {
     await submitPassword(canvas);
@@ -155,9 +156,9 @@ export const CancelledQuietly: Story = {
     await waitFor(() => expect(canvas.getByLabelText("Current password")).toHaveValue(""));
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
-};
+});
 
-export const LimitReached: Story = {
+export const LimitReached = meta.story({
   parameters: withHandlers(
     getBeginPasskeyRegistrationMockHandler(failWith(passkeyLimitReachedProblem)),
   ),
@@ -168,13 +169,15 @@ export const LimitReached: Story = {
       "You already have 10 passkeys. Remove one first.",
     );
   },
-};
+});
 
-export const RenamesAndRemoves: Story = {
+export const RenamesAndRemoves = meta.story({
   parameters: { msw: { handlers: editableHandlers() } },
   play: async ({ canvas }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "Edit: Chrome 140 on Windows" }),
+      await canvas.findByRole("button", {
+        name: "Edit: Chrome 140 on Windows",
+      }),
     );
     const renameDialog = within(await openedDialog("dialog"));
     await expect(renameDialog.getByLabelText("Name")).toHaveValue("Chrome 140 on Windows");
@@ -197,4 +200,4 @@ export const RenamesAndRemoves: Story = {
       "/profile?section=sessions",
     );
   },
-};
+});

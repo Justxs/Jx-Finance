@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { getTransactionsMockHandler } from "@/api/generated/transactions/transactions.msw";
 import { withWidth } from "@/storybook/decorators";
 import {
@@ -10,29 +10,32 @@ import {
 import { emptyHandlers, errorHandlers, loadingHandlers, withHandlers } from "@/storybook/handlers";
 import { RecentTransactionsList } from "./recent-transactions-list";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Dashboard/RecentTransactionsList",
   component: RecentTransactionsList,
   args: { month: FIXTURE_MONTH },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof RecentTransactionsList>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const Empty = meta.story({
+  parameters: { msw: { handlers: emptyHandlers } },
+});
 
-export const Empty: Story = { parameters: { msw: { handlers: emptyHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
-
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
 function specialTransactions() {
   const items = [longDescriptionTransaction, splitTransaction, uncategorisedTransaction];
   return { items, page: 1, pageSize: 6, total: items.length };
 }
 
-export const LongAndSpecialRows: Story = {
+export const LongAndSpecialRows = meta.story({
   parameters: withHandlers(getTransactionsMockHandler(specialTransactions)),
-};
+});

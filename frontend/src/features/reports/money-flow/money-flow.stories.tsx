@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect } from "storybook/test";
 import type { CategoryBreakdownItem, ReportSummaryResponse } from "@/api/generated/model";
 import { fromCents, toCents } from "@/lib/money";
@@ -37,27 +37,26 @@ const salary = [
 ];
 const spending = [category("rent", "Būstas", "1100.00"), category("food", "Maistas", "812.33")];
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/MoneyFlow",
   component: MoneyFlow,
   args: { summary: reportSummaryMonth },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof MoneyFlow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("heading", { name: /^(money flow|pinigų srautas)$/i }),
     ).toBeVisible();
     await expect(canvas.getByRole("img", { name: /saved|sutaupyta/i })).toBeInTheDocument();
   },
-};
+});
 
-export const DeficitMonth: Story = {
-  args: { summary: summaryOf([category("salary", "Atlyginimas", "900.00")], spending) },
+export const DeficitMonth = meta.story({
+  args: {
+    summary: summaryOf([category("salary", "Atlyginimas", "900.00")], spending),
+  },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("img", {
@@ -65,11 +64,13 @@ export const DeficitMonth: Story = {
       }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const ExpensesOnly: Story = { args: { summary: summaryOf([], spending) } };
+export const ExpensesOnly = meta.story({
+  args: { summary: summaryOf([], spending) },
+});
 
-export const MoneyBack: Story = {
+export const MoneyBack = meta.story({
   args: {
     summary: summaryOf(salary, [...spending, category("electronics", "Electronics", "-40.00")]),
   },
@@ -85,11 +86,13 @@ export const MoneyBack: Story = {
       }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const IncomeOnly: Story = { args: { summary: summaryOf(salary, []) } };
+export const IncomeOnly = meta.story({
+  args: { summary: summaryOf(salary, []) },
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { summary: emptyReportSummary },
   play: async ({ canvas }) => {
     await expect(
@@ -97,9 +100,9 @@ export const Empty: Story = {
     ).toBeVisible();
     await expect(canvas.queryByRole("img")).toBeNull();
   },
-};
+});
 
-export const ChildCategoriesRolledUpUnderAGroup: Story = {
+export const ChildCategoriesRolledUpUnderAGroup = meta.story({
   args: {
     summary: summaryOf(salary, [
       category("fuel", "Degalai", "120.00", {
@@ -117,7 +120,9 @@ export const ChildCategoriesRolledUpUnderAGroup: Story = {
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("img", { name: /(spent in 3 categories|\(3 kategorijos\))/ }),
+      canvas.getByRole("img", {
+        name: /(spent in 3 categories|\(3 kategorijos\))/,
+      }),
     ).toBeInTheDocument();
   },
-};
+});

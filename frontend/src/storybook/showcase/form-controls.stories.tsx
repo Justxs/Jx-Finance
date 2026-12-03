@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { DatePicker } from "@/components/date-picker/date-picker";
 import { type DateRange, DateRangePicker } from "@/components/date-range-picker/date-range-picker";
@@ -11,22 +11,25 @@ import { Input } from "@/components/ui/input/input";
 import { Label } from "@/components/ui/label/label";
 import { useNumberFormat } from "@/hooks/use-formatters";
 
-const meta = { title: "UI/Form controls" } satisfies Meta;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: "UI/Form controls" });
 
 const accountOptions = [
   { value: "", label: "No account" },
   { value: "checking", label: "Swedbank checking" },
-  { value: "savings", label: "Savings with a deliberately long account name to test truncation" },
+  {
+    value: "savings",
+    label: "Savings with a deliberately long account name to test truncation",
+  },
   { value: "cash", label: "Cash", disabled: true },
 ];
 
 function FormExample() {
   const [account, setAccount] = useState("");
   const [date, setDate] = useState("2026-09-18");
-  const [range, setRange] = useState<DateRange>({ from: "2026-09-01", to: "2026-09-18" });
+  const [range, setRange] = useState<DateRange>({
+    from: "2026-09-01",
+    to: "2026-09-18",
+  });
   const [split, setSplit] = useState(false);
   const zero = useNumberFormat({ minimumFractionDigits: 2 }).format(0);
 
@@ -69,4 +72,4 @@ function FormExample() {
   );
 }
 
-export const AllControls: Story = { render: () => <FormExample /> };
+export const AllControls = meta.story({ render: () => <FormExample /> });

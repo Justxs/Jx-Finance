@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Input } from "@/components/ui/input/input";
 import { withWidth } from "@/storybook/decorators";
 import { FieldShell } from "./field-shell";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Form/FieldShell",
   component: FieldShell,
   args: {
@@ -12,24 +12,25 @@ const meta = {
     children: <Input id="shell-name" defaultValue="Groceries" />,
   },
   decorators: [withWidth("field")],
-} satisfies Meta<typeof FieldShell>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithHint = meta.story({
+  args: { hint: "Shown on every report." },
+});
 
-export const WithHint: Story = { args: { hint: "Shown on every report." } };
+export const WithError = meta.story({
+  args: { error: "This field is required." },
+});
 
-export const WithError: Story = { args: { error: "This field is required." } };
-
-export const WithHintAndError: Story = {
+export const WithHintAndError = meta.story({
   args: { hint: "Shown on every report.", error: "This field is required." },
-};
+});
 
-export const WithoutLabel: Story = {
+export const WithoutLabel = meta.story({
   args: {
     label: undefined,
     children: <Input id="shell-name" aria-label="Name" defaultValue="Groceries" />,
   },
-};
+});

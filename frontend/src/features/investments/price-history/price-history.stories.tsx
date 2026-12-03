@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getDeleteSecurityPriceMockHandler,
@@ -16,31 +16,28 @@ import { errorHandlers, failWith, loadingHandlers, withHandlers } from "@/storyb
 import { openedDialog, type Canvas } from "@/storybook/interactions";
 import { PriceHistory } from "./price-history";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Investments/PriceHistory",
   component: PriceHistory,
   args: { security: worldEtf },
   decorators: [withWidth("form")],
-} satisfies Meta<typeof PriceHistory>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findAllByRole("listitem")).toHaveLength(securityPrices.length);
     await expect(canvas.getByText("Last price")).toBeVisible();
   },
-};
+});
 
-export const MixedSources: Story = {
+export const MixedSources = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Fetched")).toBeInTheDocument();
     await expect(canvas.getByText("Broker")).toBeInTheDocument();
     await expect(canvas.getByText("File")).toBeInTheDocument();
     await expect(canvas.getByText("Typed")).toBeInTheDocument();
   },
-};
+});
 
 async function importTwoLines(canvas: Canvas) {
   const input = await canvas.findByLabelText("Import prices");
@@ -52,9 +49,13 @@ async function importTwoLines(canvas: Canvas) {
   );
 }
 
-export const ImportsPrices: Story = {
+export const ImportsPrices = meta.story({
   parameters: withHandlers(
-    getImportSecurityPricesMockHandler({ written: 2, skipped: 0, unreadable: 0 }),
+    getImportSecurityPricesMockHandler({
+      written: 2,
+      skipped: 0,
+      unreadable: 0,
+    }),
   ),
   play: async ({ canvas }) => {
     await importTwoLines(canvas);
@@ -62,28 +63,32 @@ export const ImportsPrices: Story = {
       await canvas.findByText("2 written, 0 unchanged, 0 unreadable"),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const ImportRefused: Story = {
+export const ImportRefused = meta.story({
   parameters: withHandlers(getImportSecurityPricesMockHandler(failWith(missingColumnsProblem))),
   play: async ({ canvas }) => {
     await importTwoLines(canvas);
     await expect(await canvas.findByRole("alert")).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: withHandlers(getSecurityPricesMockHandler([])),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("No prices recorded yet.")).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
 async function confirmFirstDelete(canvas: Canvas) {
   const buttons = await canvas.findAllByRole("button", { name: /^Delete: / });
@@ -97,20 +102,20 @@ async function confirmFirstDelete(canvas: Canvas) {
   await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
 }
 
-export const DeletesPoint: Story = {
+export const DeletesPoint = meta.story({
   play: async ({ canvas }) => {
     await confirmFirstDelete(canvas);
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
-};
+});
 
-export const DeleteRefused: Story = {
+export const DeleteRefused = meta.story({
   parameters: withHandlers(getDeleteSecurityPriceMockHandler(failWith(securityNotHeldProblem))),
   play: async ({ canvas }) => {
     await confirmFirstDelete(canvas);
 
     await expect(await canvas.findByRole("alert")).toBeVisible();
   },
-};
+});

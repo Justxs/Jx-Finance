@@ -1,23 +1,20 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { trackedMortgage } from "@/storybook/fixtures";
 import { DebtPayments } from "./debt-payments";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtPayments",
   component: DebtPayments,
   args: { debt: trackedMortgage },
-  parameters: { route: "/net-worth/debts/story" },
+  parameters: { tanstack: { router: storyRouter("/net-worth/debts/$debtId") } },
   decorators: [withWidth("panel")],
-} satisfies Meta<typeof DebtPayments>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const LinkingPayments: Story = {
+export const LinkingPayments = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Link payments" }));
     const body = within(document.body);
@@ -26,4 +23,4 @@ export const LinkingPayments: Story = {
     await userEvent.click(body.getByRole("button", { name: /link 1 payment/i }));
     await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
   },
-};
+});

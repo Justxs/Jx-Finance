@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import {
   getAttachmentsMockHandler,
@@ -25,7 +25,7 @@ import { openedDialog } from "@/storybook/interactions";
 import { MAX_ATTACHMENT_BYTES } from "./attachment-files";
 import { TransactionAttachments } from "./transaction-attachments";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Transactions/TransactionAttachments",
   component: TransactionAttachments,
   args: { transactionId: ids.transactions.maxima },
@@ -37,10 +37,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof TransactionAttachments>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function statefulHandlers(initial: AttachmentResponse[]) {
   let live = initial;
@@ -66,7 +63,7 @@ function pdf(name: string) {
   return new File(["%PDF-1.7\n%%EOF"], name, { type: "application/pdf" });
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("maxima-kvitas.jpg")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "Preview of maxima-kvitas.jpg" })).toBeVisible();
@@ -77,35 +74,39 @@ export const Default: Story = {
     await expect(canvas.getByRole("button", { name: "Remove: maxima-kvitas.jpg" })).toBeEnabled();
     await expect(canvas.getByLabelText("Drop files here or choose them")).toBeEnabled();
   },
-};
+});
 
-export const DocumentsAndPhotos: Story = {
+export const DocumentsAndPhotos = meta.story({
   args: { transactionId: ids.transactions.split },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("IMG_4812.heic")).toBeVisible();
     await expect(canvas.queryByRole("img")).toBeNull();
     await expect(canvas.getByText(/Šarūnas Kazlauskas/u)).toBeVisible();
   },
-};
+});
 
-export const WarrantyDate: Story = {
+export const WarrantyDate = meta.story({
   play: async ({ canvas }) => {
-    const picker = await canvas.findByRole("button", { name: /Warranty until/u });
+    const picker = await canvas.findByRole("button", {
+      name: /Warranty until/u,
+    });
     await expect(picker).toHaveTextContent("Sep 17, 2028");
   },
-};
+});
 
-export const NoWarrantyYet: Story = {
+export const NoWarrantyYet = meta.story({
   args: { transactionId: ids.transactions.split },
   play: async ({ canvas }) => {
-    const pickers = await canvas.findAllByRole("button", { name: /Warranty until/u });
+    const pickers = await canvas.findAllByRole("button", {
+      name: /Warranty until/u,
+    });
     await expect(pickers[0]).toHaveTextContent("Add a date");
   },
-};
+});
 
-export const Dark: Story = { globals: { theme: "dark" } };
+export const Dark = meta.story({ globals: { theme: "dark" } });
 
-export const Lithuanian: Story = {
+export const Lithuanian = meta.story({
   globals: { locale: "lt" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Kvitai ir failai")).toBeVisible();
@@ -113,33 +114,35 @@ export const Lithuanian: Story = {
       canvas.getByRole("button", { name: "Pašalinti: maxima-kvitas.jpg" }),
     ).toBeVisible();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { transactionId: ids.transactions.salary },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("No files attached yet.")).toBeVisible();
   },
-};
+});
 
-export const Full: Story = {
+export const Full = meta.story({
   parameters: withHandlers(getAttachmentsMockHandler(fullAttachments)),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("kvitas-10.png")).toBeVisible();
     await expect(canvas.getByLabelText("Drop files here or choose them")).toBeDisabled();
   },
-};
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const LoadFailed: Story = {
+export const LoadFailed = meta.story({
   parameters: { msw: { handlers: errorHandlers } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Receipts and files could not be loaded.")).toBeVisible();
   },
-};
+});
 
-export const UploadThenRemoveWithUndo: Story = {
+export const UploadThenRemoveWithUndo = meta.story({
   parameters: { msw: { handlers: statefulHandlers(maximaAttachments) } },
   play: async ({ canvas }) => {
     await canvas.findByText("maxima-kvitas.jpg");
@@ -163,9 +166,9 @@ export const UploadThenRemoveWithUndo: Story = {
     await expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
     await waitFor(() => expect(canvas.queryByText("saskaita.pdf")).toBeNull());
   },
-};
+});
 
-export const UploadInProgress: Story = {
+export const UploadInProgress = meta.story({
   parameters: withHandlers(getUploadAttachmentMockHandler(pending)),
   play: async ({ canvas }) => {
     await canvas.findByText("maxima-kvitas.jpg");
@@ -177,9 +180,9 @@ export const UploadInProgress: Story = {
     await expect(await canvas.findByRole("status")).toHaveTextContent("Uploading 1 file…");
     await expect(canvas.getByLabelText("Drop files here or choose them")).toBeDisabled();
   },
-};
+});
 
-export const RefusedFiles: Story = {
+export const RefusedFiles = meta.story({
   parameters: withHandlers(
     getUploadAttachmentMockHandler(failWith(attachmentContentMismatchProblem)),
   ),
@@ -202,4 +205,4 @@ export const RefusedFiles: Story = {
     ).toBeVisible();
     await expect(canvas.queryByText("netikras.pdf")).toBeNull();
   },
-};
+});

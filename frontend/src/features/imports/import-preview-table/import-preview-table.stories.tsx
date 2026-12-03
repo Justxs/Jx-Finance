@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { toast } from "sonner";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
@@ -27,12 +27,20 @@ const defaultRows: PreviewRowState[] = toPreviewRows(importPreviewRows);
 const recalledRows: PreviewRowState[] = toPreviewRows(
   importPreviewRows.map((row) =>
     row.description?.includes("BOLT.EU")
-      ? { ...row, suggestedCategoryId: ids.categories.transport, categorySource: "recall" as const }
+      ? {
+          ...row,
+          suggestedCategoryId: ids.categories.transport,
+          categorySource: "recall" as const,
+        }
       : row,
   ),
 );
 
-const duplicateRows = defaultRows.map((row) => ({ ...row, isDuplicate: true, selected: false }));
+const duplicateRows = defaultRows.map((row) => ({
+  ...row,
+  isDuplicate: true,
+  selected: false,
+}));
 
 const transferRows = defaultRows.map((row) =>
   row.looksLikeTransfer
@@ -115,56 +123,60 @@ function PreviewTableHarness({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportPreviewTable",
   component: PreviewTableHarness,
   parameters: { layout: "fullscreen" },
-} satisfies Meta<typeof PreviewTableHarness>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const WithSuggestedCategories = meta.story({
+  args: { rows: recalledRows },
+});
 
-export const WithSuggestedCategories: Story = { args: { rows: recalledRows } };
+export const IncomeOnlySelected = meta.story({
+  args: {
+    rows: defaultRows.map((row) => ({
+      ...row,
+      selected: row.type === "income",
+    })),
+  },
+});
 
-export const IncomeOnlySelected: Story = {
-  args: { rows: defaultRows.map((row) => ({ ...row, selected: row.type === "income" })) },
-};
+export const Empty = meta.story({ args: { rows: [] } });
 
-export const Empty: Story = { args: { rows: [] } };
+export const AllDuplicates = meta.story({ args: { rows: duplicateRows } });
 
-export const AllDuplicates: Story = { args: { rows: duplicateRows } };
+export const TransfersAssigned = meta.story({ args: { rows: transferRows } });
 
-export const TransfersAssigned: Story = { args: { rows: transferRows } };
-
-export const NothingSelected: Story = {
+export const NothingSelected = meta.story({
   args: { rows: defaultRows.map((row) => ({ ...row, selected: false })) },
-};
+});
 
-export const MatchesHandEnteredEntry: Story = {
+export const MatchesHandEnteredEntry = meta.story({
   args: { rows: matchedRows },
   play: async ({ canvas }) => {
     const table = within(first(canvas.getAllByRole("region", { name: "Preview" })));
     await expect(table.getByText("Matches your entry")).toBeVisible();
     await expect(table.getByRole("combobox", { name: /^Category: .*TRAFI UAB/ })).toBeDisabled();
   },
-};
+});
 
-export const LearnedCategory: Story = {
+export const LearnedCategory = meta.story({
   args: { rows: learnedRows },
   play: async ({ canvas }) => {
     const table = within(first(canvas.getAllByRole("region", { name: "Preview" })));
     await expect(table.getByText("Learned")).toBeVisible();
     await expect(table.getByText("Filled by a rule")).toBeVisible();
   },
-};
+});
 
 function previewTable(canvas: Canvas) {
   return within(first(canvas.getAllByRole("region", { name: "Preview" })));
 }
 
-export const PurposeTextUnderPayee: Story = {
+export const PurposeTextUnderPayee = meta.story({
   play: async ({ canvas }) => {
     const table = previewTable(canvas);
     await expect(table.getByText("Rūta Kazlauskienė")).toHaveClass("font-medium");
@@ -177,9 +189,9 @@ export const PurposeTextUnderPayee: Story = {
     await expect(table.getByText("VALSTYBINĖ MOKESČIŲ INSPEKCIJA")).toBeVisible();
     await expect(table.getByText("GPM permokos grąžinimas")).toBeVisible();
   },
-};
+});
 
-export const FlagsInTheDescriptionCell: Story = {
+export const FlagsInTheDescriptionCell = meta.story({
   play: async ({ canvas }) => {
     const table = previewTable(canvas);
     await expect(table.queryByRole("columnheader", { name: "Status" })).not.toBeInTheDocument();
@@ -189,9 +201,9 @@ export const FlagsInTheDescriptionCell: Story = {
       "Unusual amount",
     );
   },
-};
+});
 
-export const DuplicateRowsAreLocked: Story = {
+export const DuplicateRowsAreLocked = meta.story({
   play: async ({ canvas }) => {
     const table = previewTable(canvas);
     await expect(table.getByRole("checkbox", { name: /^Select: .*MAXIMA/ })).toHaveAttribute(
@@ -206,9 +218,9 @@ export const DuplicateRowsAreLocked: Story = {
       "text-muted-foreground",
     );
   },
-};
+});
 
-export const MarkAsTransferFromMore: Story = {
+export const MarkAsTransferFromMore = meta.story({
   play: async ({ canvas }) => {
     const table = previewTable(canvas);
     await userEvent.click(table.getByRole("button", { name: /^More options: .*LIDL/ }));
@@ -217,9 +229,9 @@ export const MarkAsTransferFromMore: Story = {
       await table.findByRole("combobox", { name: /^Record as: .*LIDL/ }),
     ).toHaveTextContent("Income / expense");
   },
-};
+});
 
-export const TagARow: Story = {
+export const TagARow = meta.story({
   play: async ({ canvas }) => {
     const table = previewTable(canvas);
     const tag = first(tags);
@@ -227,9 +239,9 @@ export const TagARow: Story = {
     await userEvent.click(await screen.findByRole("checkbox", { name: tag.name }));
     await expect(table.getByText("LIDL LIETUVA UAB").closest("td")).toHaveTextContent(tag.name);
   },
-};
+});
 
-export const SpreadARow: Story = {
+export const SpreadARow = meta.story({
   play: async ({ canvas }) => {
     const table = previewTable(canvas);
     await userEvent.click(table.getByRole("button", { name: /^More options: .*LIDL/ }));
@@ -249,24 +261,28 @@ export const SpreadARow: Story = {
       "Spread · 12 months",
     );
   },
-};
+});
 
-export const GroupingTheSelectedRows: Story = {
+export const GroupingTheSelectedRows = meta.story({
   play: async ({ canvas }) => {
     const group = first(transactionGroups);
     await chooseOption(
-      canvas.getByRole("combobox", { name: "Put the selected rows in a group" }),
+      canvas.getByRole("combobox", {
+        name: "Put the selected rows in a group",
+      }),
       group.name,
     );
     await userEvent.click(canvas.getByRole("button", { name: /^Import \d+ rows?$/ }));
     await waitFor(() => expect(confirmed).toHaveBeenCalledWith({ id: group.id, name: null }));
   },
-};
+});
 
-export const NamingANewGroup: Story = {
+export const NamingANewGroup = meta.story({
   play: async ({ canvas }) => {
     await chooseOption(
-      canvas.getByRole("combobox", { name: "Put the selected rows in a group" }),
+      canvas.getByRole("combobox", {
+        name: "Put the selected rows in a group",
+      }),
       "New group",
     );
     const confirm = canvas.getByRole("button", { name: /^Import \d+ rows?$/ });
@@ -274,14 +290,17 @@ export const NamingANewGroup: Story = {
     await userEvent.type(canvas.getByRole("textbox", { name: "Group name" }), "Kelionė į Rygą");
     await userEvent.click(confirm);
     await waitFor(() =>
-      expect(confirmed).toHaveBeenCalledWith({ id: null, name: "Kelionė į Rygą" }),
+      expect(confirmed).toHaveBeenCalledWith({
+        id: null,
+        name: "Kelionė į Rygą",
+      }),
     );
   },
-};
+});
 
-export const ManyRows: Story = { args: { rows: manyRows } };
+export const ManyRows = meta.story({ args: { rows: manyRows } });
 
-export const HugeAmounts: Story = {
+export const HugeAmounts = meta.story({
   args: {
     rows: defaultRows.map((row, index) =>
       index === 0 ? { ...row, amount: "1234567890.12", currency: "eur" } : row,
@@ -292,13 +311,13 @@ export const HugeAmounts: Story = {
     await expect(columns).toContain("w-38");
     await expect(canvas.getByRole("table")).toHaveClass("min-w-208");
   },
-};
+});
 
-export const NoCategories: Story = { args: { withCategories: false } };
+export const NoCategories = meta.story({ args: { withCategories: false } });
 
-export const ConfirmPending: Story = { args: { confirmPending: true } };
+export const ConfirmPending = meta.story({ args: { confirmPending: true } });
 
-export const TransfersView: Story = {
+export const TransfersView = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: /^Transfers/ }));
     await expect(canvas.getByRole("radio", { name: /^Transfers/ })).toBeChecked();
@@ -306,21 +325,21 @@ export const TransfersView: Story = {
     await expect(table.getByText("Šarūnas Kazlauskas")).toBeVisible();
     await expect(table.queryByText("VALSTYBINĖ MOKESČIŲ INSPEKCIJA")).not.toBeInTheDocument();
   },
-};
+});
 
-export const SearchingDescriptions: Story = {
+export const SearchingDescriptions = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole("searchbox", { name: "Search descriptions" }), "gpm");
     const table = within(first(canvas.getAllByRole("region", { name: "Preview" })));
     await expect(table.getByText("VALSTYBINĖ MOKESČIŲ INSPEKCIJA")).toBeVisible();
     await expect(table.queryByText("Šarūnas Kazlauskas")).not.toBeInTheDocument();
   },
-};
+});
 
-export const EmptyView: Story = {
+export const EmptyView = meta.story({
   args: { rows: recalledRows.map((row) => ({ ...row, isDuplicate: false })) },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: /^Duplicates/ }));
     await expect(canvas.getByText("No rows match this view.")).toBeVisible();
   },
-};
+});

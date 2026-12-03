@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Link2 } from "lucide-react";
 import { expect, screen, userEvent } from "storybook/test";
 import { Button } from "@/components/ui/button/button";
 import { openedDialog } from "@/storybook/interactions";
 import { CreateDialog } from "./create-dialog";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/CreateDialog",
   component: CreateDialog,
   args: {
@@ -18,28 +18,30 @@ const meta = {
       </div>
     ),
   },
-} satisfies Meta<typeof CreateDialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const SecondaryWithIcon = meta.story({
+  args: {
+    label: "Link payments",
+    title: "Link payments",
+    secondary: true,
+    icon: Link2,
+  },
+});
 
-export const SecondaryWithIcon: Story = {
-  args: { label: "Link payments", title: "Link payments", secondary: true, icon: Link2 },
-};
-
-export const Opened: Story = {
+export const Opened = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add tag" }));
     await openedDialog();
   },
-};
+});
 
-export const ClosesFromContent: Story = {
+export const ClosesFromContent = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add tag" }));
     await userEvent.click(await screen.findByRole("button", { name: "Done" }));
     await expect(screen.queryByRole("dialog")).toBeNull();
   },
-};
+});

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { toast } from "sonner";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
@@ -52,15 +52,12 @@ function OwnCopyExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/ConfirmDeleteDialog",
   component: ConfirmDeleteDialog,
-} satisfies Meta<typeof ConfirmDeleteDialog>;
+});
 
-export default meta;
-type Story = StoryObj;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => <ConfirmDeleteExample initiallyOpen />,
   play: async () => {
     const dialog = within(await openedDialog("alertdialog"));
@@ -69,9 +66,9 @@ export const Default: Story = {
     await expect(await screen.findByText("Deleted Maxima groceries")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   },
-};
+});
 
-export const WithItemLabel: Story = {
+export const WithItemLabel = meta.story({
   render: () => (
     <ConfirmDeleteExample initiallyOpen itemLabel="2026-09-14 · Maxima groceries · −42,18 €" />
   ),
@@ -84,18 +81,18 @@ export const WithItemLabel: Story = {
     await expect(screen.queryByText(/^Deleted/u)).toBeNull();
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   },
-};
+});
 
-export const WithLongItemLabel: Story = {
+export const WithLongItemLabel = meta.story({
   render: () => (
     <ConfirmDeleteExample
       initiallyOpen
       itemLabel="2026-09-14 · Quarterly insurance premium for the shared household apartment and storage unit · −1 284,50 €"
     />
   ),
-};
+});
 
-export const WithOwnCopy: Story = {
+export const WithOwnCopy = meta.story({
   render: () => <OwnCopyExample />,
   play: async () => {
     await openedDialog("alertdialog");
@@ -104,11 +101,11 @@ export const WithOwnCopy: Story = {
     await expect(screen.queryByText(/^Deactivated/u)).toBeNull();
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   },
-};
+});
 
-export const Closed: Story = {
+export const Closed = meta.story({
   render: () => <ConfirmDeleteExample initiallyOpen={false} />,
   play: async () => {
     await expect(screen.queryByRole("alertdialog")).toBeNull();
   },
-};
+});

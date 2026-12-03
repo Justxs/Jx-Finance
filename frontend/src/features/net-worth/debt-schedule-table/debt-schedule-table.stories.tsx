@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import {
@@ -8,31 +8,32 @@ import {
 } from "@/storybook/fixtures";
 import { DebtScheduleTable } from "./debt-schedule-table";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/NetWorth/DebtScheduleTable",
   component: DebtScheduleTable,
-  args: { plan: mortgageSchedule.plan, asOf: mortgageSchedule.asOf, currency: "eur" },
+  args: {
+    plan: mortgageSchedule.plan,
+    asOf: mortgageSchedule.asOf,
+    currency: "eur",
+  },
   decorators: [withWidth("wide")],
-} satisfies Meta<typeof DebtScheduleTable>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithOverpayments: Story = {
+export const WithOverpayments = meta.story({
   args: { plan: mortgageScheduleWithExtra.withExtra ?? mortgageSchedule.plan },
-};
+});
 
-export const ZeroRate: Story = {
+export const ZeroRate = meta.story({
   args: { plan: zeroRateSchedule.plan, asOf: zeroRateSchedule.asOf },
-};
+});
 
-export const NotStartedYet: Story = {
+export const NotStartedYet = meta.story({
   args: { asOf: "2020-01-01" },
-};
+});
 
-export const PagingForward: Story = {
+export const PagingForward = meta.story({
   play: async ({ canvas }) => {
     const range = /^\d+–\d+ of \d+$/u;
     const before = canvas.getByText(range).textContent;
@@ -42,4 +43,4 @@ export const PagingForward: Story = {
     await expect(canvas.getByRole("textbox", { name: "Page" })).toHaveValue(String(page + 1));
     await expect(canvas.getAllByRole("row")).toHaveLength(13);
   },
-};
+});

@@ -1,6 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn, userEvent } from "storybook/test";
 import { Rows } from "@/components/ui/rows/rows";
+import { storyRouter } from "@/storybook/decorators";
 import {
   budgets,
   familyHousehold,
@@ -9,7 +10,7 @@ import {
 } from "@/storybook/fixtures";
 import { BudgetRow } from "./budget-row";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Budgets/BudgetRow",
   component: BudgetRow,
   args: {
@@ -19,7 +20,7 @@ const meta = {
     deletePending: false,
     deleteDisabled: false,
   },
-  parameters: { route: "/budgets" },
+  parameters: { tanstack: { router: storyRouter("/budgets") } },
   decorators: [
     function withList(Story) {
       return (
@@ -29,49 +30,52 @@ const meta = {
       );
     },
   ],
-} satisfies Meta<typeof BudgetRow>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/ left$/u)).not.toHaveClass("text-expense");
     await expect(canvas.getByRole("meter")).toBeVisible();
   },
-};
+});
 
-export const OverLimit: Story = {
+export const OverLimit = meta.story({
   args: { budget: overLimitBudget },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/ over$/u)).toHaveClass("text-expense");
   },
-};
+});
 
-export const WithRollover: Story = {
+export const WithRollover = meta.story({
   args: { budget: weeklyRolloverBudget },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/carried/u)).toBeVisible();
   },
-};
+});
 
-export const Lithuanian: Story = { globals: { locale: "lt" } };
+export const Lithuanian = meta.story({ globals: { locale: "lt" } });
 
-export const EditRequested: Story = {
+export const EditRequested = meta.story({
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^(edit|redaguoti):/i }));
     await expect(args.onEdit).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const SharedWithHousehold: Story = {
-  args: { budget: { ...budgets[2]!, scope: "shared", householdId: familyHousehold.id } },
+export const SharedWithHousehold = meta.story({
+  args: {
+    budget: {
+      ...budgets[2]!,
+      scope: "shared",
+      householdId: familyHousehold.id,
+    },
+  },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Shared · Kazlauskų šeima")).toBeVisible();
   },
-};
+});
 
-export const HugeAmountsLongName: Story = {
+export const HugeAmountsLongName = meta.story({
   args: {
     budget: {
       ...weeklyRolloverBudget,
@@ -86,4 +90,4 @@ export const HugeAmountsLongName: Story = {
     await expect(canvas.getByText(/ left$/u).parentElement).not.toHaveClass("whitespace-nowrap");
     await expect(canvas.getByRole("link", { name: /^Namo statybos/u })).toBeVisible();
   },
-};
+});

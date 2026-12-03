@@ -1,23 +1,20 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { getForgotPasswordMockHandler } from "@/api/generated/auth/auth.msw";
-import { withWidth } from "@/storybook/decorators";
+import { storyRouter, withWidth } from "@/storybook/decorators";
 import { pending, withHandlers } from "@/storybook/handlers";
 import { ForgotPasswordPage } from "./forgot-password-page";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Auth/ForgotPasswordPage",
   component: ForgotPasswordPage,
-  parameters: { route: "/forgot-password" },
+  parameters: { tanstack: { router: storyRouter("/forgot-password") } },
   decorators: [withWidth("auth")],
-} satisfies Meta<typeof ForgotPasswordPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const TheSameAnswerForAnyAddress: Story = {
+export const TheSameAnswerForAnyAddress = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByLabelText("Email"), "nobody@example.lt");
     await userEvent.click(canvas.getByRole("button", { name: "Send reset link" }));
@@ -26,16 +23,16 @@ export const TheSameAnswerForAnyAddress: Story = {
     );
     await expect(canvas.queryByLabelText("Email")).not.toBeInTheDocument();
   },
-};
+});
 
-export const AnInvalidAddressIsCaughtBeforeSending: Story = {
+export const AnInvalidAddressIsCaughtBeforeSending = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByLabelText("Email"), "not-an-address");
     await userEvent.click(canvas.getByRole("button", { name: "Send reset link" }));
     await expect(await canvas.findByText("Enter a valid email address.")).toBeInTheDocument();
   },
-};
+});
 
-export const PendingAfterSubmit: Story = {
+export const PendingAfterSubmit = meta.story({
   parameters: withHandlers(getForgotPasswordMockHandler(pending)),
-};
+});

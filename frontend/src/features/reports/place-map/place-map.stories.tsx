@@ -1,29 +1,28 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, fn } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import { reportSummaryYear } from "@/storybook/fixtures";
 import { PlaceMap } from "./place-map";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Reports/PlaceMap",
   component: PlaceMap,
   args: { items: reportSummaryYear.expenseByPlace, onSelect: fn() },
   decorators: [withWidth("card")],
-} satisfies Meta<typeof PlaceMap>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["browser-only"],
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByRole("region", { name: /^Map of spending by place: Maxima X/u }),
+      await canvas.findByRole("region", {
+        name: /^Map of spending by place: Maxima X/u,
+      }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const NoCoordinates: Story = {
+export const NoCoordinates = meta.story({
   args: {
     items: reportSummaryYear.expenseByPlace.map((item) => ({
       ...item,
@@ -34,4 +33,4 @@ export const NoCoordinates: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/None of these places has a location yet/u)).toBeVisible();
   },
-};
+});

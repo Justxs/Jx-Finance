@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { useState } from "react";
 import { expect, userEvent } from "storybook/test";
 import { useAccountsSuspense } from "@/api/generated";
@@ -55,7 +55,7 @@ function RenderErrorExample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/QueryBoundary",
   component: QueryBoundary,
   args: {
@@ -69,30 +69,29 @@ const meta = {
       <QueryBoundary {...args} />
     </Card>
   ),
-} satisfies Meta<typeof QueryBoundary>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const skeleton = '[data-slot="skeleton"]';
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByText(checkingAccount.name)).toBeVisible();
     await expect(canvasElement.querySelector(skeleton)).toBeNull();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   parameters: { msw: { handlers: loadingHandlers } },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(skeleton)).toBeInTheDocument();
   },
-};
+});
 
-export const ErrorWithRetry: Story = { parameters: { msw: { handlers: errorHandlers } } };
+export const ErrorWithRetry = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const RetryRefetches: Story = {
+export const RetryRefetches = meta.story({
   parameters: withHandlers(getAccountsMockHandler(failWith(serverErrorProblem), { once: true })),
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Could not load this.");
@@ -101,28 +100,30 @@ export const RetryRefetches: Story = {
 
     await expect(await canvas.findByText(checkingAccount.name)).toBeVisible();
   },
-};
+});
 
-export const CustomErrorFallback: Story = {
+export const CustomErrorFallback = meta.story({
   args: { error: <p className="px-6 py-8 text-sm">Unavailable</p> },
   parameters: { msw: { handlers: errorHandlers } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Unavailable")).toBeVisible();
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
-};
+});
 
-export const CustomErrorRetries: Story = {
-  args: { error: <ErrorState subject="Accounts" className="px-2 text-expense" /> },
+export const CustomErrorRetries = meta.story({
+  args: {
+    error: <ErrorState subject="Accounts" className="px-2 text-expense" />,
+  },
   parameters: withHandlers(getAccountsMockHandler(failWith(serverErrorProblem), { once: true })),
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /Try again/ }));
 
     await expect(await canvas.findByText(checkingAccount.name)).toBeVisible();
   },
-};
+});
 
-export const RenderErrorRecovers: Story = {
+export const RenderErrorRecovers = meta.story({
   render: () => <RenderErrorExample />,
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toBeVisible();
@@ -132,4 +133,4 @@ export const RenderErrorRecovers: Story = {
 
     await expect(await canvas.findByText("Recovered after retry.")).toBeVisible();
   },
-};
+});

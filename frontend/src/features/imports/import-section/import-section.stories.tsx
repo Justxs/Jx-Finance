@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { expect, userEvent } from "storybook/test";
 import { getImportPreviewMockHandler } from "@/api/generated/imports/imports.msw";
 import { withPageFrame } from "@/storybook/decorators";
@@ -22,7 +22,7 @@ import {
 import { uploadAndPreview } from "@/storybook/import-play";
 import { ImportSection } from "./import-section";
 
-const meta = {
+const meta = preview.meta({
   title: "Features/Imports/ImportSection",
   component: ImportSection,
   parameters: { layout: "fullscreen" },
@@ -33,90 +33,97 @@ const meta = {
     confirmDiscard: (run) => run(),
   },
   decorators: [withPageFrame],
-} satisfies Meta<typeof ImportSection>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
+export const SingleAccount = meta.story({
+  args: { accounts: [checkingAccount] },
+});
 
-export const SingleAccount: Story = { args: { accounts: [checkingAccount] } };
+export const Loading = meta.story({
+  parameters: { msw: { handlers: loadingHandlers } },
+});
 
-export const Loading: Story = { parameters: { msw: { handlers: loadingHandlers } } };
+export const ServerError = meta.story({
+  parameters: { msw: { handlers: errorHandlers } },
+});
 
-export const ServerError: Story = { parameters: { msw: { handlers: errorHandlers } } };
-
-export const Previewed: Story = {
+export const Previewed = meta.story({
   play: async ({ canvasElement }) => {
     await uploadAndPreview(canvasElement);
   },
-};
+});
 
-export const PreviewedEmptyFile: Story = {
+export const PreviewedEmptyFile = meta.story({
   parameters: { msw: { handlers: emptyHandlers } },
   play: async ({ canvasElement }) => {
     await uploadAndPreview(canvasElement);
   },
-};
+});
 
-export const PreviewPending: Story = {
+export const PreviewPending = meta.story({
   parameters: withHandlers(getImportPreviewMockHandler(pending)),
   play: async ({ canvasElement }) => {
     await uploadAndPreview(canvasElement);
   },
-};
+});
 
-export const PreselectedAccount: Story = { args: { initialAccountId: ids.accounts.savings } };
+export const PreselectedAccount = meta.story({
+  args: { initialAccountId: ids.accounts.savings },
+});
 
-export const FormatError: Story = {
+export const FormatError = meta.story({
   parameters: withHandlers(getImportPreviewMockHandler(failWith(importFormatProblem))),
   play: async ({ canvasElement }) => {
     await uploadAndPreview(canvasElement);
   },
-};
+});
 
-export const EmptyFileChosen: Story = {
+export const EmptyFileChosen = meta.story({
   play: async ({ canvasElement }) => {
     await uploadAndPreview(canvasElement, "");
   },
-};
+});
 
-export const NoFileChosen: Story = {
+export const NoFileChosen = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^(preview|peržiūra)$/i }));
   },
-};
+});
 
-export const AllDuplicates: Story = {
+export const AllDuplicates = meta.story({
   parameters: withHandlers(getImportPreviewMockHandler(importPreviewAllDuplicates)),
   play: async ({ canvasElement }) => {
     await uploadAndPreview(canvasElement);
   },
-};
+});
 
-export const Confirmed: Story = {
+export const Confirmed = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await uploadAndPreview(canvasElement);
     await userEvent.click(
-      await canvas.findByRole("button", { name: /^(import \d+ rows?|importuoti \d+ eilu)/i }),
+      await canvas.findByRole("button", {
+        name: /^(import \d+ rows?|importuoti \d+ eilu)/i,
+      }),
     );
   },
-};
+});
 
-export const CamtPreviewed: Story = {
+export const CamtPreviewed = meta.story({
   args: { format: "camt053" },
   parameters: withHandlers(getImportPreviewMockHandler(camtPreview)),
   play: async ({ canvas, canvasElement }) => {
     await uploadAndPreview(canvasElement, undefined, "camt053");
     await expect(await canvas.findByText(/LT127300010123456789/)).toBeVisible();
   },
-};
+});
 
-export const CamtForAnotherAccount: Story = {
+export const CamtForAnotherAccount = meta.story({
   args: { format: "camt053" },
   parameters: withHandlers(getImportPreviewMockHandler(camtPreviewOtherAccount)),
   play: async ({ canvas, canvasElement }) => {
     await uploadAndPreview(canvasElement, undefined, "camt053");
     await userEvent.click(await canvas.findByRole("button", { name: /^(switch to|perjungti į)/i }));
   },
-};
+});

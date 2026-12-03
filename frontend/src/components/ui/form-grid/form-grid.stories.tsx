@@ -1,15 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "#.storybook/preview";
 import { Input } from "@/components/ui/input/input";
 import { Label } from "@/components/ui/label/label";
 import { FormGrid } from "./form-grid";
 
-const meta = {
+const meta = preview.meta({
   title: "UI/FormGrid",
   component: FormGrid,
-} satisfies Meta<typeof FormGrid>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function Fields() {
   return (
@@ -30,18 +27,18 @@ function Fields() {
   );
 }
 
-export const Wide: Story = {
+export const Wide = meta.story({
   render: () => (
     <FormGrid className="w-[min(90vw,44rem)]">
       <Fields />
     </FormGrid>
   ),
-};
+});
 
-export const Narrow: Story = {
+export const Narrow = meta.story({
   render: () => (
     <FormGrid as="form" aria-label="Example" className="w-64">
       <Fields />
     </FormGrid>
   ),
-};
+});
