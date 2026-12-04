@@ -23,7 +23,7 @@ import { FormGrid } from "@/components/ui/form-grid/form-grid";
 import { TitledSection } from "@/components/ui/section/section";
 import { silentMutation } from "@/lib/mutations";
 import { namedOptions } from "@/lib/options";
-import { optionalText, requiredValue } from "@/lib/validation";
+import { optionalText } from "@/lib/validation";
 import { CurrenciesFields } from "./currencies-fields";
 import { FeaturesFields } from "./features-fields";
 import { RegionalFields } from "./regional-fields";
@@ -42,7 +42,6 @@ interface FormValues {
   enabledCurrencies: Currency[];
   exchangeRateSyncEnabled: boolean;
   defaultLanguage: string;
-  timeZone: string;
   firstDayOfWeek: FirstDayOfWeek;
   defaultAccountId: string;
   defaultPageSize: string;
@@ -73,7 +72,6 @@ export function SettingsForm({ section, settings, accounts, exchangeRates }: Rea
     enabledCurrencies: z.array(z.enum(Currency)),
     exchangeRateSyncEnabled: z.boolean(),
     defaultLanguage: z.string(),
-    timeZone: requiredValue(t),
     firstDayOfWeek: z.enum(FirstDayOfWeek),
     defaultAccountId: z.string(),
     defaultPageSize: z.string(),
@@ -87,7 +85,6 @@ export function SettingsForm({ section, settings, accounts, exchangeRates }: Rea
     enabledCurrencies: [...settings.enabledCurrencies],
     exchangeRateSyncEnabled: settings.exchangeRateSyncEnabled,
     defaultLanguage: settings.defaultLanguage,
-    timeZone: settings.timeZone,
     firstDayOfWeek: settings.firstDayOfWeek,
     defaultAccountId: settings.defaultAccountId ?? "",
     defaultPageSize: String(settings.defaultPageSize),
@@ -176,10 +173,8 @@ export function SettingsForm({ section, settings, accounts, exchangeRates }: Rea
             form={form}
             fields={{
               defaultLanguage: "defaultLanguage",
-              timeZone: "timeZone",
               firstDayOfWeek: "firstDayOfWeek",
             }}
-            savedTimeZone={settings.timeZone}
           />
         </TitledSection>
 

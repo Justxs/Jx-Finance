@@ -89,7 +89,6 @@ export const SettingsResponse = zod.object({
   exchangeRateSyncEnabled: zod.boolean(),
   ratesAsOf: zod.union([zod.null(), zod.iso.date()]),
   defaultLanguage: zod.string(),
-  timeZone: zod.string(),
   firstDayOfWeek: zod.enum(["monday", "sunday"]),
   defaultAccountId: zod.uuid().nullable(),
   defaultPageSize: zod.int(),
@@ -190,7 +189,6 @@ export const UpdateSettingsBody = zod.object({
     .describe("Currencies offered when entering data. The reporting currency is always included."),
   exchangeRateSyncEnabled: zod.boolean(),
   defaultLanguage: zod.string(),
-  timeZone: zod.string().describe("IANA time zone id that decides what today and this month mean."),
   firstDayOfWeek: zod.enum(["monday", "sunday"]),
   defaultAccountId: zod
     .uuid()
@@ -282,7 +280,6 @@ export const UpdateSettingsResponse = zod.object({
   exchangeRateSyncEnabled: zod.boolean(),
   ratesAsOf: zod.union([zod.null(), zod.iso.date()]),
   defaultLanguage: zod.string(),
-  timeZone: zod.string(),
   firstDayOfWeek: zod.enum(["monday", "sunday"]),
   defaultAccountId: zod.uuid().nullable(),
   defaultPageSize: zod.int(),

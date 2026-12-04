@@ -1,7 +1,6 @@
 import type { QueryClient, QueryExecuteOptions, QueryKey } from "@tanstack/react-query";
 import { noop } from "@tanstack/react-query";
 import type { SettingsResponse } from "@/api/generated/model";
-import { parseIso, todayInZone } from "@/lib/calendar";
 import { settingsQueryOptions } from "@/lib/settings";
 
 export interface RouterContext {
@@ -33,8 +32,4 @@ export function warmWithSettings(
     return;
   }
   void queryClient.query({ ...options, staleTime: "static" }).then(run, noop);
-}
-
-export function todayDateIn(settings: SettingsResponse): Date {
-  return parseIso(todayInZone(settings.timeZone)) ?? new Date();
 }

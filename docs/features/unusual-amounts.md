@@ -106,7 +106,7 @@ A flagged row is notified only when all of these hold:
 - a backfill has started and the row changed after it started (`UpdatedAt` later than the backfill start);
 - the row carried no verdict before this check, so an edit that keeps it unusual does not notify twice;
 - it is not dismissed;
-- it is dated within the last 45 days (`NotifyWithinDays`) of today in the installation time zone;
+- it is dated within the last 45 days (`NotifyWithinDays`) of today in UTC;
 - no `UnusualAmount` notification about that transaction exists yet.
 
 The notification goes to the account owner, as bills and budgets do, not to every member of a household that shares the account. When one owner has more than three (`SummaryAbove`) such rows in a pass they get a single `UnusualAmounts` notification with the count instead of one per row.

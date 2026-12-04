@@ -7,8 +7,6 @@ namespace JxFinance.Tests.Unit;
 
 public sealed class Camt053ParserTests
 {
-    private static readonly TimeZoneInfo Vilnius = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
-
     [Theory]
     [InlineData("001.02", "<Sts>BOOK</Sts>", "<Cdtr><Nm>LIDL LIETUVA</Nm></Cdtr>")]
     [InlineData("001.08", "<Sts><Cd>BOOK</Cd></Sts>", "<Cdtr><Pty><Nm>LIDL LIETUVA</Nm></Pty></Cdtr>")]
@@ -63,10 +61,11 @@ public sealed class Camt053ParserTests
     }
 
     [Theory]
-    [InlineData("<BookgDt><DtTm>2026-09-01T22:30:00Z</DtTm></BookgDt>", "2026-09-02")]
+    [InlineData("<BookgDt><DtTm>2026-09-02T00:30:00+03:00</DtTm></BookgDt>", "2026-09-02")]
+    [InlineData("<BookgDt><DtTm>2026-09-01T22:30:00Z</DtTm></BookgDt>", "2026-09-01")]
     [InlineData("<BookgDt><DtTm>2026-09-01T22:30:00</DtTm></BookgDt>", "2026-09-01")]
     [InlineData("", "2026-09-03")]
-    public async Task The_booking_time_is_read_in_the_installation_time_zone_and_the_value_date_stands_in_for_a_missing_one(string bookingDate, string expected)
+    public async Task The_booking_time_keeps_the_date_the_bank_wrote_and_the_value_date_stands_in_for_a_missing_one(string bookingDate, string expected)
     {
         var xml = OneEntry(Entry(Detail(), date: bookingDate));
 
@@ -174,7 +173,7 @@ public sealed class Camt053ParserTests
     {
         var xml = Document(Statement(Entry(Detail()), OtherIban) + Statement(Entry(Detail()), "LT000000000000000001"));
 
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorCodes.ImportNoStatementForAccount, result.ErrorCode);
         Assert.Contains(OtherIban, result.ErrorMessage, StringComparison.Ordinal);
@@ -187,7 +186,7 @@ public sealed class Camt053ParserTests
     [InlineData("Sąskaitos Nr.,,Data")]
     public async Task Other_documents_are_refused(string xml)
     {
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorCodes.ImportInvalidFile, result.ErrorCode);
     }
@@ -201,14 +200,14 @@ public sealed class Camt053ParserTests
             <Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt><Ntry><AddtlNtryInf>&secret;</AddtlNtryInf></Ntry></Stmt></BkToCstmrStmt></Document>
             """;
 
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorCodes.ImportInvalidFile, result.ErrorCode);
     }
 
     private static async Task<ParsedStatement> ParseAsync(string xml)
     {
-        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, Vilnius, TestContext.Current.CancellationToken);
+        var result = await Camt053Parser.ParseAsync(Stream(xml), Iban, TestContext.Current.CancellationToken);
         Assert.True(result.IsSuccess, result.ErrorMessage);
         return result.Value!;
     }

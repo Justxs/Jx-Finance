@@ -93,7 +93,7 @@ public sealed class UserJournalSource(AppDbContext db, IExchangeRateService rate
                 a.Name,
                 a.Type,
                 a.StartingBalance,
-                DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(a.CreatedAt, clock.TimeZone).DateTime),
+                DateOnly.FromDateTime(a.CreatedAt.UtcDateTime),
                 replay.Oversold.TryGetValue(a.Id, out var sale) ? sale : null))],
             [.. outside.Select(a => new JournalOutsideAccount(a.Id.Value, a.Name))],
             categories,

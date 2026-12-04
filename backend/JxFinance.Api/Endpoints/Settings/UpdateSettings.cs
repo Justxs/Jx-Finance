@@ -1,6 +1,5 @@
 using FluentValidation;
 using JxFinance.Common.OpenApi;
-using JxFinance.Common.Settings;
 using JxFinance.Domain.Settings;
 using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Endpoints.Settings.Shared;
@@ -15,7 +14,6 @@ public sealed record UpdateSettingsRequest(
     IReadOnlyList<Currency> EnabledCurrencies,
     bool ExchangeRateSyncEnabled,
     string DefaultLanguage,
-    string TimeZone,
     FirstDayOfWeek FirstDayOfWeek,
     Guid? DefaultAccountId,
     int DefaultPageSize,
@@ -36,10 +34,6 @@ public sealed class UpdateSettingsValidator : Validator<UpdateSettingsRequest>
             .Must(language => AppLanguages.All.Contains(language))
             .WithErrorCode(ErrorCodes.EnumInvalid)
             .WithMessage("Default language must be en or lt.");
-        RuleFor(r => r.TimeZone)
-            .Must(InstanceSettingsSnapshot.IsValidTimeZone)
-            .WithErrorCode(ErrorCodes.EnumInvalid)
-            .WithMessage("Time zone must be a valid IANA time zone id, such as Europe/Vilnius.");
         RuleFor(r => r.FirstDayOfWeek).IsKnownEnum();
         RuleFor(r => r.DefaultPageSize)
             .Must(size => PageSizes.Contains(size))
@@ -60,7 +54,6 @@ public sealed class UpdateSettingsSummary : Summary<UpdateSettingsEndpoint, Upda
             + "missing. Budgets, goals, assets, debts, bills and net worth history keep their numbers.";
         RequestParam(r => r.InstanceName, "Shown beside the logo and in the browser tab. Null uses the product name.");
         RequestParam(r => r.EnabledCurrencies, "Currencies offered when entering data. The reporting currency is always included.");
-        RequestParam(r => r.TimeZone, "IANA time zone id that decides what today and this month mean.");
         RequestParam(r => r.DefaultAccountId, "Account preselected when adding a transaction, if the user can see it.");
         RequestParam(r => r.SupportLinkEnabled, "Shows the Support on Ko-fi link in every user's sidebar. It is a plain external link, so turning it on makes no outbound request.");
         Responses[200] = "The saved settings.";

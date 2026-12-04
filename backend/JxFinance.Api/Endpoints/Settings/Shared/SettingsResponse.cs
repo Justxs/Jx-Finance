@@ -10,7 +10,6 @@ public sealed record SettingsResponse(
     bool ExchangeRateSyncEnabled,
     DateOnly? RatesAsOf,
     string DefaultLanguage,
-    string TimeZone,
     FirstDayOfWeek FirstDayOfWeek,
     Guid? DefaultAccountId,
     int DefaultPageSize,

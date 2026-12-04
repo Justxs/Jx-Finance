@@ -21,7 +21,6 @@ export const settings: SettingsResponse = {
   exchangeRateSyncEnabled: true,
   ratesAsOf: "2026-09-18",
   defaultLanguage: "en",
-  timeZone: "Europe/Vilnius",
   firstDayOfWeek: "monday",
   defaultAccountId: null,
   defaultPageSize: 20,

@@ -17,16 +17,11 @@ import {
   getReportSummarySuspenseQueryOptions,
   getTransactionsSuspenseQueryOptions,
 } from "@/api/generated";
-import type {
-  DashboardCard,
-  DashboardLayoutResponse,
-  SettingsResponse,
-  SpendingShare,
-} from "@/api/generated/model";
+import type { DashboardCard, DashboardLayoutResponse, SpendingShare } from "@/api/generated/model";
 import { FORECAST_DAYS } from "@/components/cash-flow-forecast/forecast-series";
-import { latestEndedMonth, currentMonthKey } from "@/lib/calendar";
+import { latestEndedMonth, currentMonthKey, todayDate } from "@/lib/calendar";
 import { type MoveDirection, swapAdjacent } from "@/lib/reorder";
-import { todayDateIn, warm, warmWithSettings } from "@/lib/route-prefetch";
+import { warm } from "@/lib/route-prefetch";
 import { readShare, withShare } from "@/stores/my-share-store";
 import {
   asOfParams,
@@ -128,14 +123,9 @@ function warmCard(
   }
 }
 
-function warmShownCards(
-  queryClient: QueryClient,
-  layout: DashboardLayoutResponse,
-  settings: SettingsResponse,
-  month: string,
-) {
+function warmShownCards(queryClient: QueryClient, layout: DashboardLayoutResponse, month: string) {
   for (const card of shownCards(layout)) {
-    warmCard(queryClient, card, month, todayDateIn(settings), readShare());
+    warmCard(queryClient, card, month, todayDate(), readShare());
   }
 }
 
@@ -144,13 +134,11 @@ export function warmDashboard(queryClient: QueryClient, month: string | undefine
     ...getDashboardLayoutSuspenseQueryOptions(),
     staleTime: Infinity,
   });
-  warmWithSettings(queryClient, (settings) => {
-    const today = todayDateIn(settings);
-    const current = currentMonthKey(today);
-    const shown = month ?? current;
-    const reviewed = shown === current ? latestEndedMonth(today) : shown;
-    warm(queryClient, getMonthReviewSuspenseQueryOptions(reviewed));
-    void layout.then((loaded) => warmShownCards(queryClient, loaded, settings, shown), noop);
-  });
+  const today = todayDate();
+  const current = currentMonthKey(today);
+  const shown = month ?? current;
+  const reviewed = shown === current ? latestEndedMonth(today) : shown;
+  warm(queryClient, getMonthReviewSuspenseQueryOptions(reviewed));
+  void layout.then((loaded) => warmShownCards(queryClient, loaded, shown), noop);
   void layout.catch(noop);
 }

@@ -16,7 +16,6 @@ public sealed class InstanceSettings
     public string EnabledCurrencyCodes { get; set; } = string.Empty;
     public bool ExchangeRateSyncEnabled { get; set; } = true;
     public string DefaultLanguage { get; set; } = AppLanguages.En;
-    public string TimeZone { get; set; } = TimeZoneInfo.Utc.Id;
     public FirstDayOfWeek FirstDayOfWeek { get; set; } = FirstDayOfWeek.Monday;
     public Guid? DefaultAccountId { get; set; }
     public int DefaultPageSize { get; set; } = 20;

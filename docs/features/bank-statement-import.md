@@ -32,7 +32,7 @@ The dialog keeps the narrow dialog width for the provider list and the upload fo
 | `Stmt/Bal` with `Tp/CdOrPrtry/Cd` = `CLBD` | Closing booked balance and its date, for the balance check |
 | `Ntry/Amt/@Ccy`, `Ntry/CdtDbtInd` (`CRDT`/`DBIT`) | Amount, currency and direction |
 | `Ntry/Sts` (or `Sts/Cd` from 001.08) | Only `BOOK` is imported; `PDNG` and `INFO` are counted and skipped |
-| `Ntry/BookgDt/Dt` or `DtTm`, else `ValDt` | Date. A `DtTm` is converted to the installation time zone; one without an offset is already local and keeps its date |
+| `Ntry/BookgDt/Dt` or `DtTm`, else `ValDt` | Date. A `DtTm` keeps the calendar date the bank wrote, in its own offset, and is never converted |
 | `Ntry/RvslInd` | Shown as a "Reversal" chip; the direction still comes from `CdtDbtInd`, and an incoming reversal starts as a [refund](#refunds) |
 | `TxDtls/Refs/AcctSvcrRef`, `Ntry/AcctSvcrRef`, `Ntry/NtryRef`, `TxDtls/Refs/EndToEndId` | Import reference, see below |
 | `TxDtls/RltdPties/Cdtr` or `Dbtr` (`Nm`, or `Pty/Nm` from 001.08) | Payee: the creditor for a debit, the debtor for a credit |

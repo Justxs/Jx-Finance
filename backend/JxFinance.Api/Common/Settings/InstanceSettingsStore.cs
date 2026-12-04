@@ -22,7 +22,6 @@ public sealed class InstanceSettingsStore(
         ExchangeRateSyncEnabled = options.Value.ExchangeRates.Enabled,
         PriceSyncEnabled = options.Value.MarketPrices.Enabled,
         DefaultLanguage = options.Value.DefaultCulture.StartsWith(AppLanguages.Lt, StringComparison.OrdinalIgnoreCase) ? AppLanguages.Lt : AppLanguages.En,
-        TimeZone = options.Value.TimeZone,
     };
 
     public void Set(InstanceSettings settings) =>

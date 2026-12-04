@@ -13,7 +13,6 @@ public sealed class InstanceSettingsConfiguration : IEntityTypeConfiguration<Ins
         builder.Property(s => s.InstanceName).HasMaxLength(40);
         builder.Property(s => s.EnabledCurrencyCodes).HasMaxLength(200);
         builder.Property(s => s.DefaultLanguage).HasMaxLength(5);
-        builder.Property(s => s.TimeZone).HasMaxLength(64);
         builder.Property(s => s.FirstDayOfWeek).HasConversion<string>().HasMaxLength(10);
         builder.Property(s => s.SmtpHost).HasMaxLength(255);
         builder.Property(s => s.SmtpEncryption).HasConversion<string>().HasMaxLength(20);

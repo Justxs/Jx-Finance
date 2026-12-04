@@ -10,8 +10,6 @@ public sealed record InstanceSettingsSnapshot(
     IReadOnlyList<Currency> EnabledCurrencies,
     bool ExchangeRateSyncEnabled,
     string DefaultLanguage,
-    string TimeZoneId,
-    TimeZoneInfo TimeZone,
     FirstDayOfWeek FirstDayOfWeek,
     Guid? DefaultAccountId,
     int DefaultPageSize,
@@ -46,8 +44,6 @@ public sealed record InstanceSettingsSnapshot(
             currencies.Count == 0 ? Enum.GetValues<Currency>() : currencies,
             settings.ExchangeRateSyncEnabled,
             settings.DefaultLanguage,
-            settings.TimeZone,
-            ResolveTimeZone(settings.TimeZone),
             settings.FirstDayOfWeek,
             settings.DefaultAccountId,
             settings.DefaultPageSize,
@@ -59,17 +55,4 @@ public sealed record InstanceSettingsSnapshot(
             settings.SetupPending,
             settings.DemoData);
     }
-
-    public static bool IsValidTimeZone(string? id)
-    {
-        if (string.IsNullOrWhiteSpace(id))
-        {
-            return false;
-        }
-
-        return TimeZoneInfo.TryFindSystemTimeZoneById(id, out _);
-    }
-
-    private static TimeZoneInfo ResolveTimeZone(string id) =>
-        TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) ? zone : TimeZoneInfo.Utc;
 }

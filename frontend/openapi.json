@@ -33946,7 +33946,6 @@
           "exchangeRateSyncEnabled",
           "ratesAsOf",
           "defaultLanguage",
-          "timeZone",
           "firstDayOfWeek",
           "defaultAccountId",
           "defaultPageSize",
@@ -33989,9 +33988,6 @@
             ]
           },
           "defaultLanguage": {
-            "type": "string"
-          },
-          "timeZone": {
             "type": "string"
           },
           "firstDayOfWeek": {
@@ -36871,7 +36867,6 @@
           "enabledCurrencies",
           "exchangeRateSyncEnabled",
           "defaultLanguage",
-          "timeZone",
           "firstDayOfWeek",
           "defaultAccountId",
           "defaultPageSize",
@@ -36906,10 +36901,6 @@
           },
           "defaultLanguage": {
             "type": "string"
-          },
-          "timeZone": {
-            "type": "string",
-            "description": "IANA time zone id that decides what today and this month mean."
           },
           "firstDayOfWeek": {
             "$ref": "#/components/schemas/FirstDayOfWeek"

@@ -35,7 +35,7 @@ import { silentMutation } from "@/lib/mutations";
 import { silentQuery } from "@/lib/query-client";
 import type { FeatureKey } from "@/lib/settings";
 import { cn } from "@/lib/utils";
-import { optionalText, requiredValue } from "@/lib/validation";
+import { optionalText } from "@/lib/validation";
 import { StartStep } from "./start-step";
 import { TourPanels } from "./tour-panels";
 
@@ -52,12 +52,7 @@ interface FormValues {
   features: FeatureFlags;
   reportingCurrency: Currency;
   defaultLanguage: string;
-  timeZone: string;
   firstDayOfWeek: FirstDayOfWeek;
-}
-
-function browserTimeZone(saved: string) {
-  return saved === "UTC" ? Intl.DateTimeFormat().resolvedOptions().timeZone : saved;
 }
 
 function startingValues(settings: SettingsResponse, uiLanguage: string | undefined): FormValues {
@@ -67,7 +62,6 @@ function startingValues(settings: SettingsResponse, uiLanguage: string | undefin
     reportingCurrency: settings.reportingCurrency,
     defaultLanguage:
       uiLanguage && languages.has(uiLanguage) ? uiLanguage : settings.defaultLanguage,
-    timeZone: browserTimeZone(settings.timeZone),
     firstDayOfWeek: settings.firstDayOfWeek,
   };
 }
@@ -154,7 +148,6 @@ export function SetupWizard({ step }: Readonly<Props>) {
     features: UpdateSettingsBody.shape.features,
     reportingCurrency: z.enum(Currency),
     defaultLanguage: z.string(),
-    timeZone: requiredValue(t),
     firstDayOfWeek: z.enum(FirstDayOfWeek),
   });
 
@@ -264,10 +257,8 @@ export function SetupWizard({ step }: Readonly<Props>) {
                     form={form}
                     fields={{
                       defaultLanguage: "defaultLanguage",
-                      timeZone: "timeZone",
                       firstDayOfWeek: "firstDayOfWeek",
                     }}
-                    savedTimeZone={browserTimeZone(settings.timeZone)}
                   />
                 </>
               ) : (

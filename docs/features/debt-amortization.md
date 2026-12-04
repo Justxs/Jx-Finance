@@ -117,7 +117,7 @@ An overpayment can be used two ways, and the response answers both so the page s
 
 | Field | What it is |
 | --- | --- |
-| `debtId`, `asOf` | the debt and today in the installation time zone |
+| `debtId`, `asOf` | the debt and today in UTC |
 | `loanAmount`, `interestRate`, `amortizationType` | the terms the schedule was built from |
 | `regularPayment` | the level payment of an annuity, or the first (largest) payment of a linear loan |
 | `scheduledBalance`, `paymentsMade` | the balance after the last payment dated on or before today, and how many that is; the loan amount before the first payment |

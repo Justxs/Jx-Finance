@@ -8,9 +8,9 @@ import {
   monthKeyOfIso,
   monthWeeks,
   parseIso,
-  safeTimeZone,
   shiftMonth,
-  todayInZone,
+  todayDate,
+  todayIso,
   toIso,
 } from "./calendar";
 
@@ -58,34 +58,13 @@ describe("daysBetween", () => {
   });
 });
 
-describe("safeTimeZone", () => {
-  test("keeps zones the runtime knows", () => {
-    expect(safeTimeZone("Europe/Vilnius")).toBe("Europe/Vilnius");
-    expect(safeTimeZone("UTC")).toBe("UTC");
-  });
-
-  test.each([null, undefined, "", "Not/AZone"])("drops %j", (value) => {
-    expect(safeTimeZone(value)).toBeUndefined();
-  });
-});
-
-describe("todayInZone", () => {
-  test("follows the calendar of the requested zone", () => {
+describe("today", () => {
+  test("is the browser's local date", () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-09-06T22:30:00Z"));
+    vi.setSystemTime(new Date(2026, 8, 6, 23, 30));
 
-    expect(todayInZone("UTC")).toBe("2026-09-06");
-    expect(todayInZone("Europe/Vilnius")).toBe("2026-09-07");
-    expect(todayInZone("America/Los_Angeles")).toBe("2026-09-06");
-  });
-
-  test("falls back to the local date for an unknown zone", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 8, 6, 12));
-
-    expect(todayInZone("Not/AZone")).toBe("2026-09-06");
-    expect(todayInZone(null)).toBe("2026-09-06");
-    expect(todayInZone(undefined)).toBe("2026-09-06");
+    expect(todayIso()).toBe("2026-09-06");
+    expect(todayDate()).toEqual(new Date(2026, 8, 6));
   });
 });
 

@@ -1,7 +1,6 @@
 using System.Buffers;
 using JxFinance.Common.ExchangeRates;
 using JxFinance.Common.Refunds;
-using JxFinance.Common.Settings;
 using JxFinance.Common.Subscriptions;
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Accounts;
@@ -29,8 +28,7 @@ public sealed class ImportPreviewService(
     IExchangeRateService rates,
     ITransactionValuation valuations,
     ICategorySuggestionService categories,
-    IUnusualAmountService unusualAmounts,
-    IInstanceSettingsStore settings) : IImportPreviewService
+    IUnusualAmountService unusualAmounts) : IImportPreviewService
 {
     private static readonly SearchValues<string> TransferKeywords = SearchValues.Create(
         ["transfer", "pervedimas", "grynieji", "cash", "withdrawal", "easy saver", "atsiskaitom", "tarp saskaitu"],
@@ -88,7 +86,6 @@ public sealed class ImportPreviewService(
             account.Iban,
             account.Currency,
             mapping,
-            settings.Current.TimeZone,
             cancellationToken);
         if (!parsed.TryGetValue(out var statement))
         {

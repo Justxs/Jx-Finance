@@ -14,11 +14,10 @@ public static class StatementReader
         string? accountIban,
         Currency accountCurrency,
         CsvImportMapping? mapping,
-        TimeZoneInfo timeZone,
         CancellationToken cancellationToken) =>
         format switch
         {
-            StatementFormat.Camt053 => await Camt053Parser.ParseAsync(stream, accountIban, timeZone, cancellationToken),
+            StatementFormat.Camt053 => await Camt053Parser.ParseAsync(stream, accountIban, cancellationToken),
             StatementFormat.Ofx => OfxParser.Parse(stream, accountCurrency),
             StatementFormat.Mt940 => Mt940Parser.Parse(stream, accountCurrency),
             StatementFormat.GenericCsv => mapping is null

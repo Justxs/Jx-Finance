@@ -12,7 +12,6 @@ public static class Camt053Parser
     public static async Task<Result<ParsedStatement>> ParseAsync(
         Stream stream,
         string? accountIban,
-        TimeZoneInfo timeZone,
         CancellationToken cancellationToken)
     {
         var root = (await SafeXml.LoadAsync(stream, cancellationToken))?.Root;
@@ -42,7 +41,7 @@ public static class Camt053Parser
             {
                 notBooked++;
             }
-            else if (Entry(entry, timeZone) is { } entryRows)
+            else if (Entry(entry) is { } entryRows)
             {
                 rows.AddRange(entryRows);
             }
@@ -62,12 +61,12 @@ public static class Camt053Parser
         var closing = matching
             .SelectMany(s => Children(s, "Bal"))
             .Where(b => Text(b, "Tp", "CdOrPrtry", "Cd") == "CLBD")
-            .MaxBy(b => Date(Find(b, "Dt"), timeZone));
+            .MaxBy(b => Date(Find(b, "Dt")));
         var closingAmount = Amount(closing);
         return new ParsedStatement(
             rows,
             IbanOf(matching[0]),
-            Date(Find(closing, "Dt"), timeZone),
+            Date(Find(closing, "Dt")),
             closingAmount is { } balance && CurrencyOf(closing) is { } currency
                 ? new Money(Text(closing, "CdtDbtInd") == "DBIT" ? -balance : balance, currency)
                 : null,
@@ -75,12 +74,12 @@ public static class Camt053Parser
             unreadable);
     }
 
-    private static List<ParsedRow>? Entry(XElement entry, TimeZoneInfo timeZone)
+    private static List<ParsedRow>? Entry(XElement entry)
     {
         var amount = Amount(entry);
         var currency = CurrencyOf(entry);
         var direction = Text(entry, "CdtDbtInd");
-        var date = Date(Find(entry, "BookgDt"), timeZone) ?? Date(Find(entry, "ValDt"), timeZone);
+        var date = Date(Find(entry, "BookgDt")) ?? Date(Find(entry, "ValDt"));
         if (amount is not > 0 || currency is null || direction is not ("CRDT" or "DBIT") || date is null)
         {
             return null;
@@ -149,22 +148,15 @@ public static class Camt053Parser
     private static Currency? CurrencyOf(XElement? parent) =>
         CurrencyCode.TryParse(Find(parent, "Amt")?.Attribute("Ccy")?.Value, out var currency) ? currency : null;
 
-    private static DateOnly? Date(XElement? parent, TimeZoneInfo timeZone)
+    private static DateOnly? Date(XElement? parent)
     {
         if (DateOnly.TryParseExact(Text(parent, "Dt"), DateFormats.IsoDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         {
             return date;
         }
 
-        var text = Text(parent, "DtTm");
-        if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var local)
-            && local.Kind == DateTimeKind.Unspecified)
-        {
-            return DateOnly.FromDateTime(local);
-        }
-
-        return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var moment)
-            ? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, timeZone).DateTime)
+        return DateTimeOffset.TryParse(Text(parent, "DtTm"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var moment)
+            ? DateOnly.FromDateTime(moment.DateTime)
             : null;
     }
 

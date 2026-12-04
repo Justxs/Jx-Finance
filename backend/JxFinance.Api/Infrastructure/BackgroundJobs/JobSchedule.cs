@@ -17,7 +17,7 @@ public sealed class JobSchedule
 
     public static JobSchedule Cron(string expression) => new(TimeSpan.Zero, CronExpression.Parse(expression));
 
-    public DateTimeOffset Next(DateTimeOffset previous, DateTimeOffset now, TimeZoneInfo zone)
+    public DateTimeOffset Next(DateTimeOffset previous, DateTimeOffset now)
     {
         if (cron is null)
         {
@@ -25,6 +25,6 @@ public sealed class JobSchedule
         }
 
         var after = previous > now ? previous : now;
-        return cron.GetNextOccurrence(after, zone)!.Value;
+        return cron.GetNextOccurrence(after, TimeZoneInfo.Utc)!.Value;
     }
 }

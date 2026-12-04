@@ -8,7 +8,8 @@ import { ReportComparisonMode } from "@/api/generated/model";
 import { reportParams } from "@/features/reports/report-queries";
 import { ReportsPage } from "@/features/reports/reports-page/reports-page";
 import { ReportsPending } from "@/features/reports/reports-page/reports-page-pending";
-import { todayDateIn, warm, warmWithSettings } from "@/lib/route-prefetch";
+import { todayDate } from "@/lib/calendar";
+import { warm } from "@/lib/route-prefetch";
 import { optionalParam } from "@/lib/search-schema";
 import { readShare, withShare } from "@/stores/my-share-store";
 
@@ -26,14 +27,10 @@ export const Route = createFileRoute("/reports")({
     comparison: search.comparison,
   }),
   loader: ({ context: { queryClient }, deps }) => {
-    warmWithSettings(queryClient, (settings) => {
-      warm(
-        queryClient,
-        getReportSummarySuspenseQueryOptions(
-          withShare(reportParams(deps, todayDateIn(settings)), readShare()),
-        ),
-      );
-    });
+    warm(
+      queryClient,
+      getReportSummarySuspenseQueryOptions(withShare(reportParams(deps, todayDate()), readShare())),
+    );
     warm(queryClient, getNetWorthHistorySuspenseQueryOptions());
   },
   component: ReportsPage,

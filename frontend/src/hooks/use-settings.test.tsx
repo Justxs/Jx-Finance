@@ -15,7 +15,7 @@ describe("useSettings", () => {
 
     const { result } = renderHook(() => useSettings(), { wrapper: Wrapper });
 
-    expect(result.current.timeZone).toBe("UTC");
+    expect(result.current.firstDayOfWeek).toBe("monday");
     expect(Object.values(result.current.features).every(Boolean)).toBe(true);
   });
 
@@ -58,9 +58,9 @@ describe("derived settings", () => {
     expect(renderHook(() => useWeekStartsOn(), { wrapper: Wrapper }).result.current).toBe(expected);
   });
 
-  test("today follows the instance time zone", () => {
+  test("today follows the browser's time zone", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-09-06T22:30:00Z"));
+    vi.setSystemTime(new Date(2026, 8, 7, 0, 30));
     const { Wrapper } = createQueryWrapper({ settings: settingsFixture() });
 
     expect(renderHook(() => useToday(), { wrapper: Wrapper }).result.current).toBe("2026-09-07");

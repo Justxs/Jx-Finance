@@ -22,31 +22,13 @@ export function daysBetween(from: string, to: string): number | null {
   return start && end ? Math.round((end.getTime() - start.getTime()) / DAY_MS) : null;
 }
 
-export function safeTimeZone(timeZone: string | null | undefined): string | undefined {
-  if (!timeZone) {
-    return undefined;
-  }
-
-  try {
-    const resolved = new Intl.DateTimeFormat("en-CA", { timeZone }).resolvedOptions();
-    return resolved.timeZone ? timeZone : undefined;
-  } catch {
-    return undefined;
-  }
+export function todayDate() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-export function todayInZone(timeZone: string | null | undefined) {
-  const zone = safeTimeZone(timeZone);
-  if (!zone) {
-    return toIso(new Date());
-  }
-
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: zone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+export function todayIso() {
+  return toIso(new Date());
 }
 
 export function previousMonth(date: Date) {

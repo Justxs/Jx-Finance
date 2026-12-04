@@ -13,8 +13,8 @@ import {
 import { FORECAST_DAYS } from "@/components/cash-flow-forecast/forecast-series";
 import { RecurringBillsPage } from "@/features/recurring-bills/recurring-bills-page/recurring-bills-page";
 import { RecurringBillsPending } from "@/features/recurring-bills/recurring-bills-page/recurring-bills-page-pending";
-import { MONTH_KEY_PATTERN, monthKeyOfIso, todayInZone } from "@/lib/calendar";
-import { warm, warmWithSettings } from "@/lib/route-prefetch";
+import { MONTH_KEY_PATTERN, monthKeyOfIso, todayIso } from "@/lib/calendar";
+import { warm } from "@/lib/route-prefetch";
 import { optionalParam } from "@/lib/search-schema";
 
 export const recurringBillsSearchSchema = z.object({
@@ -32,15 +32,13 @@ export const Route = createFileRoute("/recurring-bills")({
     warm(queryClient, getSubscriptionCandidatesSuspenseQueryOptions());
     warm(queryClient, getRecurringTotalsSuspenseQueryOptions());
     warm(queryClient, getDebtsSuspenseQueryOptions());
-    warmWithSettings(queryClient, (settings) => {
-      if (deps.view !== "calendar") {
-        warm(queryClient, getCashFlowForecastSuspenseQueryOptions({ days: FORECAST_DAYS }));
-      }
-      if (deps.view === "calendar") {
-        const month = deps.month ?? monthKeyOfIso(todayInZone(settings.timeZone));
-        warm(queryClient, getBillsCalendarSuspenseQueryOptions({ month }));
-      }
-    });
+    if (deps.view !== "calendar") {
+      warm(queryClient, getCashFlowForecastSuspenseQueryOptions({ days: FORECAST_DAYS }));
+    }
+    if (deps.view === "calendar") {
+      const month = deps.month ?? monthKeyOfIso(todayIso());
+      warm(queryClient, getBillsCalendarSuspenseQueryOptions({ month }));
+    }
   },
   component: RecurringBillsPage,
   pendingComponent: RecurringBillsPending,

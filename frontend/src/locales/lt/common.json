@@ -1541,9 +1541,6 @@
         "en": "English",
         "lt": "Lietuvių"
       },
-      "timeZone": "Laiko juosta",
-      "timeZoneRegion": "Laiko juostos regionas",
-      "timeZoneOther": "Kita",
       "firstDayOfWeek": "Savaitė prasideda",
       "days": {
         "monday": "Pirmadienį",

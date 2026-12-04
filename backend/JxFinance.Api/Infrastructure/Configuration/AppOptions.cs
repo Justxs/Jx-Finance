@@ -8,7 +8,6 @@ public sealed class AppOptions
 {
     public const string SectionName = "App";
 
-    public string TimeZone { get; set; } = TimeZoneInfo.Utc.Id;
 
     public string DefaultCulture { get; set; } = AppLanguages.En;
 

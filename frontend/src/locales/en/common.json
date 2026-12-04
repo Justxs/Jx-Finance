@@ -1477,9 +1477,6 @@
         "en": "English",
         "lt": "Lietuvių"
       },
-      "timeZone": "Time zone",
-      "timeZoneRegion": "Time zone region",
-      "timeZoneOther": "Other",
       "firstDayOfWeek": "Week starts on",
       "days": {
         "monday": "Monday",

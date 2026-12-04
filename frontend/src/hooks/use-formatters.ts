@@ -1,9 +1,8 @@
 import { enUS, lt } from "react-day-picker/locale";
 import { useTranslation } from "react-i18next";
 import { useReportingCurrency } from "@/hooks/use-currencies";
-import { useSettings } from "@/hooks/use-settings";
 import { splitBytes } from "@/lib/bytes";
-import { parseIso, safeTimeZone } from "@/lib/calendar";
+import { parseIso } from "@/lib/calendar";
 import { maskParts } from "@/lib/mask-amount";
 import { useAmountsHidden } from "@/stores/privacy-store";
 
@@ -166,8 +165,7 @@ export function useDate() {
 }
 
 export function useDateTime() {
-  const timeZone = safeTimeZone(useSettings().timeZone);
-  const dateTime = useDateFormat({ dateStyle: "medium", timeStyle: "short", timeZone });
+  const dateTime = useDateFormat({ dateStyle: "medium", timeStyle: "short" });
 
   return function formatDateTime(value?: string | null) {
     const parsed = value ? new Date(value) : null;

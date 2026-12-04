@@ -83,6 +83,7 @@ General:
 - Never use deprecated APIs; use the replacement the deprecation names. The frontend lint enforces `typescript/no-deprecated`.
 - Use the newest package versions, and do major-version migrations properly rather than pinning an old major.
 - Never rewrite files with PowerShell `Set-Content` or `Out-File`, which add a BOM and CRLF. Files are UTF-8 with LF line endings.
+- Times are UTC in the database and local only on screen. An instant, the moment something happened such as `CreatedAt` or `LastUsedAt`, is a UTC `DateTimeOffset` in a `timestamp with time zone` column and travels through the API as ISO 8601 with its offset. A calendar day, such as a transaction date or a due date, is a `DateOnly` in a `date` column and is never converted. See [Time and time zones](docs/decisions/general.md#time-and-time-zones).
 
 Frontend:
 
@@ -92,6 +93,7 @@ Frontend:
 - Keyboard shortcuts use TanStack Hotkeys, with global ones in `src/lib/shortcuts.ts`. Debouncing uses TanStack Pacer. No raw `keydown` listeners or `setTimeout` debounce.
 - Persist per-browser state in TanStack DB local-storage collections, never raw `localStorage`.
 - Forms, tables, dialogs, text, stories and cache invalidation follow step 4 of [docs/adding-a-feature.md](docs/adding-a-feature.md), and tests enforce most of it.
+- Show an instant with `useDateTime`, which converts it to the browser's time zone; never cut its date out of the ISO string or show it in UTC. Calendar days go through `parseIso` and `useIsoDate` unconverted, and today is `useToday` or `todayIso`.
 
 Backend:
 
@@ -99,6 +101,7 @@ Backend:
 - Every feature service keeps its interface in `Endpoints/<Tag>/Interfaces`, even with a single implementation; endpoints, jobs and other services inject the interface. Do not remove these interfaces as a simplification.
 - Every validation rule has a published error code (`Common/Errors/ErrorCodes.cs`), and every new code gets English and Lithuanian text in `frontend/src/locales/*/common.json`.
 - After an API change run `just gen` and commit the contract with the generated code. After a model change run `just migrate-add`.
+- Take the current instant from `IClock.UtcNow`, never `DateTime.Now`, `DateTime.UtcNow` or `DateTimeOffset.Now`, and never store a `DateTime`. Today and the start of a day come from `IClock.Today` and `IClock.StartOfDay`, both in UTC; there is no installation time zone.
 
 ## Keeping docs current
 
