@@ -92,7 +92,7 @@ public abstract class PeriodicJob(IServiceScopeFactory scopes, ILogger logger) :
             }
 
             var now = clock.UtcNow;
-            due = Schedule.Next(due, now, clock.TimeZone);
+            due = Schedule.Next(due, now);
             await Task.Delay(due - now, time, stoppingToken);
         }
     }

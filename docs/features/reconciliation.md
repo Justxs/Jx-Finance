@@ -79,7 +79,7 @@ All four answer 404 `resource.notFound` for an account the caller cannot see. Th
 
 | Code | Status | When |
 | --- | --- | --- |
-| `reconciliation.futureDate` | 400 | The preview or record date is after today in the installation time zone |
+| `reconciliation.futureDate` | 400 | The preview or record date is after today in UTC |
 | `enum.invalid` | 400 | The preview or record currency is not a supported currency |
 | `resource.notFound` | 404 | The account is not visible, or the reconciliation to delete is not there |
 

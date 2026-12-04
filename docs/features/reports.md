@@ -54,7 +54,7 @@ flowchart TB
 
 ### How the earlier range is derived
 
-`ComparisonWindow.For` in `Endpoints/Reports/Shared` is the only place that decides it, from the range the report already resolved, so it uses the installation time zone exactly as the rest of the report does.
+`ComparisonWindow.For` in `Endpoints/Reports/Shared` is the only place that decides it, from the range the report already resolved, so it uses UTC exactly as the rest of the report does.
 
 **The previous period** is a count of days: the chosen range is `n` days long, and the earlier one is the `n` days ending the day before it starts. It is deliberately not "the previous calendar month": the previous period of 1–31 March is 29 January to 28 February, and a reader who wants February picks February. The selector says "Previous period" and the page prints the earlier range underneath, so what is being compared is never a guess.
 

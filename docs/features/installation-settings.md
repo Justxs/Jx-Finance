@@ -11,7 +11,6 @@ flowchart TD
     Svc --> Store["IInstanceSettingsStore: immutable snapshot replaced,<br/>no restart needed, assumes one API process"]
     Store --> Gate["FeatureGateMiddleware: RequiresFeature on the endpoint group"]
     Store --> Jobs["PeriodicJob.RequiredFeature: investment jobs only"]
-    Store --> Clock["SystemClock: time zone"]
     Store --> Rates["ExchangeRateService: reporting currency, enabled currencies"]
     Client["useSettings, non-suspense, falls back to everything on"] --> Nav["Sidebar, hub tabs and Settings sections hide disabled features"]
     Client --> Before["requireFeature in beforeLoad: redirect to the dashboard"]

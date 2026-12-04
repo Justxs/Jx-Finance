@@ -23,7 +23,6 @@ test("the basics are saved with the settings the wizard does not show, then feat
   expect(await api.lastBody("PUT", "/api/settings")).toMatchObject({
     instanceName: "Home ledger",
     defaultPageSize: 50,
-    timeZone: "Europe/Vilnius",
     enabledCurrencies: settingsWith().enabledCurrencies,
   });
 });

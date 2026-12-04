@@ -4,9 +4,8 @@ import {
   useSettingsSuspense as useSettingsSuspenseQuery,
 } from "@/api/generated";
 import type { SettingsResponse } from "@/api/generated/model";
-import { todayInZone } from "@/lib/calendar";
+import { todayDate, todayIso } from "@/lib/calendar";
 import { silentQuery } from "@/lib/query-client";
-import { todayDateIn } from "@/lib/route-prefetch";
 import { type FeatureKey, defaultSettings, settingsQuery } from "@/lib/settings";
 
 const quietSettingsQuery = { ...settingsQuery, ...silentQuery } as const;
@@ -50,11 +49,11 @@ export function useWeekStartsOn(): 0 | 1 {
 }
 
 export function useToday(): string {
-  return todayInZone(useSettings().timeZone);
+  return todayIso();
 }
 
 export function useTodayDate(): Date {
-  return todayDateIn(useSettings());
+  return todayDate();
 }
 
 export function usePasskeysAvailable(): boolean {

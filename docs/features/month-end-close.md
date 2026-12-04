@@ -10,7 +10,7 @@ It is always on since 2026-11-29; it lives under `/api/month-close` in `MonthClo
 
 ```mermaid
 flowchart TD
-    Ended["A month ends in the installation time zone"] --> Remind["Days 1 to 5: MonthReadyToClose in the bell,<br/>only for users who have closed a month before"]
+    Ended["A month ends in UTC"] --> Remind["Days 1 to 5: MonthReadyToClose in the bell,<br/>only for users who have closed a month before"]
     Remind --> Review
     Palette["Command palette: Close last month, g m,<br/>the Month tab of Reports, or the line<br/>on an earlier month of the dashboard"] --> Review
     Prompt["Dashboard prompt while the latest ended month<br/>is open or changed after closing"] -->|"Review month"| Review
@@ -35,7 +35,7 @@ A close is personal and belongs to the scope it was taken under. `MonthClose` is
 
 | Status | When |
 | --- | --- |
-| `notEnded` | The month has not ended: its last day is today or later in the installation time zone. It can be reviewed, not closed |
+| `notEnded` | The month has not ended: its last day is today or later in UTC. It can be reviewed, not closed |
 | `open` | The month has ended and has no close in this scope |
 | `closed` | A close exists and nothing has drifted |
 | `closedChanged` | A close exists and something drifted, see below |
@@ -127,7 +127,7 @@ The account lines answer whether each account's statement for the month is in. `
 
 ## The reminder
 
-`MonthCloseReminderJob` is a `PeriodicJob` that runs daily at 08:00 in the installation time zone, and once at startup, and returns at once unless today, in the installation time zone, is day 1 to 5 of a month (`ClosingMonth.LastDay = 5`, shared with the monthly digest). On those days, in one transaction holding `AppLock.MonthCloseReminders` (`738192442`), one query picks the active users who:
+`MonthCloseReminderJob` is a `PeriodicJob` that runs daily at 08:00 in UTC, and once at startup, and returns at once unless today, in UTC, is day 1 to 5 of a month (`ClosingMonth.LastDay = 5`, shared with the monthly digest). On those days, in one transaction holding `AppLock.MonthCloseReminders` (`738192442`), one query picks the active users who:
 
 1. have closed at least one month, in any scope: having closed once is the opt-in, so nobody who never used the page is reminded;
 2. have not closed the previous month in any scope;

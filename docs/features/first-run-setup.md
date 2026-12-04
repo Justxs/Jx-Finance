@@ -44,7 +44,7 @@ The guided setup is one card in the sign-in layout, without the sidebar. A step 
 
 | Step | `step` | What it does |
 | --- | --- | --- |
-| Basics | `basics` | Installation name, reporting currency, default language, time zone and first day of the week, the fields of Settings › General, Currencies and Regional. The time zone starts at the browser's when the installation still has UTC, and the language at the one chosen with the language toggle. |
+| Basics | `basics` | Installation name, reporting currency, default language and first day of the week, the fields of Settings › General, Currencies and Regional. The language starts at the one chosen with the language toggle. |
 | Features | `features` | The five feature switches of Settings › Features, drawn as one wrapping row of chips (`FeatureChips`); a chip shows its feature name only, and its example of what it enables appears as a tooltip. |
 | Start | `start` | A choice of starting point, described [below](#starting-point). Nothing on this step is part of the form; Continue only moves on. |
 | Notifications | `notifications` | The Email, Discord and Telegram tabs of Settings › Notification providers (`NotificationProviderTabs`), each saving on its own. Optional; Continue only moves on. |

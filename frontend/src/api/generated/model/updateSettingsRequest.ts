@@ -23,8 +23,6 @@ export interface UpdateSettingsRequest {
   enabledCurrencies: Currency[];
   exchangeRateSyncEnabled: boolean;
   defaultLanguage: string;
-  /** IANA time zone id that decides what today and this month mean. */
-  timeZone: string;
   firstDayOfWeek: FirstDayOfWeek;
   /**
    * Account preselected when adding a transaction, if the user can see it.

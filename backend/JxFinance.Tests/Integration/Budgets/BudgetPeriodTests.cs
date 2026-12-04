@@ -44,24 +44,6 @@ public sealed class BudgetPeriodTests(NetWorthFixture fixture) : IntegrationTest
     }
 
     [Fact]
-    public async Task The_window_moves_with_the_installation_time_zone()
-    {
-        await using var east = await OverrideSettingsAsync(settings => settings["timeZone"] = "Pacific/Kiritimati");
-        var budget = await CreateBudgetAsync("weekly", "50.00");
-        var farEast = TodayIn("Pacific/Kiritimati");
-        Assert.InRange(farEast, budget.WindowStart, budget.WindowEnd);
-        Assert.Equal(StartOfWeek(farEast, DayOfWeek.Monday), budget.WindowStart);
-
-        await using var west = await OverrideSettingsAsync(settings => settings["timeZone"] = "Etc/GMT+12");
-        var farWest = TodayIn("Etc/GMT+12");
-        var shifted = await ReadBudgetAsync(budget.Id);
-        Assert.InRange(farWest, shifted.WindowStart, shifted.WindowEnd);
-        Assert.Equal(StartOfWeek(farWest, DayOfWeek.Monday), shifted.WindowStart);
-
-        Assert.NotEqual(farEast, farWest);
-    }
-
-    [Fact]
     public async Task Spend_counts_only_what_falls_inside_the_window_split_lines_included()
     {
         var account = await CreateAccountAsync("5000.00");
@@ -160,10 +142,6 @@ public sealed class BudgetPeriodTests(NetWorthFixture fixture) : IntegrationTest
         unchanged.EnsureSuccessStatusCode();
     }
 
-
-    private static DateOnly TodayIn(string timeZoneId) =>
-        DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)).DateTime);
 
     private static void AssertWindow(BudgetDto budget, DateOnly start, int days) =>
         Assert.Equal((start, start.AddDays(days - 1)), (budget.WindowStart, budget.WindowEnd));

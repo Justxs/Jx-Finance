@@ -6,7 +6,6 @@ import { i18n } from "@/lib/i18n";
 import { AMOUNT_MASK } from "@/lib/mask-amount";
 import { savePreferences } from "@/stores/preferences";
 import { createQueryWrapper, plain } from "@/test/query";
-import { settingsFixture } from "@/test/settings";
 import { useReportingCurrency, useUsableCurrencies } from "./use-currencies";
 import {
   useAxisDateTick,
@@ -129,18 +128,11 @@ describe("dates", () => {
     expect(hook(() => useIsoDate())(value)).toBe("");
   });
 
-  test("useDateTime shows instants in the instance time zone", () => {
-    const formatDateTime = hook(() => useDateTime(), { settings: settingsFixture() });
+  test("useDateTime shows instants in the browser's time zone", () => {
+    const formatDateTime = hook(() => useDateTime());
+    const instant = new Date(2026, 8, 7, 1, 30).toISOString();
 
-    expect(plain(formatDateTime("2026-09-06T22:30:00Z"))).toBe("Sep 7, 2026, 1:30 AM");
-  });
-
-  test("useDateTime survives an unknown time zone", () => {
-    const formatDateTime = hook(() => useDateTime(), {
-      settings: settingsFixture({ timeZone: "Not/AZone" }),
-    });
-
-    expect(formatDateTime("2026-09-06T22:30:00Z")).not.toBe("");
+    expect(plain(formatDateTime(instant))).toBe("Sep 7, 2026, 1:30 AM");
   });
 
   test.each([null, undefined, "", "not a date"])("useDateTime gives nothing for %j", (value) => {

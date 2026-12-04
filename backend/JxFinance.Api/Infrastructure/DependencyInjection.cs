@@ -1,4 +1,3 @@
-using JxFinance.Common.Settings;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;
@@ -23,7 +22,6 @@ public static class DependencyInjection
 
         services.AddOptions<AppOptions>()
             .Bind(configuration.GetSection(AppOptions.SectionName))
-            .Validate(options => InstanceSettingsSnapshot.IsValidTimeZone(options.TimeZone), "App:TimeZone is not a valid time zone id.")
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<AppOptions>, AppOptionsValidator>();
 

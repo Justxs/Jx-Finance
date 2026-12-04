@@ -19,7 +19,6 @@ export interface SettingsResponse {
   exchangeRateSyncEnabled: boolean;
   ratesAsOf: null | NullableOfDateOnly;
   defaultLanguage: string;
-  timeZone: string;
   firstDayOfWeek: FirstDayOfWeek;
   /** @nullable */
   defaultAccountId: string | null;

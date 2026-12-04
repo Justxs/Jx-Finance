@@ -4,9 +4,7 @@ public interface IClock
 {
     DateTimeOffset UtcNow { get; }
 
-    TimeZoneInfo TimeZone { get; }
+    DateOnly Today => DateOnly.FromDateTime(UtcNow.UtcDateTime);
 
-    DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(UtcNow, TimeZone).DateTime);
-
-    DateTimeOffset StartOfDay(DateOnly date);
+    DateTimeOffset StartOfDay(DateOnly date) => new(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
 }

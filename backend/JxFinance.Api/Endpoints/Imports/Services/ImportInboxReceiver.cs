@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using JxFinance.Common.Notifications;
-using JxFinance.Common.Settings;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Imports;
 using JxFinance.Domain.Notifications;
@@ -16,7 +15,6 @@ namespace JxFinance.Endpoints.Imports.Services;
 [RegisterService<IImportInboxReceiver>(LifeTime.Scoped)]
 public sealed class ImportInboxReceiver(
     AppDbContext db,
-    IInstanceSettingsStore settings,
     INotificationPublisher publisher) : IImportInboxReceiver
 {
     private const int TitleMaxLength = 200;
@@ -144,14 +142,14 @@ public sealed class ImportInboxReceiver(
         return [.. accounts.Select(a => new InboxAccount(a.Id.Value, a.UserId, a.Iban, a.Currency))];
     }
 
-    private async Task<Result<ParsedStatement>> ReadAsync(
+    private static async Task<Result<ParsedStatement>> ReadAsync(
         StatementFormat format,
         byte[] content,
         string? iban,
         Currency currency,
         CancellationToken cancellationToken)
     {
-        var read = await StatementReader.ReadAsync(format, Open(content), iban, currency, null, settings.Current.TimeZone, cancellationToken);
+        var read = await StatementReader.ReadAsync(format, Open(content), iban, currency, null, cancellationToken);
         return read.IsSuccess ? read : InboxRules.Unreadable(format, read.Error);
     }
 

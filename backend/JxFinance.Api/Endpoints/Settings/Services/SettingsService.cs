@@ -78,7 +78,6 @@ public sealed class SettingsService(
                 settings.EnabledCurrencyCodes = string.Join(',', currencies.Select(c => c.Code));
                 settings.ExchangeRateSyncEnabled = request.ExchangeRateSyncEnabled;
                 settings.DefaultLanguage = request.DefaultLanguage;
-                settings.TimeZone = request.TimeZone;
                 settings.FirstDayOfWeek = request.FirstDayOfWeek;
                 settings.DefaultAccountId = request.DefaultAccountId;
                 settings.DefaultPageSize = request.DefaultPageSize;
@@ -185,7 +184,6 @@ public sealed class SettingsService(
         settings.ExchangeRateSyncEnabled,
         ratesAsOf,
         settings.DefaultLanguage,
-        settings.TimeZoneId,
         settings.FirstDayOfWeek,
         settings.DefaultAccountId,
         settings.DefaultPageSize,

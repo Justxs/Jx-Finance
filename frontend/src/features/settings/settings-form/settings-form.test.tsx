@@ -41,7 +41,6 @@ test("saving sends the trimmed name with the other settings, confirms it and hid
     instanceName: "Kazlauskai",
     reportingCurrency: "eur",
     enabledCurrencies: ["eur", "usd"],
-    timeZone: "Europe/Vilnius",
     defaultAccountId: null,
     defaultPageSize: 20,
   });

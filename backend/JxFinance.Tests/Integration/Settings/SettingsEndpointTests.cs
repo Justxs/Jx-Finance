@@ -248,11 +248,9 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
     {
         var original = await ReadAsync();
 
-        var badZone = await Client.PutAsJsonAsync("/api/settings", original with { TimeZone = "Mars/Olympus" }, TestContext.Current.CancellationToken);
         var badPageSize = await Client.PutAsJsonAsync("/api/settings", original with { DefaultPageSize = 7 }, TestContext.Current.CancellationToken);
         var badAccount = await Client.PutAsJsonAsync("/api/settings", original with { DefaultAccountId = Guid.NewGuid() }, TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.BadRequest, badZone.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, badPageSize.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, badAccount.StatusCode);
     }
@@ -339,7 +337,6 @@ public sealed class SettingsEndpointTests(InvestmentsFixture fixture) : Integrat
         IReadOnlyList<string> EnabledCurrencies,
         bool ExchangeRateSyncEnabled,
         string DefaultLanguage,
-        string TimeZone,
         string FirstDayOfWeek,
         Guid? DefaultAccountId,
         int DefaultPageSize,

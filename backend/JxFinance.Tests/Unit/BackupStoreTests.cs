@@ -17,7 +17,7 @@ public sealed class BackupStoreTests : IDisposable
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { [ConfigKeys.BackupDirectory] = directory })
             .Build();
-        store = new BackupStore(configuration, new HostingEnvironment { ContentRootPath = directory }, new UtcClock());
+        store = new BackupStore(configuration, new HostingEnvironment { ContentRootPath = directory }, new SystemClock(TimeProvider.System));
     }
 
     public void Dispose()

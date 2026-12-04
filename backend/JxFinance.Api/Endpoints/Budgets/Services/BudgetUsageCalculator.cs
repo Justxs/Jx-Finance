@@ -19,7 +19,6 @@ public sealed class BudgetUsageCalculator(
     AppDbContext db,
     ICategoryAttributionService attributions,
     IInstanceSettingsStore settings,
-    IClock clock,
     ICurrentUser currentUser) : IBudgetUsageCalculator
 {
     public async Task<IReadOnlyDictionary<BudgetId, BudgetUsage>> CalculateAsync(
@@ -125,7 +124,7 @@ public sealed class BudgetUsageCalculator(
                 g => (IReadOnlyList<CategoryAttribution>)[.. g.Select(entry => entry.Spend)]);
     }
 
-    private List<BudgetWindow> Walk(Budget budget, DateOnly asOf, FirstDayOfWeek firstDayOfWeek)
+    private static List<BudgetWindow> Walk(Budget budget, DateOnly asOf, FirstDayOfWeek firstDayOfWeek)
     {
         var current = BudgetWindow.For(asOf, budget.Period, firstDayOfWeek);
         if (!budget.RolloverEnabled)
@@ -133,7 +132,7 @@ public sealed class BudgetUsageCalculator(
             return [current];
         }
 
-        var createdOn = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(budget.CreatedAt, clock.TimeZone).DateTime);
+        var createdOn = DateOnly.FromDateTime(budget.CreatedAt.UtcDateTime);
         var earliest = BudgetWindow.For(createdOn, budget.Period, firstDayOfWeek).Start;
 
         return [.. current.Preceding(BudgetWindow.MaxCarryWindows).Where(w => w.Start >= earliest), current];

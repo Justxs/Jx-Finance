@@ -180,9 +180,9 @@ public sealed class RecurringBillScheduleService(
         return rates.IsFresh(latest, today) ? latest : RateTable.Empty;
     }
 
-    private IEnumerable<ScheduledOccurrence> Scheduled(RecurringBill bill, DateOnly first, DateOnly last)
+    private static IEnumerable<ScheduledOccurrence> Scheduled(RecurringBill bill, DateOnly first, DateOnly last)
     {
-        var createdOn = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(bill.CreatedAt, clock.TimeZone).DateTime);
+        var createdOn = DateOnly.FromDateTime(bill.CreatedAt.UtcDateTime);
         return RecurringOccurrences.Before(bill, first, last, createdOn)
             .Concat(RecurringOccurrences.After(bill, first, last))
             .Select(date => new ScheduledOccurrence(bill, date));

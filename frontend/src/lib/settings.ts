@@ -28,7 +28,6 @@ export const defaultSettings: SettingsResponse = {
   exchangeRateSyncEnabled: true,
   ratesAsOf: null,
   defaultLanguage: "en",
-  timeZone: "UTC",
   firstDayOfWeek: "monday",
   defaultAccountId: null,
   defaultPageSize: 20,

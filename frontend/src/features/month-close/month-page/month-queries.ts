@@ -8,8 +8,15 @@ import {
   getTransactionsSuspenseQueryOptions,
 } from "@/api/generated";
 import type { MonthCloseMonthStatus, TransactionsParams } from "@/api/generated/model";
-import { latestEndedMonth, monthBounds, monthDate, monthKeyOfIso, yearOf } from "@/lib/calendar";
-import { todayDateIn, warm, warmWithSettings } from "@/lib/route-prefetch";
+import {
+  latestEndedMonth,
+  monthBounds,
+  monthDate,
+  monthKeyOfIso,
+  todayDate,
+  yearOf,
+} from "@/lib/calendar";
+import { warm } from "@/lib/route-prefetch";
 
 const UNCATEGORIZED_SHOWN = 20;
 
@@ -46,17 +53,15 @@ function warmMonth(queryClient: QueryClient, month: string) {
 }
 
 export function warmMonthPage(queryClient: QueryClient, month: string | undefined) {
-  warmWithSettings(queryClient, (settings) => {
-    if (month) {
-      warmMonth(queryClient, month);
-      return;
-    }
-    const latest = latestEndedMonth(todayDateIn(settings));
-    void queryClient
-      .query({
-        ...getMonthCloseYearSuspenseQueryOptions(latestYearParams(latest)),
-        staleTime: Infinity,
-      })
-      .then((year) => warmMonth(queryClient, defaultMonth(year.months, latest)), noop);
-  });
+  if (month) {
+    warmMonth(queryClient, month);
+    return;
+  }
+  const latest = latestEndedMonth(todayDate());
+  void queryClient
+    .query({
+      ...getMonthCloseYearSuspenseQueryOptions(latestYearParams(latest)),
+      staleTime: Infinity,
+    })
+    .then((year) => warmMonth(queryClient, defaultMonth(year.months, latest)), noop);
 }

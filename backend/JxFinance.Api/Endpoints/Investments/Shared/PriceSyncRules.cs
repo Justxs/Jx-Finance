@@ -41,7 +41,7 @@ public static class PriceSyncRules
             return false;
         }
 
-        return force || DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(attempted, clock.TimeZone).DateTime) < clock.Today;
+        return force || DateOnly.FromDateTime(attempted.UtcDateTime) < clock.Today;
     }
 
     public static DateOnly From(Security security, bool hasFeedPrice, DateOnly firstTrade) =>

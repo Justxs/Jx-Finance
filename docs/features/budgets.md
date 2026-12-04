@@ -12,12 +12,11 @@ Every budget response carries `version`, and since 2026-10-03 `PUT /api/budgets/
 
 ## The window
 
-A budget has no start or end date of its own. The window is derived from the period and from today in the installation time zone, so a budget created in March and a budget created yesterday answer the same question in September. `IClock.Today` converts the current instant into the installation time zone, and `BudgetWindow.For` turns that date into a half-open range: `Start` is inclusive, `End` is exclusive, and the response publishes the inclusive last day as `windowEnd`, like every other period in the API.
+A budget has no start or end date of its own. The window is derived from the period and from today in UTC, so a budget created in March and a budget created yesterday answer the same question in September. `IClock.Today` is the UTC date of the current instant, and `BudgetWindow.For` turns that date into a half-open range: `Start` is inclusive, `End` is exclusive, and the response publishes the inclusive last day as `windowEnd`, like every other period in the API.
 
 ```mermaid
 flowchart TD
-    Now["UtcNow"] --> Zone["InstanceSettings.TimeZone"]
-    Zone --> Today["IClock.Today, the local date"]
+    Now["UtcNow"] --> Today["IClock.Today, the UTC date"]
     Today --> Period{"Budget.Period"}
     Period -->|"Weekly"| Week["Back to InstanceSettings.FirstDayOfWeek, then 7 days"]
     Period -->|"Monthly"| Month["First of the month, then 1 month"]
@@ -31,7 +30,7 @@ flowchart TD
     Spend --> Response["BudgetResponse, spent and the window it applies to"]
 ```
 
-Only the weekly window depends on `InstanceSettings.FirstDayOfWeek`: with Monday it runs Monday to Sunday, with Sunday it runs Sunday to Saturday. The other three follow the calendar. Changing the time zone or the first day of the week moves every window at once, which is why an update to the settings refreshes every query in the client.
+Only the weekly window depends on `InstanceSettings.FirstDayOfWeek`: with Monday it runs Monday to Sunday, with Sunday it runs Sunday to Saturday. The other three follow the calendar. Changing the first day of the week moves every window at once, which is why an update to the settings refreshes every query in the client.
 
 ## One budget per category and period
 
