@@ -12,11 +12,6 @@ public sealed class InboxRulesTests
     [Theory]
     [InlineData("statement.xml", StatementFormat.Camt053)]
     [InlineData("STATEMENT.XML", StatementFormat.Camt053)]
-    [InlineData("bank.ofx", StatementFormat.Ofx)]
-    [InlineData("bank.qfx", StatementFormat.Ofx)]
-    [InlineData("bank.sta", StatementFormat.Mt940)]
-    [InlineData("bank.mt940", StatementFormat.Mt940)]
-    [InlineData("bank.940", StatementFormat.Mt940)]
     [InlineData("export.csv", StatementFormat.GenericCsv)]
     public void The_format_comes_from_the_extension(string fileName, StatementFormat format) =>
         Assert.Equal(format, InboxRules.FormatOf(fileName));
@@ -25,6 +20,8 @@ public sealed class InboxRulesTests
     [InlineData("statement.pdf")]
     [InlineData("statement")]
     [InlineData("statement.xml.bak")]
+    [InlineData("bank.ofx")]
+    [InlineData("bank.sta")]
     public void A_file_of_another_extension_has_no_format_and_is_refused(string fileName)
     {
         Assert.Null(InboxRules.FormatOf(fileName));
@@ -40,7 +37,6 @@ public sealed class InboxRulesTests
     [InlineData("statement.xml", 20 * Megabyte + 1, "The file is larger than 20 MB, the limit for this format.")]
     [InlineData("export.csv", 5 * Megabyte, null)]
     [InlineData("export.csv", 5 * Megabyte + 1, "The file is larger than 5 MB, the limit for this format.")]
-    [InlineData("bank.ofx", 5 * Megabyte + 1, "The file is larger than 5 MB, the limit for this format.")]
     public void Each_format_keeps_its_own_size_limit(string fileName, long size, string? problem) =>
         Assert.Equal(problem, InboxRules.Problem(fileName, size));
 
@@ -127,9 +123,9 @@ public sealed class InboxRulesTests
     [Fact]
     public void Another_parse_error_names_the_format()
     {
-        var error = InboxRules.Unreadable(StatementFormat.Ofx, new DomainError(ErrorCodes.ImportInvalidFile, "No transactions."));
+        var error = InboxRules.Unreadable(StatementFormat.GenericCsv, new DomainError(ErrorCodes.ImportInvalidFile, "No transactions."));
 
-        Assert.Equal("Not a readable Ofx file: No transactions.", error.Message);
+        Assert.Equal("Not a readable GenericCsv file: No transactions.", error.Message);
     }
 
     private static InboxAccount Account(string iban) => new(Guid.NewGuid(), Guid.NewGuid(), iban, Currency.Eur);

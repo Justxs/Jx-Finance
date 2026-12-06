@@ -52,14 +52,6 @@ The dialog keeps the narrow dialog width for the provider list and the upload fo
 
 A value over 64 characters, or no value at all, becomes `h:` plus the base64url SHA-256 of the date, amount, direction, counterparty IBAN, description and split suffix, which is the same for the same entry every time. A reference that repeats inside one file, such as two identical card payments on one day or a batch whose details share the bank's reference, is hashed again with its occurrence number, so each real entry keeps its own stable reference. The hash and the occurrence rule live in `ImportReferences` (`Hash`, `Disambiguate`), which the generic CSV parser shares. References are stored without a format prefix, so if a bank uses the same id in its CSV and its XML, a user switching formats has the overlap flagged as duplicates instead of imported twice.
 
-## OFX and MT940
-
-Since 2026-09-30 the provider list also offers "OFX or QFX file" (`format=ofx`) and "MT940 statement" (`format=mt940`), for banks and card issuers that export neither camt.053 nor a CSV the dialog knows. Both are read by small parsers in `Endpoints/Imports/Parsing` and feed the same review, duplicate detection, suggestions, transfer matching, refunds and hand-entered matches as the other formats. `StatementText.Read` decodes the file as strict UTF-8 and falls back to Windows-1257, the Baltic code page older bank exports use.
-
-**OFX.** `OfxParser` reads the older SGML files, whose tags need no closing tag, and OFX 2 XML the same way, from the `<OFX>` element on. Each `STMTTRN` becomes a row: `DTPOSTED` (or `DTUSER`) the date, the sign of `TRNAMT` the direction, `NAME` or `PAYEE/NAME` the payee, `MEMO` (or the payee) the description, `FITID` the reference, hashed when longer than 64 characters and told apart when a file repeats it. The currency is the statement's `CURDEF`, the account's when there is none. `BANKACCTFROM/ACCTID` counts as the account's IBAN when it looks like one, so a file from another account is caught like a camt.053; a card statement (`CCSTMTRS`) has none. `LEDGERBAL` is the closing balance, compared with the ledger and kept as a reconciliation on confirm.
-
-**MT940.** `Mt940Parser` reads the tagged text lines, joining continuation lines to their tag. Each `:61:` is a row: its date, `C` or `RD` for money in and `D` or `RC` for money out, an `R` marking a reversal, and the amount with a decimal comma. The `:86:` after it gives the details: German-style subfields (`?20`–`?29` the purpose, `?32`–`?33` the name, `?31` an IBAN) when it has them, otherwise its lines joined as the description. MT940 has no reference that banks fill reliably, so every row's reference is a hash of its date, amount, mark, the first real reference of the line (`NONREF` skipped), the counterparty and the description, which is the same every time the file is read. `:25:` gives the account, a trailing currency code removed, `:60F:` the currency and the last `:62F:` or `:62M:` the closing balance.
-
 ## Generic CSV
 
 Since 2026-09-29, "Other bank (CSV)", last in the provider list, reads a CSV export from any bank, card issuer or payment app through a column mapping the user saves once. A mapping (`CsvImportMapping`, see [Data model](../data-model.md#csv-import-mappings)) is personal, like a categorization rule.
@@ -157,7 +149,7 @@ Every confirmed row goes through the paths the manual forms use. A transaction r
 
 ## The statement's payee
 
-Every parser reads the counterparty's name apart from the text: camt.053 `Cdtr` or `Dbtr` `Nm`, the Swedbank "Gavėjas" column, a mapped CSV's payee column, OFX `NAME` or `PAYEE/NAME` and MT940 `?32`–`?33`. The preview answers it as `payee`, trimmed and clipped to 200 characters (`TransactionPayee.Clip`), the review shows it as the row's name with the bank's description in a muted line under it (see [Reading a row](#reading-a-row)), and since 2026-10-01 confirm sends it back and `ImportConfirmService` stores it on the new transaction as `Transaction.Payee`. A row linked to your own entry keeps your entry as it was, payee included, and a transfer has no payee.
+Every parser reads the counterparty's name apart from the text: camt.053 `Cdtr` or `Dbtr` `Nm`, the Swedbank "Gavėjas" column, and a mapped CSV's payee column. The preview answers it as `payee`, trimmed and clipped to 200 characters (`TransactionPayee.Clip`), the review shows it as the row's name with the bank's description in a muted line under it (see [Reading a row](#reading-a-row)), and since 2026-10-01 confirm sends it back and `ImportConfirmService` stores it on the new transaction as `Transaction.Payee`. A row linked to your own entry keeps your entry as it was, payee included, and a transfer has no payee.
 
 The payee key then comes from the payee first: `SubscriptionDescription.KeyOf(payee, description)` is the normalized payee when anything is left of it, otherwise the normalized description. So "MAXIMA LT, UAB" keys every card line of that shop the same, however the bank words the purchase text. The preview computes the same key for the statement rows it judges for unusual amounts and passes the payee to the learned-category guess, so a row is judged by the key it will be stored under. Rows stored before the change have no payee and keep their description key; nothing re-keys them, so for a while a payee's earlier rows and its new ones are two keys in the payee report, the unusual-amount history and subscription detection, until the new key has its own history. The [payee name](payee-names.md) row action names the new key from the payee.
 
@@ -250,13 +242,11 @@ Since 2026-10-01 a statement can also arrive without the dialog: the API watches
 | Extension | Format | Limit |
 | --- | --- | --- |
 | `.xml` | camt.053 | 20 MB |
-| `.ofx`, `.qfx` | OFX | 5 MB |
-| `.sta`, `.mt940`, `.940` | MT940 | 5 MB |
 | `.csv` | a saved CSV mapping, else Swedbank CSV | 5 MB |
 
 **Whose statement it is.** The account is the one whose IBAN the file names, among the accounts of active members:
 
-- a camt.053, OFX or MT940 file in the root of the folder names its own IBAN (`Stmt/Acct/Id/IBAN`, `BANKACCTFROM/ACCTID`, `:25:`); a file in a subfolder belongs to the account whose IBAN is the subfolder's name, spaces and case ignored, which is also how a camt.053 file with several statements chooses one;
+- a camt.053 file in the root of the folder names its own IBAN (`Stmt/Acct/Id/IBAN`); a file in a subfolder belongs to the account whose IBAN is the subfolder's name, spaces and case ignored, which is also how a camt.053 file with several statements chooses one;
 - a CSV file names no account, so it must sit in a subfolder named after the account's IBAN. The file is read with each of the account owner's saved mappings; exactly one that reads it is chosen. When none does and the file is a Swedbank export, it is read as Swedbank CSV. Two mappings that both read it are refused rather than guessed between; a mapping without a header row reads a file with one too, its header line counted as unreadable, so a member who keeps both kinds can see such a file refused as fitting two mappings and import it by hand.
 
 The IBAN must belong to exactly one account. An IBAN no account has, or one that two members both recorded, is refused, and so is a file that does not read as its format. The file then moves to `failed/` (under its subfolder, if it had one) with the reason beside it in `<name>.reason.txt`, for example "No account has the IBAN LT12…. Record it on the account first.".

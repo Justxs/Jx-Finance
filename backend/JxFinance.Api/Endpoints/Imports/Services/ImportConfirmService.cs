@@ -120,8 +120,6 @@ public sealed class ImportConfirmService(
     private async Task<string> FormatLabelAsync(ImportConfirmRequest request, CancellationToken cancellationToken) => request.Format switch
     {
         StatementFormat.Camt053 => "camt.053 XML",
-        StatementFormat.Ofx => "OFX",
-        StatementFormat.Mt940 => "MT940",
         StatementFormat.GenericCsv => $"{(await ImportQueries.FindMappingAsync(db, request.MappingId, cancellationToken))?.Name ?? "Mapped"} CSV",
         _ => "Swedbank CSV",
     };
