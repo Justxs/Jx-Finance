@@ -27,8 +27,7 @@ public sealed class ImportInboxReceiver(
         }
 
         var sha256 = Convert.ToHexStringLower(SHA256.HashData(drop.Content));
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(AppLock.ImportInbox, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(AppLock.ImportInbox, cancellationToken);
         if (await db.ImportInboxFiles.IgnoreQueryFilters().AnyAsync(f => f.Sha256 == sha256, cancellationToken))
         {
             return null;

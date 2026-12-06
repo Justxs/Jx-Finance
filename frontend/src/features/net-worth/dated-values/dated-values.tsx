@@ -15,7 +15,7 @@ import { useIsoDate, useMoney } from "@/hooks/use-formatters";
 import { useToday } from "@/hooks/use-settings";
 import { money, normalizeMoney, optionalText, requiredValue } from "@/lib/validation";
 
-export interface DatedValue {
+interface DatedValue {
   date: string;
   amount: string;
   note?: string | null;
@@ -28,7 +28,7 @@ interface Owner {
   asOf: string;
 }
 
-export interface SaveDatedValue {
+interface SaveDatedValue {
   save: (date: string, amount: string, note: string | null) => Promise<unknown>;
   error: unknown;
   isPending: boolean;

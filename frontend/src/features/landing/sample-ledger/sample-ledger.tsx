@@ -15,9 +15,9 @@ interface SampleRow {
   amount: number;
 }
 
-export const SAMPLE_MONTH = "2026-09";
+const SAMPLE_MONTH = "2026-09";
 
-export const sampleRows: readonly SampleRow[] = [
+const sampleRows: readonly SampleRow[] = [
   {
     date: "2026-09-01",
     payee: { key: "landing.sample.salary" },

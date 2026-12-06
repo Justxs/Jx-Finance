@@ -23,10 +23,7 @@ interface CheckboxFieldSkeletonProps {
   className?: string;
 }
 
-export function CheckboxFieldSkeleton({
-  hintLines = 1,
-  className,
-}: Readonly<CheckboxFieldSkeletonProps>) {
+function CheckboxFieldSkeleton({ hintLines = 1, className }: Readonly<CheckboxFieldSkeletonProps>) {
   return (
     <div aria-hidden="true" className={className}>
       <div className="flex items-center gap-3">

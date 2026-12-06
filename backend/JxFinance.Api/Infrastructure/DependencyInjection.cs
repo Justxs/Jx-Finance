@@ -1,3 +1,4 @@
+using JxFinance.Common.Email;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;
@@ -51,11 +52,8 @@ public static class DependencyInjection
         services.AddOptions<IdentityPasskeyOptions>()
             .Configure<IOptions<AppOptions>>((passkeys, app) => PasskeySite.Configure(passkeys, app.Value.SiteUrl));
 
-        var passwordResetMinutes = configuration.GetValue(
-            $"{AppOptions.SectionName}:Email:PasswordResetMinutes",
-            new EmailOptions().PasswordResetMinutes);
         services.Configure<DataProtectionTokenProviderOptions>(
-            tokens => tokens.TokenLifespan = TimeSpan.FromMinutes(Math.Max(passwordResetMinutes, 1)));
+            tokens => tokens.TokenLifespan = TimeSpan.FromMinutes(EmailLinks.PasswordResetMinutes));
 
         var keyDirectory = configuration[ConfigKeys.DataProtectionDirectory];
         var protection = services.AddDataProtection().SetApplicationName("JxFinance");

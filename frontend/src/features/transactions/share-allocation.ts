@@ -8,7 +8,7 @@ export function isWeight(value: string) {
   return /^\d+$/.test(value.trim()) && Number(value) >= 1 && Number(value) <= MAX_WEIGHT;
 }
 
-export interface SharePart {
+interface SharePart {
   weight?: number | null;
   amount?: string | null;
 }

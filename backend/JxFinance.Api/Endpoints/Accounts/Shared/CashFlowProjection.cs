@@ -32,9 +32,6 @@ public static class CashFlowProjection
         return [.. RecurringOccurrences.After(bill, start, end).Select(date => date < today ? new ForecastOccurrence(today, true) : new ForecastOccurrence(date, false))];
     }
 
-    public static decimal? Estimate(IEnumerable<(DateOnly Date, decimal Amount)> matches) =>
-        RecurringEstimate.Of(matches);
-
     public static decimal? UsualDailySpending(IReadOnlyList<(DateOnly Month, decimal Total)> monthTotals) =>
         monthTotals.Count < UsualSpendingMonths
             ? null

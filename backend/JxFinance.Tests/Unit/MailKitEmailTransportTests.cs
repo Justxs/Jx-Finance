@@ -4,10 +4,8 @@ using System.Text;
 using JxFinance.Common.Email;
 using JxFinance.Common.Errors;
 using JxFinance.Domain.Email;
-using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Email;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 
 namespace JxFinance.Tests.Unit;
 
@@ -59,7 +57,7 @@ public sealed class MailKitEmailTransportTests
     }
 
     private static MailKitEmailTransport Transport() =>
-        new(Options.Create(new AppOptions { Email = new EmailOptions { SendTimeoutSeconds = 5 } }), NullLogger<MailKitEmailTransport>.Instance);
+        new(NullLogger<MailKitEmailTransport>.Instance);
 
     private static SmtpDelivery Delivery(int port, SmtpEncryption encryption, string? userName, string? password) =>
         new("127.0.0.1", port, encryption, userName, password, "finance@example.com", "Jx Finance");

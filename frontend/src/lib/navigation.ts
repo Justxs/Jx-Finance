@@ -26,7 +26,7 @@ import type { FeatureKey } from "@/lib/settings";
 
 export type RoutePath = NonNullable<LinkProps["to"]>;
 
-export type NavHub = "categories" | "plan" | "wealth" | "reports" | "settings";
+type NavHub = "categories" | "plan" | "wealth" | "reports" | "settings";
 
 interface NavPage {
   to: RoutePath;

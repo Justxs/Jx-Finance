@@ -14,7 +14,7 @@ import { categoryTargetCount, type PreviewRowState, summarizeSelection } from ".
 
 const NEW_GROUP = "new";
 
-export interface ImportGroupChoice {
+interface ImportGroupChoice {
   groupId: string;
   name: string;
 }

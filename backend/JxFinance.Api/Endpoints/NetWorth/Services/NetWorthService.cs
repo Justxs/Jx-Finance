@@ -30,8 +30,7 @@ public sealed class NetWorthService(
             return narrowed;
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(currentUser.Id, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(currentUser.Id, cancellationToken);
         var totals = await ComputeTotalsAsync(cancellationToken);
         var fitsSnapshot = new[] { totals.Accounts, totals.Assets, totals.Debts, totals.NetWorth }.All(total => DecimalRules.FitsMoney(Money.Round(total)));
         if (totals.IsComplete && fitsSnapshot)

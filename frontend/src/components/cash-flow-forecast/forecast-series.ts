@@ -62,7 +62,7 @@ export function forecastRisks(account: AccountForecastResponse): ForecastRisk[] 
     : scheduled;
 }
 
-export interface ScheduledTotal {
+interface ScheduledTotal {
   currency: Currency;
   out: number;
   in: number;

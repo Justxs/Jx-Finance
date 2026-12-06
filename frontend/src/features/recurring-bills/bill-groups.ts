@@ -2,7 +2,7 @@ import type { RecurringBillResponse } from "@/api/generated/model";
 import { daysBetween } from "@/lib/calendar";
 
 export const billUrgencies = ["overdue", "thisWeek", "later"] as const;
-export type BillUrgency = (typeof billUrgencies)[number];
+type BillUrgency = (typeof billUrgencies)[number];
 
 const WEEK_DAYS = 7;
 

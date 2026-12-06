@@ -33,8 +33,7 @@ public sealed class AuthService(
         string displayName,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(AppLock.FirstRunSetup, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(AppLock.FirstRunSetup, cancellationToken);
         if (!await IsSetupNeededAsync(cancellationToken))
         {
             return new DomainError(ErrorCodes.SetupAlreadyCompleted, "Setup has already been completed.");

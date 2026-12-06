@@ -1,3 +1,4 @@
+using JxFinance.Common.RecurringBills;
 using JxFinance.Domain.RecurringBills;
 using JxFinance.Endpoints.Accounts.GetCashFlowForecast;
 using JxFinance.Endpoints.Accounts.Shared;
@@ -96,8 +97,8 @@ public sealed class CashFlowProjectionTests
             .Select((amount, index) => (Today.AddMonths(-index), amount))
             .Reverse();
 
-        Assert.Equal(35m, CashFlowProjection.Estimate(matches));
-        Assert.Null(CashFlowProjection.Estimate([]));
+        Assert.Equal(35m, RecurringEstimate.Of(matches));
+        Assert.Null(RecurringEstimate.Of([]));
     }
 
     [Fact]

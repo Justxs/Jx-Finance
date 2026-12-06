@@ -81,8 +81,7 @@ public sealed class HouseholdService(
 
     public async Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(id, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(id, cancellationToken);
         var owned = await FindOwnedAsync(id, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
@@ -102,8 +101,7 @@ public sealed class HouseholdService(
         InviteMemberRequest request,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.Id, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(request.Id, cancellationToken);
         var owned = await FindOwnedAsync(request.Id, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
@@ -147,8 +145,7 @@ public sealed class HouseholdService(
         Guid invitationId,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(householdId, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(householdId, cancellationToken);
         var owned = await FindOwnedAsync(householdId, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
@@ -173,8 +170,7 @@ public sealed class HouseholdService(
         UpdateMemberRoleRequest request,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.Id, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(request.Id, cancellationToken);
         var owned = await FindOwnedAsync(request.Id, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
@@ -205,8 +201,7 @@ public sealed class HouseholdService(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(householdId, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(householdId, cancellationToken);
         var owned = await FindOwnedAsync(householdId, cancellationToken);
         if (!owned.TryGetValue(out var household))
         {
@@ -231,8 +226,7 @@ public sealed class HouseholdService(
 
     public async Task<Result<Guid>> LeaveAsync(Guid householdId, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(householdId, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(householdId, cancellationToken);
         var found = await FindAsync(householdId, cancellationToken);
         if (!found.TryGetValue(out var household))
         {

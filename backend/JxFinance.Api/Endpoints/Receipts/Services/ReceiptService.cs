@@ -154,8 +154,7 @@ public sealed class ReceiptService(
             .ToDictionary(group => group.Key, group => group.Last().CategoryId);
         var keys = mappings.Keys.ToList();
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(reading.UserId, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(reading.UserId, cancellationToken);
         var existing = await db.ReceiptItemCategories
             .Where(m => keys.Contains(m.Key))
             .ToDictionaryAsync(m => m.Key, cancellationToken);
@@ -261,8 +260,7 @@ public sealed class ReceiptService(
 
     private async Task<Result<ReceiptReading>> StartAsync(string sha256, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(AppLock.ReceiptReadings, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(AppLock.ReceiptReadings, cancellationToken);
 
         var busySince = clock.UtcNow - ReceiptReading.PendingTimeout;
         if (await db.ReceiptReadings.AnyAsync(

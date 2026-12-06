@@ -33,8 +33,7 @@ public sealed class UnusualAmountJob(
         var clock = services.GetRequiredService<IClock>();
         var settings = services.GetRequiredService<IInstanceSettingsStore>().Current;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await db.Database.LockAsync(AppLock.UnusualAmounts, ct);
+        await using var transaction = await db.Database.BeginLockedAsync(AppLock.UnusualAmounts, ct);
 
         var backfillStart = await db.Transactions.IgnoreQueryFilters().MinAsync(t => t.UnusualCheckedAt, ct);
         var pass = new Pass(db, clock.UtcNow, clock.Today.AddDays(-NotifyWithinDays), backfillStart);

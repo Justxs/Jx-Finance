@@ -67,8 +67,7 @@ public sealed class DatedValueBook<TOwner, TPoint>(
         Func<Task<Result<TOwner>>> findOwner,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(ownerId, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(ownerId, cancellationToken);
         var found = await findOwner();
         if (!found.TryGetValue(out var owner))
         {

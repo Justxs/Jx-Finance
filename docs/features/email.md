@@ -122,7 +122,7 @@ sequenceDiagram
     end
 ```
 
-The token is ASP.NET Identity's own `DataProtectorTokenProvider` token, not something invented here, and nothing about it is stored. That is what makes the link single-use: the token embeds the user's security stamp, and a completed reset changes that stamp (Identity changes it with the password hash), so the same link is refused the second time — there is no "used" column to keep, sweep or get wrong. Its lifetime is one hour, set through `DataProtectionTokenProviderOptions.TokenLifespan` (`App:Email:PasswordResetMinutes`).
+The token is ASP.NET Identity's own `DataProtectorTokenProvider` token, not something invented here, and nothing about it is stored. That is what makes the link single-use: the token embeds the user's security stamp, and a completed reset changes that stamp (Identity changes it with the password hash), so the same link is refused the second time — there is no "used" column to keep, sweep or get wrong. Its lifetime is one hour, set through `DataProtectionTokenProviderOptions.TokenLifespan`.
 
 The choices about throttling and lockout, which the sign-in page already thinks about in [Sign-in, sessions and lockout](sign-in-and-sessions.md):
 
@@ -184,13 +184,8 @@ The backend has no translation mechanism of its own and none was added. Server t
 | Key | Default | What it does |
 | --- | --- | --- |
 | `App:SiteUrl` | empty | The address the links point at. Since 2026-10-01 nothing falls back to the request's host: while it is empty no reset or confirmation message is sent (a warning is logged and a resend answers `email.notConfigured`) and notification emails carry no link. `docker-compose.production.yml` sets it from `SITE_ADDRESS`; in development set `App__SiteUrl` to the Vite address only while trying the links, because an `http` address switches [passkeys](passkeys.md) off |
-| `App:Email:SendTimeoutSeconds` | 20 | Bounds a single connect-authenticate-send, both in the outbox and in the test message |
-| `App:Email:OutboxIntervalSeconds` | 60 | How often the drain runs, at least 5 |
-| `App:Email:OutboxBatchSize` | 20 | Messages claimed per pass |
-| `App:Email:PasswordResetMinutes` | 60 | Reset token lifetime |
-| `App:Email:KeepSentDays` | 7 | How long sent and given-up rows stay before the job deletes them. The prune runs before the job looks at the mail server, so rows written while SMTP was configured still age out after it is switched off |
 
-The API refuses to start when `OutboxIntervalSeconds` is below 5 or `SendTimeoutSeconds`, `OutboxBatchSize` or `KeepSentDays` is not positive, instead of quietly raising the value.
+The send timeout (20 seconds for a connect-authenticate-send, in the outbox and in the test message), the drain interval (one minute), the batch size (20), the reset token lifetime (60 minutes) and how long sent and given-up rows stay (7 days) are constants in the code. The prune runs before the job looks at the mail server, so rows written while SMTP was configured still age out after it is switched off.
 
 ## Error codes
 

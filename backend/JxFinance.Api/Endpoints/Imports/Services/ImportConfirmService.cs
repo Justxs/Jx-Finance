@@ -37,8 +37,7 @@ public sealed class ImportConfirmService(
         ImportConfirmRequest request,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.AccountId, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(request.AccountId, cancellationToken);
         var accountId = new AccountId(request.AccountId);
         var target = await db.Accounts
             .Where(a => a.Id == accountId)

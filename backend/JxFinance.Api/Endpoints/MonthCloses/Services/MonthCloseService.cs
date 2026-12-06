@@ -111,8 +111,7 @@ public sealed class MonthCloseService(
                 return NotEnded;
             }
 
-            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-            await db.Database.LockAsync(currentUser.Id, cancellationToken);
+            await using var transaction = await db.Database.BeginLockedAsync(currentUser.Id, cancellationToken);
             var closedAt = clock.UtcNow;
             var snapshot = await SnapshotAsync(start, cancellationToken);
             var close = await Scoped().FirstOrDefaultAsync(c => c.Month == start, cancellationToken);
@@ -163,8 +162,7 @@ public sealed class MonthCloseService(
             return parsed.Error;
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(currentUser.Id, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(currentUser.Id, cancellationToken);
         await Scoped().Where(c => c.Month == start).ExecuteDeleteAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return Result.Success();

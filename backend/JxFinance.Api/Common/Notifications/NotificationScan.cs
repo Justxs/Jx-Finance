@@ -12,8 +12,7 @@ public static class NotificationScan
         CancellationToken cancellationToken)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(scanLock, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(scanLock, cancellationToken);
         var notifications = await pick();
         if (notifications.Count == 0)
         {

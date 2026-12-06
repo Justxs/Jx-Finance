@@ -1,6 +1,6 @@
 import { largestRemainder } from "@/lib/money";
 
-export interface AllocationBucket {
+interface AllocationBucket {
   id: string;
   value: number;
   target: number;

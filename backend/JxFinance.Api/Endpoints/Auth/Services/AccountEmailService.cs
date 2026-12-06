@@ -3,11 +3,9 @@ using JxFinance.Common.Settings;
 using JxFinance.Domain.Email;
 using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Infrastructure.Auth;
-using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace JxFinance.Endpoints.Auth.Services;
 
@@ -17,7 +15,6 @@ public sealed class AccountEmailService(
     IEmailOutbox outbox,
     IEmailLinks links,
     IInstanceSettingsStore store,
-    IOptions<AppOptions> options,
     AppDbContext db,
     ILogger<AccountEmailService> logger) : IAccountEmailService
 {
@@ -53,7 +50,7 @@ public sealed class AccountEmailService(
                 user.Email!,
                 user.DisplayName,
                 link,
-                options.Value.Email.PasswordResetMinutes,
+                EmailLinks.PasswordResetMinutes,
                 EmailTexts.Product(settings.InstanceName)),
             cancellationToken);
     }

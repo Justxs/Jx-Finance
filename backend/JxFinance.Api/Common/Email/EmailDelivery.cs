@@ -1,7 +1,5 @@
 using JxFinance.Common.Settings;
-using JxFinance.Infrastructure.Configuration;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.Extensions.Options;
 
 namespace JxFinance.Common.Email;
 
@@ -9,10 +7,11 @@ namespace JxFinance.Common.Email;
 public sealed class EmailDelivery(
     IInstanceSettingsStore store,
     IEmailTransport transport,
-    IDataProtectionProvider protection,
-    IOptions<AppOptions> options) : IEmailDelivery
+    IDataProtectionProvider protection) : IEmailDelivery
 {
     public const string ProtectorPurpose = "JxFinance.Smtp.Password";
+
+    public static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(20);
 
     public bool IsConfigured => store.Current.Smtp.IsConfigured;
 
@@ -25,7 +24,7 @@ public sealed class EmailDelivery(
         }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(options.Value.Email.SendTimeoutSeconds));
+        timeout.CancelAfter(SendTimeout);
         try
         {
             return await transport.SendAsync(delivery.Value!, email, timeout.Token);
