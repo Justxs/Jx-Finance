@@ -204,7 +204,7 @@ Suggestions read only rows with a positive amount: a [refund](transactions.md#re
 
 The form is one dialog with four groups — the name, the condition, the narrowing, and the action — and a **Try it** box at the bottom that runs the sample against the condition currently in the form. The box reads the match, pattern and amounts through `form.Subscribe`, so it always sends what the form shows at that moment; the sample text and amount are the box's own state. A test the server refuses shows its reason under the verdict through `FormError`, instead of falling back silently to the idle line. The pattern is limited to `createCategorizationRuleBodyPatternMax` (200 characters) from the generated contract. **Run over existing transactions** opens the second dialog: account, the recategorize checkbox, **Preview**, then an **Apply to N transactions** button that only becomes usable once a preview has found something. The preview shown is the preview mutation's own answer; changing the account or the checkbox resets the mutation, which clears it.
 
-The rules page is the "Rules" tab of the Categories hub, after Categories and Tags, and answers the `g u` shortcut; the tab and the shortcut are both gated on the feature switch like every other switchable page. See [Interface](interface.md#navigation).
+The rules page is the "Rules" tab of the Categories hub, after Categories and Tags, and answers the `g u` shortcut. Rules have no feature switch. See [Interface](interface.md#navigation).
 
 ## Learned categories
 

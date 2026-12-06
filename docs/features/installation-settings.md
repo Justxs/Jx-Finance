@@ -35,7 +35,7 @@ Five features keep a switch, because each is a choice an installation makes on p
 
 `LearnedCategories` starts off too, because guessing categories is a choice an installation makes, and because the model has not been evaluated on a real ledger yet. It gates its route on the endpoint, inside the ungated Transactions prefix. See [Learned categories](learned-categories.md#the-switch).
 
-Budgets, goals, recurring entries, net worth, reports, import, households, multi-currency, categorization rules, unusual amounts, month close, attachments, payee names, people and the cash-flow forecast have no switch since 2026-11-29; their jobs always run and their screens are always listed. The enabled currencies still decide which currencies can be used.
+Budgets, goals, recurring entries, net worth, reports, import, households, multi-currency, categorization rules, unusual amounts, month close, attachments, payee names, people and the cash-flow forecast have no switch; their jobs always run and their screens are always listed. The enabled currencies still decide which currencies can be used.
 
 The mail server is an installation setting that is not part of this form and not a feature switch. It has its own admin-only pair, `GET` and `PUT /api/settings/smtp`, and its own `enabled` flag, because `GET /api/settings` is readable by every signed-in user and an SMTP user name is a credential; because one save of the main form would have to either resend the password or lose it; and because `forgot-password`, `reset-password` and `verify-email` must keep answering even when sending is switched off, so gating them in `FeatureGateMiddleware` would break links that were already mailed. See [Email](email.md).
 

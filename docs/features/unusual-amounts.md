@@ -6,7 +6,7 @@ Backend `Common/Unusual` (`UnusualAmountRule`, `UnusualAmountService`, `PriceRis
 
 An expense far above what its payee or its category usually costs gets a small rising-arrow badge in the ledger, on the dashboard's recent transactions and in the import preview, with a sentence such as "3.1× the usual €41.50 for this payee". A newly flagged row raises a notification, the ledger can show unusual rows only, and a row can be marked "Not unusual" so it stays quiet. The same pass watches subscriptions: when a bank charge that pays a recurring entry costs more than the entry expects, the recurring entries page says so, a notification is raised, and for a fixed entry one button updates the expected amount.
 
-It is always on since 2026-11-29. It adds two routes; everything else is fields on existing requests and responses.
+It is always on. It adds two routes; everything else is fields on existing requests and responses.
 
 ```mermaid
 sequenceDiagram
