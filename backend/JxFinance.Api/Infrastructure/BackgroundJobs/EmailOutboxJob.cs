@@ -27,7 +27,7 @@ public sealed class EmailOutboxJob(
             return;
         }
 
-        var due = await OutboxClaim.ClaimAsync(db, db.EmailMessages, AppLock.EmailOutbox, clock.UtcNow, BatchSize, ct);
+        var due = await OutboxClaim.ClaimAsync(db, db.EmailMessages, AppLock.EmailOutbox, clock, BatchSize, ct);
 
         try
         {

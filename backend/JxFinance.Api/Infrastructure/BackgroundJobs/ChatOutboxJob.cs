@@ -47,7 +47,7 @@ public abstract class ChatOutboxJob(
             db,
             db.ChatMessages.Where(m => m.Channel == Channel),
             Lock,
-            clock.UtcNow,
+            clock,
             BatchSize,
             ct);
         if (due.Count == 0)
