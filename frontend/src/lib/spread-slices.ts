@@ -2,7 +2,7 @@ import type { SpreadDirection } from "@/api/generated/model";
 import { toIso } from "@/lib/calendar";
 import { fromCents, toCents } from "@/lib/money";
 
-export interface SpreadSlice {
+interface SpreadSlice {
   date: string;
   cents: number;
 }

@@ -1,7 +1,7 @@
 import type { CategoryBreakdownItem, ReportTrendPoint } from "@/api/generated/model";
 import { toCents } from "@/lib/money";
 
-export interface MonthRow {
+interface MonthRow {
   month: string;
   income: number;
   expense: number;

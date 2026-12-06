@@ -1,14 +1,12 @@
 using JxFinance.Common.Email;
 using JxFinance.Domain.Email;
-using JxFinance.Infrastructure.Configuration;
 using MailKit.Net.Smtp;
 using MailKit.Security;
-using Microsoft.Extensions.Options;
 using MimeKit;
 
 namespace JxFinance.Infrastructure.Email;
 
-public sealed class MailKitEmailTransport(IOptions<AppOptions> options, ILogger<MailKitEmailTransport> logger)
+public sealed class MailKitEmailTransport(ILogger<MailKitEmailTransport> logger)
     : IEmailTransport
 {
     public async Task<Result> SendAsync(
@@ -35,7 +33,7 @@ public sealed class MailKitEmailTransport(IOptions<AppOptions> options, ILogger<
 
         using var client = new SmtpClient
         {
-            Timeout = options.Value.Email.SendTimeoutSeconds * 1000,
+            Timeout = (int)EmailDelivery.SendTimeout.TotalMilliseconds,
         };
 
         try

@@ -5,7 +5,7 @@ export const MIN_DOT_RADIUS = 5;
 export const MAX_DOT_RADIUS = 22;
 const LABELLED_PLACES = 3;
 
-export interface PlaceFeature {
+interface PlaceFeature {
   type: "Feature";
   geometry: { type: "Point"; coordinates: [number, number] };
   properties: { place: string; amount: number; radius: number };

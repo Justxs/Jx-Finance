@@ -29,7 +29,7 @@ import { metaLine } from "@/lib/utils";
 import { refineSharing, sharingPayload, sharingShape } from "@/lib/validation";
 import { useSharingDefaults } from "@/stores/active-household-store";
 
-export type GroupTarget =
+type GroupTarget =
   | { kind: "selection"; transactionIds: string[] }
   | { kind: "row"; transactionId: string }
   | {

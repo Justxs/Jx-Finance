@@ -14,6 +14,9 @@ Newest first. Each entry is a choice between real alternatives: what was chosen,
 
 Older entries are in the git history of this file (`git log -p -- docs/decisions/swedbank-csv-import.md`).
 
+- **2026-12-06.** The owner dropped the OFX and MT940 formats, with their parsers, provider entries, inbox extensions and texts. Three formats remain: Swedbank CSV, camt.053 and a mapped CSV.
+  - Rejected: Keeping both for banks that offer neither camt.053 nor a CSV
+  - Why: The owner's banks export Swedbank CSV and camt.053, and any other bank's CSV goes through a saved mapping. Two parsers that only ever read fixtures were code, tests and docs to keep for no one.
 - **2026-10-02.** After a design critique, the review row shows the bank's purpose text under the payee, its marks move into the description cell, the Tags, Status and Record as columns go, and a row's tags, spread and "Mark as transfer" sit behind one "More options" popover; the category cell carries "Record as" when the row needs it. A confirmed import ends on a result panel in the dialog with zero-free counts, the statement check and links to categorize the new rows, view them and open the month close. Decided while the owner was away, to be reviewed
   - Rejected: Keeping one column per control with a wider minimum width; showing the per-row controls on hover or focus only; a menu whose items open further popovers; closing the dialog on confirm and leaving only the toast
   - Why: At laptop width the old 1072px table pushed the status column out of view and left the description about 150px, the part a person reads to decide. Controls that appear on hover cannot be found by touch and shift the row as they appear, while one popover per row keeps every setting one click and one tab stop away and the values that were set stay visible as marks. A toast disappears before the next step is clear, and the ledger filter for the uncategorized rows of that account and period is exactly what the member does next
@@ -42,6 +45,3 @@ Older entries are in the git history of this file (`git log -p -- docs/decisions
 - **2026-10-01.** Decided while the owner was away, to be reviewed. The inbox table is left out of backups and of the member download
   - Rejected: Backing up the waiting files like attachments
   - Why: They are copies of files the folder keeps, up to 20 MB each, and a restored waiting review would point at a ledger that has moved on
-- **2026-10-01.** Decided while the owner was away, to be reviewed. Each accepted file raises one `importWaiting` notification for the account's owner, through `INotificationPublisher`, linking to Settings › Personal › Import and export
-  - Rejected: One summary notification per pass; no notification
-  - Why: A statement arrives rarely, a few a month, and the file name in the title is what the member needs to recognise it; going through the publisher lets a member choose email or Discord for it like any other kind

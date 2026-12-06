@@ -101,24 +101,24 @@ A token reaches only `GET` routes of the groups that opt in with `ApiGroup(…, 
 | Group | Readable with a token |
 | --- | --- |
 | Accounts | the list, archived accounts, one account, the cash-flow forecast, reconciliations and the reconciliation preview |
-| Transactions | the ledger, one transaction, the summary, the CSV and PDF exports, and since 2026-10-01 the ledger with groups folded, `GET /api/transactions/ledger`, and, while `LearnedCategories` is on, the suggested categories of uncategorized rows, `GET /api/transactions/uncategorized-suggestions` |
-| Transaction groups | since 2026-10-01 the list of your [groups](transaction-groups.md) and the members of one |
-| Transfers, Conversions, Categories, Tags, Payees | their lists; payee names since 2026-09-30 |
+| Transactions | the ledger, one transaction, the summary, the CSV and PDF exports, and the ledger with groups folded, `GET /api/transactions/ledger`, and, while `LearnedCategories` is on, the suggested categories of uncategorized rows, `GET /api/transactions/uncategorized-suggestions` |
+| Transaction groups | the list of your [groups](transaction-groups.md) and the members of one |
+| Transfers, Conversions, Categories, Tags, Payees | their lists; payee names |
 | Reports | the summary, spending by payee included |
 | Dashboard | the summary, the monthly trend and the category breakdown; not the dashboard layout, which is a personal setting |
 | Budgets, Goals | the lists and the budget suggestions |
 | Net worth | net worth and its history, assets with their valuations and value history, debts with their recorded balances, payments, payment candidates and schedule |
-| Investments | the portfolio, securities and their prices, investment transactions, the value history, the tax summary with its CSV and, since 2026-10-01, your target allocation; not the broker connections, which describe an outside account |
+| Investments | the portfolio, securities and their prices, investment transactions, the value history, the tax summary with its CSV and your target allocation; not the broker connections, which describe an outside account |
 | Recurring entries | the list, one entry and the subscription suggestions |
 | Currencies | the currency list and exchange rates |
-| Households | the list, one household and its activity log, and since 2026-09-29 its settle-up balances, split expenses and payments; since 2026-10-01 your people outside the household with their balances and history |
+| Households | the list, one household and its activity log, and its settle-up balances, split expenses and payments; your people outside the household with their balances and history |
 | Diagnostics | `GET /api/ping` |
 
 Everything else answers 403 `token.notAllowed`: every `POST`, `PUT`, `PATCH` and `DELETE` outside the [writable list](#writing-with-a-token), and every write at all for a read-only token; the whole of Auth (the profile, sessions, passkeys, two-factor, the token list itself), Users, Settings, Backups (a backup download holds every table), Notifications, Trash, Imports, Attachments (the stored files), Receipts (which starts work on the server), Month-end close and Categorization rules; anonymous routes such as sign-in; `/health`, the OpenAPI document; and any path that matches no route. `TokenReadableTests` holds the exact list of readable routes, so a new `GET` in a readable group fails that test until someone decides it belongs there.
 
 ## Writing with a token
 
-A token created with Read and write access, since 2026-10-01, also reaches the routes that record what a script, Home Assistant or a Shortcut would add. Every token from before then stays read-only. Each of these endpoints carries `TokenWritable.Yes` in its metadata, and `TokenWritableTests` holds the exact list:
+A token created with Read and write access also reaches the routes that record what a script, Home Assistant or a Shortcut would add. Every token from before then stays read-only. Each of these endpoints carries `TokenWritable.Yes` in its metadata, and `TokenWritableTests` holds the exact list:
 
 | Route | Does |
 | --- | --- |
@@ -129,11 +129,11 @@ A token created with Read and write access, since 2026-10-01, also reaches the r
 | `POST /api/transactions/bulk-tags` | replaces the tags of many transactions with the ones sent |
 | `POST /api/transfers`, `PUT /api/transfers/{id}`, `DELETE /api/transfers/{id}` | records, changes and deletes a transfer |
 | `POST /api/recurring-bills/{id}/confirm` | confirms the due occurrence of a recurring entry |
-| `PATCH /api/goals/{id}/progress` | sets (`currentAmount`) or adds to (`delta`) the saved amount of a manual goal, since 2026-10-01; see [Goals](goals.md#moving-progress-without-the-whole-goal) |
+| `PATCH /api/goals/{id}/progress` | sets (`currentAmount`) or adds to (`delta`) the saved amount of a manual goal; see [Goals](goals.md#moving-progress-without-the-whole-goal) |
 
-Marking a recurring occurrence done without recording it (`POST /api/recurring-bills/{id}/skip`, since 2026-10-01) is not on the list, because it records no row and would let a token move schedules forward and silence their reminders. Neither are deleting a selection, moving one to another account and undoing a deleted selection (`POST /api/transactions/bulk-delete`, `POST /api/transactions/bulk-account`, `POST /api/trash/restore-transactions`, since 2026-10-01): a token may delete one row at a time, but 200 rows at once or a whole selection moved between accounts is a reshaping of the books that should need a browser session, and the undo belongs to the Trash, which stays browser-only.
+Marking a recurring occurrence done without recording it (`POST /api/recurring-bills/{id}/skip`,) is not on the list, because it records no row and would let a token move schedules forward and silence their reminders. Neither are deleting a selection, moving one to another account and undoing a deleted selection (`POST /api/transactions/bulk-delete`, `POST /api/transactions/bulk-account`, `POST /api/trash/restore-transactions`,): a token may delete one row at a time, but 200 rows at once or a whole selection moved between accounts is a reshaping of the books that should need a browser session, and the undo belongs to the Trash, which stays browser-only.
 
-Anything else answers 403 `token.notAllowed`, with "API tokens cannot use this route; it needs a browser session." in `reason`; a write with a read-only token answers the same code with "This token can only read; create a read-and-write token to record entries." Imports, attachments, receipts, the Trash, settings, users, households, backups, categories, categorization rules, budgets, goals apart from their progress and, since 2026-10-01, [transaction groups](transaction-groups.md) stay browser-only, so a leaked token can add noise to the ledger but cannot reshape the books or read files. The request bodies, validation, visibility and feature switches are those of the browser: under `X-Active-Household` a write that names an account outside that household answers `reference.notFound`.
+Anything else answers 403 `token.notAllowed`, with "API tokens cannot use this route; it needs a browser session." in `reason`; a write with a read-only token answers the same code with "This token can only read; create a read-and-write token to record entries." Imports, attachments, receipts, the Trash, settings, users, households, backups, categories, categorization rules, budgets, goals apart from their progress and [transaction groups](transaction-groups.md) stay browser-only, so a leaked token can add noise to the ledger but cannot reshape the books or read files. The request bodies, validation, visibility and feature switches are those of the browser: under `X-Active-Household` a write that names an account outside that household answers `reference.notFound`.
 
 Three consequences follow from sharing the browser's code:
 
@@ -143,7 +143,7 @@ Three consequences follow from sharing the browser's code:
 
 ### Retries and Idempotency-Key
 
-A client may send `Idempotency-Key: <1 to 64 visible ASCII characters>` with a `POST` or, since 2026-10-01, a `PATCH`. The first request with a key runs as usual; sending the same request again with the same key within 24 hours answers the first answer (status, body and `Location`) with `Idempotency-Replayed: true` and records nothing. A Shortcut that retries on a bad connection therefore never books a coffee twice. Use a new key for every new entry, such as a UUID or the Shortcut's current date with seconds.
+A client may send `Idempotency-Key: <1 to 64 visible ASCII characters>` with a `POST` or a `PATCH`. The first request with a key runs as usual; sending the same request again with the same key within 24 hours answers the first answer (status, body and `Location`) with `Idempotency-Replayed: true` and records nothing. A Shortcut that retries on a bad connection therefore never books a coffee twice. Use a new key for every new entry, such as a UUID or the Shortcut's current date with seconds.
 
 | Situation | Answer |
 | --- | --- |
@@ -259,7 +259,7 @@ An automation calls `rest_command.jx_goal_add` with `amount` (a dot as the decim
 | Deactivation by an administrator | every token of the member is deleted in the same transaction; reactivation does not bring them back |
 | Password reset, by an administrator or through the emailed link | every token of the member is deleted in the same transaction |
 | `--recover-admin` | every token of that administrator is deleted |
-| [Backup restore](#backup-and-restore) | every token of every member is gone, since 2026-10-01 |
+| [Backup restore](#backup-and-restore) | every token of every member is gone, |
 | `ApiTokens` switched off | every token request answers 404 `feature.disabled`; the rows are kept, and the tokens work again when the switch is back on |
 | Own password change, two-factor or passkey changes | nothing: the token is not tied to the security stamp |
 
@@ -281,7 +281,7 @@ None of the three is reachable with a token. The request record prints its passw
 
 ## Backup and restore
 
-Since 2026-10-01 `PersonalApiTokens` is transient like the sessions: backups leave it out and a restore ends every token, the same way it ends every session, so a token revoked because it leaked cannot come back by restoring a backup taken before the revocation. After a restore each member creates their tokens again; a backup taken before then still restores, with its token rows skipped. `ApiIdempotencyKeys`, the retry keys, is transient like the sessions: backups and the member export leave it out, and `RetentionJob` deletes keys older than a day.
+`PersonalApiTokens` is transient like the sessions: backups leave it out and a restore ends every token, the same way it ends every session, so a token revoked because it leaked cannot come back by restoring a backup taken before the revocation. After a restore each member creates their tokens again; a backup taken before then still restores, with its token rows skipped. `ApiIdempotencyKeys`, the retry keys, is transient like the sessions: backups and the member export leave it out, and `RetentionJob` deletes keys older than a day.
 
 ## Error codes
 
@@ -298,7 +298,7 @@ Since 2026-10-01 `PersonalApiTokens` is transient like the sessions: backups lea
 
 ## MCP server for an AI client
 
-Since 2026-10-03 the API itself serves the [Model Context Protocol](https://modelcontextprotocol.io) at `/api/mcp` over streamable HTTP, built on `FastEndpoints.Mcp`. It replaced `tools/jx-mcp`, a separate Node server that ran over stdio on the member's computer and could only read. An AI client sends the token in `Authorization: Bearer` like any script, and the 60 requests a minute and `LastUsedAt` count each MCP request.
+The API itself serves the [Model Context Protocol](https://modelcontextprotocol.io) at `/api/mcp` over streamable HTTP, built on `FastEndpoints.Mcp`. It replaced `tools/jx-mcp`, a separate Node server that ran over stdio on the member's computer and could only read. An AI client sends the token in `Authorization: Bearer` like any script, and the 60 requests a minute and `LastUsedAt` count each MCP request.
 
 Not reachable yet: `PersonalApiTokenGateMiddleware` still answers a token's `POST` to `/api/mcp` with 403 `token.notAllowed`, because the route carries neither `TokenReadable` nor `TokenWritable`. The route carries `McpRoute`, and the gate has to let a route with that mark through; see the [backlog](../backlog.md#6-technical-follow-ups).
 

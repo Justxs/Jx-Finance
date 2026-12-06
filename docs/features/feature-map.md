@@ -141,7 +141,7 @@ flowchart LR
         Form["Transaction form and quick add;<br/>the form asks only while LearnedCategories is on"]
         Receipt["Fill from receipt<br/>Tesseract in the API container,<br/>needs ReceiptReading"]
         Bill["Confirm a recurring entry"]
-        Import["Bank statement import<br/>Swedbank, camt.053, CSV, OFX, MT940;<br/>uploaded or dropped in the import inbox"]
+        Import["Bank statement import<br/>Swedbank, camt.053, CSV;<br/>uploaded or dropped in the import inbox"]
         Token["Script<br/>read and write API token, needs ApiTokens"]
         Split["Split with the household<br/>or with a person"]
     end

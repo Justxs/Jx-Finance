@@ -6,7 +6,7 @@ Backend `Common/Unusual` (`UnusualAmountRule`, `UnusualAmountService`, `PriceRis
 
 An expense far above what its payee or its category usually costs gets a small rising-arrow badge in the ledger, on the dashboard's recent transactions and in the import preview, with a sentence such as "3.1× the usual €41.50 for this payee". A newly flagged row raises a notification, the ledger can show unusual rows only, and a row can be marked "Not unusual" so it stays quiet. The same pass watches subscriptions: when a bank charge that pays a recurring entry costs more than the entry expects, the recurring entries page says so, a notification is raised, and for a fixed entry one button updates the expected amount.
 
-It is always on since 2026-11-29. It adds two routes; everything else is fields on existing requests and responses.
+It is always on. It adds two routes; everything else is fields on existing requests and responses.
 
 ```mermaid
 sequenceDiagram
@@ -54,7 +54,7 @@ The result is an `UnusualVerdict(Basis, TypicalAmount, Factor, SampleSize)`: the
 
 `UnusualAmountService` picks the baseline per row:
 
-1. **Payee.** The rows on the same account with the same payee key, `SubscriptionDescription.Normalize` of the statement's payee or else the description, the function subscription detection already trusts. With at least 4 earlier rows the payee decides, and its answer is final even when it says the amount is usual. Since 2026-10-01 the history reads the key every transaction stores as `PayeeKey` for [spending by payee](reports.md#expense-by-payee), and `UnusualCandidate` carries a key rather than a description: the job passes the row's stored key and the import preview normalizes the statement row's description, since that row is not saved yet. A candidate with an empty key, such as a description of only reference numbers, goes straight to the category.
+1. **Payee.** The rows on the same account with the same payee key, `SubscriptionDescription.Normalize` of the statement's payee or else the description, the function subscription detection already trusts. With at least 4 earlier rows the payee decides, and its answer is final even when it says the amount is usual. The history reads the key every transaction stores as `PayeeKey` for [spending by payee](reports.md#expense-by-payee), and `UnusualCandidate` carries a key rather than a description: the job passes the row's stored key and the import preview normalizes the statement row's description, since that row is not saved yet. A candidate with an empty key, such as a description of only reference numbers, goes straight to the category.
 2. **Category.** Otherwise the rows of the same category, on any account the account owner can see, with at least 8 earlier rows.
 3. Otherwise the row is not flagged. A row with no category and a new payee is never flagged.
 

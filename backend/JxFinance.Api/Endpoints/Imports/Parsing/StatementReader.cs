@@ -18,8 +18,6 @@ public static class StatementReader
         format switch
         {
             StatementFormat.Camt053 => await Camt053Parser.ParseAsync(stream, accountIban, cancellationToken),
-            StatementFormat.Ofx => OfxParser.Parse(stream, accountCurrency),
-            StatementFormat.Mt940 => Mt940Parser.Parse(stream, accountCurrency),
             StatementFormat.GenericCsv => mapping is null
                 ? new DomainError(ErrorCodes.ReferenceNotFound, "CSV mapping does not exist.")
                 : GenericCsvParser.Parse(stream, mapping, accountCurrency),

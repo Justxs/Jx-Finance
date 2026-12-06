@@ -52,7 +52,7 @@ const categoryIcons = {
   wifi: Wifi,
 } satisfies Record<string, LucideIcon>;
 
-export type CategoryIconName = keyof typeof categoryIcons;
+type CategoryIconName = keyof typeof categoryIcons;
 
 export function isCategoryIconName(value: string): value is CategoryIconName {
   return Object.hasOwn(categoryIcons, value);

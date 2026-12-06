@@ -2,7 +2,7 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/reports.md), [Reports: expense by payee](reports.md#expense-by-payee), [Transactions](transactions.md).
 
-Backend `Payees` (`GetPayeeNames`, `SetPayeeName`, `DeletePayeeName`, group `PayeesGroup`), `Common/Payees/PayeeNameLookup.cs`, and the name parts of `Transactions`, `Reports` and `RecurringBills`. Frontend `components/payee-name-form`, `transactions/payee-naming` (the row action), and the "Payee names" section of the Tags page. Added on 2026-09-30; it had its own `PayeeNames` switch from 2026-10-03 until 2026-11-29 and has none now.
+Backend `Payees` (`GetPayeeNames`, `SetPayeeName`, `DeletePayeeName`, group `PayeesGroup`), `Common/Payees/PayeeNameLookup.cs`, and the name parts of `Transactions`, `Reports` and `RecurringBills`. Frontend `components/payee-name-form`, `transactions/payee-naming` (the row action), and the "Payee names" section of the Tags page. No feature switch.
 
 A bank writes the same shop many ways: "MAXIMA LT, UAB 20260402", "Maxima LT UAB 20260418". Every transaction already stores the normalized form as `PayeeKey` (`maxima lt uab`), taken from the [statement's payee](bank-statement-import.md#the-statements-payee) when an import stored one and from the description otherwise, which is how the report, unusual amounts and suggested rules group payees. A payee name puts a word the member chose on that key, once, so "Maxima" reads in the ledger, the report and the recurring-entry suggestions instead of the bank's text.
 

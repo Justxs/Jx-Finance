@@ -141,7 +141,7 @@ export function GroupRow({ group, expanded, selectable, nameSpan, handlers }: Re
   );
 }
 
-export type GroupStatus =
+type GroupStatus =
   | { kind: "membersPending" }
   | { kind: "membersFailed"; group: Pick<TransactionGroupSummary, "name">; retry: () => void }
   | { kind: "membersTruncated" };

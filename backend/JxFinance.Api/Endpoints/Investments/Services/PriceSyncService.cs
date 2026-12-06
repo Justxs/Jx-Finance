@@ -62,8 +62,7 @@ public sealed class PriceSyncService(
             return new DomainError(ErrorCodes.Required, "Save the ISIN of this security first; Find looks it up by ISIN.");
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(AppLock.PriceSync, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(AppLock.PriceSync, cancellationToken);
         var settings = await StoredSettings.LoadOrCreateAsync(db, store, cancellationToken);
         var key = ReadKey(settings);
         if (key.IsFailure)
@@ -87,8 +86,7 @@ public sealed class PriceSyncService(
 
     private async Task<Result<PriceClaim>> ClaimAsync(bool force, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(AppLock.PriceSync, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(AppLock.PriceSync, cancellationToken);
         var settings = await StoredSettings.LoadOrCreateAsync(db, store, cancellationToken);
         var key = ReadKey(settings);
 
@@ -150,8 +148,7 @@ public sealed class PriceSyncService(
         DateOnly to,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(AppLock.PriceSync, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(AppLock.PriceSync, cancellationToken);
         var settings = await StoredSettings.LoadOrCreateAsync(db, store, cancellationToken);
         var ids = fetched.Select(f => f.Fetch.Security.Id).ToList();
         var securities = await db.Securities.Where(s => ids.Contains(s.Id)).ToDictionaryAsync(s => s.Id, cancellationToken);

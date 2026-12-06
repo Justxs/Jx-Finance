@@ -8,7 +8,7 @@ export function fromCents(cents: number): string {
   return (cents / 100).toFixed(2);
 }
 
-export interface RemainderPart {
+interface RemainderPart {
   floor: number;
   remainder: number;
 }

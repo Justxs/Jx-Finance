@@ -41,7 +41,7 @@ import { TourPanels } from "./tour-panels";
 
 export const wizardSteps = ["basics", "features", "start", "notifications", "tour"] as const;
 
-export type WizardStep = (typeof wizardSteps)[number];
+type WizardStep = (typeof wizardSteps)[number];
 
 const shownSteps = ["admin", ...wizardSteps] as const;
 

@@ -9,7 +9,6 @@ public static class ApiRoutes
     public const string AccountsPath = Base + "/" + Accounts;
 
     public const string Assets = "assets";
-    public const string AssetsPath = Base + "/" + Assets;
 
     public const string Attachments = "attachments";
     public const string AttachmentsPath = Base + "/" + Attachments;
@@ -30,7 +29,6 @@ public static class ApiRoutes
     public const string CategorizationRulesPath = Base + "/" + CategorizationRules;
 
     public const string Conversions = "conversions";
-    public const string ConversionsPath = Base + "/" + Conversions;
 
     public const string Contacts = "contacts";
     public const string ContactsPath = Base + "/" + Contacts;
@@ -40,12 +38,10 @@ public static class ApiRoutes
     public const string Dashboard = "dashboard";
 
     public const string Debts = "debts";
-    public const string DebtsPath = Base + "/" + Debts;
 
     public const string ExchangeRates = "exchange-rates";
 
     public const string Goals = "goals";
-    public const string GoalsPath = Base + "/" + Goals;
 
     public const string Households = "households";
     public const string HouseholdsPath = Base + "/" + Households;
@@ -54,7 +50,6 @@ public static class ApiRoutes
     public const string ImportPath = Base + "/" + Import;
 
     public const string CsvMappings = Import + "/csv-mappings";
-    public const string CsvMappingsPath = Base + "/" + CsvMappings;
     public const string ImportInbox = Import + "/inbox";
 
     public const string Investments = "investments";
@@ -64,7 +59,6 @@ public static class ApiRoutes
     public const string MonthClosePath = Base + "/" + MonthClose;
 
     public const string NetWorth = "networth";
-    public const string NetWorthPath = Base + "/" + NetWorth;
 
     public const string Notifications = "notifications";
 
@@ -74,20 +68,16 @@ public static class ApiRoutes
     public const string ReceiptsPath = Base + "/" + Receipts;
 
     public const string RecurringBills = "recurring-bills";
-    public const string RecurringBillsPath = Base + "/" + RecurringBills;
 
     public const string Reports = "reports";
-    public const string ReportsPath = Base + "/" + Reports;
 
     public const string Payees = "payees";
-    public const string PayeesPath = Base + "/" + Payees;
 
     public const string Settings = "settings";
 
     public const string Setup = "setup";
 
     public const string Tags = "tags";
-    public const string TagsPath = Base + "/" + Tags;
 
     public const string TransactionGroups = "transaction-groups";
     public const string TransactionGroupsPath = Base + "/" + TransactionGroups;
@@ -96,7 +86,6 @@ public static class ApiRoutes
     public const string TransactionsPath = Base + "/" + Transactions;
 
     public const string Transfers = "transfers";
-    public const string TransfersPath = Base + "/" + Transfers;
 
     public const string Trash = "trash";
 

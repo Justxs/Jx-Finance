@@ -7,6 +7,8 @@ namespace JxFinance.Common.Email;
 [RegisterService<IEmailLinks>(LifeTime.Scoped)]
 public sealed class EmailLinks(IOptions<AppOptions> options) : IEmailLinks
 {
+    public const int PasswordResetMinutes = 60;
+
     public string? PasswordReset(string email, string token) => Build("reset-password", email, token);
 
     public string? EmailVerification(string email, string token) => Build("verify-email", email, token);

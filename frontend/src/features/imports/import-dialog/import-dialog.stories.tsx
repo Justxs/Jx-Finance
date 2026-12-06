@@ -57,20 +57,6 @@ export const XmlStatementUpload = meta.story({
   },
 });
 
-export const OfxUpload = meta.story({
-  play: async () => {
-    await userEvent.click(await screen.findByRole("button", { name: /OFX or QFX file/u }));
-    await expect(await screen.findByText(/An OFX or QFX statement/u)).toBeVisible();
-  },
-});
-
-export const Mt940Upload = meta.story({
-  play: async () => {
-    await userEvent.click(await screen.findByRole("button", { name: /MT940 statement/u }));
-    await expect(await screen.findByText(/A SWIFT MT940 statement/u)).toBeVisible();
-  },
-});
-
 export const PreselectedAccount = meta.story({
   args: { initialAccountId: ids.accounts.savings },
   play: async () => {

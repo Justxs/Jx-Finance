@@ -14,7 +14,7 @@ export const SPREAD_MAX_MONTHS = createTransactionBodySpreadMonthsMax;
 
 const PRESETS = [3, 6, 12];
 
-export interface SpreadValues {
+interface SpreadValues {
   spread: string;
   spreadCustom: string;
   spreadDirection: string;

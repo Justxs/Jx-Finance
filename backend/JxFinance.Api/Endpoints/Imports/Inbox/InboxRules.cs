@@ -9,11 +9,6 @@ public static class InboxRules
     private static readonly Dictionary<string, StatementFormat> Extensions = new(StringComparer.OrdinalIgnoreCase)
     {
         [".xml"] = StatementFormat.Camt053,
-        [".ofx"] = StatementFormat.Ofx,
-        [".qfx"] = StatementFormat.Ofx,
-        [".sta"] = StatementFormat.Mt940,
-        [".mt940"] = StatementFormat.Mt940,
-        [".940"] = StatementFormat.Mt940,
         [".csv"] = StatementFormat.GenericCsv,
     };
 
@@ -23,7 +18,7 @@ public static class InboxRules
     public static string? Problem(string fileName, long size) =>
         FormatOf(fileName) switch
         {
-            null => "Not a statement file: the inbox reads .xml (camt.053), .ofx and .qfx, .sta, .mt940 and .940 (MT940) and .csv files.",
+            null => "Not a statement file: the inbox reads .xml (camt.053) and .csv files.",
             _ when size == 0 => "The file is empty.",
             { } format when size > StatementReader.MaxBytes(format) =>
                 $"The file is larger than {StatementReader.MaxBytes(format) / (1024 * 1024)} MB, the limit for this format.",

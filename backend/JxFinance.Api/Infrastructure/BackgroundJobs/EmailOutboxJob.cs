@@ -1,20 +1,20 @@
 using JxFinance.Common.Email;
 using JxFinance.Domain.Email;
-using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace JxFinance.Infrastructure.BackgroundJobs;
 
 public sealed class EmailOutboxJob(
     IServiceScopeFactory scopeFactory,
-    IOptions<AppOptions> options,
     ILogger<EmailOutboxJob> logger) : PeriodicJob(scopeFactory, logger)
 {
+    public const int KeepDays = 7;
+    public const int BatchSize = 20;
+
     protected override string Name => "Email outbox drain";
 
-    protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromSeconds(options.Value.Email.OutboxIntervalSeconds));
+    protected override JobSchedule Schedule => JobSchedule.Every(TimeSpan.FromMinutes(1));
 
     protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
     {
@@ -27,22 +27,7 @@ public sealed class EmailOutboxJob(
             return;
         }
 
-        var now = clock.UtcNow;
-        var batchSize = options.Value.Email.OutboxBatchSize;
-        List<EmailMessage> due;
-        await using (var transaction = await db.Database.BeginTransactionAsync(ct))
-        {
-            await db.Database.LockAsync(AppLock.EmailOutbox, ct);
-            due = await db.EmailMessages
-                .Due(now)
-                .OrderBy(m => m.CreatedAt)
-                .Take(batchSize)
-                .ToListAsync(ct);
-            due.ForEach(message => message.Claim(now));
-
-            await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
-        }
+        var due = await OutboxClaim.ClaimAsync(db, db.EmailMessages, AppLock.EmailOutbox, clock, BatchSize, ct);
 
         try
         {
@@ -86,9 +71,9 @@ public sealed class EmailOutboxJob(
         }
     }
 
-    private async Task PruneAsync(AppDbContext db, IClock clock, CancellationToken ct)
+    private static async Task PruneAsync(AppDbContext db, IClock clock, CancellationToken ct)
     {
-        var cutoff = clock.UtcNow.AddDays(-options.Value.Email.KeepSentDays);
+        var cutoff = clock.UtcNow.AddDays(-KeepDays);
         await db.EmailMessages
             .Where(m => (m.SentAt != null && m.SentAt < cutoff)
                 || (m.Attempts >= OutboxMessage.MaxAttempts && m.CreatedAt < cutoff))

@@ -37,8 +37,7 @@ public sealed class ImportConfirmService(
         ImportConfirmRequest request,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.AccountId, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(request.AccountId, cancellationToken);
         var accountId = new AccountId(request.AccountId);
         var target = await db.Accounts
             .Where(a => a.Id == accountId)
@@ -121,8 +120,6 @@ public sealed class ImportConfirmService(
     private async Task<string> FormatLabelAsync(ImportConfirmRequest request, CancellationToken cancellationToken) => request.Format switch
     {
         StatementFormat.Camt053 => "camt.053 XML",
-        StatementFormat.Ofx => "OFX",
-        StatementFormat.Mt940 => "MT940",
         StatementFormat.GenericCsv => $"{(await ImportQueries.FindMappingAsync(db, request.MappingId, cancellationToken))?.Name ?? "Mapped"} CSV",
         _ => "Swedbank CSV",
     };

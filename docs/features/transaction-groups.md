@@ -10,7 +10,7 @@ A card statement prints a trip to Riga as fourteen lines between the groceries. 
 
 - **From a selection.** On the desktop, ticking two or more rows offers **Group** in the selection toolbar's More menu. The dialog asks for a name and, when you belong to a household, whether the group is personal or shared with one (`SharingFields`, defaulting to the active household like every other shared record), and sends `POST /api/transaction-groups` with the ids. Split rows cannot be ticked, as for bulk recategorizing.
 - **From a row.** The actions menu of a row that is in no group offers **Add to group…**, on the desktop and the phone, split rows included. The dialog offers **New group**, which starts a group with that row alone, or **Existing group**, a search list of `GET /api/transaction-groups`, your groups and those shared with you, with each group's dates and size, which sends `POST /api/transaction-groups/{id}/members`. With no groups yet it says so and asks for a name. The phone has no selection, so this is how a group is started there.
-- **From the import review.** Since 2026-10-02 the review of a bank statement can put the rows it imports in a new or an existing group as part of the confirm; see [Bank statement import](bank-statement-import.md#grouping-the-imported-rows).
+- **From the import review.** The review of a bank statement can put the rows it imports in a new or an existing group as part of the confirm; see [Bank statement import](bank-statement-import.md#grouping-the-imported-rows).
 - A row is in at most one group. Adding a row that is in another group is refused with 409 `transactionGroup.memberTaken`; take it out of that group first. Names are not unique, at most 120 characters (`TransactionGroup.NameMaxLength`).
 
 ## The group row
@@ -28,7 +28,7 @@ flowchart TD
 
 The group row shows the date range of its matching members, the chevron button named "Show the 14 rows of Trip to Riga" with `aria-expanded`, the name, the member count or "3 of 14 match" under a filter, the "Shared · Household" tag of a shared group (`SharedScopeTag`, on the phone too), and the net in the reporting currency through `TransactionAmount`, so privacy mode masks it like every other amount. The net is the sum of the members' reporting amounts with income positive, so a group of expenses reads as a minus and a deposit that came back lowers it. Expanding fetches the members with the ledger's current filter and shows them as rows of the same table, marked with an indent arrow instead of a checkbox, each with its ordinary actions and **Remove from group**; on the phone they are indented in the list. The expansion is kept per view like the selection, so it is cleared by any navigation. More than 200 matching members shows the first 200 and says so.
 
-The row's actions are **Rename group**, which opens the same dialog with the name and the sharing, and **Ungroup**, which asks first, keeps every member, puts the group in the trash and raises the undo toast; focus then moves to the first former member. Since 2026-10-04 a member who does not own a shared group sees only Rename group, and its dialog without the sharing, as the group's `isMine` says. A group left with one member, or with none visible under the current filter, stays: one live member still shows as a group, and none shows nothing.
+The row's actions are **Rename group**, which opens the same dialog with the name and the sharing, and **Ungroup**, which asks first, keeps every member, puts the group in the trash and raises the undo toast; focus then moves to the first former member. A member who does not own a shared group sees only Rename group, and its dialog without the sharing, as the group's `isMine` says. A group left with one member, or with none visible under the current filter, stays: one live member still shows as a group, and none shows nothing.
 
 ## Filters and sorting
 
@@ -49,7 +49,7 @@ Reports, budgets, balances, the month-end close, the dashboard's recent transact
 
 ## Personal and shared groups
 
-A group is personal unless you share it with a household, as a goal or a tag is. Since 2026-10-02 the rules are:
+A group is personal unless you share it with a household, as a goal or a tag is. The rules are:
 
 | | Personal group | Group shared with a household |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Sharing a personal group, or moving a shared one to another household, is refuse
 
 A shared group's changes reach the household's [activity log](audit-log.md) as the kind `transactionGroup`: creating it is one row, "Jonas added Trip to Riga, 14 transactions"; adding and taking out rows are one row each, "Jonas changed Trip to Riga, 3 transactions added"; a rename, a share and an unshare are logged by the change tracker as for a shared tag, and Ungroup as a delete. A personal group writes nothing there.
 
-Every transaction response still carries `enteredByMe`; since 2026-10-02 the ledger no longer reads it to offer Group and Add to group…, because a shared group takes a housemate's row.
+Every transaction response still carries `enteredByMe`; the ledger no longer reads it to offer Group and Add to group…, because a shared group takes a housemate's row.
 
 ## The API
 

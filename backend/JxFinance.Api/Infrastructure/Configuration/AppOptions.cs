@@ -32,30 +32,10 @@ public sealed class AppOptions
     public int PdfExportMaxRows { get; set; } = 5000;
 
     public string SiteUrl { get; set; } = string.Empty;
-
-    [ValidateObjectMembers]
-    public EmailOptions Email { get; set; } = new();
 }
 
 [OptionsValidator]
 public sealed partial class AppOptionsValidator : IValidateOptions<AppOptions>;
-
-public sealed class EmailOptions
-{
-    [Range(1, int.MaxValue, ErrorMessage = "App:Email:SendTimeoutSeconds must be positive.")]
-    public int SendTimeoutSeconds { get; set; } = 20;
-
-    [Range(1, int.MaxValue, ErrorMessage = "App:Email:OutboxBatchSize must be positive.")]
-    public int OutboxBatchSize { get; set; } = 20;
-
-    [Range(5, int.MaxValue, ErrorMessage = "App:Email:OutboxIntervalSeconds must be at least 5.")]
-    public int OutboxIntervalSeconds { get; set; } = 60;
-
-    public int PasswordResetMinutes { get; set; } = 60;
-
-    [Range(1, int.MaxValue, ErrorMessage = "App:Email:KeepSentDays must be positive.")]
-    public int KeepSentDays { get; set; } = 7;
-}
 
 public sealed class ExchangeRateOptions
 {

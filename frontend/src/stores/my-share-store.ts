@@ -5,7 +5,7 @@ export function useMyShare(): boolean {
   return usePreferences().myShare;
 }
 
-export function shareParam(myShare: boolean): SpendingShare | undefined {
+function shareParam(myShare: boolean): SpendingShare | undefined {
   return myShare ? "mine" : undefined;
 }
 

@@ -1,8 +1,6 @@
 export type PasskeyFailure = "cancelled" | "alreadyRegistered" | "failed";
 
-export type PasskeyResult =
-  | { ok: true; credentialJson: string }
-  | { ok: false; reason: PasskeyFailure };
+type PasskeyResult = { ok: true; credentialJson: string } | { ok: false; reason: PasskeyFailure };
 
 interface WebAuthnGlobals {
   isSecureContext?: boolean;

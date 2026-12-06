@@ -3,7 +3,7 @@ import { parseIso } from "@/lib/calendar";
 
 const WEEK_DAYS = 7;
 
-export interface DueBill {
+interface DueBill {
   day: number;
   amount: number;
 }

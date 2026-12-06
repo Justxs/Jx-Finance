@@ -52,8 +52,7 @@ public sealed class StatementImport(
 
     public async Task<Result<BrokerImportResponse>> RunAsync(CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(account.Value, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(account.Value, cancellationToken);
 
         await LoadAsync(cancellationToken);
 

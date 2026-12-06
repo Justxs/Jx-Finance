@@ -33,8 +33,7 @@ public sealed class AllocationTargetService(AppDbContext db, ICurrentUser curren
             return UnknownSecurity;
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(currentUser.Id, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(currentUser.Id, cancellationToken);
         await db.AllocationTargets.ExecuteDeleteAsync(cancellationToken);
         db.AllocationTargets.AddRange(targets);
         await db.SaveChangesAsync(cancellationToken);

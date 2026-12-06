@@ -43,21 +43,13 @@ public abstract class ChatOutboxJob(
             return;
         }
 
-        var now = clock.UtcNow;
-        List<ChatMessage> due;
-        await using (var transaction = await db.Database.BeginTransactionAsync(ct))
-        {
-            await db.Database.LockAsync(Lock, ct);
-            due = await db.ChatMessages.Where(m => m.Channel == Channel).Due(now)
-                .OrderBy(m => m.CreatedAt)
-                .Take(BatchSize)
-                .ToListAsync(ct);
-            due.ForEach(message => message.Claim(now));
-
-            await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
-        }
-
+        var due = await OutboxClaim.ClaimAsync(
+            db,
+            db.ChatMessages.Where(m => m.Channel == Channel),
+            Lock,
+            clock,
+            BatchSize,
+            ct);
         if (due.Count == 0)
         {
             return;

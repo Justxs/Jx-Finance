@@ -178,8 +178,7 @@ public sealed class ContactService(AppDbContext db, ICurrentUser currentUser, ID
         CancellationToken cancellationToken)
     {
         var transactionId = new TransactionId(request.TransactionId);
-        await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.TransactionId, cancellationToken);
+        await using var dbTransaction = await db.Database.BeginLockedAsync(request.TransactionId, cancellationToken);
         var splittable = await SplitRules.NewSplitAsync(db, Me, transactionId, cancellationToken);
         if (!splittable.TryGetValue(out var transaction))
         {

@@ -94,8 +94,7 @@ public sealed class GoalService(
         CancellationToken cancellationToken)
     {
         var goalId = new GoalId(request.Id);
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.LockAsync(request.Id, cancellationToken);
+        await using var transaction = await db.Database.BeginLockedAsync(request.Id, cancellationToken);
         if (await db.Goals.FirstOrDefaultAsync(g => g.Id == goalId, cancellationToken) is not { } goal)
         {
             return NotFound;

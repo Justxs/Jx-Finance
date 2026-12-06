@@ -82,7 +82,6 @@ Added on 2026-09-30 and 2026-10-01, in the same way; their integration and end-t
 - [x] Notes on a transaction, the amount range filter, rows per page per browser and a low-balance notification.
 - [x] Payee display names, category groups, budgets by tag and a what-if payment in the forecast.
 - [x] Investment returns and allocation, and a trade CSV from any broker.
-- [x] OFX, QFX and MT940 statement import.
 - [x] Warranty reminders on attachments, spending per receipt item and the year in review.
 - [x] Re-importing a member's download into an empty member.
 - [x] Shared budgets, goals, recurring entries, assets and debts.
@@ -98,7 +97,7 @@ Still open:
 
 - [ ] Record a verification pass for everything added from 2026-09-20 on. The backend suite, the frontend unit and DOM tests, the story tests with their accessibility scans and the Mermaid parse of every diagram all pass, but nothing in those lists has been used by a person.
 - [ ] Run the end-to-end suite and the production overlay against every migration added since 2026-09-20. They have only been applied by the test containers.
-- [ ] Import camt.053 files from at least two real banks, and real OFX, QFX, MT940, bank CSV and broker trade CSV files; the parsers have only read fixtures.
+- [ ] Import camt.053 files from at least two real banks, and real bank CSV and broker trade CSV files; the parsers have only read fixtures.
 - [ ] Check the newest features against real inputs: receipts, passkeys on real devices, `bean-check` on a download, live prices with a real EODHD key, API writes from Home Assistant and an iOS Shortcut, and the map with a real tile file; see [Backlog](backlog.md#real-host-and-real-inputs).
 - [ ] Production overlay on the real host: certificate trust on client devices, the real `SITE_ADDRESS` and `BIND_ADDRESS`. The script accepts Caddy's certificate without trusting it, so it proves nothing about trust.
 - [ ] Rerun `just verify-production` once the backend changes in progress on 2026-09-19 have their migration; on that working tree the API container did not start (pending model changes).

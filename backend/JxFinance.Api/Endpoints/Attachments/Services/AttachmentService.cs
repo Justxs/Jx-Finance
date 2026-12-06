@@ -135,8 +135,7 @@ public sealed class AttachmentService(
                 Sha256 = stored.Sha256,
             };
 
-            await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
-            await db.Database.LockAsync(transactionId, cancellationToken);
+            await using var dbTransaction = await db.Database.BeginLockedAsync(transactionId, cancellationToken);
             if (await db.TransactionAttachments.CountAsync(a => a.TransactionId == typedId, cancellationToken)
                 >= TransactionAttachment.MaxPerTransaction)
             {

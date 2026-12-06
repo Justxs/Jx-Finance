@@ -2,7 +2,7 @@
 
 # Jx Finance
 
-A private household ledger you run yourself. Record income, expenses, transfers, investments, assets and debts in any of 30 currencies, and see balances, budgets, goals, net worth and reports in one reporting currency. Bank statements come in as files you review before they are saved: Swedbank CSV, camt.053, OFX or QFX, MT940, or any bank's CSV through a column mapping saved once. Nothing connects to a bank or moves money, and the data stays in your own database. Shared accounts and categories let a household keep one set of books without giving up personal ones. English and Lithuanian.
+A private household ledger you run yourself. Record income, expenses, transfers, investments, assets and debts in any of 30 currencies, and see balances, budgets, goals, net worth and reports in one reporting currency. Bank statements come in as files you review before they are saved: Swedbank CSV, camt.053, or any bank's CSV through a column mapping saved once. Nothing connects to a bank or moves money, and the data stays in your own database. Shared accounts and categories let a household keep one set of books without giving up personal ones. English and Lithuanian.
 
 React/TypeScript frontend, ASP.NET Core 11 API and PostgreSQL 18, shipped with Docker Compose. MIT licence.
 

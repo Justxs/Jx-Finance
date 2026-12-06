@@ -87,16 +87,6 @@ export function ImportProviders({ accounts, onChoose, onEdit, onReview }: Readon
       name: t("imports.providers.camt053"),
       detail: t("imports.providers.camt053Format"),
     },
-    {
-      format: "ofx",
-      name: t("imports.providers.ofx"),
-      detail: t("imports.providers.ofxFormat"),
-    },
-    {
-      format: "mt940",
-      name: t("imports.providers.mt940"),
-      detail: t("imports.providers.mt940Format"),
-    },
   ] as const;
 
   function providerOf({ format, mappingId }: ImportInboxFileResponse): ImportProvider {
