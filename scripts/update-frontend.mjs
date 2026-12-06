@@ -19,3 +19,4 @@ writeFileSync(
   pinned.reduce((text, [line, value]) => text.replace(line, value), readFileSync(workspaceFile, "utf8")),
 );
 run("vp", ["install"], { cwd: "frontend" });
+run("vp", ["exec", "msw", "init", ".storybook/public", "--no-save"], { cwd: "frontend" });
