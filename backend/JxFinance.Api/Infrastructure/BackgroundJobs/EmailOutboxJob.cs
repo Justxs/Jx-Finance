@@ -27,21 +27,7 @@ public sealed class EmailOutboxJob(
             return;
         }
 
-        var now = clock.UtcNow;
-        List<EmailMessage> due;
-        await using (var transaction = await db.Database.BeginTransactionAsync(ct))
-        {
-            await db.Database.LockAsync(AppLock.EmailOutbox, ct);
-            due = await db.EmailMessages
-                .Due(now)
-                .OrderBy(m => m.CreatedAt)
-                .Take(BatchSize)
-                .ToListAsync(ct);
-            due.ForEach(message => message.Claim(now));
-
-            await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
-        }
+        var due = await OutboxClaim.ClaimAsync(db, db.EmailMessages, AppLock.EmailOutbox, clock.UtcNow, BatchSize, ct);
 
         try
         {
