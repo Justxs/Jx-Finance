@@ -33,10 +33,10 @@ flowchart TD
 ## Where it shows
 
 - **Accounts page.** A "Next 90 days" section sits under the accounts table, before the archived accounts. The route loader warms `GET /api/accounts/forecast?days=90`.
-- **Recurring entries page.** The same section replaces the six-month bar chart of fixed expenses that the page had until 2026-09-29, with one extra line: "Scheduled in the next 90 days: €1,240.00 out, €3,100.00 in". Out is the recurring expenses and in the recurring income of every listed account, per currency; transfers move money between the caller's own accounts and are left out of both. The section shows once there is at least one entry, as the chart did.
+- **Recurring entries page.** The same section has one extra line: "Scheduled in the next 90 days: €1,240.00 out, €3,100.00 in". Out is the recurring expenses and in the recurring income of every listed account, per currency; transfers move money between the caller's own accounts and are left out of both. The section shows once there is at least one entry, as the chart did.
 - **Dashboard.** The `cashFlow` card, "Cash flow", lists each account the forecast lists: its name, today's balance, "Lowest -€361.19 on Oct 1" and, in the expense colour, "Below zero on Oct 1" or "May go below zero around Oct 1". It always asks for 90 days. Like upcoming bills it looks forward, so on an earlier month it says "The cash-flow forecast is shown on the current month." and asks for nothing. It links to the accounts page.
 
-- **Notifications.** Since 2026-09-30 `LowBalanceJob` reads the next 30 days every six hours and raises a `lowBalance` notification for each account that the forecast takes below zero, once per account and date, in the bell and, when the member ticked it, by email or Discord. See [Notifications](notifications.md#low-balance-alerts).
+- **Notifications.** `LowBalanceJob` reads the next 30 days every six hours and raises a `lowBalance` notification for each account that the forecast takes below zero, once per account and date, in the bell and, when the member ticked it, by email or Discord. See [Notifications](notifications.md#low-balance-alerts).
 
 ## The section
 
@@ -55,7 +55,7 @@ When nothing falls in the horizon the section says "Nothing is scheduled in the 
 
 ## Trying a payment
 
-Since 2026-09-30 the section, under the chart, offers "Try a payment": an amount and a date for the account shown, and "Show in forecast". Nothing is saved. The page asks `GET /api/accounts/forecast` again with `whatIfAccountId`, `whatIfAmount` (the amount negated, since a payment is money out) and `whatIfDate`, and the service adds one entry with source `whatIf` to that account before projecting, so the warnings, the lowest point, the chart and the entries table all include it through the same code as a recurring entry. The table names it "Tried payment, not saved", and the section reads "Includes a payment of €1,400.00 from Everyday on Nov 3 that is not saved." with **Remove**. The three parameters travel together or not at all (`required` on `whatIfAmount`), the amount must be non-zero money, and a date outside the horizon or an account the caller cannot see leaves the forecast as it is. The tried payment lives in the section's state, so leaving the page forgets it; the dashboard card and `LowBalanceJob` never send one.
+The section, under the chart, offers "Try a payment": an amount and a date for the account shown, and "Show in forecast". Nothing is saved. The page asks `GET /api/accounts/forecast` again with `whatIfAccountId`, `whatIfAmount` (the amount negated, since a payment is money out) and `whatIfDate`, and the service adds one entry with source `whatIf` to that account before projecting, so the warnings, the lowest point, the chart and the entries table all include it through the same code as a recurring entry. The table names it "Tried payment, not saved", and the section reads "Includes a payment of €1,400.00 from Everyday on Nov 3 that is not saved." with **Remove**. The three parameters travel together or not at all (`required` on `whatIfAmount`), the amount must be non-zero money, and a date outside the horizon or an account the caller cannot see leaves the forecast as it is. The tried payment lives in the section's state, so leaving the page forgets it; the dashboard card and `LowBalanceJob` never send one.
 
 ## How it is computed
 
@@ -75,7 +75,7 @@ Only the caller's own active entries count: recurring entries are personal and c
 - **Paid but not confirmed.** The first occurrence is skipped when a matching row is dated from 5 days before `NextDueDate` (2 for a weekly entry) up to today. Imported payments are often never confirmed, and the forecast must not charge them twice; the month-close checklist chases the confirmation.
 - **Transfers** leave the source account. They arrive in the destination when the caller can see it, converted at the newest exchange rate when the two currencies differ, and the converted side is then marked estimated.
 
-Entries of one day are applied income first, and a day counts as below zero when it ends below zero. A [credit card](accounts.md#credit-cards) is projected the same way but never answers `belowZeroOn` or `belowZeroWithSpendingOn`, since 2026-10-01: its balance is the money owed and below zero is where it normally sits, so it gives no warning, no dashboard line and no notification.
+Entries of one day are applied income first, and a day counts as below zero when it ends below zero. A [credit card](accounts.md#credit-cards) is projected the same way but never answers `belowZeroOn` or `belowZeroWithSpendingOn`: its balance is the money owed and below zero is where it normally sits, so it gives no warning, no dashboard line and no notification.
 
 ### Usual spending
 

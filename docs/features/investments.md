@@ -39,7 +39,7 @@ A lot keeps its total cost, not a cost per share, in the security's currency and
 
 ## Corporate actions
 
-A split changes the quantity of one holding. Since 2026-10-02 a corporate action that moves a holding from one security to another is an entry of its own that names both, the security it leaves in `securityId` and the one it moves to in `relatedSecurityId`, so the replay carries the lots across and every earlier entry stays on the security it was recorded against. Editing the security instead would rewrite the history: the old trades would show the new symbol, and a price history kept under the old symbol would value the new one.
+A split changes the quantity of one holding. A corporate action that moves a holding from one security to another is an entry of its own that names both, the security it leaves in `securityId` and the one it moves to in `relatedSecurityId`, so the replay carries the lots across and every earlier entry stays on the security it was recorded against. Editing the security instead would rewrite the history: the old trades would show the new symbol, and a price history kept under the old symbol would value the new one.
 
 **Symbol change.** An issuer renames a security, or its ISIN changes with a new symbol, and the holding continues. Add entry, type Symbol change, takes the security, "Moves to" (the new security, in the same currency) and "Shares moved". The replay takes that many shares from the oldest lots of the old security, exactly as a sale would, and slots them into the new security in acquisition-date order with their cost in both currencies and their acquisition dates unchanged, so a later sale of the new security reports the date of the original purchase in the tax summary. No cash moves, nothing is realised, and it is not a flow of the annualized return. Shares moved beyond what is held make the entry oversold like a sale: a typed entry is refused with `holding.oversold`, an imported one marks the portfolio incomplete. The activity list shows it as "Symbol change ASML" with "6 to ASMLN" in its details and No cash in place of an amount.
 
@@ -82,7 +82,7 @@ flowchart TD
     Expense -.-> Budgets
 ```
 
-Dividends, withholding tax, interest and fees move cash on the account through `CashAmount`. Since 2026-09-20 they also count in reports and on the dashboard, read by `IInvestmentCashFlowService` (`Common/InvestmentCashFlows`): dividends and interest as income, withholding tax and standalone fees as expense. Buys, sells and splits do not, and the realised gain of a sale is shown only in the portfolio. They never reach budgets, because a budget belongs to a category and these entries have none, and they are not rows of the transaction CSV or PDF export. The details of the response are on the [Reports page](reports.md).
+Dividends, withholding tax, interest and fees move cash on the account through `CashAmount`. They also count in reports and on the dashboard, read by `IInvestmentCashFlowService` (`Common/InvestmentCashFlows`): dividends and interest as income, withholding tax and standalone fees as expense. Buys, sells and splits do not, and the realised gain of a sale is shown only in the portfolio. They never reach budgets, because a budget belongs to a category and these entries have none, and they are not rows of the transaction CSV or PDF export. The details of the response are on the [Reports page](reports.md).
 
 ## Who may write a security
 
@@ -103,7 +103,7 @@ The price dialog opens from a position's price and reads the security from the p
 
 ## Annualized return and allocation
 
-Since 2026-09-30 `GET /api/investments/portfolio` also answers `annualizedReturn`, `byType` and `byCurrency`, for the same accounts as the rest of the response.
+`GET /api/investments/portfolio` also answers `annualizedReturn`, `byType` and `byCurrency`, for the same accounts as the rest of the response.
 
 **Annualized return** is the money-weighted return, the rate at which every cash flow of the chosen accounts, discounted to the first one, adds up to zero: each entry except splits contributes its `ReportingAmount` on its date, signed as it moved the cash (a buy negative, a sale, dividend or interest positive, withholding tax and fees negative), and today's market value counts as the last flow. `MoneyWeightedReturn.Annualized` in `Domain/Investments` finds it by bisection between −99.99% and 10,000% and answers a fraction rounded to four places, such as `0.0734`. It is null when the flows do not go both ways, when they span fewer than 30 days (a week's gain as a yearly rate says nothing), when no rate in that range fits, and whenever `isComplete` is false, because a missing price would understate the value. The summary shows it as "Annualized return +7.3%", with the gain or loss tone, under the line "Money-weighted, all entries and today's value".
 
@@ -111,7 +111,7 @@ Since 2026-09-30 `GET /api/investments/portfolio` also answers `annualizedReturn
 
 ## Target allocation
 
-Since 2026-10-01 a member can set the share each bucket of the portfolio should have, and the allocation section compares the holdings with it and splits a new amount to invest. It is arithmetic on recorded holdings at their last prices, not advice, and the section says so in English and Lithuanian under the rows. Nothing is bought, sold or recorded.
+A member can set the share each bucket of the portfolio should have, and the allocation section compares the holdings with it and splits a new amount to invest. It is arithmetic on recorded holdings at their last prices, not advice, and the section says so in English and Lithuanian under the rows. Nothing is bought, sold or recorded.
 
 **Targets.** "Set targets" (or "Edit targets") beside the Security, Type and Currency switch opens a dialog. The member picks one dimension, Type, Currency or Security, and types a percentage per bucket: every security type is listed, and for currency and security the buckets held now plus any that already have a target. The dialog shows the running total, and saving needs the filled shares to add up to exactly 100; leaving every share empty removes the targets. A bucket that is held but has no share counts as a target of 0%, so there is no "unassigned" remainder. Targets are kept per member on the server in `AllocationTargets`, so they follow the member across devices and are the same whichever account or household is chosen. `GET /api/investments/allocation-targets` answers `dimension` (null without targets) and `targets` of `{ key, share, symbol }`, largest share first, `symbol` filled for a security; `PUT` replaces every target with the ones sent, all in one dimension.
 
@@ -143,7 +143,7 @@ The amount goes first to the bucket furthest below its target, measured against 
 
 ## Price history
 
-Since 2026-09-20 a price is kept per security and date in `SecurityPrice`, and `Security.LastPrice` remains the newest point. Every write goes through `SecurityPriceBook`, so the ways a price can arrive cannot disagree. Since 2026-09-30 each point also carries its source (typed, broker, file or fetched), a price file can be imported into the history, and the server can fetch closing prices daily; a fetched price never replaces one of another source. The diagram shows the member sources; the file import and the fetch are on [Live security prices](live-prices.md).
+A price is kept per security and date in `SecurityPrice`, and `Security.LastPrice` remains the newest point. Every write goes through `SecurityPriceBook`, so the ways a price can arrive cannot disagree. Each point also carries its source (typed, broker, file or fetched), a price file can be imported into the history, and the server can fetch closing prices daily; a fetched price never replaces one of another source. The diagram shows the member sources; the file import and the fetch are on [Live security prices](live-prices.md).
 
 ```mermaid
 flowchart TD
@@ -189,7 +189,7 @@ The replay used to start from scratch at every sampled date, so a year of daily 
 
 ## Yearly tax summary
 
-Since 2026-09-21 the investments page has a second view, `/investments?view=taxSummary`, that shows one calendar year of what was recorded. It is a summary of recorded data and not tax advice: it applies no tax, no rate and no allowance, it computes nothing that could be called an amount owed, and it names no tax form. The page says so in English and Lithuanian above the tables. The Lithuanian annual declaration was the reason for building it, but everything on it is a neutral restatement of entries that already exist.
+The investments page has a second view, `/investments?view=taxSummary`, that shows one calendar year of what was recorded. It is a summary of recorded data and not tax advice: it applies no tax, no rate and no allowance, it computes nothing that could be called an amount owed, and it names no tax form. The page says so in English and Lithuanian above the tables. The Lithuanian annual declaration was the reason for building it, but everything on it is a neutral restatement of entries that already exist.
 
 ```mermaid
 flowchart TD
@@ -227,11 +227,11 @@ Where each number comes from:
 | Dividends, interest | `CashAmount` of `Dividend` and `Interest` entries | `ReportingAmount` |
 | Withholding tax, fees | `CashAmount` of `WithholdingTax` and standalone `Fee` entries, sign flipped to the amount paid | `ReportingAmount` |
 
-Since 2026-10-02 a disposal carries `type`, `sell` or `merger`; a merger's shows "Cash from a merger" under the security, its CSV row is a `Merger` row in place of `Disposal`, and a year with a merger counts as a year that holds something.
+A disposal carries `type`, `sell` or `merger`; a merger's shows "Cash from a merger" under the security, its CSV row is a `Merger` row in place of `Disposal`, and a year with a merger counts as a year that holds something.
 
 Nothing here reads a price. `SecurityPrice` and `Security.LastPrice` decide unrealised value only, so adding, changing or deleting a price cannot move a figure on this page. The price history described above and this summary never meet.
 
-It also does not add anything to what reports already show. Since 2026-09-20 dividends and interest count as income in reports and on the dashboard, and withholding tax and standalone fees as expense; this page lists those same entries one by one for a single year, so a reader sees the detail behind a number they have already seen rather than a second number to add to it. The realised gain of a disposal is the one figure reports never carry, because a sale is not income; before this page it existed only as a portfolio total and a per-year row.
+It also does not add anything to what reports already show. Dividends and interest count as income in reports and on the dashboard, and withholding tax and standalone fees as expense; this page lists those same entries one by one for a single year, so a reader sees the detail behind a number they have already seen rather than a second number to add to it. The realised gain of a disposal is the one figure reports never carry, because a sale is not income; before this page it existed only as a portfolio total and a per-year row.
 
 `IsComplete` is false when the replay of a chosen account is oversold, which happens when an imported sale has no recorded purchase behind it. The page then says that a cost basis is incomplete instead of hiding the year.
 
@@ -245,9 +245,9 @@ The printable view is the page itself under a print stylesheet, not a second doc
 
 ## Deleting and restoring an entry
 
-Since 2026-09-21 deleting any entry — buy, sell, split, corporate action, dividend, withholding tax, interest or fee — writes a trash entry through `IDeletionRecorder` beside the soft delete, so the activity list raises the same undo toast as every other delete screen and the entry stays restorable for 30 days from the trash on the profile ([Trash and undo](trash-and-undo.md)). Deleting a buy or a split is still refused with `holding.dependentSales` when later sales depend on it.
+Deleting any entry — buy, sell, split, corporate action, dividend, withholding tax, interest or fee — writes a trash entry through `IDeletionRecorder` beside the soft delete, so the activity list raises the same undo toast as every other delete screen and the entry stays restorable for 30 days from the trash on the profile ([Trash and undo](trash-and-undo.md)). Deleting a buy or a split is still refused with `holding.dependentSales` when later sales depend on it.
 
-Restoring an entry is not a matter of flipping the flag back. The holding may have moved on while the entry was in the trash: the shares a deleted sale freed may have been sold again, or the purchase it drew on may itself have been deleted or moved later. The restore therefore replays the whole ledger of that account, with the entry back in its original place, before it lets it in; since 2026-10-02 the whole account rather than one security, because a corporate action moves lots from one security to another.
+Restoring an entry is not a matter of flipping the flag back. The holding may have moved on while the entry was in the trash: the shares a deleted sale freed may have been sold again, or the purchase it drew on may itself have been deleted or moved later. The restore therefore replays the whole ledger of that account, with the entry back in its original place, before it lets it in; the whole account rather than one security, because a corporate action moves lots from one security to another.
 
 ```mermaid
 flowchart TD
@@ -312,7 +312,7 @@ sequenceDiagram
     Note over Imp: still colliding after 3 attempts: 409 conflict.busy, nothing imported<br/>missing exchange rate: whole import fails with date and currency named
 ```
 
-Since 2026-10-02 an issue change (`IC`) is booked as well. Its two rows, the old contract leaving with a negative quantity and the new one arriving, become one `SymbolChange` entry with `ExternalId` `ibkr:ca:<id>` on the report date, from the security of the leaving row to the security of the arriving row, created when the application does not have it yet, with the leaving quantity as the shares moved. When the arriving row resolves to the same security, because only the ISIN or the contract changed and the symbol stayed, that security takes over the new identifiers as after a reverse split and no entry is written. An issue change whose new security trades in another currency, or that lacks one of its two rows, stays counted as skipped. The result counts booked corporate actions other than splits in `corporateActions`, "1 corporate action booked."
+An issue change (`IC`) is booked as well. Its two rows, the old contract leaving with a negative quantity and the new one arriving, become one `SymbolChange` entry with `ExternalId` `ibkr:ca:<id>` on the report date, from the security of the leaving row to the security of the arriving row, created when the application does not have it yet, with the leaving quantity as the shares moved. When the arriving row resolves to the same security, because only the ISIN or the contract changed and the symbol stayed, that security takes over the new identifiers as after a reverse split and no entry is written. An issue change whose new security trades in another currency, or that lacks one of its two rows, stays counted as skipped. The result counts booked corporate actions other than splits in `corporateActions`, "1 corporate action booked."
 
 A spin-off (`SO`) arrives as one row for the new security, and Interactive Brokers names the parent only at the start of its description, as `PARENT(ISIN) SPINOFF …`. The parser reads that ISIN, the import finds the parent among the securities in the row's currency, also through an identifier taken over earlier in the same import, and books a `SpinOff` entry with the new security, created when needed, and the row's quantity as the shares received. The report carries no cost allocation, so the entry has no cost share, the new shares count at no cost, and the result lists the new security in `costSharesMissing`, under "These corporate actions were booked without the share of the cost that moves to the new shares"; the member then corrects the entry in Activity, which for an imported spin-off, as for an imported merger, offers only the cost share. A spin-off whose description names no ISIN, whose parent is not stored in that currency, or whose new security resolves to the parent stays counted as skipped.
 
@@ -322,7 +322,7 @@ The broker report is not bound by the app's own validators, so `StatementImport`
 
 ## Trade CSV from any broker
 
-Since 2026-09-30 the import dialog has a third tab, "Other broker (CSV)", and `POST /api/investments/import/trade-csv` takes an `accountId` and a CSV of at most 5 MB with a header row. Columns are matched by name, ignoring case and spaces: `Date` (YYYY-MM-DD, also YYYY.MM.DD or DD.MM.YYYY), `Type` and `Currency` are required; a `buy` or `sell` needs `Symbol`, `Quantity` and `Price`, a `dividend`, `withholdingTax` (or `tax`), `interest` or `fee` needs `Amount`; `Fee`, `Name`, `Isin`, `SecurityType` (`stock`, `etf` or `fund`), `Description` and `Id` are optional. The delimiter is detected, and in a number whichever of a point and a comma comes last is the decimal mark. A row that cannot be read, or has another type, is counted in `skipped`.
+The import dialog has a third tab, "Other broker (CSV)", and `POST /api/investments/import/trade-csv` takes an `accountId` and a CSV of at most 5 MB with a header row. Columns are matched by name, ignoring case and spaces: `Date` (YYYY-MM-DD, also YYYY.MM.DD or DD.MM.YYYY), `Type` and `Currency` are required; a `buy` or `sell` needs `Symbol`, `Quantity` and `Price`, a `dividend`, `withholdingTax` (or `tax`), `interest` or `fee` needs `Amount`; `Fee`, `Name`, `Isin`, `SecurityType` (`stock`, `etf` or `fund`), `Description` and `Id` are optional. The delimiter is detected, and in a number whichever of a point and a comma comes last is the decimal mark. A row that cannot be read, or has another type, is counted in `skipped`.
 
 `TradeCsvParser` turns the rows into the same `FlexStatement` the Interactive Brokers import reads, a buy as a trade with negative proceeds and the fee as a negative commission, a cash row as a cash transaction whose type names what it is, and `BrokerImportService` runs the same `StatementImport` with `InvestmentSource.TradeCsv`. So matching a security by ISIN or by symbol and currency, creating one, the first-in-first-out check that refuses an oversold holding, the all-or-nothing transaction and the counts in the answer are those of the broker import. Every row is matched by `csv:` and its `Id`, or a hash of the row with a counter for repeated rows, so importing the same file twice adds nothing. The entries show as Imported and, like broker entries, cannot be edited; a wrong row is deleted and the corrected file imported again. There are no transfers, conversions, splits or prices in the CSV.
 

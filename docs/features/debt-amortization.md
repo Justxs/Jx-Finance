@@ -136,7 +136,7 @@ The schedule is computed on every request from the stored terms and never stored
 | `money.nonNegative` | 400 | `extraMonthly` or `lumpSum` is not a non-negative decimal string with at most two decimals |
 | `required` | 400 | `lumpSum` is positive and `lumpSumDate` is missing |
 
-A debt's schedule is visible to whoever can see the debt: its owner, and since 2026-09-30 every member of the household it is shared with (see [Shared assets and debts](households-and-sharing.md#shared-assets-and-debts)). Anyone else gets 404 for the schedule exactly as for the update, and while another household is active a shared debt answers 404 like any record of that household.
+A debt's schedule is visible to whoever can see the debt: its owner, and every member of the household it is shared with (see [Shared assets and debts](households-and-sharing.md#shared-assets-and-debts)). Anyone else gets 404 for the schedule exactly as for the update, and while another household is active a shared debt answers 404 like any record of that household.
 
 ## The schedule and net worth
 
@@ -198,7 +198,7 @@ erDiagram
     }
 ```
 
-The balance is derived on every read and never stored. The recorded `outstandingAmount` on its `asOf` date is the anchor; the tracked balance is the anchor minus the principal of every linked payment dated after it, oldest first and, on one date, in the order they were linked. Editing the amount or the date sets a new anchor, and payments on or before it stop counting. Since 2026-10-01 the anchor is the newest of the debt's [recorded balances](net-worth.md#debt-balance-history), so a balance recorded for an earlier date leaves it where it is. `DebtBalance.Track` works each payment out in the currency of the debt:
+The balance is derived on every read and never stored. The recorded `outstandingAmount` on its `asOf` date is the anchor; the tracked balance is the anchor minus the principal of every linked payment dated after it, oldest first and, on one date, in the order they were linked. Editing the amount or the date sets a new anchor, and payments on or before it stop counting. The anchor is the newest of the debt's [recorded balances](net-worth.md#debt-balance-history), so a balance recorded for an earlier date leaves it where it is. `DebtBalance.Track` works each payment out in the currency of the debt:
 
 | Payment | Interest | Principal |
 | --- | --- | --- |

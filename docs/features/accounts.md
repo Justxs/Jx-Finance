@@ -2,9 +2,9 @@
 
 Back to the [feature walkthrough](README.md).
 
-Backend `Accounts`, page `/accounts`. Personal or shared scope, archive instead of delete, only the owner archives, restores or changes sharing. Since 2026-10-04 a household member's row of an account they do not own has no Archive, and its edit form no Visibility field (see [What only the owner sees](households-and-sharing.md#what-only-the-owner-sees)).
+Backend `Accounts`, page `/accounts`. Personal or shared scope, archive instead of delete, only the owner archives, restores or changes sharing. A household member's row of an account they do not own has no Archive, and its edit form no Visibility field (see [What only the owner sees](households-and-sharing.md#what-only-the-owner-sees)).
 
-Every account response carries `version`, and since 2026-10-03 `PUT /api/accounts/{id}` requires the one the form read: when another member saved the account in the meantime the update answers 409 `conflict.stale`, the edit dialog shows the message over the typed values, and saving again uses the refreshed version. See [Concurrent edits](../architecture/api-contract.md#concurrent-edits).
+Every account response carries `version`, and `PUT /api/accounts/{id}` requires the one the form read: when another member saved the account in the meantime the update answers 409 `conflict.stale`, the edit dialog shows the message over the typed values, and saving again uses the refreshed version. See [Concurrent edits](../architecture/api-contract.md#concurrent-edits).
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ Every row's actions include "Reconcile", after "Import bank statement" and befor
 
 ## Credit cards
 
-Since 2026-10-01 an account can be of type `creditCard` (`AccountType.CreditCard`, "Credit card", with a card icon), beside checking, savings, cash, investment and other. Nothing else is stored for it: no credit limit and no statement or due date. Its balance works like every other account's and is normally negative, the money owed: the starting balance is what is owed when the account is added, entered as a negative amount, which the form's hint says once the type is chosen; a purchase is an expense and a payment or a refund brings it back towards zero.
+An account can be of type `creditCard` (`AccountType.CreditCard`, "Credit card", with a card icon), beside checking, savings, cash, investment and other. Nothing else is stored for it: no credit limit and no statement or due date. Its balance works like every other account's and is normally negative, the money owed: the starting balance is what is owed when the account is added, entered as a negative amount, which the form's hint says once the type is chosen; a purchase is an expense and a payment or a refund brings it back towards zero.
 
 The accounts table and the phone list show a card whose balance is below zero as "Owed €450.20", the amount without its sign and without the expense colour, because owing is a card's normal state; a card paid beyond zero shows its balance like any account. Net worth, the dashboard total and the Total row count the negative balance as before, so the debt lowers them, and the share column leaves the card out as it leaves out every balance at or below zero. Paying the card from a current account is an ordinary [transfer](transfers.md), matched on both imports like any other. The [cash-flow forecast](cash-flow-forecast.md#placing-the-entries) never warns that a card goes below zero, the [statement import](bank-statement-import.md#generic-csv) proposes the "Card statement" amount style for a new mapping when the chosen account is a card, and the member's [journal download](data-export-per-user.md#double-entry-journal) opens it under `Liabilities:CreditCards`. `Type` is stored as an integer, so the new value needed no migration. See the [decisions](../decisions/swedbank-csv-import.md).
 

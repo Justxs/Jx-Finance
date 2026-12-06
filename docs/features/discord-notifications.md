@@ -54,7 +54,7 @@ A message is queued only when three things agree at the moment the notification 
 | `InstanceSettings.Discord.ProtectedSecret` (column `DiscordProtectedUrl`) | The webhook URL as Data Protection ciphertext (max 1000), empty when none is saved; a concurrency token |
 | `InstanceSettings.Discord.LastDeliveredAt?`, `LastError?` (max 500), `DisabledByProviderAt?` (columns `DiscordLastDeliveredAt`, `DiscordLastError`, `DiscordDisabledByDiscordAt`) | The delivery status, written by `ChatChannelSettings.RecordSend(now, error, gone)`, which Telegram shares: a success sets the delivery time and clears the Discord mark, an error is stored as the last error, and a gone webhook sets the mark |
 | `AspNetUsers.DiscordNotificationTypes` | The member's kinds, a `jsonb` list of `NotificationType` as camel-case strings, default `'[]'`, like `EmailNotificationTypes` |
-| `ChatMessage` | The outbox Discord shares with Telegram since 2026-11-28: `Id`, `Channel` (`Discord` or `Telegram`, stored as its name), `UserId`, `NotificationType` (stored as its name, max 40), `Content` (max 4096; a Discord text is cut at 2000, Discord's limit), `DedupeKey?` (max 200, unique per channel, filtered to non-null), `CreatedAt`, `NextAttemptAt`, `SentAt?`, `Attempts`, `LastError?`. Indexes on (`Channel`, `SentAt`, `NextAttemptAt`) and on `UserId`. A plain row like `EmailMessage`: no owner base class, no soft deletion, no query filter |
+| `ChatMessage` | The outbox Discord shares with Telegram: `Id`, `Channel` (`Discord` or `Telegram`, stored as its name), `UserId`, `NotificationType` (stored as its name, max 40), `Content` (max 4096; a Discord text is cut at 2000, Discord's limit), `DedupeKey?` (max 200, unique per channel, filtered to non-null), `CreatedAt`, `NextAttemptAt`, `SentAt?`, `Attempts`, `LastError?`. Indexes on (`Channel`, `SentAt`, `NextAttemptAt`) and on `UserId`. A plain row like `EmailMessage`: no owner base class, no soft deletion, no query filter |
 
 The outbox row stores the member's id, never the URL. The job reads the webhook when it sends, so a URL the administrator replaces applies to messages still queued, switching Discord off or unticking a kind stops them, and the secret lives in one place.
 
@@ -121,7 +121,7 @@ It answers a `DiscordSendResult(DomainError? Error, TimeSpan? RetryAfter)`:
 
 ## The outbox job
 
-`DiscordOutboxJob` is a `ChatOutboxJob` for the `Discord` rows of `ChatMessages`, the drain it shares with [Telegram](telegram-notifications.md#the-outbox-job) since 2026-10-03, and runs every 30 seconds and belongs to no feature switch. Everything goes to one webhook, and Discord allows about 5 requests per 2 seconds per webhook and 30 per minute per channel, so a pass sends at most `BatchSize` = 5 messages. Each pass:
+`DiscordOutboxJob` is a `ChatOutboxJob` for the `Discord` rows of `ChatMessages`, the drain it shares with [Telegram](telegram-notifications.md#the-outbox-job), and runs every 30 seconds and belongs to no feature switch. Everything goes to one webhook, and Discord allows about 5 requests per 2 seconds per webhook and 30 per minute per channel, so a pass sends at most `BatchSize` = 5 messages. Each pass:
 
 1. Deletes every Discord row older than 7 days: sent, given up, or never sent. Rows queued before an administrator switched Discord off are therefore pruned rather than posted late when it is switched back on.
 2. Returns when the snapshot says Discord is off.

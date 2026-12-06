@@ -2,13 +2,13 @@
 
 Back to the [feature walkthrough](README.md). See also [decisions](../decisions/budgets.md).
 
-Backend `Budgets`, page `/budgets`. A limit per expense category, or since 2026-09-30 per tag, in the reporting currency, personal only. A budget carries a period — weekly, monthly, quarterly or yearly — and is always read against the one window of that period that holds today.
+Backend `Budgets`, page `/budgets`. A limit per expense category, or per tag, in the reporting currency, personal only. A budget carries a period — weekly, monthly, quarterly or yearly — and is always read against the one window of that period that holds today.
 
 Each row (`budget-row`) leads with what is left, such as "€84.00 left", or with "€24.00 over" in the expense colour, and puts "€316.00 spent of €400.00" beneath it, followed by the rollover line when rollover is on. The figure is `BudgetRemaining`, the same component and text the dashboard budget snapshot shows beside its meter, and `budgetFigures` is the one place that decides a budget is over. The dashboard snapshot still leads with spending. Editing a budget opens "Edit budget" with the category name under the title, in `BudgetForm`, the form that also adds one.
 
 A budget can be shared with a household like a category; a shared budget counts only the transactions on the household's shared accounts. See [Households and sharing](households-and-sharing.md#shared-budgets-goals-and-recurring-entries).
 
-Every budget response carries `version`, and since 2026-10-03 `PUT /api/budgets/{id}` requires the one the form read: when another member saved the budget in the meantime, or a reporting-currency change converted its limit, the update answers 409 `conflict.stale`, the edit dialog shows the message over the typed values, and saving again uses the refreshed version. See [Concurrent edits](../architecture/api-contract.md#concurrent-edits).
+Every budget response carries `version`, and `PUT /api/budgets/{id}` requires the one the form read: when another member saved the budget in the meantime, or a reporting-currency change converted its limit, the update answers 409 `conflict.stale`, the edit dialog shows the message over the typed values, and saving again uses the refreshed version. See [Concurrent edits](../architecture/api-contract.md#concurrent-edits).
 
 ## The window
 
@@ -40,7 +40,7 @@ The check runs in `BudgetService` against the budgets the caller can see, not as
 
 ## Budgets on a tag
 
-Since 2026-09-30 a budget follows either a category or a tag, never both: `Budget.CategoryId` became nullable, `Budget.TagId` was added, and the check constraint `CK_Budgets_CategoryOrTag` holds exactly one of them. The create and update bodies take `categoryId` or `tagId`; neither or both answers `required` on `categoryId`, a tag must be visible to the caller like one of a transaction, and the rule of one budget per target and period applies to tags as it does to categories. The response carries `categoryId`, `tagId` and `name`, the category's or the tag's, in place of the former `categoryName`.
+A budget follows either a category or a tag, never both: `Budget.CategoryId` became nullable, `Budget.TagId` was added, and the check constraint `CK_Budgets_CategoryOrTag` holds exactly one of them. The create and update bodies take `categoryId` or `tagId`; neither or both answers `required` on `categoryId`, a tag must be visible to the caller like one of a transaction, and the rule of one budget per target and period applies to tags as it does to categories. The response carries `categoryId`, `tagId` and `name`, the category's or the tag's, in place of the former `categoryName`.
 
 A tag says what money was for, such as "Vacation 2026", so a tag budget counts every expense that carries the tag, in full and whatever its category, dated in the window: `BudgetUsageCalculator` joins `TransactionTags` to the visible expenses of the span and sums their `ReportingAmount`, one query for all tag budgets. A split expense counts once with its whole amount, because a tag sits on the transaction and never on a split line, and a refund carrying the tag lowers the spend as it lowers a category's. Rollover, alerts at 80% and 100%, the dashboard card and the monthly budgets of the month-end review work unchanged; the alert's title is the tag's name. Limits from history and the suggested budgets stay category-only, so the form shows "Every expense with this tag counts in full…" instead of the history hint and does not prefill a tag budget.
 
@@ -48,7 +48,7 @@ The budget form starts with "Limit on" Category or Tag, a segmented choice shown
 
 ## Spending in the window
 
-Since 2026-09-30 a budget on a category that has [sub-categories](categories.md#groups) also counts theirs: the calculator maps each attribution to its category and to that category's parent.
+A budget on a category that has [sub-categories](categories.md#groups) also counts theirs: the calculator maps each attribution to its category and to that category's parent.
 
 Spend comes from `ICategoryAttributionService`, the single projection that budgets, the dashboard breakdown and the reports share: an unsplit expense contributes its own category and reporting amount, a split expense contributes each line's category and its share. Each attribution now carries the transaction's date, so one query over the whole span the budgets need can be bucketed per window instead of asking the database once per window. Investment income, taxes and fees are never attributed to a category and therefore never reach a budget.
 
@@ -56,7 +56,7 @@ A transaction [spread over months](transactions.md#spreading-over-months) counts
 
 A [refund](transactions.md#refunds) counts in the window it is dated in and lowers `spent` there, so a rollover budget carries the difference to the next window. A refund never raises an alert, and an alert already raised stays. Limits from history read the same attributions, so each window's spending is net of refunds too.
 
-Since 2026-10-02, with [My share](household-settle-up.md#my-share) chosen in Settings › Personal › Appearance, the budgets page and the dashboard ask `GET /api/budgets?share=mine`, which counts a split expense in a personal budget, category or tag, at the member's own part, and a household split another member paid at the member's share. A household budget keeps the household's figure, the same for every member, and alerts and limits from history always count in full.
+With [My share](household-settle-up.md#my-share) chosen in Settings › Personal › Appearance, the budgets page and the dashboard ask `GET /api/budgets?share=mine`, which counts a split expense in a personal budget, category or tag, at the member's own part, and a household split another member paid at the member's share. A household budget keeps the household's figure, the same for every member, and alerts and limits from history always count in full.
 
 ## Rollover
 

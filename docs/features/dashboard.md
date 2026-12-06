@@ -52,7 +52,7 @@ A transaction [spread over months](transactions.md#spreading-over-months) counts
 
 The month's expenses, the trend and the category breakdown are net of [refund](transactions.md#refunds)s, which are expenses with a negative amount; a category whose refunds exceed its spending in the month shows its negative net last with an empty bar (or inside Other, past the first five), and the ledger's recent rows show a refund as "+" money back with a Refund tag.
 
-Since 2026-10-02, with [My share](household-settle-up.md#my-share) chosen in Settings › Personal › Appearance, the summary's income, expenses and net, the monthly trend, the category breakdown, the spending pace and the budgets card ask with `share=mine` and count a split expense at the member's own share; the total balance, the accounts, net worth and the other cards are unchanged.
+With [My share](household-settle-up.md#my-share) chosen in Settings › Personal › Appearance, the summary's income, expenses and net, the monthly trend, the category breakdown, the spending pace and the budgets card ask with `share=mine` and count a split expense at the member's own share; the total balance, the accounts, net worth and the other cards are unchanged.
 
 ## Goals
 
@@ -60,7 +60,7 @@ Since 2026-10-02, with [My share](household-settle-up.md#my-share) chosen in Set
 
 ## Month-end close
 
-Since 2026-10-02 a month is closed on its own page, the [Month tab of Reports](month-end-close.md#screens) at `/reports/month`, and the dashboard only points there. One of two pieces sits above the cards, inside the same `StaleRegion` so it dims with them while the month changes:
+A month is closed on its own page, the [Month tab of Reports](month-end-close.md#screens) at `/reports/month`, and the dashboard only points there. One of two pieces sits above the cards, inside the same `StaleRegion` so it dims with them while the month changes:
 
 - **On the current month**, `MonthClosePrompt` (`features/month-close/month-close-prompt`) shows a panel when the latest ended month is open or changed after closing: the month's status, its open checklist items with their action links, its net and the share of income kept labelled with the month ("August 2026 net", "Income kept in August 2026"), so they are not read as the current month's, "Review month", a link to the Month page on that month, and, for an open month, "Close August 2026". "Review month" is the primary button while anything needs attention or the month changed after closing; "Close August 2026" is primary only once the month is ready to close. "Not now" hides it for that month in this browser. It renders nothing while it loads or when the load fails.
 - **On any other month**, `MonthCloseLine` (`features/month-close/month-close-line`) shows one ruled line: the status icon, the headline ("August 2026 has ended", "… is closed", "… changed after closing"), the status line ("N lines still open.", "Closed on …") and "Review month", a link to the Month page on that month. It renders nothing when its load fails, and `DashboardPending` shows its skeleton while the URL names a month.

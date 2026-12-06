@@ -64,7 +64,7 @@ Every feature the current code implements, one page per feature under `features/
 | 50 | [Money with people outside the household](money-with-people.md) | always on | `Contacts` (`contacts`, `contacts/{id}/entries`, `contacts/{id}/payments`, `contacts/splits`, `ContactService`, `ContactSplitMarks`), `Common/SettleUp` (`ContactBalances`, `SettleUpBalances`, `SplitRules`), the `contactSplit` marker of `Transactions`, the three kinds in `Trash` and `Retention` | `households` (`people-section`, `contact-form`, `contact-payment-form`, `contact-entries`), `transactions/contact-split` (Split with a person row action and its `contact-split-form`) |
 | 51 | [Telegram notifications](telegram-notifications.md) | always on, its own enabled switch, Admin for the switch, the bot token and the group | `Settings` (`settings/telegram`, `settings/telegram/test`), `Users` (`users/me/notifications/{channel}`), `Common/Notifications`, `Common/Telegram`, `Infrastructure/Telegram`, `TelegramOutboxJob` (on `ChatOutboxJob`) | `settings` (`notification-providers-section`: Telegram tab, `telegram-section`, `delivery-status`), `profile` (`notifications-section`: Telegram column) |
 
-Not implemented: per-user reporting currency, PWA/offline, bank APIs and scheduled or offsite backups. See [Features and scope](../scope.md) and, for what is planned next, [Backlog and ideas](../backlog.md).
+Not implemented: per-user reporting currency, PWA/offline, bank APIs and scheduled or offsite backups. For what is planned next, see [Backlog and ideas](../backlog.md).
 
 ## Where to read more
 
