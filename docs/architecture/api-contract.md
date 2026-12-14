@@ -4,7 +4,7 @@ The backend is the single source of the contract. `OpenApiExtensions` builds the
 
 Only what the app uses is generated: suspense hooks for every query, plain `useQuery` hooks only for the operations listed in `plainQueryOperations`, MSW handlers without faker response factories (stories always pass an override), and zod schemas for request bodies and responses only. The zod project reads the spec through the `forValidation` input transformer in `orval.config.ts`, which only affects `src/api/schemas`: it gives every `format: decimal` schema a pattern (digits, optional dot and up to eight decimals), so the generated schema rejects `12,50` or text, and it adds a synthetic `GET /__contract/problem-details` operation because Orval emits zod only for success responses; that yields `ProblemDetailsResponse`, which the fixture contract test uses to check every problem fixture, including that each `code` is a published `ErrorCode`. The synthetic path never reaches the client or the MSW handlers. Generated folders are marked `linguist-generated` in `.gitattributes` so reviews collapse them.
 
-`frontend/orval.config.ts` runs two Orval projects over `frontend/openapi.json`:
+`frontend/orval.config.ts` runs two Orval projects over `frontend/openapi.json`, with `failOnWarnings` on, so a warning fails `just gen`. Each query key is typed with its response and error through TanStack Query's `DataTag`, so `getQueryData` and `setQueryData` on a generated key are checked against the response type:
 
 | Output | Content | Committed |
 | --- | --- | --- |

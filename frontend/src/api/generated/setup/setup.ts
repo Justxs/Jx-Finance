@@ -364,7 +364,12 @@ export const setupReadiness = async (
 };
 
 export const getSetupReadinessQueryKey = () => {
-  return [`/api/setup/readiness`] as const;
+  const queryKey = [`/api/setup/readiness`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof setupReadiness>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSetupReadinessQueryOptions = <
@@ -385,7 +390,7 @@ export const getSetupReadinessQueryOptions = <
     Awaited<ReturnType<typeof setupReadiness>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError> };
 };
 
 export type SetupReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof setupReadiness>>>;
@@ -412,7 +417,9 @@ export function useSetupReadiness<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+};
 /**
  * Tells the guided setup which optional parts are installed where the API runs, whatever the feature switches say: receiptReaderInstalled is true when Tesseract is available for receipt reading.
  * @summary Read what this server can run
@@ -434,7 +441,9 @@ export function useSetupReadiness<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+};
 /**
  * Tells the guided setup which optional parts are installed where the API runs, whatever the feature switches say: receiptReaderInstalled is true when Tesseract is available for receipt reading.
  * @summary Read what this server can run
@@ -448,7 +457,9 @@ export function useSetupReadiness<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+};
 /**
  * Tells the guided setup which optional parts are installed where the API runs, whatever the feature switches say: receiptReaderInstalled is true when Tesseract is available for receipt reading.
  * @summary Read what this server can run
@@ -462,11 +473,13 @@ export function useSetupReadiness<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+} {
   const queryOptions = getSetupReadinessQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -493,7 +506,7 @@ export const getSetupReadinessSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof setupReadiness>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -519,7 +532,9 @@ export function useSetupReadinessSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+};
 /**
  * Tells the guided setup which optional parts are installed where the API runs, whatever the feature switches say: receiptReaderInstalled is true when Tesseract is available for receipt reading.
  * @summary Read what this server can run
@@ -535,7 +550,9 @@ export function useSetupReadinessSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+};
 /**
  * Tells the guided setup which optional parts are installed where the API runs, whatever the feature switches say: receiptReaderInstalled is true when Tesseract is available for receipt reading.
  * @summary Read what this server can run
@@ -551,7 +568,9 @@ export function useSetupReadinessSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+};
 /**
  * Tells the guided setup which optional parts are installed where the API runs, whatever the feature switches say: receiptReaderInstalled is true when Tesseract is available for receipt reading.
  * @summary Read what this server can run
@@ -567,13 +586,15 @@ export function useSetupReadinessSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError>;
+} {
   const queryOptions = getSetupReadinessSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupReadiness>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -596,7 +617,12 @@ export const setupStatus = async (
 };
 
 export const getSetupStatusQueryKey = () => {
-  return [`/api/setup/status`] as const;
+  const queryKey = [`/api/setup/status`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof setupStatus>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSetupStatusSuspenseQueryOptions = <
@@ -618,7 +644,7 @@ export const getSetupStatusSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof setupStatus>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupStatus>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -640,7 +666,9 @@ export function useSetupStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupStatus>>, TError>;
+};
 /**
  * Reports whether the instance still has no administrator. The client calls this before choosing between the setup screen and the login screen. It stays callable without a session and discloses nothing beyond the single flag.
  * @summary Check whether first-run setup is needed
@@ -656,7 +684,9 @@ export function useSetupStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupStatus>>, TError>;
+};
 /**
  * Reports whether the instance still has no administrator. The client calls this before choosing between the setup screen and the login screen. It stays callable without a session and discloses nothing beyond the single flag.
  * @summary Check whether first-run setup is needed
@@ -672,7 +702,9 @@ export function useSetupStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupStatus>>, TError>;
+};
 /**
  * Reports whether the instance still has no administrator. The client calls this before choosing between the setup screen and the login screen. It stays callable without a session and discloses nothing beyond the single flag.
  * @summary Check whether first-run setup is needed
@@ -688,13 +720,15 @@ export function useSetupStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupStatus>>, TError>;
+} {
   const queryOptions = getSetupStatusSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof setupStatus>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -196,7 +196,12 @@ export const categorizationRules = async (
 };
 
 export const getCategorizationRulesQueryKey = () => {
-  return [`/api/categorization-rules`] as const;
+  const queryKey = [`/api/categorization-rules`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof categorizationRules>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getCategorizationRulesSuspenseQueryOptions = <
@@ -220,7 +225,7 @@ export const getCategorizationRulesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof categorizationRules>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categorizationRules>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -246,7 +251,9 @@ export function useCategorizationRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categorizationRules>>, TError>;
+};
 /**
  * Returns your own rules in the order they are evaluated, lowest position first. Rules are personal: nobody else sees them, not even a member of a household you share an account with. The first rule whose condition matches a description decides what the row gets, so the order is the rule, not a detail of the list.
  * @summary List categorization rules
@@ -262,7 +269,9 @@ export function useCategorizationRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categorizationRules>>, TError>;
+};
 /**
  * Returns your own rules in the order they are evaluated, lowest position first. Rules are personal: nobody else sees them, not even a member of a household you share an account with. The first rule whose condition matches a description decides what the row gets, so the order is the rule, not a detail of the list.
  * @summary List categorization rules
@@ -278,7 +287,9 @@ export function useCategorizationRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categorizationRules>>, TError>;
+};
 /**
  * Returns your own rules in the order they are evaluated, lowest position first. Rules are personal: nobody else sees them, not even a member of a household you share an account with. The first rule whose condition matches a description decides what the row gets, so the order is the rule, not a detail of the list.
  * @summary List categorization rules
@@ -294,13 +305,15 @@ export function useCategorizationRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categorizationRules>>, TError>;
+} {
   const queryOptions = getCategorizationRulesSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categorizationRules>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -512,7 +525,12 @@ export const suggestedRules = async (
 };
 
 export const getSuggestedRulesQueryKey = (params?: SuggestedRulesParams) => {
-  return [`/api/categorization-rules/suggested`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/categorization-rules/suggested`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof suggestedRules>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSuggestedRulesSuspenseQueryOptions = <
@@ -539,7 +557,7 @@ export const getSuggestedRulesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof suggestedRules>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestedRules>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -566,7 +584,9 @@ export function useSuggestedRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestedRules>>, TError>;
+};
 /**
  * Offers a rule for a payee you keep categorizing by hand. Your own unsplit transactions of the last 12 months are grouped by their normalized description. A group becomes a suggestion when at least three of its rows carry the same category, none of your current rules matches them, and no row of the group carries another category of the same flow type. The pattern is the descriptions' common start, or else a word they all contain, and it never matches a row of another category. Dismissed suggestions and suggestions for a full rule list are left out. With transactionId the answer holds at most the one suggestion that row backs, and only when it has exactly three rows, so a client can offer it once, right after the save that made it; a row you cannot see answers an empty list. Nothing is written.
  * @summary List suggested categorization rules
@@ -583,7 +603,9 @@ export function useSuggestedRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestedRules>>, TError>;
+};
 /**
  * Offers a rule for a payee you keep categorizing by hand. Your own unsplit transactions of the last 12 months are grouped by their normalized description. A group becomes a suggestion when at least three of its rows carry the same category, none of your current rules matches them, and no row of the group carries another category of the same flow type. The pattern is the descriptions' common start, or else a word they all contain, and it never matches a row of another category. Dismissed suggestions and suggestions for a full rule list are left out. With transactionId the answer holds at most the one suggestion that row backs, and only when it has exactly three rows, so a client can offer it once, right after the save that made it; a row you cannot see answers an empty list. Nothing is written.
  * @summary List suggested categorization rules
@@ -600,7 +622,9 @@ export function useSuggestedRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestedRules>>, TError>;
+};
 /**
  * Offers a rule for a payee you keep categorizing by hand. Your own unsplit transactions of the last 12 months are grouped by their normalized description. A group becomes a suggestion when at least three of its rows carry the same category, none of your current rules matches them, and no row of the group carries another category of the same flow type. The pattern is the descriptions' common start, or else a word they all contain, and it never matches a row of another category. Dismissed suggestions and suggestions for a full rule list are left out. With transactionId the answer holds at most the one suggestion that row backs, and only when it has exactly three rows, so a client can offer it once, right after the save that made it; a row you cannot see answers an empty list. Nothing is written.
  * @summary List suggested categorization rules
@@ -617,13 +641,15 @@ export function useSuggestedRulesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestedRules>>, TError>;
+} {
   const queryOptions = getSuggestedRulesSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof suggestedRules>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -131,7 +131,12 @@ export const allocationTargets = async (
 };
 
 export const getAllocationTargetsQueryKey = () => {
-  return [`/api/investments/allocation-targets`] as const;
+  const queryKey = [`/api/investments/allocation-targets`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof allocationTargets>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getAllocationTargetsSuspenseQueryOptions = <
@@ -155,7 +160,7 @@ export const getAllocationTargetsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof allocationTargets>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allocationTargets>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -181,7 +186,9 @@ export function useAllocationTargetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allocationTargets>>, TError>;
+};
 /**
  * Returns the target shares you set for your investments, in percent, and the one dimension they are set by: security type (keys such as etf or stock), the security's currency (eur, usd) or the security itself (its id, answered with its symbol). Targets belong to the signed-in member alone and are the same whichever account or household is chosen. Without targets, dimension is null and targets is empty. Compare them with byType, byCurrency or the holdings of GET /api/investments/portfolio.
  * @summary Get your target allocation
@@ -197,7 +204,9 @@ export function useAllocationTargetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allocationTargets>>, TError>;
+};
 /**
  * Returns the target shares you set for your investments, in percent, and the one dimension they are set by: security type (keys such as etf or stock), the security's currency (eur, usd) or the security itself (its id, answered with its symbol). Targets belong to the signed-in member alone and are the same whichever account or household is chosen. Without targets, dimension is null and targets is empty. Compare them with byType, byCurrency or the holdings of GET /api/investments/portfolio.
  * @summary Get your target allocation
@@ -213,7 +222,9 @@ export function useAllocationTargetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allocationTargets>>, TError>;
+};
 /**
  * Returns the target shares you set for your investments, in percent, and the one dimension they are set by: security type (keys such as etf or stock), the security's currency (eur, usd) or the security itself (its id, answered with its symbol). Targets belong to the signed-in member alone and are the same whichever account or household is chosen. Without targets, dimension is null and targets is empty. Compare them with byType, byCurrency or the holdings of GET /api/investments/portfolio.
  * @summary Get your target allocation
@@ -229,13 +240,15 @@ export function useAllocationTargetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allocationTargets>>, TError>;
+} {
   const queryOptions = getAllocationTargetsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof allocationTargets>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -346,7 +359,12 @@ export const brokerConnections = async (
 };
 
 export const getBrokerConnectionsQueryKey = () => {
-  return [`/api/investments/connections`] as const;
+  const queryKey = [`/api/investments/connections`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof brokerConnections>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getBrokerConnectionsSuspenseQueryOptions = <
@@ -370,7 +388,7 @@ export const getBrokerConnectionsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof brokerConnections>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof brokerConnections>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -396,7 +414,9 @@ export function useBrokerConnectionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof brokerConnections>>, TError>;
+};
 /**
  * One connection per account. The Flex token is write-only and never returned.
  * @summary List your Interactive Brokers connections
@@ -412,7 +432,9 @@ export function useBrokerConnectionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof brokerConnections>>, TError>;
+};
 /**
  * One connection per account. The Flex token is write-only and never returned.
  * @summary List your Interactive Brokers connections
@@ -428,7 +450,9 @@ export function useBrokerConnectionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof brokerConnections>>, TError>;
+};
 /**
  * One connection per account. The Flex token is write-only and never returned.
  * @summary List your Interactive Brokers connections
@@ -444,13 +468,15 @@ export function useBrokerConnectionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof brokerConnections>>, TError>;
+} {
   const queryOptions = getBrokerConnectionsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof brokerConnections>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -944,7 +970,12 @@ export const portfolio = async (
 };
 
 export const getPortfolioQueryKey = (params?: PortfolioParams) => {
-  return [`/api/investments/portfolio`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/investments/portfolio`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof portfolio>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getPortfolioSuspenseQueryOptions = <
@@ -969,7 +1000,7 @@ export const getPortfolioSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof portfolio>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portfolio>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -992,7 +1023,9 @@ export function usePortfolioSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portfolio>>, TError>;
+};
 /**
  * Returns open holdings with first-in-first-out cost basis, market value at the last known price, unrealised gain and dividends in each security's own currency, a dividend paid in another currency converted at the rate on its date. Totals and the per-year income table are in the reporting currency: market value at the newest exchange rate, cost at the rate on each purchase's date, and realised gains, dividends, tax and fees at the rate on each transaction's date. IsComplete is false when a holding has no price or no exchange rate, in which case totals leave it out.
  * @summary Get the investment portfolio
@@ -1007,7 +1040,9 @@ export function usePortfolioSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portfolio>>, TError>;
+};
 /**
  * Returns open holdings with first-in-first-out cost basis, market value at the last known price, unrealised gain and dividends in each security's own currency, a dividend paid in another currency converted at the rate on its date. Totals and the per-year income table are in the reporting currency: market value at the newest exchange rate, cost at the rate on each purchase's date, and realised gains, dividends, tax and fees at the rate on each transaction's date. IsComplete is false when a holding has no price or no exchange rate, in which case totals leave it out.
  * @summary Get the investment portfolio
@@ -1022,7 +1057,9 @@ export function usePortfolioSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portfolio>>, TError>;
+};
 /**
  * Returns open holdings with first-in-first-out cost basis, market value at the last known price, unrealised gain and dividends in each security's own currency, a dividend paid in another currency converted at the rate on its date. Totals and the per-year income table are in the reporting currency: market value at the newest exchange rate, cost at the rate on each purchase's date, and realised gains, dividends, tax and fees at the rate on each transaction's date. IsComplete is false when a holding has no price or no exchange rate, in which case totals leave it out.
  * @summary Get the investment portfolio
@@ -1037,260 +1074,15 @@ export function usePortfolioSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portfolio>>, TError>;
+} {
   const queryOptions = getPortfolioSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getSecuritiesUrl = (params?: SecuritiesParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/investments/securities?${stringifiedParams}`
-    : `/api/investments/securities`;
-};
-
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export const securities = async (
-  params?: SecuritiesParams,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<SecurityResponse[]> => {
-  return customFetch<SecurityResponse[]>(getSecuritiesUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getSecuritiesQueryKey = (params?: SecuritiesParams) => {
-  return [`/api/investments/securities`, ...(params ? [params] : [])] as const;
-};
-
-export const getSecuritiesQueryOptions = <
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getSecuritiesQueryKey(params);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof securities>>> = ({ signal }) =>
-    securities(params, { signal, ...requestOptions });
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof securities>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type SecuritiesQueryResult = NonNullable<Awaited<ReturnType<typeof securities>>>;
-export type SecuritiesQueryError = ErrorType<ProblemDetails>;
-
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecurities<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params: undefined | SecuritiesParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof securities>>,
-          TError,
-          Awaited<ReturnType<typeof securities>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecurities<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof securities>>,
-          TError,
-          Awaited<ReturnType<typeof securities>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecurities<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecurities<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getSecuritiesQueryOptions(params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getSecuritiesSuspenseQueryOptions = <
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getSecuritiesQueryKey(params);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof securities>>> = ({ signal }) =>
-    securities(params, { signal, ...requestOptions });
-
-  return queryOptionsBuilder({
-    queryKey,
-    ...queryOptions,
-    queryFn: queryOptions?.queryFn ?? queryFn,
-  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  } & {
-    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
-  };
-};
-
-export type SecuritiesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof securities>>>;
-export type SecuritiesSuspenseQueryError = ErrorType<ProblemDetails>;
-
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecuritiesSuspense<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params: undefined | SecuritiesParams,
-  options: {
-    query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecuritiesSuspense<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecuritiesSuspense<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Securities are shared by everyone on the installation, because a price is the same for all holders.
- * @summary List securities
- */
-export function useSecuritiesSuspense<
-  TData = Awaited<ReturnType<typeof securities>>,
-  TError = ErrorType<ProblemDetails>,
->(
-  params?: SecuritiesParams,
-  options?: {
-    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getSecuritiesSuspenseQueryOptions(params, options);
-
-  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portfolio>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1381,6 +1173,274 @@ export const useCreateSecurity = <TError = ErrorType<ProblemDetails>, TContext =
 > => {
   return useMutation(getCreateSecurityMutationOptions(options), queryClient);
 };
+export const getSecuritiesUrl = (params?: SecuritiesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/investments/securities?${stringifiedParams}`
+    : `/api/investments/securities`;
+};
+
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export const securities = async (
+  params?: SecuritiesParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<SecurityResponse[]> => {
+  return customFetch<SecurityResponse[]>(getSecuritiesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getSecuritiesQueryKey = (params?: SecuritiesParams) => {
+  const queryKey = [`/api/investments/securities`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof securities>>,
+    ErrorType<ProblemDetails>
+  >;
+};
+
+export const getSecuritiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSecuritiesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof securities>>> = ({ signal }) =>
+    securities(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof securities>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError> };
+};
+
+export type SecuritiesQueryResult = NonNullable<Awaited<ReturnType<typeof securities>>>;
+export type SecuritiesQueryError = ErrorType<ProblemDetails>;
+
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecurities<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: undefined | SecuritiesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof securities>>,
+          TError,
+          Awaited<ReturnType<typeof securities>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+};
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecurities<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof securities>>,
+          TError,
+          Awaited<ReturnType<typeof securities>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+};
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecurities<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+};
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecurities<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+} {
+  const queryOptions = getSecuritiesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getSecuritiesSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSecuritiesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof securities>>> = ({ signal }) =>
+    securities(params, { signal, ...requestOptions });
+
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
+
+export type SecuritiesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof securities>>>;
+export type SecuritiesSuspenseQueryError = ErrorType<ProblemDetails>;
+
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecuritiesSuspense<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: undefined | SecuritiesParams,
+  options: {
+    query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+};
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecuritiesSuspense<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+};
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecuritiesSuspense<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+};
+/**
+ * Securities are shared by everyone on the installation, because a price is the same for all holders.
+ * @summary List securities
+ */
+export function useSecuritiesSuspense<
+  TData = Awaited<ReturnType<typeof securities>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: SecuritiesParams,
+  options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof securities>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError>;
+} {
+  const queryOptions = getSecuritiesSuspenseQueryOptions(params, options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securities>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getUpdateSecurityUrl = (id: string) => {
   return `/api/investments/securities/${id}`;
 };
@@ -1675,7 +1735,15 @@ export const securityPrices = async (
 };
 
 export const getSecurityPricesQueryKey = (id: string, params?: SecurityPricesParams) => {
-  return [`/api/investments/securities/${id}/prices`, ...(params ? [params] : [])] as const;
+  const queryKey = [
+    `/api/investments/securities/${id}/prices`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof securityPrices>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSecurityPricesSuspenseQueryOptions = <
@@ -1703,7 +1771,7 @@ export const getSecurityPricesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof securityPrices>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securityPrices>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1731,7 +1799,9 @@ export function useSecurityPricesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securityPrices>>, TError>;
+};
 /**
  * Returns the recorded prices of a security, one per date, newest first. A point is written whenever a price is set by hand, a security is saved with a price, or a broker import carries a mark price for an open position. There is no market data feed, so dates between points have no row. Like securities themselves, the history is shared by every user of the installation.
  * @summary List the price history of a security
@@ -1749,7 +1819,9 @@ export function useSecurityPricesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securityPrices>>, TError>;
+};
 /**
  * Returns the recorded prices of a security, one per date, newest first. A point is written whenever a price is set by hand, a security is saved with a price, or a broker import carries a mark price for an open position. There is no market data feed, so dates between points have no row. Like securities themselves, the history is shared by every user of the installation.
  * @summary List the price history of a security
@@ -1767,7 +1839,9 @@ export function useSecurityPricesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securityPrices>>, TError>;
+};
 /**
  * Returns the recorded prices of a security, one per date, newest first. A point is written whenever a price is set by hand, a security is saved with a price, or a broker import carries a mark price for an open position. There is no market data feed, so dates between points have no row. Like securities themselves, the history is shared by every user of the installation.
  * @summary List the price history of a security
@@ -1785,13 +1859,15 @@ export function useSecurityPricesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securityPrices>>, TError>;
+} {
   const queryOptions = getSecurityPricesSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof securityPrices>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2010,7 +2086,12 @@ export const taxSummary = async (
 };
 
 export const getTaxSummaryQueryKey = (params?: TaxSummaryParams) => {
-  return [`/api/investments/tax-summary`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/investments/tax-summary`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof taxSummary>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTaxSummarySuspenseQueryOptions = <
@@ -2035,7 +2116,7 @@ export const getTaxSummarySuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof taxSummary>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof taxSummary>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2058,7 +2139,9 @@ export function useTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof taxSummary>>, TError>;
+};
 /**
  * Returns one calendar year of recorded investment activity on the accounts the caller can see: every disposal, a sale or the cash part of a merger, with its proceeds, first-in-first-out cost basis, gain or loss and the acquisition date, quantity and cost of each lot it consumed, and every dividend, interest, withholding tax and standalone fee of that year. Every amount is given both in the currency it was recorded in and in the reporting currency at the rate frozen on the entry's date; withholding tax and fees are reported as positive amounts paid. AvailableYears lists the years that hold anything, newest first, and Year falls back to the newest of them, or to the current year when nothing is recorded. A year with nothing recorded answers an empty summary rather than an error. This is a summary of recorded data, not tax advice: no tax, allowance or rate is applied.
  * @summary Get the yearly investment tax summary
@@ -2073,7 +2156,9 @@ export function useTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof taxSummary>>, TError>;
+};
 /**
  * Returns one calendar year of recorded investment activity on the accounts the caller can see: every disposal, a sale or the cash part of a merger, with its proceeds, first-in-first-out cost basis, gain or loss and the acquisition date, quantity and cost of each lot it consumed, and every dividend, interest, withholding tax and standalone fee of that year. Every amount is given both in the currency it was recorded in and in the reporting currency at the rate frozen on the entry's date; withholding tax and fees are reported as positive amounts paid. AvailableYears lists the years that hold anything, newest first, and Year falls back to the newest of them, or to the current year when nothing is recorded. A year with nothing recorded answers an empty summary rather than an error. This is a summary of recorded data, not tax advice: no tax, allowance or rate is applied.
  * @summary Get the yearly investment tax summary
@@ -2088,7 +2173,9 @@ export function useTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof taxSummary>>, TError>;
+};
 /**
  * Returns one calendar year of recorded investment activity on the accounts the caller can see: every disposal, a sale or the cash part of a merger, with its proceeds, first-in-first-out cost basis, gain or loss and the acquisition date, quantity and cost of each lot it consumed, and every dividend, interest, withholding tax and standalone fee of that year. Every amount is given both in the currency it was recorded in and in the reporting currency at the rate frozen on the entry's date; withholding tax and fees are reported as positive amounts paid. AvailableYears lists the years that hold anything, newest first, and Year falls back to the newest of them, or to the current year when nothing is recorded. A year with nothing recorded answers an empty summary rather than an error. This is a summary of recorded data, not tax advice: no tax, allowance or rate is applied.
  * @summary Get the yearly investment tax summary
@@ -2103,13 +2190,15 @@ export function useTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof taxSummary>>, TError>;
+} {
   const queryOptions = getTaxSummarySuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof taxSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2145,7 +2234,12 @@ export const exportTaxSummary = async (
 };
 
 export const getExportTaxSummaryQueryKey = (params?: ExportTaxSummaryParams) => {
-  return [`/api/investments/tax-summary/export`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/investments/tax-summary/export`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof exportTaxSummary>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getExportTaxSummarySuspenseQueryOptions = <
@@ -2172,7 +2266,7 @@ export const getExportTaxSummarySuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof exportTaxSummary>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTaxSummary>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2199,7 +2293,9 @@ export function useExportTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTaxSummary>>, TError>;
+};
 /**
  * Answers the same year as GET /api/investments/tax-summary as a CSV attachment named jx-finance-investment-tax-summary-<year>.csv. Rows are written to the response as they are produced, so the answer carries no Content-Length. The Section column says what a row is: a Disposal row, one Lot row per lot that disposal consumed, and one Dividend, Interest, WithholdingTax or Fee row per cash entry. Every row carries the amount in the currency it was recorded in and again in the reporting currency at the frozen rate. There are no total rows: every row is a recorded entry. This is a summary of recorded data, not tax advice.
  * @summary Export the yearly investment tax summary as CSV
@@ -2216,7 +2312,9 @@ export function useExportTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTaxSummary>>, TError>;
+};
 /**
  * Answers the same year as GET /api/investments/tax-summary as a CSV attachment named jx-finance-investment-tax-summary-<year>.csv. Rows are written to the response as they are produced, so the answer carries no Content-Length. The Section column says what a row is: a Disposal row, one Lot row per lot that disposal consumed, and one Dividend, Interest, WithholdingTax or Fee row per cash entry. Every row carries the amount in the currency it was recorded in and again in the reporting currency at the frozen rate. There are no total rows: every row is a recorded entry. This is a summary of recorded data, not tax advice.
  * @summary Export the yearly investment tax summary as CSV
@@ -2233,7 +2331,9 @@ export function useExportTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTaxSummary>>, TError>;
+};
 /**
  * Answers the same year as GET /api/investments/tax-summary as a CSV attachment named jx-finance-investment-tax-summary-<year>.csv. Rows are written to the response as they are produced, so the answer carries no Content-Length. The Section column says what a row is: a Disposal row, one Lot row per lot that disposal consumed, and one Dividend, Interest, WithholdingTax or Fee row per cash entry. Every row carries the amount in the currency it was recorded in and again in the reporting currency at the frozen rate. There are no total rows: every row is a recorded entry. This is a summary of recorded data, not tax advice.
  * @summary Export the yearly investment tax summary as CSV
@@ -2250,13 +2350,15 @@ export function useExportTaxSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTaxSummary>>, TError>;
+} {
   const queryOptions = getExportTaxSummarySuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTaxSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2389,7 +2491,12 @@ export const investmentTransactions = async (
 };
 
 export const getInvestmentTransactionsQueryKey = (params?: InvestmentTransactionsParams) => {
-  return [`/api/investments/transactions`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/investments/transactions`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof investmentTransactions>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getInvestmentTransactionsSuspenseQueryOptions = <
@@ -2419,7 +2526,9 @@ export const getInvestmentTransactionsSuspenseQueryOptions = <
     Awaited<ReturnType<typeof investmentTransactions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof investmentTransactions>>, TError>;
+  } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -2445,7 +2554,9 @@ export function useInvestmentTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof investmentTransactions>>, TError>;
+};
 /**
  * Pages through trades, dividends, withholding tax, interest, fees, splits and corporate actions on accounts visible to you, newest first. CashAmount is signed: negative when cash left the account. A corporate action that moves a holding names the security it moves to in RelatedSecurityId.
  * @summary List investment transactions
@@ -2462,7 +2573,9 @@ export function useInvestmentTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof investmentTransactions>>, TError>;
+};
 /**
  * Pages through trades, dividends, withholding tax, interest, fees, splits and corporate actions on accounts visible to you, newest first. CashAmount is signed: negative when cash left the account. A corporate action that moves a holding names the security it moves to in RelatedSecurityId.
  * @summary List investment transactions
@@ -2479,7 +2592,9 @@ export function useInvestmentTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof investmentTransactions>>, TError>;
+};
 /**
  * Pages through trades, dividends, withholding tax, interest, fees, splits and corporate actions on accounts visible to you, newest first. CashAmount is signed: negative when cash left the account. A corporate action that moves a holding names the security it moves to in RelatedSecurityId.
  * @summary List investment transactions
@@ -2496,13 +2611,15 @@ export function useInvestmentTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof investmentTransactions>>, TError>;
+} {
   const queryOptions = getInvestmentTransactionsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof investmentTransactions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2724,7 +2841,12 @@ export const valueHistory = async (
 };
 
 export const getValueHistoryQueryKey = (params?: ValueHistoryParams) => {
-  return [`/api/investments/value-history`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/investments/value-history`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof valueHistory>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getValueHistorySuspenseQueryOptions = <
@@ -2751,7 +2873,7 @@ export const getValueHistorySuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof valueHistory>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof valueHistory>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2776,7 +2898,9 @@ export function useValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof valueHistory>>, TError>;
+};
 /**
  * Returns the market value and the invested cost of the caller's open positions for a series of dates, in the reporting currency. Nothing is stored: for every date the buys, sells and splits up to that date are replayed first in, first out, each open position is valued at the latest recorded price on or before the date and converted at the exchange rate on or before the date, and the cost is what the remaining lots cost at the rate of their purchase. The series is daily for ranges up to about three months, weekly up to two years and monthly beyond, always ends on the last date of the range, and starts no earlier than the first trade. A point is partial when a position had no price or no exchange rate yet, or an imported history sold more than it bought; such a position is left out of both figures.
  * @summary Get the portfolio value over time
@@ -2793,7 +2917,9 @@ export function useValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof valueHistory>>, TError>;
+};
 /**
  * Returns the market value and the invested cost of the caller's open positions for a series of dates, in the reporting currency. Nothing is stored: for every date the buys, sells and splits up to that date are replayed first in, first out, each open position is valued at the latest recorded price on or before the date and converted at the exchange rate on or before the date, and the cost is what the remaining lots cost at the rate of their purchase. The series is daily for ranges up to about three months, weekly up to two years and monthly beyond, always ends on the last date of the range, and starts no earlier than the first trade. A point is partial when a position had no price or no exchange rate yet, or an imported history sold more than it bought; such a position is left out of both figures.
  * @summary Get the portfolio value over time
@@ -2810,7 +2936,9 @@ export function useValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof valueHistory>>, TError>;
+};
 /**
  * Returns the market value and the invested cost of the caller's open positions for a series of dates, in the reporting currency. Nothing is stored: for every date the buys, sells and splits up to that date are replayed first in, first out, each open position is valued at the latest recorded price on or before the date and converted at the exchange rate on or before the date, and the cost is what the remaining lots cost at the rate of their purchase. The series is daily for ranges up to about three months, weekly up to two years and monthly beyond, always ends on the last date of the range, and starts no earlier than the first trade. A point is partial when a position had no price or no exchange rate yet, or an imported history sold more than it bought; such a position is left out of both figures.
  * @summary Get the portfolio value over time
@@ -2827,13 +2955,15 @@ export function useValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof valueHistory>>, TError>;
+} {
   const queryOptions = getValueHistorySuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof valueHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -113,7 +113,12 @@ export const trash = async (
 };
 
 export const getTrashQueryKey = (params?: TrashParams) => {
-  return [`/api/trash`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/trash`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof trash>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTrashSuspenseQueryOptions = <
@@ -138,7 +143,7 @@ export const getTrashSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof trash>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof trash>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -161,7 +166,9 @@ export function useTrashSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof trash>>, TError>;
+};
 /**
  * Returns a page of the records the signed-in user deleted in the last 30 days and has not restored, newest first. Each row names the kind of record, the words it was known by when it was deleted and the moment it went. Only the caller's own deletions are listed, even on a shared account: somebody else's delete is theirs to undo. A kind whose feature is switched off is left out. Nothing here is a promise that the record can still come back — a row whose account was archived afterwards is still listed and explains itself when restoring is attempted.
  * @summary List what you deleted recently
@@ -176,7 +183,9 @@ export function useTrashSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof trash>>, TError>;
+};
 /**
  * Returns a page of the records the signed-in user deleted in the last 30 days and has not restored, newest first. Each row names the kind of record, the words it was known by when it was deleted and the moment it went. Only the caller's own deletions are listed, even on a shared account: somebody else's delete is theirs to undo. A kind whose feature is switched off is left out. Nothing here is a promise that the record can still come back — a row whose account was archived afterwards is still listed and explains itself when restoring is attempted.
  * @summary List what you deleted recently
@@ -191,7 +200,9 @@ export function useTrashSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof trash>>, TError>;
+};
 /**
  * Returns a page of the records the signed-in user deleted in the last 30 days and has not restored, newest first. Each row names the kind of record, the words it was known by when it was deleted and the moment it went. Only the caller's own deletions are listed, even on a shared account: somebody else's delete is theirs to undo. A kind whose feature is switched off is left out. Nothing here is a promise that the record can still come back — a row whose account was archived afterwards is still listed and explains itself when restoring is attempted.
  * @summary List what you deleted recently
@@ -206,13 +217,15 @@ export function useTrashSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof trash>>, TError>;
+} {
   const queryOptions = getTrashSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof trash>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

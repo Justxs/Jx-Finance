@@ -115,7 +115,12 @@ export const monthCloseYear = async (
 };
 
 export const getMonthCloseYearQueryKey = (params?: MonthCloseYearParams) => {
-  return [`/api/month-close`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/month-close`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof monthCloseYear>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getMonthCloseYearSuspenseQueryOptions = <
@@ -142,7 +147,7 @@ export const getMonthCloseYearSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof monthCloseYear>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthCloseYear>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -169,7 +174,9 @@ export function useMonthCloseYearSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthCloseYear>>, TError>;
+};
 /**
  * Answers twelve entries, January to December, each with its status: notEnded while the month is still running in the installation time zone, open when it has ended and is not closed, closed, or closedChanged when a transaction or investment entry dated in that month was created, edited, deleted or moved out of it after the close, its total income or expense differs from the snapshot, or the reporting currency changed since. Closes are yours alone and belong to the household scope you are viewing, so switching the active household shows that scope's closes. The month review also compares each category.
  * @summary List the close status of every month in a year
@@ -186,7 +193,9 @@ export function useMonthCloseYearSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthCloseYear>>, TError>;
+};
 /**
  * Answers twelve entries, January to December, each with its status: notEnded while the month is still running in the installation time zone, open when it has ended and is not closed, closed, or closedChanged when a transaction or investment entry dated in that month was created, edited, deleted or moved out of it after the close, its total income or expense differs from the snapshot, or the reporting currency changed since. Closes are yours alone and belong to the household scope you are viewing, so switching the active household shows that scope's closes. The month review also compares each category.
  * @summary List the close status of every month in a year
@@ -203,7 +212,9 @@ export function useMonthCloseYearSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthCloseYear>>, TError>;
+};
 /**
  * Answers twelve entries, January to December, each with its status: notEnded while the month is still running in the installation time zone, open when it has ended and is not closed, closed, or closedChanged when a transaction or investment entry dated in that month was created, edited, deleted or moved out of it after the close, its total income or expense differs from the snapshot, or the reporting currency changed since. Closes are yours alone and belong to the household scope you are viewing, so switching the active household shows that scope's closes. The month review also compares each category.
  * @summary List the close status of every month in a year
@@ -220,13 +231,15 @@ export function useMonthCloseYearSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthCloseYear>>, TError>;
+} {
   const queryOptions = getMonthCloseYearSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthCloseYear>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -337,7 +350,12 @@ export const monthReview = async (
 };
 
 export const getMonthReviewQueryKey = (month: string) => {
-  return [`/api/month-close/${month}`] as const;
+  const queryKey = [`/api/month-close/${month}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof monthReview>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getMonthReviewSuspenseQueryOptions = <
@@ -364,7 +382,7 @@ export const getMonthReviewSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof monthReview>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthReview>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -387,7 +405,9 @@ export function useMonthReviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthReview>>, TError>;
+};
 /**
  * Everything the month-end close page shows for one calendar month. checklist counts what still needs attention: uncategorized transactions dated in the month (the same rows as the ledger with uncategorized=true), active recurring entries due on or before the month's last day while the recurringBills feature is on, unusual expenses not marked "not unusual" while the unusualAmounts feature is on, possible duplicates dated in the month (the same rows as the ledger with duplicates=true), and per account the date of the latest imported transaction while the import feature is on; a disabled feature answers null. figures is the report summary of the month compared with the previous month. budgets holds the monthly budgets with their usage as of the month's last day, measured against today's limits, and is null while the budgets feature is off. netWorthStart and netWorthEnd hold the last net worth snapshots before the month and on or before its last day; both are null while the netWorth feature is off. drift is null until the month is closed. Once closed it holds the totals frozen at the close, every category whose amount moved, and up to 100 of the transactions and investment entries created, edited, deleted or moved out of the month since, newest first; rowCount gives the full number. When the totals and categories match today's figures, the listed changes left the month's figures as they were. After a change of reporting currency every figure moves, so drift only says currencyChanged and lists nothing. Tags, attachments and notes are not part of the figures and never count as drift.
  * @summary Review one month for closing
@@ -404,7 +424,9 @@ export function useMonthReviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthReview>>, TError>;
+};
 /**
  * Everything the month-end close page shows for one calendar month. checklist counts what still needs attention: uncategorized transactions dated in the month (the same rows as the ledger with uncategorized=true), active recurring entries due on or before the month's last day while the recurringBills feature is on, unusual expenses not marked "not unusual" while the unusualAmounts feature is on, possible duplicates dated in the month (the same rows as the ledger with duplicates=true), and per account the date of the latest imported transaction while the import feature is on; a disabled feature answers null. figures is the report summary of the month compared with the previous month. budgets holds the monthly budgets with their usage as of the month's last day, measured against today's limits, and is null while the budgets feature is off. netWorthStart and netWorthEnd hold the last net worth snapshots before the month and on or before its last day; both are null while the netWorth feature is off. drift is null until the month is closed. Once closed it holds the totals frozen at the close, every category whose amount moved, and up to 100 of the transactions and investment entries created, edited, deleted or moved out of the month since, newest first; rowCount gives the full number. When the totals and categories match today's figures, the listed changes left the month's figures as they were. After a change of reporting currency every figure moves, so drift only says currencyChanged and lists nothing. Tags, attachments and notes are not part of the figures and never count as drift.
  * @summary Review one month for closing
@@ -421,7 +443,9 @@ export function useMonthReviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthReview>>, TError>;
+};
 /**
  * Everything the month-end close page shows for one calendar month. checklist counts what still needs attention: uncategorized transactions dated in the month (the same rows as the ledger with uncategorized=true), active recurring entries due on or before the month's last day while the recurringBills feature is on, unusual expenses not marked "not unusual" while the unusualAmounts feature is on, possible duplicates dated in the month (the same rows as the ledger with duplicates=true), and per account the date of the latest imported transaction while the import feature is on; a disabled feature answers null. figures is the report summary of the month compared with the previous month. budgets holds the monthly budgets with their usage as of the month's last day, measured against today's limits, and is null while the budgets feature is off. netWorthStart and netWorthEnd hold the last net worth snapshots before the month and on or before its last day; both are null while the netWorth feature is off. drift is null until the month is closed. Once closed it holds the totals frozen at the close, every category whose amount moved, and up to 100 of the transactions and investment entries created, edited, deleted or moved out of the month since, newest first; rowCount gives the full number. When the totals and categories match today's figures, the listed changes left the month's figures as they were. After a change of reporting currency every figure moves, so drift only says currencyChanged and lists nothing. Tags, attachments and notes are not part of the figures and never count as drift.
  * @summary Review one month for closing
@@ -438,13 +462,15 @@ export function useMonthReviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthReview>>, TError>;
+} {
   const queryOptions = getMonthReviewSuspenseQueryOptions(month, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthReview>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

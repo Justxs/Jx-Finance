@@ -1,38 +1,12 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vite-plus/test";
+import { afterEach, vi } from "vite-plus/test";
 import { i18n } from "@/lib/i18n";
-import {
-  installNodeFormData,
-  installPointerCaptureStub,
-  installResizeObserverStub,
-  installScrollStub,
-} from "./polyfills";
+import { installNodeFormData, installResizeObserverStub, installScrollStub } from "./polyfills";
 
-function installMatchMedia() {
-  Object.defineProperty(globalThis, "matchMedia", {
-    configurable: true,
-    writable: true,
-    value: (query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener() {},
-      removeEventListener() {},
-      dispatchEvent: () => false,
-    }),
-  });
-}
-
-installMatchMedia();
 installScrollStub();
-installPointerCaptureStub();
 installResizeObserverStub();
 await installNodeFormData();
-
-beforeEach(() => {
-  installMatchMedia();
-});
 
 afterEach(async () => {
   cleanup();

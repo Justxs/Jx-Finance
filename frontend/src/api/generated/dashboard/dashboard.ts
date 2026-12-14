@@ -119,7 +119,12 @@ export const categoryBreakdown = async (
 };
 
 export const getCategoryBreakdownQueryKey = (params?: CategoryBreakdownParams) => {
-  return [`/api/dashboard/category-breakdown`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/dashboard/category-breakdown`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof categoryBreakdown>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getCategoryBreakdownSuspenseQueryOptions = <
@@ -146,7 +151,7 @@ export const getCategoryBreakdownSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof categoryBreakdown>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categoryBreakdown>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -173,7 +178,9 @@ export function useCategoryBreakdownSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categoryBreakdown>>, TError>;
+};
 /**
  * Returns expenses for one month grouped by category, ordered by amount, for the dashboard pie chart. Split transactions contribute to each of their lines separately. While the investments feature is on, withholding tax and standalone fees from the investment ledger arrive as one entry with categoryId null and syntheticGroup investmentTaxesAndFees; localize its name and do not link it to a category. Every other entry has syntheticGroup null. Each entry also carries comparisonAmount, the same category in the previous month, and an entry appears when either month had spending. On the current month, which has not ended, the previous month is cut to the same number of days, so the 1st to the 12th is compared with the 1st to the 12th; comparisonStart and comparisonEnd give the compared days.
  * @summary Get spending split by category
@@ -190,7 +197,9 @@ export function useCategoryBreakdownSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categoryBreakdown>>, TError>;
+};
 /**
  * Returns expenses for one month grouped by category, ordered by amount, for the dashboard pie chart. Split transactions contribute to each of their lines separately. While the investments feature is on, withholding tax and standalone fees from the investment ledger arrive as one entry with categoryId null and syntheticGroup investmentTaxesAndFees; localize its name and do not link it to a category. Every other entry has syntheticGroup null. Each entry also carries comparisonAmount, the same category in the previous month, and an entry appears when either month had spending. On the current month, which has not ended, the previous month is cut to the same number of days, so the 1st to the 12th is compared with the 1st to the 12th; comparisonStart and comparisonEnd give the compared days.
  * @summary Get spending split by category
@@ -207,7 +216,9 @@ export function useCategoryBreakdownSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categoryBreakdown>>, TError>;
+};
 /**
  * Returns expenses for one month grouped by category, ordered by amount, for the dashboard pie chart. Split transactions contribute to each of their lines separately. While the investments feature is on, withholding tax and standalone fees from the investment ledger arrive as one entry with categoryId null and syntheticGroup investmentTaxesAndFees; localize its name and do not link it to a category. Every other entry has syntheticGroup null. Each entry also carries comparisonAmount, the same category in the previous month, and an entry appears when either month had spending. On the current month, which has not ended, the previous month is cut to the same number of days, so the 1st to the 12th is compared with the 1st to the 12th; comparisonStart and comparisonEnd give the compared days.
  * @summary Get spending split by category
@@ -224,13 +235,15 @@ export function useCategoryBreakdownSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categoryBreakdown>>, TError>;
+} {
   const queryOptions = getCategoryBreakdownSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof categoryBreakdown>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -266,7 +279,12 @@ export const monthlyTrend = async (
 };
 
 export const getMonthlyTrendQueryKey = (params?: MonthlyTrendParams) => {
-  return [`/api/dashboard/monthly-trend`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/dashboard/monthly-trend`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof monthlyTrend>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getMonthlyTrendSuspenseQueryOptions = <
@@ -293,7 +311,7 @@ export const getMonthlyTrendSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof monthlyTrend>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthlyTrend>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -318,7 +336,9 @@ export function useMonthlyTrendSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthlyTrend>>, TError>;
+};
 /**
  * Returns income and expense totals per month, oldest first, ending with the requested month. Months with no activity are still present with zero totals so the chart keeps an even x-axis. While the investments feature is on, the totals include investment dividends and interest as income and withholding tax and standalone fees as expense.
  * @summary Get the monthly income and expense trend
@@ -335,7 +355,9 @@ export function useMonthlyTrendSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthlyTrend>>, TError>;
+};
 /**
  * Returns income and expense totals per month, oldest first, ending with the requested month. Months with no activity are still present with zero totals so the chart keeps an even x-axis. While the investments feature is on, the totals include investment dividends and interest as income and withholding tax and standalone fees as expense.
  * @summary Get the monthly income and expense trend
@@ -352,7 +374,9 @@ export function useMonthlyTrendSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthlyTrend>>, TError>;
+};
 /**
  * Returns income and expense totals per month, oldest first, ending with the requested month. Months with no activity are still present with zero totals so the chart keeps an even x-axis. While the investments feature is on, the totals include investment dividends and interest as income and withholding tax and standalone fees as expense.
  * @summary Get the monthly income and expense trend
@@ -369,13 +393,15 @@ export function useMonthlyTrendSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthlyTrend>>, TError>;
+} {
   const queryOptions = getMonthlyTrendSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof monthlyTrend>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -411,7 +437,12 @@ export const dashboardSummary = async (
 };
 
 export const getDashboardSummaryQueryKey = (params?: DashboardSummaryParams) => {
-  return [`/api/dashboard/summary`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/dashboard/summary`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof dashboardSummary>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDashboardSummarySuspenseQueryOptions = <
@@ -438,7 +469,7 @@ export const getDashboardSummarySuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof dashboardSummary>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSummary>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -465,7 +496,9 @@ export function useDashboardSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSummary>>, TError>;
+};
 /**
  * Returns the headline figures for one month: total balance across all visible accounts as of the month's last day, or as of today for the current month, and the month's income, expenses and resulting net flow. The month defaults to the current one, resolved in the instance time zone, not the caller's. A past month's balance counts only rows dated on or before its last day and values currencies and holdings at the rates and prices of that day. While the investments feature is on, income includes dividends and interest from the investment ledger and expenses include withholding tax and standalone fees, exactly as in the report summary. IsComplete is false when a balance or holding could not be valued and the total balance leaves it out.
  * @summary Get the dashboard summary
@@ -482,7 +515,9 @@ export function useDashboardSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSummary>>, TError>;
+};
 /**
  * Returns the headline figures for one month: total balance across all visible accounts as of the month's last day, or as of today for the current month, and the month's income, expenses and resulting net flow. The month defaults to the current one, resolved in the instance time zone, not the caller's. A past month's balance counts only rows dated on or before its last day and values currencies and holdings at the rates and prices of that day. While the investments feature is on, income includes dividends and interest from the investment ledger and expenses include withholding tax and standalone fees, exactly as in the report summary. IsComplete is false when a balance or holding could not be valued and the total balance leaves it out.
  * @summary Get the dashboard summary
@@ -499,7 +534,9 @@ export function useDashboardSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSummary>>, TError>;
+};
 /**
  * Returns the headline figures for one month: total balance across all visible accounts as of the month's last day, or as of today for the current month, and the month's income, expenses and resulting net flow. The month defaults to the current one, resolved in the instance time zone, not the caller's. A past month's balance counts only rows dated on or before its last day and values currencies and holdings at the rates and prices of that day. While the investments feature is on, income includes dividends and interest from the investment ledger and expenses include withholding tax and standalone fees, exactly as in the report summary. IsComplete is false when a balance or holding could not be valued and the total balance leaves it out.
  * @summary Get the dashboard summary
@@ -516,13 +553,15 @@ export function useDashboardSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSummary>>, TError>;
+} {
   const queryOptions = getDashboardSummarySuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -545,7 +584,12 @@ export const dashboardLayout = async (
 };
 
 export const getDashboardLayoutQueryKey = () => {
-  return [`/api/users/me/dashboard-layout`] as const;
+  const queryKey = [`/api/users/me/dashboard-layout`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof dashboardLayout>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDashboardLayoutSuspenseQueryOptions = <
@@ -569,7 +613,7 @@ export const getDashboardLayoutSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof dashboardLayout>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardLayout>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -595,7 +639,9 @@ export function useDashboardLayoutSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardLayout>>, TError>;
+};
 /**
  * Returns the order of every dashboard card and the ones you hid. Without a saved layout this is the default order with nothing hidden and isDefault true. Card ids a saved layout holds but this version does not know are dropped, and cards the saved layout does not mention follow the saved ones in their default order. Feature switches are not applied here: the client leaves out a card whose feature is off.
  * @summary Get your dashboard layout
@@ -611,7 +657,9 @@ export function useDashboardLayoutSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardLayout>>, TError>;
+};
 /**
  * Returns the order of every dashboard card and the ones you hid. Without a saved layout this is the default order with nothing hidden and isDefault true. Card ids a saved layout holds but this version does not know are dropped, and cards the saved layout does not mention follow the saved ones in their default order. Feature switches are not applied here: the client leaves out a card whose feature is off.
  * @summary Get your dashboard layout
@@ -627,7 +675,9 @@ export function useDashboardLayoutSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardLayout>>, TError>;
+};
 /**
  * Returns the order of every dashboard card and the ones you hid. Without a saved layout this is the default order with nothing hidden and isDefault true. Card ids a saved layout holds but this version does not know are dropped, and cards the saved layout does not mention follow the saved ones in their default order. Feature switches are not applied here: the client leaves out a card whose feature is off.
  * @summary Get your dashboard layout
@@ -643,13 +693,15 @@ export function useDashboardLayoutSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardLayout>>, TError>;
+} {
   const queryOptions = getDashboardLayoutSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardLayout>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -837,7 +889,12 @@ export const gettingStarted = async (
 };
 
 export const getGettingStartedQueryKey = () => {
-  return [`/api/users/me/getting-started`] as const;
+  const queryKey = [`/api/users/me/getting-started`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof gettingStarted>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getGettingStartedSuspenseQueryOptions = <
@@ -861,7 +918,7 @@ export const getGettingStartedSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof gettingStarted>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof gettingStarted>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -887,7 +944,9 @@ export function useGettingStartedSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof gettingStarted>>, TError>;
+};
 /**
  * Returns the first steps through the application in order, each marked done or not. Every step is worked out from your data at the time of the request, so nothing is stored: deleting your only budget marks planning as not done again. A step whose feature is switched off is left out; inviting a member, setting up email and taking a backup are listed for administrators only. Sorting your spending is done once you have a transaction and none dated in the last 30 days is uncategorized.
  * @summary Get your getting started steps
@@ -903,7 +962,9 @@ export function useGettingStartedSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof gettingStarted>>, TError>;
+};
 /**
  * Returns the first steps through the application in order, each marked done or not. Every step is worked out from your data at the time of the request, so nothing is stored: deleting your only budget marks planning as not done again. A step whose feature is switched off is left out; inviting a member, setting up email and taking a backup are listed for administrators only. Sorting your spending is done once you have a transaction and none dated in the last 30 days is uncategorized.
  * @summary Get your getting started steps
@@ -919,7 +980,9 @@ export function useGettingStartedSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof gettingStarted>>, TError>;
+};
 /**
  * Returns the first steps through the application in order, each marked done or not. Every step is worked out from your data at the time of the request, so nothing is stored: deleting your only budget marks planning as not done again. A step whose feature is switched off is left out; inviting a member, setting up email and taking a backup are listed for administrators only. Sorting your spending is done once you have a transaction and none dated in the last 30 days is uncategorized.
  * @summary Get your getting started steps
@@ -935,13 +998,15 @@ export function useGettingStartedSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof gettingStarted>>, TError>;
+} {
   const queryOptions = getGettingStartedSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof gettingStarted>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

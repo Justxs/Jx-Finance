@@ -95,7 +95,12 @@ export const payeeNames = async (
 };
 
 export const getPayeeNamesQueryKey = () => {
-  return [`/api/payees`] as const;
+  const queryKey = [`/api/payees`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof payeeNames>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getPayeeNamesSuspenseQueryOptions = <
@@ -117,7 +122,7 @@ export const getPayeeNamesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof payeeNames>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof payeeNames>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -139,7 +144,9 @@ export function usePayeeNamesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof payeeNames>>, TError>;
+};
 /**
  * Returns the display names you gave to payees, ordered by name. A payee is the normalized description every transaction stores as its payee key; a name is personal and shows in place of the bank's text wherever that key appears for you.
  * @summary List your payee names
@@ -153,7 +160,9 @@ export function usePayeeNamesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof payeeNames>>, TError>;
+};
 /**
  * Returns the display names you gave to payees, ordered by name. A payee is the normalized description every transaction stores as its payee key; a name is personal and shows in place of the bank's text wherever that key appears for you.
  * @summary List your payee names
@@ -167,7 +176,9 @@ export function usePayeeNamesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof payeeNames>>, TError>;
+};
 /**
  * Returns the display names you gave to payees, ordered by name. A payee is the normalized description every transaction stores as its payee key; a name is personal and shows in place of the bank's text wherever that key appears for you.
  * @summary List your payee names
@@ -181,13 +192,15 @@ export function usePayeeNamesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof payeeNames>>, TError>;
+} {
   const queryOptions = getPayeeNamesSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof payeeNames>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

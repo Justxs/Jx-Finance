@@ -187,7 +187,12 @@ export const goals = async (
 };
 
 export const getGoalsQueryKey = () => {
-  return [`/api/goals`] as const;
+  const queryKey = [`/api/goals`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof goals>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getGoalsSuspenseQueryOptions = <
@@ -209,7 +214,7 @@ export const getGoalsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof goals>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof goals>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -231,7 +236,9 @@ export function useGoalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof goals>>, TError>;
+};
 /**
  * Returns your savings goals with the amount saved so far against each target in progressAmount. For a manual goal that is the stored currentAmount; for a goal funded from an account it is the share of that account's reporting balance, computed for this request and never below zero. progressAmount is null when the funding account is archived or no longer visible, and the rest of the list is still returned.
  * @summary List savings goals
@@ -245,7 +252,9 @@ export function useGoalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof goals>>, TError>;
+};
 /**
  * Returns your savings goals with the amount saved so far against each target in progressAmount. For a manual goal that is the stored currentAmount; for a goal funded from an account it is the share of that account's reporting balance, computed for this request and never below zero. progressAmount is null when the funding account is archived or no longer visible, and the rest of the list is still returned.
  * @summary List savings goals
@@ -259,7 +268,9 @@ export function useGoalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof goals>>, TError>;
+};
 /**
  * Returns your savings goals with the amount saved so far against each target in progressAmount. For a manual goal that is the stored currentAmount; for a goal funded from an account it is the share of that account's reporting balance, computed for this request and never below zero. progressAmount is null when the funding account is archived or no longer visible, and the rest of the list is still returned.
  * @summary List savings goals
@@ -273,13 +284,15 @@ export function useGoalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof goals>>, TError>;
+} {
   const queryOptions = getGoalsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof goals>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

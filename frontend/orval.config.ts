@@ -173,6 +173,7 @@ function forValidation<TDocument extends { paths?: object; components?: object }
 }
 
 export default defineConfig({
+  failOnWarnings: true,
   api: {
     input,
     output: {

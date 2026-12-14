@@ -179,7 +179,12 @@ export const tags = async (options?: Parameters<typeof customFetch>[1]): Promise
 };
 
 export const getTagsQueryKey = () => {
-  return [`/api/tags`] as const;
+  const queryKey = [`/api/tags`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof tags>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTagsSuspenseQueryOptions = <
@@ -201,7 +206,7 @@ export const getTagsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof tags>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tags>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -223,7 +228,9 @@ export function useTagsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tags>>, TError>;
+};
 /**
  * Returns your personal tags plus the shared tags of the households you belong to, by name. A tag has no flow type, so the same list serves income and expense. While a household is active, the tags of the other households are left out, exactly as categories are.
  * @summary List tags
@@ -237,7 +244,9 @@ export function useTagsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tags>>, TError>;
+};
 /**
  * Returns your personal tags plus the shared tags of the households you belong to, by name. A tag has no flow type, so the same list serves income and expense. While a household is active, the tags of the other households are left out, exactly as categories are.
  * @summary List tags
@@ -251,7 +260,9 @@ export function useTagsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tags>>, TError>;
+};
 /**
  * Returns your personal tags plus the shared tags of the households you belong to, by name. A tag has no flow type, so the same list serves income and expense. While a household is active, the tags of the other households are left out, exactly as categories are.
  * @summary List tags
@@ -265,13 +276,15 @@ export function useTagsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tags>>, TError>;
+} {
   const queryOptions = getTagsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof tags>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

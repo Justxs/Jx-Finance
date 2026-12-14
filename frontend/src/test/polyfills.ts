@@ -32,11 +32,3 @@ export function installResizeObserverStub() {
     },
   });
 }
-
-export function installPointerCaptureStub() {
-  Object.assign(Element.prototype, {
-    hasPointerCapture: () => false,
-    setPointerCapture() {},
-    releasePointerCapture() {},
-  });
-}

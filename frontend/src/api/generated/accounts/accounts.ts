@@ -205,7 +205,12 @@ export const accounts = async (
 };
 
 export const getAccountsQueryKey = (params?: AccountsParams) => {
-  return [`/api/accounts`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/accounts`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof accounts>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getAccountsSuspenseQueryOptions = <
@@ -230,7 +235,7 @@ export const getAccountsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof accounts>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof accounts>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -253,7 +258,9 @@ export function useAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof accounts>>, TError>;
+};
 /**
  * Returns the accounts you can see: your own plus the shared accounts of your households, each with its current balance. Filters are optional and combine with AND. With asOf, the balances are as of that date instead: only rows dated on or before it count, and currencies and holdings are valued at the exchange rates and security prices of that day. The same accounts are returned either way.
  * @summary List accounts
@@ -268,7 +275,9 @@ export function useAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof accounts>>, TError>;
+};
 /**
  * Returns the accounts you can see: your own plus the shared accounts of your households, each with its current balance. Filters are optional and combine with AND. With asOf, the balances are as of that date instead: only rows dated on or before it count, and currencies and holdings are valued at the exchange rates and security prices of that day. The same accounts are returned either way.
  * @summary List accounts
@@ -283,7 +292,9 @@ export function useAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof accounts>>, TError>;
+};
 /**
  * Returns the accounts you can see: your own plus the shared accounts of your households, each with its current balance. Filters are optional and combine with AND. With asOf, the balances are as of that date instead: only rows dated on or before it count, and currencies and holdings are valued at the exchange rates and security prices of that day. The same accounts are returned either way.
  * @summary List accounts
@@ -298,13 +309,15 @@ export function useAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof accounts>>, TError>;
+} {
   const queryOptions = getAccountsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof accounts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -327,7 +340,12 @@ export const archivedAccounts = async (
 };
 
 export const getArchivedAccountsQueryKey = () => {
-  return [`/api/accounts/archived`] as const;
+  const queryKey = [`/api/accounts/archived`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof archivedAccounts>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getArchivedAccountsSuspenseQueryOptions = <
@@ -351,7 +369,7 @@ export const getArchivedAccountsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof archivedAccounts>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof archivedAccounts>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -377,7 +395,9 @@ export function useArchivedAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof archivedAccounts>>, TError>;
+};
 /**
  * Returns the archived accounts you would see if they were active: your own plus the shared accounts of your households, narrowed by the active household exactly as the account list is. Sorted by name. canRestore is true only on the accounts you own, because only the owner archives or restores an account.
  * @summary List archived accounts
@@ -393,7 +413,9 @@ export function useArchivedAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof archivedAccounts>>, TError>;
+};
 /**
  * Returns the archived accounts you would see if they were active: your own plus the shared accounts of your households, narrowed by the active household exactly as the account list is. Sorted by name. canRestore is true only on the accounts you own, because only the owner archives or restores an account.
  * @summary List archived accounts
@@ -409,7 +431,9 @@ export function useArchivedAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof archivedAccounts>>, TError>;
+};
 /**
  * Returns the archived accounts you would see if they were active: your own plus the shared accounts of your households, narrowed by the active household exactly as the account list is. Sorted by name. canRestore is true only on the accounts you own, because only the owner archives or restores an account.
  * @summary List archived accounts
@@ -425,13 +449,15 @@ export function useArchivedAccountsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof archivedAccounts>>, TError>;
+} {
   const queryOptions = getArchivedAccountsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof archivedAccounts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -467,7 +493,12 @@ export const cashFlowForecast = async (
 };
 
 export const getCashFlowForecastQueryKey = (params?: CashFlowForecastParams) => {
-  return [`/api/accounts/forecast`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/accounts/forecast`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof cashFlowForecast>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getCashFlowForecastSuspenseQueryOptions = <
@@ -494,7 +525,7 @@ export const getCashFlowForecastSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof cashFlowForecast>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cashFlowForecast>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -521,7 +552,9 @@ export function useCashFlowForecastSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cashFlowForecast>>, TError>;
+};
 /**
  * Projects each visible account's balance in its main currency from today to the end of the horizon. It starts from the balance as of today, places ledger rows already dated after today on their own dates, and adds every occurrence of the caller's own active recurring entries: expenses and income on their account, transfers out of the source and, when the caller can see it, into the destination at the newest exchange rate. A fixed entry counts its amount; a variable entry counts the median of its last six matching rows within 13 months and is marked estimated. An occurrence before today is placed on today and marked overdue, and the next one is skipped when a matching row already paid it. usualDailySpending is the median daily spending of the last three complete months outside the entries, null with less history. Only accounts with an entry in the horizon are listed, those that go below zero first. notCounted names the entries that could not be placed. Nothing is stored. Needs the recurringBills feature.
  * @summary Forecast account balances from recurring entries
@@ -538,7 +571,9 @@ export function useCashFlowForecastSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cashFlowForecast>>, TError>;
+};
 /**
  * Projects each visible account's balance in its main currency from today to the end of the horizon. It starts from the balance as of today, places ledger rows already dated after today on their own dates, and adds every occurrence of the caller's own active recurring entries: expenses and income on their account, transfers out of the source and, when the caller can see it, into the destination at the newest exchange rate. A fixed entry counts its amount; a variable entry counts the median of its last six matching rows within 13 months and is marked estimated. An occurrence before today is placed on today and marked overdue, and the next one is skipped when a matching row already paid it. usualDailySpending is the median daily spending of the last three complete months outside the entries, null with less history. Only accounts with an entry in the horizon are listed, those that go below zero first. notCounted names the entries that could not be placed. Nothing is stored. Needs the recurringBills feature.
  * @summary Forecast account balances from recurring entries
@@ -555,7 +590,9 @@ export function useCashFlowForecastSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cashFlowForecast>>, TError>;
+};
 /**
  * Projects each visible account's balance in its main currency from today to the end of the horizon. It starts from the balance as of today, places ledger rows already dated after today on their own dates, and adds every occurrence of the caller's own active recurring entries: expenses and income on their account, transfers out of the source and, when the caller can see it, into the destination at the newest exchange rate. A fixed entry counts its amount; a variable entry counts the median of its last six matching rows within 13 months and is marked estimated. An occurrence before today is placed on today and marked overdue, and the next one is skipped when a matching row already paid it. usualDailySpending is the median daily spending of the last three complete months outside the entries, null with less history. Only accounts with an entry in the horizon are listed, those that go below zero first. notCounted names the entries that could not be placed. Nothing is stored. Needs the recurringBills feature.
  * @summary Forecast account balances from recurring entries
@@ -572,13 +609,15 @@ export function useCashFlowForecastSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cashFlowForecast>>, TError>;
+} {
   const queryOptions = getCashFlowForecastSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cashFlowForecast>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -686,7 +725,12 @@ export const account = async (
 };
 
 export const getAccountQueryKey = (id: string) => {
-  return [`/api/accounts/${id}`] as const;
+  const queryKey = [`/api/accounts/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof account>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getAccountSuspenseQueryOptions = <
@@ -711,7 +755,7 @@ export const getAccountSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof account>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof account>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -734,7 +778,9 @@ export function useAccountSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof account>>, TError>;
+};
 /**
  * Returns a single account with its current balance. An account that belongs to another user, or to a household you are not a member of, is reported as missing rather than forbidden, so the endpoint cannot be used to probe for other people's data.
  * @summary Get one account
@@ -749,7 +795,9 @@ export function useAccountSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof account>>, TError>;
+};
 /**
  * Returns a single account with its current balance. An account that belongs to another user, or to a household you are not a member of, is reported as missing rather than forbidden, so the endpoint cannot be used to probe for other people's data.
  * @summary Get one account
@@ -764,7 +812,9 @@ export function useAccountSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof account>>, TError>;
+};
 /**
  * Returns a single account with its current balance. An account that belongs to another user, or to a household you are not a member of, is reported as missing rather than forbidden, so the endpoint cannot be used to probe for other people's data.
  * @summary Get one account
@@ -779,13 +829,15 @@ export function useAccountSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof account>>, TError>;
+} {
   const queryOptions = getAccountSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof account>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -896,7 +948,12 @@ export const reconciliations = async (
 };
 
 export const getReconciliationsQueryKey = (id: string) => {
-  return [`/api/accounts/${id}/reconciliations`] as const;
+  const queryKey = [`/api/accounts/${id}/reconciliations`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof reconciliations>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getReconciliationsSuspenseQueryOptions = <
@@ -923,7 +980,7 @@ export const getReconciliationsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof reconciliations>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliations>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -950,7 +1007,9 @@ export function useReconciliationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliations>>, TError>;
+};
 /**
  * Returns the newest 24 statement balances recorded for the account, typed by hand or taken from a statement import, in any currency of the account, newest date first. Only the statement's balance is stored: the ledger balance on each date in the reconciliation's currency and the difference (statement minus ledger) are computed on every read, so an edit dated on or before a statement date changes its difference.
  * @summary List the reconciliations of an account
@@ -967,7 +1026,9 @@ export function useReconciliationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliations>>, TError>;
+};
 /**
  * Returns the newest 24 statement balances recorded for the account, typed by hand or taken from a statement import, in any currency of the account, newest date first. Only the statement's balance is stored: the ledger balance on each date in the reconciliation's currency and the difference (statement minus ledger) are computed on every read, so an edit dated on or before a statement date changes its difference.
  * @summary List the reconciliations of an account
@@ -984,7 +1045,9 @@ export function useReconciliationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliations>>, TError>;
+};
 /**
  * Returns the newest 24 statement balances recorded for the account, typed by hand or taken from a statement import, in any currency of the account, newest date first. Only the statement's balance is stored: the ledger balance on each date in the reconciliation's currency and the difference (statement minus ledger) are computed on every read, so an edit dated on or before a statement date changes its difference.
  * @summary List the reconciliations of an account
@@ -1001,13 +1064,15 @@ export function useReconciliationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliations>>, TError>;
+} {
   const queryOptions = getReconciliationsSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1139,7 +1204,15 @@ export const getReconciliationPreviewQueryKey = (
   id: string,
   params?: ReconciliationPreviewParams,
 ) => {
-  return [`/api/accounts/${id}/reconciliations/preview`, ...(params ? [params] : [])] as const;
+  const queryKey = [
+    `/api/accounts/${id}/reconciliations/preview`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof reconciliationPreview>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getReconciliationPreviewSuspenseQueryOptions = <
@@ -1170,7 +1243,7 @@ export const getReconciliationPreviewSuspenseQueryOptions = <
     Awaited<ReturnType<typeof reconciliationPreview>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliationPreview>>, TError> } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -1197,7 +1270,9 @@ export function useReconciliationPreviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliationPreview>>, TError>;
+};
 /**
  * Answers what the ledger holds on a statement date in one currency of the account, before the balance printed on the statement is saved: the ledger balance on that date in that currency (the starting balance when it is the main currency, plus every transaction, transfer, conversion and investment entry in that currency dated on or before it), the latest reconciliation in that currency dated before it, and the rows in that currency dated after that reconciliation, or from the beginning when there is none, up to the date, newest first, at most 100, with their count. Nothing is stored.
  * @summary Preview a reconciliation of an account
@@ -1215,7 +1290,9 @@ export function useReconciliationPreviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliationPreview>>, TError>;
+};
 /**
  * Answers what the ledger holds on a statement date in one currency of the account, before the balance printed on the statement is saved: the ledger balance on that date in that currency (the starting balance when it is the main currency, plus every transaction, transfer, conversion and investment entry in that currency dated on or before it), the latest reconciliation in that currency dated before it, and the rows in that currency dated after that reconciliation, or from the beginning when there is none, up to the date, newest first, at most 100, with their count. Nothing is stored.
  * @summary Preview a reconciliation of an account
@@ -1233,7 +1310,9 @@ export function useReconciliationPreviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliationPreview>>, TError>;
+};
 /**
  * Answers what the ledger holds on a statement date in one currency of the account, before the balance printed on the statement is saved: the ledger balance on that date in that currency (the starting balance when it is the main currency, plus every transaction, transfer, conversion and investment entry in that currency dated on or before it), the latest reconciliation in that currency dated before it, and the rows in that currency dated after that reconciliation, or from the beginning when there is none, up to the date, newest first, at most 100, with their count. Nothing is stored.
  * @summary Preview a reconciliation of an account
@@ -1251,13 +1330,15 @@ export function useReconciliationPreviewSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliationPreview>>, TError>;
+} {
   const queryOptions = getReconciliationPreviewSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reconciliationPreview>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

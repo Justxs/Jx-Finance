@@ -189,7 +189,12 @@ export const backups = async (
 };
 
 export const getBackupsQueryKey = () => {
-  return [`/api/backups`] as const;
+  const queryKey = [`/api/backups`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof backups>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getBackupsSuspenseQueryOptions = <
@@ -211,7 +216,7 @@ export const getBackupsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof backups>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof backups>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -233,7 +238,9 @@ export function useBackupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof backups>>, TError>;
+};
 /**
  * Administrators only. Returns every backup in the backup directory, newest first, with its size and row count. The first entry answers when the last backup was taken. restorable is false for a backup taken at another database version than the running application.
  * @summary List the backups kept on the server
@@ -247,7 +254,9 @@ export function useBackupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof backups>>, TError>;
+};
 /**
  * Administrators only. Returns every backup in the backup directory, newest first, with its size and row count. The first entry answers when the last backup was taken. restorable is false for a backup taken at another database version than the running application.
  * @summary List the backups kept on the server
@@ -261,7 +270,9 @@ export function useBackupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof backups>>, TError>;
+};
 /**
  * Administrators only. Returns every backup in the backup directory, newest first, with its size and row count. The first entry answers when the last backup was taken. restorable is false for a backup taken at another database version than the running application.
  * @summary List the backups kept on the server
@@ -275,13 +286,15 @@ export function useBackupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof backups>>, TError>;
+} {
   const queryOptions = getBackupsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof backups>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -569,7 +582,12 @@ export const downloadBackup = async (
 };
 
 export const getDownloadBackupQueryKey = (id: string) => {
-  return [`/api/backups/${id}/download`] as const;
+  const queryKey = [`/api/backups/${id}/download`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadBackup>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDownloadBackupSuspenseQueryOptions = <
@@ -596,7 +614,7 @@ export const getDownloadBackupSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof downloadBackup>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -623,7 +641,9 @@ export function useDownloadBackupSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError>;
+};
 /**
  * Administrators only. Streams the stored file, named after the moment the backup was taken. Keep a copy away from the server: a backup that lives only next to the database is lost together with it. The file holds password hashes; treat it as a secret.
  * @summary Download a backup file
@@ -640,7 +660,9 @@ export function useDownloadBackupSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError>;
+};
 /**
  * Administrators only. Streams the stored file, named after the moment the backup was taken. Keep a copy away from the server: a backup that lives only next to the database is lost together with it. The file holds password hashes; treat it as a secret.
  * @summary Download a backup file
@@ -657,7 +679,9 @@ export function useDownloadBackupSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError>;
+};
 /**
  * Administrators only. Streams the stored file, named after the moment the backup was taken. Keep a copy away from the server: a backup that lives only next to the database is lost together with it. The file holds password hashes; treat it as a secret.
  * @summary Download a backup file
@@ -674,13 +698,15 @@ export function useDownloadBackupSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError>;
+} {
   const queryOptions = getDownloadBackupSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

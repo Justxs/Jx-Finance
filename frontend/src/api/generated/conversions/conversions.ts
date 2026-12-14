@@ -203,7 +203,12 @@ export const conversions = async (
 };
 
 export const getConversionsQueryKey = (params?: ConversionsParams) => {
-  return [`/api/conversions`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/conversions`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof conversions>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getConversionsSuspenseQueryOptions = <
@@ -230,7 +235,7 @@ export const getConversionsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof conversions>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof conversions>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -253,7 +258,9 @@ export function useConversionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof conversions>>, TError>;
+};
 /**
  * Pages through conversions on accounts visible to you, newest first. Rate is the bought amount divided by the sold amount.
  * @summary List currency conversions
@@ -270,7 +277,9 @@ export function useConversionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof conversions>>, TError>;
+};
 /**
  * Pages through conversions on accounts visible to you, newest first. Rate is the bought amount divided by the sold amount.
  * @summary List currency conversions
@@ -287,7 +296,9 @@ export function useConversionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof conversions>>, TError>;
+};
 /**
  * Pages through conversions on accounts visible to you, newest first. Rate is the bought amount divided by the sold amount.
  * @summary List currency conversions
@@ -304,13 +315,15 @@ export function useConversionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof conversions>>, TError>;
+} {
   const queryOptions = getConversionsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof conversions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -282,7 +282,12 @@ export const listCsvMappings = async (
 };
 
 export const getListCsvMappingsQueryKey = () => {
-  return [`/api/import/csv-mappings`] as const;
+  const queryKey = [`/api/import/csv-mappings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listCsvMappings>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getListCsvMappingsSuspenseQueryOptions = <
@@ -306,7 +311,7 @@ export const getListCsvMappingsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCsvMappings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCsvMappings>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -332,7 +337,9 @@ export function useListCsvMappingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCsvMappings>>, TError>;
+};
 /**
  * Returns your saved CSV column mappings by name. The import dialog lists each one as a provider next to Swedbank and camt.053. Mappings are personal: nobody else sees them.
  * @summary List CSV column mappings
@@ -348,7 +355,9 @@ export function useListCsvMappingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCsvMappings>>, TError>;
+};
 /**
  * Returns your saved CSV column mappings by name. The import dialog lists each one as a provider next to Swedbank and camt.053. Mappings are personal: nobody else sees them.
  * @summary List CSV column mappings
@@ -364,7 +373,9 @@ export function useListCsvMappingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCsvMappings>>, TError>;
+};
 /**
  * Returns your saved CSV column mappings by name. The import dialog lists each one as a provider next to Swedbank and camt.053. Mappings are personal: nobody else sees them.
  * @summary List CSV column mappings
@@ -380,13 +391,15 @@ export function useListCsvMappingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCsvMappings>>, TError>;
+} {
   const queryOptions = getListCsvMappingsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCsvMappings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -686,7 +699,12 @@ export const listImportInbox = async (
 };
 
 export const getListImportInboxQueryKey = () => {
-  return [`/api/import/inbox`] as const;
+  const queryKey = [`/api/import/inbox`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listImportInbox>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getListImportInboxSuspenseQueryOptions = <
@@ -710,7 +728,7 @@ export const getListImportInboxSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof listImportInbox>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listImportInbox>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -736,7 +754,9 @@ export function useListImportInboxSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listImportInbox>>, TError>;
+};
 /**
  * Returns the statement files the import inbox received for accounts you own and that you have not imported or dismissed yet, newest first. Each names the account, the format and, for a CSV file, the saved mapping the inbox chose. A file whose account is no longer visible to you is left out. Nothing is imported until you review it: fetch the file and send it through POST /api/import/preview and confirm as usual.
  * @summary List statements waiting in the import inbox
@@ -752,7 +772,9 @@ export function useListImportInboxSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listImportInbox>>, TError>;
+};
 /**
  * Returns the statement files the import inbox received for accounts you own and that you have not imported or dismissed yet, newest first. Each names the account, the format and, for a CSV file, the saved mapping the inbox chose. A file whose account is no longer visible to you is left out. Nothing is imported until you review it: fetch the file and send it through POST /api/import/preview and confirm as usual.
  * @summary List statements waiting in the import inbox
@@ -768,7 +790,9 @@ export function useListImportInboxSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listImportInbox>>, TError>;
+};
 /**
  * Returns the statement files the import inbox received for accounts you own and that you have not imported or dismissed yet, newest first. Each names the account, the format and, for a CSV file, the saved mapping the inbox chose. A file whose account is no longer visible to you is left out. Nothing is imported until you review it: fetch the file and send it through POST /api/import/preview and confirm as usual.
  * @summary List statements waiting in the import inbox
@@ -784,13 +808,15 @@ export function useListImportInboxSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listImportInbox>>, TError>;
+} {
   const queryOptions = getListImportInboxSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listImportInbox>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -813,7 +839,12 @@ export const importInboxStatus = async (
 };
 
 export const getImportInboxStatusQueryKey = () => {
-  return [`/api/import/inbox/status`] as const;
+  const queryKey = [`/api/import/inbox/status`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof importInboxStatus>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getImportInboxStatusSuspenseQueryOptions = <
@@ -837,7 +868,7 @@ export const getImportInboxStatusSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof importInboxStatus>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof importInboxStatus>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -863,7 +894,9 @@ export function useImportInboxStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof importInboxStatus>>, TError>;
+};
 /**
  * Answers the folder the API watches for statement files (App:ImportInbox, null when the inbox is off) and the latest 20 files it could not use, newest first, each with the reason written beside it in the failed folder. Administrators only.
  * @summary Read the import inbox of this installation
@@ -879,7 +912,9 @@ export function useImportInboxStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof importInboxStatus>>, TError>;
+};
 /**
  * Answers the folder the API watches for statement files (App:ImportInbox, null when the inbox is off) and the latest 20 files it could not use, newest first, each with the reason written beside it in the failed folder. Administrators only.
  * @summary Read the import inbox of this installation
@@ -895,7 +930,9 @@ export function useImportInboxStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof importInboxStatus>>, TError>;
+};
 /**
  * Answers the folder the API watches for statement files (App:ImportInbox, null when the inbox is off) and the latest 20 files it could not use, newest first, each with the reason written beside it in the failed folder. Administrators only.
  * @summary Read the import inbox of this installation
@@ -911,13 +948,15 @@ export function useImportInboxStatusSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof importInboxStatus>>, TError>;
+} {
   const queryOptions = getImportInboxStatusSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof importInboxStatus>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1027,7 +1066,12 @@ export const downloadImportInboxFile = async (
 };
 
 export const getDownloadImportInboxFileQueryKey = (id: string) => {
-  return [`/api/import/inbox/${id}/file`] as const;
+  const queryKey = [`/api/import/inbox/${id}/file`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadImportInboxFile>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDownloadImportInboxFileSuspenseQueryOptions = <
@@ -1058,7 +1102,9 @@ export const getDownloadImportInboxFileSuspenseQueryOptions = <
     Awaited<ReturnType<typeof downloadImportInboxFile>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadImportInboxFile>>, TError>;
+  } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -1084,7 +1130,9 @@ export function useDownloadImportInboxFileSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadImportInboxFile>>, TError>;
+};
 /**
  * Answers the stored bytes of a waiting statement file exactly as the inbox received them, as an attachment. The import dialog sends them to POST /api/import/preview to open the usual review.
  * @summary Download a statement waiting in the import inbox
@@ -1101,7 +1149,9 @@ export function useDownloadImportInboxFileSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadImportInboxFile>>, TError>;
+};
 /**
  * Answers the stored bytes of a waiting statement file exactly as the inbox received them, as an attachment. The import dialog sends them to POST /api/import/preview to open the usual review.
  * @summary Download a statement waiting in the import inbox
@@ -1118,7 +1168,9 @@ export function useDownloadImportInboxFileSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadImportInboxFile>>, TError>;
+};
 /**
  * Answers the stored bytes of a waiting statement file exactly as the inbox received them, as an attachment. The import dialog sends them to POST /api/import/preview to open the usual review.
  * @summary Download a statement waiting in the import inbox
@@ -1135,13 +1187,15 @@ export function useDownloadImportInboxFileSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadImportInboxFile>>, TError>;
+} {
   const queryOptions = getDownloadImportInboxFileSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadImportInboxFile>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

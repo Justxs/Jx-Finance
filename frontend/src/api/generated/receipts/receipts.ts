@@ -117,7 +117,12 @@ export const receiptItemCategories = async (
 };
 
 export const getReceiptItemCategoriesQueryKey = (params?: ReceiptItemCategoriesParams) => {
-  return [`/api/receipts/item-categories`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/receipts/item-categories`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof receiptItemCategories>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getReceiptItemCategoriesSuspenseQueryOptions = <
@@ -147,7 +152,7 @@ export const getReceiptItemCategoriesSuspenseQueryOptions = <
     Awaited<ReturnType<typeof receiptItemCategories>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItemCategories>>, TError> } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -173,7 +178,9 @@ export function useReceiptItemCategoriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItemCategories>>, TError>;
+};
 /**
  * Lists the categories receipt reading remembers for you per item name: each entry has the normalized item name it matches (lower case, without accents, digits or units), the category, which may since have been deleted or stopped being shared with you, and when you last filed an item of that name. Most recently used first, at most 100, with total counting every entry that matches. Not readable with a personal API token.
  * @summary List your remembered receipt item categories
@@ -190,7 +197,9 @@ export function useReceiptItemCategoriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItemCategories>>, TError>;
+};
 /**
  * Lists the categories receipt reading remembers for you per item name: each entry has the normalized item name it matches (lower case, without accents, digits or units), the category, which may since have been deleted or stopped being shared with you, and when you last filed an item of that name. Most recently used first, at most 100, with total counting every entry that matches. Not readable with a personal API token.
  * @summary List your remembered receipt item categories
@@ -207,7 +216,9 @@ export function useReceiptItemCategoriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItemCategories>>, TError>;
+};
 /**
  * Lists the categories receipt reading remembers for you per item name: each entry has the normalized item name it matches (lower case, without accents, digits or units), the category, which may since have been deleted or stopped being shared with you, and when you last filed an item of that name. Most recently used first, at most 100, with total counting every entry that matches. Not readable with a personal API token.
  * @summary List your remembered receipt item categories
@@ -224,13 +235,15 @@ export function useReceiptItemCategoriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItemCategories>>, TError>;
+} {
   const queryOptions = getReceiptItemCategoriesSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItemCategories>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -355,7 +368,12 @@ export const receiptItems = async (
 };
 
 export const getReceiptItemsQueryKey = (params?: ReceiptItemsParams) => {
-  return [`/api/receipts/items`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/receipts/items`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof receiptItems>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getReceiptItemsSuspenseQueryOptions = <
@@ -382,7 +400,7 @@ export const getReceiptItemsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof receiptItems>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItems>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -407,7 +425,9 @@ export function useReceiptItemsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItems>>, TError>;
+};
 /**
  * Sums the items of your receipt readings for the attachments of visible transactions dated in the range: how much toothpaste cost this year. Items are grouped by their normalized name, the key remembered categories use, and by currency; each item counts what the split counts, its amount less its discount plus its deposit, never below zero. Only readings you made are counted, so a receipt someone else read counts once you read it too. At most 50 items, largest first.
  * @summary Spending per receipt item
@@ -424,7 +444,9 @@ export function useReceiptItemsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItems>>, TError>;
+};
 /**
  * Sums the items of your receipt readings for the attachments of visible transactions dated in the range: how much toothpaste cost this year. Items are grouped by their normalized name, the key remembered categories use, and by currency; each item counts what the split counts, its amount less its discount plus its deposit, never below zero. Only readings you made are counted, so a receipt someone else read counts once you read it too. At most 50 items, largest first.
  * @summary Spending per receipt item
@@ -441,7 +463,9 @@ export function useReceiptItemsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItems>>, TError>;
+};
 /**
  * Sums the items of your receipt readings for the attachments of visible transactions dated in the range: how much toothpaste cost this year. Items are grouped by their normalized name, the key remembered categories use, and by currency; each item counts what the split counts, its amount less its discount plus its deposit, never below zero. Only readings you made are counted, so a receipt someone else read counts once you read it too. At most 50 items, largest first.
  * @summary Spending per receipt item
@@ -458,13 +482,15 @@ export function useReceiptItemsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItems>>, TError>;
+} {
   const queryOptions = getReceiptItemsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof receiptItems>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
