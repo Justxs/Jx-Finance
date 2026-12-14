@@ -1,5 +1,4 @@
 using JxFinance.Domain.Transactions;
-using JxFinance.Endpoints.Transactions.Mappers;
 using JxFinance.Endpoints.Transactions.Shared;
 
 namespace JxFinance.Tests.Unit;

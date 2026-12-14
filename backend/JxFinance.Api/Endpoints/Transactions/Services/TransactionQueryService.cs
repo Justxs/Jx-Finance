@@ -10,7 +10,6 @@ using JxFinance.Endpoints.Transactions.GetLedger;
 using JxFinance.Endpoints.Transactions.GetTransactions;
 using JxFinance.Endpoints.Transactions.GetTransactionsSummary;
 using JxFinance.Endpoints.Transactions.Interfaces;
-using JxFinance.Endpoints.Transactions.Mappers;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;

@@ -39,7 +39,7 @@ public sealed class BackupRestorer(
 
     public async Task BeginAsync(BackupHeader header, CancellationToken cancellationToken)
     {
-        BackupService.EnsureSupported(header);
+        BackupFormat.EnsureSupported(header);
         if (!string.Equals(header.Migration, migration, StringComparison.Ordinal))
         {
             throw new BackupFileException(

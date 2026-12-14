@@ -77,7 +77,7 @@ public sealed class CreateSettlementSummary : Summary<CreateSettlementEndpoint, 
     }
 }
 
-public sealed class CreateSettlementEndpoint(ISettleUpService settleUpService)
+public sealed class CreateSettlementEndpoint(ISettlementService settlementService)
     : Endpoint<CreateSettlementRequest, HouseholdSettlementResponse>
 {
     public override void Configure()
@@ -92,7 +92,7 @@ public sealed class CreateSettlementEndpoint(ISettleUpService settleUpService)
 
     public override async Task HandleAsync(CreateSettlementRequest req, CancellationToken ct) =>
         await Send.CreatedOrProblemAsync(
-            await settleUpService.CreateSettlementAsync(req, ct),
+            await settlementService.CreateSettlementAsync(req, ct),
             settlement => settlement.Id,
             ct);
 }

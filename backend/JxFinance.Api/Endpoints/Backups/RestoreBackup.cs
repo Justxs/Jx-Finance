@@ -55,7 +55,7 @@ public sealed class RestoreBackupSummary : Summary<RestoreBackupEndpoint, Restor
     }
 }
 
-public sealed class RestoreBackupEndpoint(IBackupService backupService, ISessionService sessionService)
+public sealed class RestoreBackupEndpoint(IBackupRestoreService restoreService, ISessionService sessionService)
     : Endpoint<RestoreBackupRequest, RestoreBackupResponse>
 {
     public override void Configure()
@@ -68,7 +68,7 @@ public sealed class RestoreBackupEndpoint(IBackupService backupService, ISession
 
     public override async Task HandleAsync(RestoreBackupRequest req, CancellationToken ct)
     {
-        var result = await backupService.RestoreAsync(req.Id, req.Password, ct);
+        var result = await restoreService.RestoreAsync(req.Id, req.Password, ct);
         if (!result.TryGetValue(out var restored))
         {
             await Send.ProblemAsync(result.Error, ct);

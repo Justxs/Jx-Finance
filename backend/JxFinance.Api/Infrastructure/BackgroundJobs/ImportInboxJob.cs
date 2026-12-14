@@ -1,5 +1,5 @@
-using JxFinance.Endpoints.Imports.Inbox;
 using JxFinance.Endpoints.Imports.Interfaces;
+using JxFinance.Endpoints.Imports.Shared;
 using JxFinance.Infrastructure.Imports;
 
 namespace JxFinance.Infrastructure.BackgroundJobs;

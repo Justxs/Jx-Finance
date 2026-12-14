@@ -12,7 +12,7 @@ using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Attachments.Shared;
 using JxFinance.Endpoints.CategorizationRules.Interfaces;
 using JxFinance.Endpoints.CategorizationRules.Shared;
-using JxFinance.Endpoints.Imports.Matching;
+using JxFinance.Endpoints.Imports.Shared;
 using JxFinance.Endpoints.Receipts.Interfaces;
 using JxFinance.Endpoints.Receipts.Mappers;
 using JxFinance.Endpoints.Receipts.Shared;

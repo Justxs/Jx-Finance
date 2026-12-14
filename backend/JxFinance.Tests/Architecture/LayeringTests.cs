@@ -74,13 +74,13 @@ public class LayeringTests
         var failing = tags
             .SelectMany(tag => ApiTypes
                 .That().ResideInNamespaceMatching($@"^JxFinance\.Endpoints\.{tag}(\..+)?$")
-                .ShouldNot().HaveDependencyOnAny([.. tags.Where(other => other != tag).Select(other => $"JxFinance.Endpoints.{other}.Services")])
+                .ShouldNot().HaveDependencyOnAny([.. tags.Where(other => other != tag).SelectMany(other => new[] { $"JxFinance.Endpoints.{other}.Services", $"JxFinance.Endpoints.{other}.Mappers" })])
                 .GetResult()
                 .FailingTypes ?? [])
             .Select(type => type.FullName)
             .ToList();
 
-        Assert.True(failing.Count == 0, $"Reach into another tag's Services in: {string.Join(", ", failing)}");
+        Assert.True(failing.Count == 0, $"Reach into another tag's Services or Mappers in: {string.Join(", ", failing)}");
     }
 
     [Fact]

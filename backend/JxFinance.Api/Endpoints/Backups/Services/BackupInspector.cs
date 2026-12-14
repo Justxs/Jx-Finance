@@ -13,7 +13,7 @@ public sealed class BackupInspector : IBackupVisitor
 
     public Task BeginAsync(BackupHeader header, CancellationToken cancellationToken)
     {
-        BackupService.EnsureSupported(header);
+        BackupFormat.EnsureSupported(header);
         Header = header;
         return Task.CompletedTask;
     }

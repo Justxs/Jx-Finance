@@ -52,7 +52,7 @@ public sealed class CreateContactPaymentSummary : Summary<CreateContactPaymentEn
     }
 }
 
-public sealed class CreateContactPaymentEndpoint(IContactService contactService)
+public sealed class CreateContactPaymentEndpoint(IContactPaymentService paymentService)
     : Endpoint<CreateContactPaymentRequest, ContactEntryResponse>
 {
     public override void Configure()
@@ -64,7 +64,7 @@ public sealed class CreateContactPaymentEndpoint(IContactService contactService)
 
     public override async Task HandleAsync(CreateContactPaymentRequest req, CancellationToken ct) =>
         await Send.CreatedOrProblemAsync(
-            await contactService.CreatePaymentAsync(req, ct),
+            await paymentService.CreatePaymentAsync(req, ct),
             payment => $"{ApiRoutes.ContactsPath}/payments/{payment.Id}",
             ct);
 }

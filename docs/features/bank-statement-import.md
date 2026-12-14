@@ -157,7 +157,7 @@ In the ledger the payee is the row's name when the member has not named it: the 
 
 ## Entries you already made by hand
 
-The preview also looks for a transaction you entered yourself before the statement arrived, such as a card payment typed in on the day. `ManualEntryMatcher` (`Endpoints/Imports/Matching`) is a pure function. A row that is not a duplicate matches a transaction on the same account when the transaction:
+The preview also looks for a transaction you entered yourself before the statement arrived, such as a card payment typed in on the day. `ManualEntryMatcher` (`Endpoints/Imports/Shared`) is a pure function. A row that is not a duplicate matches a transaction on the same account when the transaction:
 
 - was entered by hand or recorded through a [personal API token](personal-api-tokens.md#writing-with-a-token) (`Source` manual or api, anything but imported) and has no import reference;
 - moves the same money in or out of the account in the same currency: an expense matches an outgoing row of its amount, and an income or a [refund](transactions.md#refunds) entered by hand matches an incoming row of its size;
@@ -233,7 +233,7 @@ Following one of the links closes the dialog.
 
 ## Import inbox
 
-A statement can also arrive without the dialog: the API watches a folder, and each statement file dropped there by a bank's scheduled export or a sync client becomes a review waiting for the owner of the account it names. Nothing is fetched from outside and nothing is imported until the owner reviews it. The pieces are `ImportInboxJob` (`Infrastructure/BackgroundJobs`), `ImportInboxFolder` (`Infrastructure/Imports`), `ImportInboxReceiver` and `ImportInboxService` (`Endpoints/Imports/Services`), the pure `InboxRules` (`Endpoints/Imports/Inbox`) and, on the client, `ImportInboxList` in the provider step of the dialog and `ImportInboxSection` under Settings › Installation.
+A statement can also arrive without the dialog: the API watches a folder, and each statement file dropped there by a bank's scheduled export or a sync client becomes a review waiting for the owner of the account it names. Nothing is fetched from outside and nothing is imported until the owner reviews it. The pieces are `ImportInboxJob` (`Infrastructure/BackgroundJobs`), `ImportInboxFolder` (`Infrastructure/Imports`), `ImportInboxReceiver` and `ImportInboxService` (`Endpoints/Imports/Services`), the pure `InboxRules` (`Endpoints/Imports/Shared`) and, on the client, `ImportInboxList` in the provider step of the dialog and `ImportInboxSection` under Settings › Installation.
 
 **Turning it on.** The folder is `App:ImportInbox`. Unset, the inbox is off: the job finds no folder and does nothing, and the waiting list stays empty. `docker-compose.yml` sets it to `/import-inbox` on the `import_inbox` volume, see [Deployment](../architecture/deployment.md#import-inbox-folder).
 

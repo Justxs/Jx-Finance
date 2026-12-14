@@ -15,7 +15,7 @@ public sealed class DeleteContactPaymentSummary : Summary<DeleteContactPaymentEn
     }
 }
 
-public sealed class DeleteContactPaymentEndpoint(IContactService contactService) : DeleteEndpoint
+public sealed class DeleteContactPaymentEndpoint(IContactPaymentService paymentService) : DeleteEndpoint
 {
     public override void Configure()
     {
@@ -24,5 +24,5 @@ public sealed class DeleteContactPaymentEndpoint(IContactService contactService)
         Description(d => d.ProducesProblemDetails(404));
     }
 
-    protected override Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken ct) => contactService.DeletePaymentAsync(id, ct);
+    protected override Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken ct) => paymentService.DeletePaymentAsync(id, ct);
 }

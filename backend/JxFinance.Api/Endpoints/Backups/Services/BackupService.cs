@@ -2,11 +2,7 @@ using System.Data;
 using System.IO.Compression;
 using System.Net.Mime;
 using System.Text.Json;
-using JxFinance.Common.Settings;
-using JxFinance.Domain.Transactions;
-using JxFinance.Endpoints.Auth.Interfaces;
 using JxFinance.Endpoints.Backups.Interfaces;
-using JxFinance.Endpoints.Backups.RestoreBackup;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Infrastructure.Attachments;
 using JxFinance.Infrastructure.Backups;
@@ -23,15 +19,10 @@ public sealed class BackupService(
     AppDbContext db,
     IBackupStore backups,
     IAttachmentStore files,
-    IInstanceSettingsStore store,
     IClock clock,
-    IReauthenticator reauthenticator,
     IOptions<AppOptions> options,
     ILogger<BackupService> logger) : IBackupService
 {
-    public const string Format = "jx-finance-backup";
-    public const int Version = 1;
-
     private static readonly DomainError NotFound = EntityLookup.NotFound("The backup does not exist.");
 
     public async Task<IReadOnlyList<BackupResponse>> GetAllAsync(CancellationToken cancellationToken)
@@ -67,8 +58,9 @@ public sealed class BackupService(
         var container = await BackupArchive.DetectAsync(input, cancellationToken);
         var inspector = new BackupInspector();
         var attachments = 0;
-        var failure = await ReadAsync(
+        var failure = await BackupDocuments.ReadAsync(
             input,
+            options.Value.BackupMaxDecompressedBytes,
             container,
             inspector,
             archive =>
@@ -154,26 +146,6 @@ public sealed class BackupService(
             stored.SizeBytes);
     }
 
-    public async Task<Result<RestoreBackupResponse>> RestoreAsync(Guid id, string password, CancellationToken cancellationToken)
-    {
-        var reauthenticated = await reauthenticator.ReauthenticateAsync(
-            password,
-            new DomainError(ErrorCodes.AccessForbidden, "Only administrators can restore a backup."),
-            cancellationToken);
-        if (reauthenticated.IsFailure)
-        {
-            return reauthenticated.Error;
-        }
-
-        if (await backups.FindAsync(id, cancellationToken) is null)
-        {
-            return NotFound;
-        }
-
-        await using var stream = backups.OpenRead(id);
-        return await RestoreAsync(stream, cancellationToken);
-    }
-
     private static BackupResponse ToResponse(StoredBackup backup, string migration) => new(
         backup.Id,
         backup.CreatedAt,
@@ -231,8 +203,8 @@ public sealed class BackupService(
         await using var json = new Utf8JsonWriter(output);
 
         json.WriteStartObject();
-        json.WriteString(BackupJsonNames.Format, Format);
-        json.WriteNumber(BackupJsonNames.Version, Version);
+        json.WriteString(BackupJsonNames.Format, BackupFormat.Name);
+        json.WriteNumber(BackupJsonNames.Version, BackupFormat.Version);
         json.WriteString(BackupJsonNames.CreatedAt, createdAt);
         json.WriteString(BackupJsonNames.Migration, migration);
         json.WriteStartArray(BackupJsonNames.Tables);
@@ -253,167 +225,5 @@ public sealed class BackupService(
             .ToListAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return (tables.Count, rows, attachments.Select(a => a.Value).ToList());
-    }
-
-    private async Task<Result<RestoreBackupResponse>> RestoreAsync(Stream input, CancellationToken cancellationToken)
-    {
-        var container = await BackupArchive.DetectAsync(input, cancellationToken);
-        var migration = BackupDatabase.CurrentMigration(db);
-        await using var restorer = new BackupRestorer(db, BackupDatabase.ReadShapes(db), migration, options.Value.BackupLockTimeoutSeconds);
-        using var staging = files.BeginStaging();
-        var missing = 0;
-
-        try
-        {
-            var failure = await ReadAsync(
-                input,
-                container,
-                restorer,
-                async archive => missing = await StageAttachmentsAsync(archive, staging, cancellationToken),
-                cancellationToken);
-            if (failure is not null)
-            {
-                return failure;
-            }
-
-            await restorer.CompleteAsync(cancellationToken);
-        }
-        catch (BackupFileException ex)
-        {
-            return new DomainError(ex.Code, ex.Message);
-        }
-        catch (PostgresException ex) when (ex.SqlState.StartsWith("22", StringComparison.Ordinal)
-            || ex.SqlState.StartsWith("23", StringComparison.Ordinal))
-        {
-            logger.RestoreRejectedData(ex);
-            return new DomainError(
-                ErrorCodes.BackupInvalidFile,
-                "The backup holds data the database rejects. Nothing was changed.");
-        }
-        catch (PostgresException ex) when (ex.SqlState is PostgresErrorCodes.LockNotAvailable
-            or PostgresErrorCodes.DeadlockDetected
-            or PostgresErrorCodes.SerializationFailure)
-        {
-            logger.RestoreDatabaseBusy(ex);
-            return new DomainError(
-                ErrorCodes.ConflictBusy,
-                "The database was busy with other work. Nothing was changed; try again in a moment.");
-        }
-
-        int attachments;
-        try
-        {
-            attachments = staging.Publish();
-        }
-        catch (IOException ex)
-        {
-            logger.RestoreAttachmentMoveFailed(ex);
-            throw;
-        }
-
-        var header = restorer.Header!;
-        db.ChangeTracker.Clear();
-        await StoredSettings.ReloadAsync(db, store, cancellationToken);
-        logger.InstallationRestored(header.CreatedAt, restorer.Tables, restorer.Rows, attachments);
-        if (missing > 0)
-        {
-            logger.RestoredAttachmentsMissing(missing);
-        }
-
-        return new RestoreBackupResponse(header.CreatedAt, restorer.Tables, restorer.Rows, attachments);
-    }
-
-    private async Task<int> StageAttachmentsAsync(ZipArchive? archive, AttachmentStaging staging, CancellationToken cancellationToken)
-    {
-        var expected = await db.TransactionAttachments
-            .IgnoreQueryFilters()
-            .AsNoTracking()
-            .Select(a => new { a.Id, a.Sha256 })
-            .ToListAsync(cancellationToken);
-
-        var missing = 0;
-        foreach (var attachment in expected)
-        {
-            if (archive?.GetEntry(BackupArchive.AttachmentEntry(attachment.Id.Value)) is not { } entry)
-            {
-                missing++;
-                continue;
-            }
-
-            await using var content = await entry.OpenAsync(cancellationToken);
-            var staged = await staging.AddAsync(attachment.Id.Value, content, TransactionAttachment.MaxFileBytes, cancellationToken);
-            if (!string.Equals(staged.Sha256, attachment.Sha256, StringComparison.OrdinalIgnoreCase))
-            {
-                throw new BackupFileException("A file in the backup does not match the checksum recorded for it. Nothing was changed.");
-            }
-        }
-
-        return missing;
-    }
-
-    public static void EnsureSupported(BackupHeader header)
-    {
-        if (header.Format != Format || header.Version != Version) throw new BackupFileException();
-    }
-
-    private async Task<DomainError?> ReadAsync(
-        Stream input,
-        BackupContainer container,
-        IBackupVisitor visitor,
-        Func<ZipArchive?, Task> afterDocument,
-        CancellationToken cancellationToken)
-    {
-        var maximumBytes = options.Value.BackupMaxDecompressedBytes;
-        try
-        {
-            if (container == BackupContainer.Zip)
-            {
-                await using var archive = await ZipArchive.CreateAsync(input, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken);
-                await using (var document = await BackupArchive.Document(archive).OpenAsync(cancellationToken))
-                {
-                    await ReadDocumentAsync(document, maximumBytes, visitor, cancellationToken);
-                }
-
-                await afterDocument(archive);
-            }
-            else
-            {
-                await using var gzip = container == BackupContainer.Gzip
-                    ? new GZipStream(input, CompressionMode.Decompress, leaveOpen: true)
-                    : null;
-                await ReadDocumentAsync(gzip ?? input, maximumBytes, visitor, cancellationToken);
-                await afterDocument(null);
-            }
-
-            return null;
-        }
-        catch (BackupTooLargeException)
-        {
-            return new DomainError(
-                ErrorCodes.BackupTooLarge,
-                $"The backup holds more than {maximumBytes / (1024 * 1024)} MB of data once decompressed.");
-        }
-        catch (BackupFileException ex)
-        {
-            return new DomainError(ex.Code, ex.Message);
-        }
-        catch (AttachmentTooLargeException)
-        {
-            return new DomainError(ErrorCodes.BackupInvalidFile, "A file in the backup is larger than an attachment can be.");
-        }
-        catch (Exception ex) when (ex is JsonException or InvalidDataException)
-        {
-            return new DomainError(ErrorCodes.BackupInvalidFile, "The file is not a Jx Finance backup.");
-        }
-    }
-
-    private static async Task ReadDocumentAsync(
-        Stream document,
-        long maximumBytes,
-        IBackupVisitor visitor,
-        CancellationToken cancellationToken)
-    {
-        await using var limited = new LimitedReadStream(document, maximumBytes);
-        await new BackupReader(visitor).ReadAsync(limited, cancellationToken);
     }
 }

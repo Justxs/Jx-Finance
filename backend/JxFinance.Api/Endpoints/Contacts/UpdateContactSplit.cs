@@ -28,7 +28,7 @@ public sealed class UpdateContactSplitSummary : Summary<UpdateContactSplitEndpoi
     }
 }
 
-public sealed class UpdateContactSplitEndpoint(IContactService contactService)
+public sealed class UpdateContactSplitEndpoint(IContactSplitService splitService)
     : Endpoint<UpdateContactSplitRequest, ContactSplitResponse>
 {
     public override void Configure()
@@ -39,5 +39,5 @@ public sealed class UpdateContactSplitEndpoint(IContactService contactService)
     }
 
     public override async Task HandleAsync(UpdateContactSplitRequest req, CancellationToken ct) =>
-        await Send.OkOrProblemAsync(await contactService.UpdateSplitAsync(req, ct), ct);
+        await Send.OkOrProblemAsync(await splitService.UpdateSplitAsync(req, ct), ct);
 }

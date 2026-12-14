@@ -24,7 +24,7 @@ public sealed class GetContactEntriesSummary : Summary<GetContactEntriesEndpoint
     }
 }
 
-public sealed class GetContactEntriesEndpoint(IContactService contactService)
+public sealed class GetContactEntriesEndpoint(IContactPaymentService paymentService)
     : Endpoint<GetContactEntriesRequest, PagedResponse<ContactEntryResponse>>
 {
     public override void Configure()
@@ -35,5 +35,5 @@ public sealed class GetContactEntriesEndpoint(IContactService contactService)
     }
 
     public override async Task HandleAsync(GetContactEntriesRequest req, CancellationToken ct) =>
-        await Send.OkOrProblemAsync(await contactService.GetEntriesAsync(req, ct), ct);
+        await Send.OkOrProblemAsync(await paymentService.GetEntriesAsync(req, ct), ct);
 }

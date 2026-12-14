@@ -51,7 +51,7 @@ public sealed class CreateSharedExpenseSummary : Summary<CreateSharedExpenseEndp
     }
 }
 
-public sealed class CreateSharedExpenseEndpoint(ISettleUpService settleUpService)
+public sealed class CreateSharedExpenseEndpoint(ISharedExpenseService sharedExpenseService)
     : Endpoint<CreateSharedExpenseRequest, SharedExpenseResponse>
 {
     public override void Configure()
@@ -63,7 +63,7 @@ public sealed class CreateSharedExpenseEndpoint(ISettleUpService settleUpService
 
     public override async Task HandleAsync(CreateSharedExpenseRequest req, CancellationToken ct) =>
         await Send.CreatedOrProblemAsync(
-            await settleUpService.CreateSharedExpenseAsync(req, ct),
+            await sharedExpenseService.CreateSharedExpenseAsync(req, ct),
             expense => expense.Id,
             ct);
 }

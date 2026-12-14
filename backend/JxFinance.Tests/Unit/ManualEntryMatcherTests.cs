@@ -1,6 +1,6 @@
 using System.Globalization;
 using JxFinance.Domain.Transactions;
-using JxFinance.Endpoints.Imports.Matching;
+using JxFinance.Endpoints.Imports.Shared;
 
 namespace JxFinance.Tests.Unit;
 

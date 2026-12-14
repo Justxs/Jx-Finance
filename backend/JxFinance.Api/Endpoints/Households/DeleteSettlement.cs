@@ -19,7 +19,7 @@ public sealed class DeleteSettlementSummary : Summary<DeleteSettlementEndpoint>
     }
 }
 
-public sealed class DeleteSettlementEndpoint(ISettleUpService settleUpService) : DeleteEndpoint
+public sealed class DeleteSettlementEndpoint(ISettlementService settlementService) : DeleteEndpoint
 {
     private const string HouseholdParameter = "id";
 
@@ -33,5 +33,5 @@ public sealed class DeleteSettlementEndpoint(ISettleUpService settleUpService) :
     }
 
     protected override Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken ct) =>
-        settleUpService.DeleteSettlementAsync(Route<Guid>(HouseholdParameter), id, ct);
+        settlementService.DeleteSettlementAsync(Route<Guid>(HouseholdParameter), id, ct);
 }

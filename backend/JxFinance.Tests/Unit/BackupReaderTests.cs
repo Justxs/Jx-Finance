@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.Json;
 using JxFinance.Endpoints.Backups.Interfaces;
-using JxFinance.Endpoints.Backups.Services;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Infrastructure.Backups;
 
@@ -9,7 +8,7 @@ namespace JxFinance.Tests.Unit;
 
 public sealed class BackupReaderTests
 {
-    private const string Header = "\"" + BackupJsonNames.Format + "\":\"" + BackupService.Format
+    private const string Header = "\"" + BackupJsonNames.Format + "\":\"" + BackupFormat.Name
         + "\",\"" + BackupJsonNames.Version + "\":1,\"" + BackupJsonNames.CreatedAt + "\":\"2026-09-19T08:00:00+00:00\",\""
         + BackupJsonNames.Migration + "\":\"m1\"";
 
@@ -24,7 +23,7 @@ public sealed class BackupReaderTests
 
         await new BackupReader(recorder).ReadAsync(new TrickleStream(Encoding.UTF8.GetBytes(json)), TestContext.Current.CancellationToken);
 
-        Assert.Equal(new BackupHeader(BackupService.Format, 1, new DateTimeOffset(2026, 9, 19, 8, 0, 0, TimeSpan.Zero), "m1"), recorder.Header);
+        Assert.Equal(new BackupHeader(BackupFormat.Name, 1, new DateTimeOffset(2026, 9, 19, 8, 0, 0, TimeSpan.Zero), "m1"), recorder.Header);
         Assert.Equal(["begin A Id,Note", "end", "begin B Id", "end"], recorder.Events);
         Assert.Equal(5_001, recorder.Rows.Count);
         Assert.Equal(["4999", null], recorder.Rows[4_999]);
@@ -34,7 +33,7 @@ public sealed class BackupReaderTests
     [Theory]
     [InlineData("[]")]
     [InlineData("{}")]
-    [InlineData("{\"" + BackupJsonNames.Format + "\":\"" + BackupService.Format + "\"}")]
+    [InlineData("{\"" + BackupJsonNames.Format + "\":\"" + BackupFormat.Name + "\"}")]
     [InlineData("{\"tables\":[]}")]
     [InlineData("{" + Header + ",\"tables\":[{\"name\":\"A\",\"rows\":[]}]}")]
     [InlineData("{" + Header + ",\"tables\":[{\"name\":\"A\",\"columns\":[\"Id\"]}]}")]

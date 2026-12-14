@@ -24,7 +24,7 @@ public sealed class GetPortfolioSummary : Summary<GetPortfolioEndpoint, GetPortf
     }
 }
 
-public sealed class GetPortfolioEndpoint(IInvestmentService investmentService)
+public sealed class GetPortfolioEndpoint(IPortfolioService portfolioService)
     : Endpoint<GetPortfolioRequest, PortfolioResponse>
 {
     public override void Configure()
@@ -34,5 +34,5 @@ public sealed class GetPortfolioEndpoint(IInvestmentService investmentService)
     }
 
     public override async Task HandleAsync(GetPortfolioRequest req, CancellationToken ct) =>
-        await Send.OkAsync(await investmentService.GetPortfolioAsync(req, ct), ct);
+        await Send.OkAsync(await portfolioService.GetPortfolioAsync(req, ct), ct);
 }

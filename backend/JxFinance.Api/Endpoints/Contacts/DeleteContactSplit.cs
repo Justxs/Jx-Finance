@@ -16,7 +16,7 @@ public sealed class DeleteContactSplitSummary : Summary<DeleteContactSplitEndpoi
     }
 }
 
-public sealed class DeleteContactSplitEndpoint(IContactService contactService) : DeleteEndpoint
+public sealed class DeleteContactSplitEndpoint(IContactSplitService splitService) : DeleteEndpoint
 {
     public override void Configure()
     {
@@ -25,5 +25,5 @@ public sealed class DeleteContactSplitEndpoint(IContactService contactService) :
         Description(d => d.ProducesProblemDetails(404));
     }
 
-    protected override Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken ct) => contactService.DeleteSplitAsync(id, ct);
+    protected override Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken ct) => splitService.DeleteSplitAsync(id, ct);
 }

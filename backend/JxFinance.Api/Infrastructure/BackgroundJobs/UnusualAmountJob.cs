@@ -1,11 +1,9 @@
-using System.Globalization;
 using JxFinance.Common.Notifications;
 using JxFinance.Common.Settings;
 using JxFinance.Common.Unusual;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Categories;
 using JxFinance.Domain.Notifications;
-using JxFinance.Domain.RecurringBills;
 using JxFinance.Domain.Transactions;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +18,6 @@ public sealed class UnusualAmountJob(
     public const int MaxPagesPerRun = 40;
     public const int NotifyWithinDays = 45;
     public const int SummaryAbove = 3;
-    public const int TitleMaxLength = 200;
 
     protected override string Name => "Unusual amount scan";
 
@@ -36,7 +33,12 @@ public sealed class UnusualAmountJob(
         await using var transaction = await db.Database.BeginLockedAsync(AppLock.UnusualAmounts, ct);
 
         var backfillStart = await db.Transactions.IgnoreQueryFilters().MinAsync(t => t.UnusualCheckedAt, ct);
-        var pass = new Pass(db, clock.UtcNow, clock.Today.AddDays(-NotifyWithinDays), backfillStart);
+        var pass = new Pass(
+            db,
+            services.GetRequiredService<IPriceRiseDetector>(),
+            clock.UtcNow,
+            clock.Today.AddDays(-NotifyWithinDays),
+            backfillStart);
 
         for (var page = 0; page < MaxPagesPerRun; page++)
         {
@@ -91,7 +93,7 @@ public sealed class UnusualAmountJob(
         .Take(PageSize)
         .ToListAsync(ct);
 
-    private async Task PublishAsync(
+    private static async Task PublishAsync(
         AppDbContext db,
         IServiceProvider services,
         Pass pass,
@@ -106,22 +108,7 @@ public sealed class UnusualAmountJob(
             .ToHashSetAsync(ct);
         var flagged = pass.Flagged.Where(f => !alreadyFlagged.Contains(f.Row.Id.Value)).ToList();
 
-        var billIds = pass.Rises.Select(r => (Guid?)r.BillId).Distinct().ToList();
-        var raisedBefore = await db.Notifications
-            .IgnoreQueryFilters(QueryFilters.OwnerOnly)
-            .Where(n => n.Type == NotificationType.RecurringPriceRise && billIds.Contains(n.RelatedId))
-            .Select(n => n.Payload)
-            .ToListAsync(ct);
-        var raisedTransactions = raisedBefore.Select(p => p?.TransactionId).OfType<Guid>().ToHashSet();
-        var rises = new List<PriceRise>();
-        foreach (var owner in pass.Rises.Where(r => !raisedTransactions.Contains(r.TransactionId)).GroupBy(r => r.OwnerId))
-        {
-            await using var ownerScope = UserScope(owner.Key);
-            var ownerDb = ownerScope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var accountIds = owner.Select(r => r.AccountId).Distinct().ToList();
-            var visible = await ownerDb.Accounts.Where(a => accountIds.Contains(a.Id)).Select(a => a.Id).ToHashSetAsync(ct);
-            rises.AddRange(owner.Where(r => visible.Contains(r.AccountId)));
-        }
+        var rises = await services.GetRequiredService<IPriceRiseDetector>().NotificationsAsync(pass.Rises, ct);
 
         IReadOnlyCollection<Notification> notifications =
         [
@@ -130,7 +117,7 @@ public sealed class UnusualAmountJob(
                 .SelectMany(owner => owner.Count() > SummaryAbove
                     ? [Summary(owner.Key, [.. owner])]
                     : owner.Select(item => Flag(item, reportingCurrency))),
-            .. rises.Select(Rise),
+            .. rises,
         ];
         await services.GetRequiredService<INotificationPublisher>().PublishAllAsync(notifications, ct);
     }
@@ -139,12 +126,12 @@ public sealed class UnusualAmountJob(
     {
         UserId = item.Row.OwnerId,
         Type = NotificationType.UnusualAmount,
-        Title = Title(item.Row.Description),
+        Title = NotificationFields.Title(item.Row.Description),
         Payload = new NotificationPayload
         {
             TransactionId = item.Row.Id.Value,
-            Amount = Amount(item.Row.ReportingAmount),
-            TypicalAmount = Amount(item.Verdict.TypicalAmount),
+            Amount = NotificationFields.Amount(item.Row.ReportingAmount),
+            TypicalAmount = NotificationFields.Amount(item.Verdict.TypicalAmount),
             Factor = item.Verdict.Factor,
             Currency = reportingCurrency,
         },
@@ -159,34 +146,17 @@ public sealed class UnusualAmountJob(
         {
             UserId = ownerId,
             Type = NotificationType.UnusualAmounts,
-            Title = Title(string.Join(", ", names) + (items.Count > names.Count && names.Count > 0 ? "…" : string.Empty)),
+            Title = NotificationFields.Title(string.Join(", ", names) + (items.Count > names.Count && names.Count > 0 ? "…" : string.Empty)),
             Payload = new NotificationPayload { Count = items.Count },
         };
     }
 
-    private static Notification Rise(PriceRise rise) => new()
-    {
-        UserId = rise.OwnerId,
-        Type = NotificationType.RecurringPriceRise,
-        Title = Title(rise.BillName),
-        Payload = new NotificationPayload
-        {
-            BillId = rise.BillId,
-            TransactionId = rise.TransactionId,
-            Amount = Amount(rise.Comparison.Charged),
-            TypicalAmount = Amount(rise.Comparison.Expected),
-            Currency = rise.Currency,
-        },
-        RelatedType = NotificationRelated.RecurringBill,
-        RelatedId = rise.BillId,
-    };
-
-    private static string Amount(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
-
-    private static string Title(string? text) =>
-        string.IsNullOrWhiteSpace(text) ? "—" : TextLimit.Cut(text, TitleMaxLength);
-
-    private sealed class Pass(AppDbContext db, DateTimeOffset now, DateOnly notifyFrom, DateTimeOffset? backfillStart)
+    private sealed class Pass(
+        AppDbContext db,
+        IPriceRiseDetector priceRises,
+        DateTimeOffset now,
+        DateOnly notifyFrom,
+        DateTimeOffset? backfillStart)
     {
         public List<FlaggedRow> Flagged { get; } = [];
 
@@ -238,42 +208,7 @@ public sealed class UnusualAmountJob(
                     row.Currency,
                     row.PayeeKey!))
                 .ToList();
-            var accountIds = charges.Select(charge => charge.AccountId).Distinct().ToList();
-            if (accountIds.Count == 0)
-            {
-                return;
-            }
-
-            var bills = await (
-                    from b in db.RecurringBills.IgnoreQueryFilters(QueryFilters.OwnerOnly).AsNoTracking()
-                    join a in db.Accounts.IgnoreQueryFilters(QueryFilters.OwnerOnly) on b.AccountId equals (AccountId?)a.Id
-                    where b.IsActive && b.Shape == RecurringBillShape.Expense && accountIds.Contains(a.Id)
-                    select new { Bill = b, a.StartingBalance.Currency })
-                .ToListAsync(ct);
-            var matched = charges
-                .SelectMany(charge => bills
-                    .Select(b => (charge, b.Bill, Target: BillMatchTarget.Of(b.Bill, b.Currency)))
-                    .Where(m => PriceRiseMatcher.Matches(m.Target, charge)))
-                .ToList();
-            if (matched.Count == 0)
-            {
-                return;
-            }
-
-            var history = await PriceRiseMatcher.LoadChargesAsync(
-                db.Transactions.IgnoreQueryFilters(QueryFilters.OwnerOnly),
-                [.. matched.Select(m => m.charge.AccountId).Distinct()],
-                [.. matched.SelectMany(m => m.Target.Keys).Distinct()],
-                matched.Min(m => m.charge.Date),
-                FlowType.Expense,
-                ct);
-            foreach (var (charge, bill, target) in matched)
-            {
-                if (PriceRiseMatcher.Compare(target, charge, history) is { IsRise: true } comparison)
-                {
-                    Rises.Add(new PriceRise(bill.UserId, charge.AccountId, bill.Id.Value, bill.Name, charge.TransactionId, comparison, target.Currency));
-                }
-            }
+            Rises.AddRange(await priceRises.FindAsync(charges, ct));
         }
 
         private bool Notifies(PageRow row) => row.UpdatedAt > backfillStart && row.Date >= notifyFrom;
@@ -295,13 +230,4 @@ public sealed class UnusualAmountJob(
         DateTimeOffset UpdatedAt);
 
     private sealed record FlaggedRow(PageRow Row, UnusualVerdict Verdict);
-
-    private sealed record PriceRise(
-        Guid OwnerId,
-        AccountId AccountId,
-        Guid BillId,
-        string BillName,
-        Guid TransactionId,
-        PriceComparison Comparison,
-        Currency Currency);
 }

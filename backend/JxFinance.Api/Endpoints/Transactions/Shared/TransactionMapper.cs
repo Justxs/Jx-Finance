@@ -3,9 +3,8 @@ using JxFinance.Domain.Categories;
 using JxFinance.Domain.Tags;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Transactions.CreateTransaction;
-using JxFinance.Endpoints.Transactions.Shared;
 
-namespace JxFinance.Endpoints.Transactions.Mappers;
+namespace JxFinance.Endpoints.Transactions.Shared;
 
 public static class TransactionMapper
 {

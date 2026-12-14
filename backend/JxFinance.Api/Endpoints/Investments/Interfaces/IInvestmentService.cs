@@ -1,6 +1,5 @@
 using JxFinance.Endpoints.Investments.CreateInvestmentTransaction;
 using JxFinance.Endpoints.Investments.GetInvestmentTransactions;
-using JxFinance.Endpoints.Investments.GetPortfolio;
 using JxFinance.Endpoints.Investments.Shared;
 using JxFinance.Endpoints.Investments.UpdateInvestmentTransaction;
 
@@ -8,8 +7,6 @@ namespace JxFinance.Endpoints.Investments.Interfaces;
 
 public interface IInvestmentService
 {
-    Task<PortfolioResponse> GetPortfolioAsync(GetPortfolioRequest request, CancellationToken cancellationToken);
-
     Task<PagedResponse<InvestmentTransactionResponse>> GetTransactionsAsync(
         GetInvestmentTransactionsRequest request,
         CancellationToken cancellationToken);

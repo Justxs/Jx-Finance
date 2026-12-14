@@ -1,4 +1,4 @@
-using JxFinance.Endpoints.Imports.Inbox;
+using JxFinance.Endpoints.Imports.Shared;
 
 namespace JxFinance.Endpoints.Imports.Interfaces;
 
