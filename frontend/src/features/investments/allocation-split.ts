@@ -6,7 +6,7 @@ interface AllocationBucket {
   target: number;
 }
 
-function cents(value: number) {
+export function cents(value: number) {
   return Math.max(0, Math.round(value * 100));
 }
 

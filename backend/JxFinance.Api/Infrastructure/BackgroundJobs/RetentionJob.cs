@@ -19,7 +19,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, ILogger<RetentionJ
     protected override async Task RunAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        var files = services.GetRequiredService<AttachmentStore>();
+        var files = services.GetRequiredService<IAttachmentStore>();
         var now = services.GetRequiredService<IClock>().UtcNow;
 
         await StepAsync("audit log", async () =>

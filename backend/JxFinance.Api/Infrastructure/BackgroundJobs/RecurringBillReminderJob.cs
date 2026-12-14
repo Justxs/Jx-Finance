@@ -15,7 +15,7 @@ public sealed class RecurringBillReminderJob(
 
 
     protected override Task RunAsync(IServiceProvider services, CancellationToken ct) =>
-        NotificationScan.RunAsync(services, AppLock.RecurringBillReminders, () => PickAsync(services, ct), ct);
+        services.GetRequiredService<INotificationScan>().RunAsync(AppLock.RecurringBillReminders, () => PickAsync(services, ct), ct);
 
     private static async Task<IReadOnlyCollection<Notification>> PickAsync(IServiceProvider services, CancellationToken ct)
     {

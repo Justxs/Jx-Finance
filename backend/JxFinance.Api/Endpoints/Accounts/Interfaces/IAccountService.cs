@@ -1,4 +1,3 @@
-using JxFinance.Domain.Accounts;
 using JxFinance.Endpoints.Accounts.CreateAccount;
 using JxFinance.Endpoints.Accounts.GetAccounts;
 using JxFinance.Endpoints.Accounts.Shared;
@@ -8,12 +7,6 @@ namespace JxFinance.Endpoints.Accounts.Interfaces;
 
 public interface IAccountService
 {
-    Task<(decimal Total, bool IsComplete)> GetReportingTotalAsync(DateOnly? asOf, CancellationToken cancellationToken);
-
-    Task<IReadOnlyDictionary<AccountId, decimal>> GetReportingBalancesAsync(
-        IReadOnlyCollection<AccountId> accountIds,
-        CancellationToken cancellationToken);
-
     Task<IReadOnlyList<AccountResponse>> GetAllAsync(
         GetAccountsRequest request,
         CancellationToken cancellationToken);

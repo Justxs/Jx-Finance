@@ -829,7 +829,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         var migration = Unzip(await DownloadAsync((await CreateBackupAsync()).Id))[BackupJsonNames.Migration]!.GetValue<string>();
         var file = await OversizedBackupAsync(migration);
         var id = Guid.NewGuid();
-        await Services.GetRequiredService<BackupStore>().AddAsync(
+        await Services.GetRequiredService<IBackupStore>().AddAsync(
             id,
             async stream =>
             {

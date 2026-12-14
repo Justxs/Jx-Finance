@@ -1,40 +1,15 @@
 import { type LinkOptions, linkOptions } from "@tanstack/react-router";
 import { CircleCheck, CircleDashed } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { MonthAccountCoverage, MonthChecklist } from "@/api/generated/model";
+import type { MonthChecklist } from "@/api/generated/model";
 import { Button } from "@/components/ui/button/button";
 import { Rows } from "@/components/ui/rows/rows";
 import { TextLink } from "@/components/ui/text-link/text-link";
 import { useIsoDate, useMoney } from "@/hooks/use-formatters";
 import { monthBounds, monthDate } from "@/lib/calendar";
+import { needsReconciling } from "@/lib/month-close";
 import { INCOME_TONE } from "@/lib/tone";
 import { cn } from "@/lib/utils";
-
-export function openItemCount(checklist: MonthChecklist) {
-  return (
-    checklist.uncategorized +
-    (checklist.unusual ?? 0) +
-    checklist.duplicates +
-    (checklist.unconfirmedRecurring ?? 0)
-  );
-}
-
-function needsReconciling(entry: MonthAccountCoverage) {
-  return entry.state === "differs" || entry.state === "behind";
-}
-
-export function attentionCount(checklist: MonthChecklist) {
-  const counts = [
-    checklist.uncategorized,
-    checklist.unusual,
-    checklist.duplicates,
-    checklist.unconfirmedRecurring,
-  ];
-  return (
-    counts.filter((count) => (count ?? 0) > 0).length +
-    checklist.accounts.filter(needsReconciling).length
-  );
-}
 
 const accountTexts = {
   reconciled: "monthClose.checklist.reconciled",
@@ -49,10 +24,6 @@ const otherCurrencyTexts = {
   imported: "monthClose.checklist.otherBehind",
   behind: "monthClose.checklist.otherBehind",
 } as const;
-
-export function openLineCount(checklist: MonthChecklist) {
-  return openItemCount(checklist) + checklist.accounts.filter(needsReconciling).length;
-}
 
 type ChecklistKind = "uncategorized" | "unusual" | "duplicates" | "recurring" | "accounts";
 

@@ -11,7 +11,7 @@ namespace JxFinance.Endpoints.Dashboard.Services;
 [RegisterService<IGettingStartedService>(LifeTime.Scoped)]
 public sealed class GettingStartedService(
     AppDbContext db,
-    BackupStore backups,
+    IBackupStore backups,
     IInstanceSettingsStore settings,
     IClock clock) : IGettingStartedService
 {

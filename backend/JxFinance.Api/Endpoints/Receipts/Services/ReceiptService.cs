@@ -28,9 +28,9 @@ namespace JxFinance.Endpoints.Receipts.Services;
 [RegisterService<IReceiptService>(LifeTime.Scoped)]
 public sealed class ReceiptService(
     AppDbContext db,
-    AttachmentStore files,
+    IAttachmentStore files,
     IReceiptReader reader,
-    ICategorizationRuleService rules,
+    ICategorizationRuleRunner rules,
     IInstanceSettingsStore store,
     IReferenceGuard references,
     IClock clock) : IReceiptService
@@ -217,7 +217,7 @@ public sealed class ReceiptService(
         StoredAttachment copied;
         try
         {
-            copied = await AttachmentStore.CopyAsync(upload.Content, content, string.Empty, TransactionAttachment.MaxFileBytes, cancellationToken);
+            copied = await HashingCopy.CopyAsync(upload.Content, content, string.Empty, TransactionAttachment.MaxFileBytes, cancellationToken);
         }
         catch (AttachmentTooLargeException)
         {

@@ -24,7 +24,7 @@ namespace JxFinance.Endpoints.Users.Services;
 [RegisterService<IUserExportService>(LifeTime.Scoped)]
 public sealed class UserExportService(
     AppDbContext db,
-    AttachmentStore files,
+    IAttachmentStore files,
     IUserJournalSource journalSource,
     ICurrentUser currentUser,
     IClock clock,

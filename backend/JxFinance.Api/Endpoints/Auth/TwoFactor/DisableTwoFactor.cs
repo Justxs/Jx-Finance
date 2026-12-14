@@ -18,7 +18,7 @@ public sealed class DisableTwoFactorSummary : Summary<DisableTwoFactorEndpoint, 
     }
 }
 
-public sealed class DisableTwoFactorEndpoint(IAuthService authService)
+public sealed class DisableTwoFactorEndpoint(ITwoFactorService twoFactor)
     : Endpoint<ReauthenticateRequest>
 {
     public override void Configure()
@@ -30,5 +30,5 @@ public sealed class DisableTwoFactorEndpoint(IAuthService authService)
     }
 
     public override async Task HandleAsync(ReauthenticateRequest req, CancellationToken ct) =>
-        await Send.NoContentOrProblemAsync(await authService.DisableTwoFactorAsync(req.Password, ct), ct);
+        await Send.NoContentOrProblemAsync(await twoFactor.DisableTwoFactorAsync(req.Password, ct), ct);
 }

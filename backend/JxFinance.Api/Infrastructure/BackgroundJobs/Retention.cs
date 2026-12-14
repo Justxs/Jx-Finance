@@ -90,7 +90,7 @@ internal static class Retention
 
     internal static async Task<int> PurgeDeletedAsync(
         AppDbContext db,
-        AttachmentStore files,
+        IAttachmentStore files,
         DateTimeOffset now,
         CancellationToken ct)
     {
@@ -135,7 +135,7 @@ internal static class Retention
 
     internal static async Task<int> DeleteAttachmentsAsync(
         AppDbContext db,
-        AttachmentStore files,
+        IAttachmentStore files,
         IQueryable<TransactionAttachment> attachments,
         CancellationToken ct)
     {

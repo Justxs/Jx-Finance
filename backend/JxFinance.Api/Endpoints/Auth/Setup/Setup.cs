@@ -41,7 +41,7 @@ public sealed class SetupSummary : Summary<SetupEndpoint, SetupRequest>
     }
 }
 
-public sealed class SetupEndpoint(IAuthService authService) : Endpoint<SetupRequest, UserProfileResponse>
+public sealed class SetupEndpoint(IAuthService authService, IUserProfiles profiles) : Endpoint<SetupRequest, UserProfileResponse>
 {
     public override void Configure()
     {
@@ -61,7 +61,7 @@ public sealed class SetupEndpoint(IAuthService authService) : Endpoint<SetupRequ
             return;
         }
 
-        var profile = await authService.ToProfileAsync(user);
+        var profile = await profiles.ToProfileAsync(user);
         await Send.OkAsync(profile, ct);
     }
 }

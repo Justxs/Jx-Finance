@@ -24,7 +24,7 @@ public sealed class MonthCloseReminderJob(
             return;
         }
 
-        await NotificationScan.RunAsync(services, AppLock.MonthCloseReminders, () => PickAsync(services, month, ct), ct);
+        await services.GetRequiredService<INotificationScan>().RunAsync(AppLock.MonthCloseReminders, () => PickAsync(services, month, ct), ct);
     }
 
     private static async Task<IReadOnlyCollection<Notification>> PickAsync(IServiceProvider services, DateOnly month, CancellationToken ct)

@@ -25,15 +25,13 @@ import {
 import { Rows } from "@/components/ui/rows/rows";
 import { IconButtonSkeleton, Skeleton } from "@/components/ui/skeleton/skeleton";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
-import { useDate, useMoney, useMonthName, useNumberFormat } from "@/hooks/use-formatters";
 import { unreadParams } from "@/lib/app-shell";
-import { monthKeyOfIso, parseIso } from "@/lib/calendar";
-import { maskDigits } from "@/lib/mask-amount";
+import { monthKeyOfIso } from "@/lib/calendar";
 import { pendingId } from "@/lib/mutations";
 import { sidebarRowClass } from "@/lib/navigation";
 import { optimisticRemoval, optimisticUpdate } from "@/lib/optimistic";
 import { cn } from "@/lib/utils";
-import { useAmountsHidden } from "@/stores/privacy-store";
+import { useNotificationText } from "./notification-text";
 
 type SidebarState = "expanded" | "collapsed";
 
@@ -133,11 +131,7 @@ function popoverPosition(sidebar: SidebarState | undefined) {
 
 export function NotificationBell({ sidebar }: Readonly<Props>) {
   const { t } = useTranslation();
-  const date = useDate();
-  const money = useMoney();
-  const factorFormat = useNumberFormat({ maximumFractionDigits: 1 });
-  const monthName = useMonthName();
-  const amountsHidden = useAmountsHidden();
+  const describe = useNotificationText();
   const [open, setOpen] = useState(false);
 
   const unreadKey = getNotificationsQueryKey(unreadParams);
@@ -158,85 +152,6 @@ export function NotificationBell({ sidebar }: Readonly<Props>) {
       apply: noNotifications,
     }),
   });
-
-  function serverMessage(notification: NotificationResponse) {
-    return amountsHidden ? maskDigits(notification.message) : notification.message;
-  }
-
-  function describeBudget(notification: NotificationResponse) {
-    const { thresholdPercent, period } = notification.payload;
-    if (!period) {
-      return serverMessage(notification);
-    }
-
-    const periodName = t(`budgets.periods.${period}`);
-    return notification.type === "budgetExceeded"
-      ? t("notifications.budgetExceeded", { period: periodName })
-      : t("notifications.budgetWarning", { period: periodName, percent: thresholdPercent ?? 80 });
-  }
-
-  function describe(notification: NotificationResponse) {
-    const { dueDate, shape, amount, typicalAmount, factor, count, currency, month, digest } =
-      notification.payload;
-    const inCurrency = currency ?? undefined;
-
-    switch (notification.type) {
-      case "billDue": {
-        const due = dueDate ? parseIso(dueDate) : null;
-        return due
-          ? t(`notifications.billDue.${shape ?? "expense"}`, { date: date.format(due) })
-          : serverMessage(notification);
-      }
-      case "unusualAmount":
-        return amount && typicalAmount && factor
-          ? t("notifications.unusualAmount", {
-              amount: money.format(Number(amount), inCurrency),
-              typical: money.format(Number(typicalAmount), inCurrency),
-              factor: factorFormat.format(factor),
-            })
-          : serverMessage(notification);
-      case "unusualAmounts":
-        return count ? t("notifications.unusualAmounts", { count }) : serverMessage(notification);
-      case "recurringPriceRise":
-        return amount && typicalAmount
-          ? t("notifications.recurringPriceRise", {
-              amount: money.format(Number(amount), inCurrency),
-              expected: money.format(Number(typicalAmount), inCurrency),
-            })
-          : serverMessage(notification);
-      case "monthReadyToClose":
-        return month
-          ? t("notifications.monthReadyToClose", { month: monthName(month) })
-          : serverMessage(notification);
-      case "warrantyExpiring": {
-        const warrantyUntil = dueDate ? parseIso(dueDate) : null;
-        return warrantyUntil
-          ? t("notifications.warrantyExpiring", { date: date.format(warrantyUntil) })
-          : serverMessage(notification);
-      }
-      case "importWaiting":
-        return t("notifications.importWaiting");
-      case "lowBalance": {
-        const belowZeroOn = dueDate ? parseIso(dueDate) : null;
-        return belowZeroOn && amount
-          ? t("notifications.lowBalance", {
-              date: date.format(belowZeroOn),
-              amount: money.format(Number(amount), inCurrency),
-            })
-          : serverMessage(notification);
-      }
-      case "monthlyDigest":
-        return digest
-          ? t("notifications.monthlyDigest", {
-              income: money.format(Number(digest.income), digest.currency),
-              expense: money.format(Number(digest.expense), digest.currency),
-              net: money.formatSigned(Number(digest.net), "auto", digest.currency),
-            })
-          : serverMessage(notification);
-      default:
-        return describeBudget(notification);
-    }
-  }
 
   function entryState(notification: NotificationResponse) {
     return cn(entryClassName, pendingId(markReadMutation) === notification.id && "stale");

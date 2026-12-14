@@ -17,12 +17,15 @@ import { MoneyPairField, useServerForm } from "@/components/form";
 import { FormError } from "@/components/form-error/form-error";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
 import { RuledLine } from "@/components/ui/ruled-line/ruled-line";
-import { type CashEffectInput, cashEffect } from "@/features/investments/cash-effect";
+import {
+  type CashEffectInput,
+  cashEffect,
+  hasNoCashEffect,
+} from "@/features/investments/cash-effect";
 import {
   entryTypes,
   isTrade,
   movesHolding,
-  movesNoCash,
   receivesShares,
   requiresRelatedSecurity,
   requiresSecurity,
@@ -92,7 +95,7 @@ function CashEffectLine({ input, currency }: Readonly<CashEffectProps>) {
   const effect = effectText === null ? null : Number(effectText);
 
   let text = EMPTY_VALUE;
-  if (movesNoCash(input.type) || (input.type === "merger" && input.amount.trim() === "")) {
+  if (hasNoCashEffect(input)) {
     text = t("investments.entry.noCash");
   } else if (effect !== null) {
     text = money.formatSigned(effect, "auto", currency);

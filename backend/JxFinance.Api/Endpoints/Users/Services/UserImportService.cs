@@ -17,7 +17,7 @@ namespace JxFinance.Endpoints.Users.Services;
 [RegisterService<IUserImportService>(LifeTime.Scoped)]
 public sealed class UserImportService(
     AppDbContext db,
-    AttachmentStore files,
+    IAttachmentStore files,
     ICurrentUser currentUser,
     IOptions<AppOptions> options,
     ILogger<UserImportService> logger) : IUserImportService

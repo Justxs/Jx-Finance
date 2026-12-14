@@ -9,17 +9,14 @@ import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { SignedAmount } from "@/components/signed-amount/signed-amount";
 import { Button, buttonVariants } from "@/components/ui/button/button";
 import { Section, SectionTitle } from "@/components/ui/section/section";
-import {
-  CloseChecklist,
-  attentionCount,
-  openItemCount,
-} from "@/features/month-close/close-checklist/close-checklist";
+import { CloseChecklist } from "@/features/month-close/close-checklist/close-checklist";
 import { useMonthCloser } from "@/features/month-close/close-form/use-month-closer";
 import { keptShare } from "@/features/month-close/kept-share";
 import { monthTitleKey, statusMarkers } from "@/features/month-close/status-markers";
 import { useMonthName, usePercent } from "@/hooks/use-formatters";
 import { useTodayDate } from "@/hooks/use-settings";
 import { latestEndedMonth } from "@/lib/calendar";
+import { attentionCount, openItemCount } from "@/lib/month-close";
 import { cn } from "@/lib/utils";
 import { hideMonthClosePrompt, useMonthClosePromptHidden } from "@/stores/month-close-prompt-store";
 

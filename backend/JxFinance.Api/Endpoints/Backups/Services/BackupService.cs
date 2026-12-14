@@ -21,11 +21,11 @@ namespace JxFinance.Endpoints.Backups.Services;
 [RegisterService<IBackupService>(LifeTime.Scoped)]
 public sealed class BackupService(
     AppDbContext db,
-    BackupStore backups,
-    AttachmentStore files,
+    IBackupStore backups,
+    IAttachmentStore files,
     IInstanceSettingsStore store,
     IClock clock,
-    IAuthService authService,
+    IReauthenticator reauthenticator,
     IOptions<AppOptions> options,
     ILogger<BackupService> logger) : IBackupService
 {
@@ -156,7 +156,7 @@ public sealed class BackupService(
 
     public async Task<Result<RestoreBackupResponse>> RestoreAsync(Guid id, string password, CancellationToken cancellationToken)
     {
-        var reauthenticated = await authService.ReauthenticateAsync(
+        var reauthenticated = await reauthenticator.ReauthenticateAsync(
             password,
             new DomainError(ErrorCodes.AccessForbidden, "Only administrators can restore a backup."),
             cancellationToken);

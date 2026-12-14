@@ -15,7 +15,8 @@ public sealed class PasskeyService(
     UserManager<AppUser> userManager,
     IPasskeyHandler<AppUser> handler,
     PasskeyStateCookie stateCookie,
-    IAuthService authService,
+    IReauthenticator reauthenticator,
+    IUserProfiles profiles,
     ISessionService sessionService,
     IHttpContextAccessor httpContextAccessor,
     IOptions<AppOptions> options,
@@ -47,7 +48,7 @@ public sealed class PasskeyService(
             return Unavailable;
         }
 
-        var reauthenticated = await authService.ReauthenticateAsync(password, UserMissing, cancellationToken);
+        var reauthenticated = await reauthenticator.ReauthenticateAsync(password, UserMissing, cancellationToken);
         if (!reauthenticated.TryGetValue(out var user))
         {
             return reauthenticated.Error;
@@ -68,7 +69,7 @@ public sealed class PasskeyService(
     public async Task<Result<PasskeyResponse>> AddAsync(AddPasskeyRequest request, CancellationToken cancellationToken)
     {
         var state = stateCookie.Take(PasskeyCeremony.Registration);
-        if (await authService.CurrentAsync(cancellationToken) is not { } user)
+        if (await reauthenticator.CurrentAsync(cancellationToken) is not { } user)
         {
             return UserMissing;
         }
@@ -101,7 +102,7 @@ public sealed class PasskeyService(
     }
 
     public async Task<IReadOnlyList<PasskeyResponse>> ListAsync(CancellationToken cancellationToken) =>
-        await authService.CurrentAsync(cancellationToken) is { } user
+        await reauthenticator.CurrentAsync(cancellationToken) is { } user
             ? (await userManager.GetPasskeysAsync(user)).OrderBy(p => p.CreatedAt).Select(ToResponse).ToList()
             : [];
 
@@ -174,7 +175,7 @@ public sealed class PasskeyService(
         }
 
         await sessionService.SignInAsync(user, request.RememberMe, cancellationToken);
-        return new LoginResponse(false, await authService.ToProfileAsync(user));
+        return new LoginResponse(false, await profiles.ToProfileAsync(user));
     }
 
     private async Task<bool> IsFullAsync(AppUser user) =>
@@ -182,7 +183,7 @@ public sealed class PasskeyService(
 
     private async Task<Result<OwnedPasskey>> FindOwnAsync(string id, CancellationToken cancellationToken)
     {
-        var user = await authService.CurrentAsync(cancellationToken);
+        var user = await reauthenticator.CurrentAsync(cancellationToken);
         var passkey = user is not null && Decode(id) is { } credentialId
             ? await userManager.GetPasskeyAsync(user, credentialId)
             : null;

@@ -1,4 +1,3 @@
-using JxFinance.Domain.Accounts;
 using JxFinance.Endpoints.CategorizationRules.CreateCategorizationRule;
 using JxFinance.Endpoints.CategorizationRules.Shared;
 using JxFinance.Endpoints.CategorizationRules.UpdateCategorizationRule;
@@ -22,14 +21,5 @@ public interface ICategorizationRuleService
     Task<Result<IReadOnlyList<CategorizationRuleResponse>>> MoveAsync(
         Guid id,
         MoveDirection direction,
-        CancellationToken cancellationToken);
-
-    Task<Result<RunRulesResponse>> PreviewRunAsync(RunRulesRequest request, CancellationToken cancellationToken);
-
-    Task<Result<RunRulesResponse>> RunAsync(RunRulesRequest request, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<RuleSuggestion?>> SuggestAsync(
-        AccountId? accountId,
-        IReadOnlyList<RuleCandidate> candidates,
         CancellationToken cancellationToken);
 }

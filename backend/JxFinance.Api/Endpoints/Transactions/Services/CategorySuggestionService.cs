@@ -15,7 +15,7 @@ namespace JxFinance.Endpoints.Transactions.Services;
 [RegisterService<ICategorySuggestionService>(LifeTime.Scoped)]
 public sealed class CategorySuggestionService(
     AppDbContext db,
-    ICategorizationRuleService rules,
+    ICategorizationRuleRunner rules,
     ILearnedCategoryService learned,
     ITransactionQueryService transactions,
     IReferenceGuard references) : ICategorySuggestionService

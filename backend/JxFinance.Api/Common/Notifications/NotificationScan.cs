@@ -3,15 +3,14 @@ using JxFinance.Infrastructure.Data;
 
 namespace JxFinance.Common.Notifications;
 
-public static class NotificationScan
+[RegisterService<INotificationScan>(LifeTime.Scoped)]
+public sealed class NotificationScan(AppDbContext db, INotificationPublisher publisher) : INotificationScan
 {
-    public static async Task RunAsync(
-        IServiceProvider services,
+    public async Task RunAsync(
         AppLock scanLock,
         Func<Task<IReadOnlyCollection<Notification>>> pick,
         CancellationToken cancellationToken)
     {
-        var db = services.GetRequiredService<AppDbContext>();
         await using var transaction = await db.Database.BeginLockedAsync(scanLock, cancellationToken);
         var notifications = await pick();
         if (notifications.Count == 0)
@@ -19,7 +18,7 @@ public static class NotificationScan
             return;
         }
 
-        await services.GetRequiredService<INotificationPublisher>().PublishAllAsync(notifications, cancellationToken);
+        await publisher.PublishAllAsync(notifications, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }

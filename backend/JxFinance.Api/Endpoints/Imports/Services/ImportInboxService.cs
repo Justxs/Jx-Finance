@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace JxFinance.Endpoints.Imports.Services;
 
 [RegisterService<IImportInboxService>(LifeTime.Scoped)]
-public sealed class ImportInboxService(AppDbContext db, ImportInboxFolder folder, IClock clock) : IImportInboxService
+public sealed class ImportInboxService(AppDbContext db, IImportInboxFolder folder, IClock clock) : IImportInboxService
 {
     private static readonly DomainError NotFound = EntityLookup.NotFound("No such statement is waiting in your import inbox.");
 

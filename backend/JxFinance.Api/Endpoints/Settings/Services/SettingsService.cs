@@ -94,33 +94,6 @@ public sealed class SettingsService(
         return await GetAsync(cancellationToken);
     }
 
-    public Task MarkSetupPendingAsync(bool pending, CancellationToken cancellationToken) =>
-        StoredSettings.UpdateAsync(
-            db,
-            store,
-            settings =>
-            {
-                settings.SetupPending = pending;
-                return Task.FromResult<DomainError?>(null);
-            },
-            cancellationToken);
-
-    public Task MarkDemoDataAsync(bool loaded, CancellationToken cancellationToken) =>
-        StoredSettings.UpdateAsync(
-            db,
-            store,
-            settings =>
-            {
-                settings.DemoData = loaded;
-                if (!loaded)
-                {
-                    settings.DefaultAccountId = null;
-                }
-
-                return Task.FromResult<DomainError?>(null);
-            },
-            cancellationToken);
-
     private async Task<DomainError?> RevalueAsync(Currency previousCurrency, Currency reportingCurrency, CancellationToken cancellationToken)
     {
         await revaluation.LockAsync(cancellationToken);

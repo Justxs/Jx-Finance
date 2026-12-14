@@ -15,7 +15,7 @@ sequenceDiagram
     actor User
     participant App as Frontend
     participant Api as Auth endpoints
-    participant Auth as AuthService.AttemptAsync
+    participant Auth as SignInAttempts.VerifyAsync
     participant Sess as SessionService
     alt passkey (sign-in page, or "Use a passkey instead" on the code step)
         User->>App: Sign in with a passkey, PIN or biometric

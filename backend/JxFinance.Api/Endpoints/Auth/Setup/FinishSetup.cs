@@ -14,7 +14,7 @@ public sealed class FinishSetupSummary : Summary<FinishSetupEndpoint>
     }
 }
 
-public sealed class FinishSetupEndpoint(ISettingsService settingsService) : EndpointWithoutRequest
+public sealed class FinishSetupEndpoint(IInstanceFlags flags) : EndpointWithoutRequest
 {
     public override void Configure()
     {
@@ -25,7 +25,7 @@ public sealed class FinishSetupEndpoint(ISettingsService settingsService) : Endp
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        await settingsService.MarkSetupPendingAsync(false, ct);
+        await flags.MarkSetupPendingAsync(false, ct);
         await Send.NoContentAsync(ct);
     }
 }

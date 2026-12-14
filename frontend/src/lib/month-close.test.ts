@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import type { MonthAccountCoverage, MonthAccountState } from "@/api/generated/model";
-import { attentionCount, openItemCount } from "./close-checklist";
+import { attentionCount, openItemCount } from "@/lib/month-close";
 
 function coverage(state: MonthAccountState): MonthAccountCoverage {
   return {

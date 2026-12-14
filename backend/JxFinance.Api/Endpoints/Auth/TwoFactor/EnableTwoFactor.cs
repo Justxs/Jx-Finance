@@ -31,7 +31,7 @@ public sealed class EnableTwoFactorSummary : Summary<EnableTwoFactorEndpoint, En
     }
 }
 
-public sealed class EnableTwoFactorEndpoint(IAuthService authService)
+public sealed class EnableTwoFactorEndpoint(ITwoFactorService twoFactor)
     : Endpoint<EnableTwoFactorRequest, EnableTwoFactorResponse>
 {
     public override void Configure()
@@ -43,5 +43,5 @@ public sealed class EnableTwoFactorEndpoint(IAuthService authService)
     }
 
     public override async Task HandleAsync(EnableTwoFactorRequest req, CancellationToken ct) =>
-        await Send.OkOrProblemAsync((await authService.EnableTwoFactorAsync(req.Code, ct)).Map(codes => new EnableTwoFactorResponse(codes)), ct);
+        await Send.OkOrProblemAsync((await twoFactor.EnableTwoFactorAsync(req.Code, ct)).Map(codes => new EnableTwoFactorResponse(codes)), ct);
 }

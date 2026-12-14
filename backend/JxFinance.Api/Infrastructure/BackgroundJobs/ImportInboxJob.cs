@@ -6,7 +6,7 @@ namespace JxFinance.Infrastructure.BackgroundJobs;
 
 public sealed class ImportInboxJob(
     IServiceScopeFactory scopeFactory,
-    ImportInboxFolder folder,
+    IImportInboxFolder folder,
     ILogger<ImportInboxJob> logger) : PeriodicJob(scopeFactory, logger)
 {
     protected override string Name => "Import inbox";

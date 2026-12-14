@@ -3,7 +3,7 @@ using JxFinance.Infrastructure.Configuration;
 
 namespace JxFinance.Infrastructure.Backups;
 
-public sealed class BackupStore(IConfiguration configuration, IHostEnvironment environment, IClock clock)
+public sealed class BackupStore(IConfiguration configuration, IHostEnvironment environment, IClock clock) : IBackupStore
 {
     private const string DocumentSuffix = ".json.gz";
     private const string ArchiveSuffix = ".zip";
