@@ -22,7 +22,7 @@ public sealed class PreviewCategorizationRunSummary : Summary<PreviewCategorizat
     }
 }
 
-public sealed class PreviewCategorizationRunEndpoint(ICategorizationRuleService ruleService)
+public sealed class PreviewCategorizationRunEndpoint(ICategorizationRuleRunner ruleRunner)
     : Endpoint<RunRulesRequest, RunRulesResponse>
 {
     public override void Configure()
@@ -32,5 +32,5 @@ public sealed class PreviewCategorizationRunEndpoint(ICategorizationRuleService 
     }
 
     public override async Task HandleAsync(RunRulesRequest req, CancellationToken ct) =>
-        await Send.OkOrProblemAsync(await ruleService.PreviewRunAsync(req, ct), ct);
+        await Send.OkOrProblemAsync(await ruleRunner.PreviewRunAsync(req, ct), ct);
 }

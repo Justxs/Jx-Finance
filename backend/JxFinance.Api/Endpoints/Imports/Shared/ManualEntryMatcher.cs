@@ -1,6 +1,6 @@
 using JxFinance.Domain.Transactions;
 
-namespace JxFinance.Endpoints.Imports.Matching;
+namespace JxFinance.Endpoints.Imports.Shared;
 
 public sealed record StatementLine(DateOnly Date, FlowType Type, Money Amount)
 {

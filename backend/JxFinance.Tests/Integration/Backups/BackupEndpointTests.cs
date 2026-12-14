@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Notifications;
-using JxFinance.Endpoints.Backups.Services;
+using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.Data;
@@ -650,7 +650,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         Assert.Equal(backup.SizeBytes, file.Length);
 
         var document = Unzip(file);
-        Assert.Equal(BackupService.Format, document[BackupJsonNames.Format]!.GetValue<string>());
+        Assert.Equal(BackupFormat.Name, document[BackupJsonNames.Format]!.GetValue<string>());
         var tables = document[BackupJsonNames.Tables]!.AsArray().Select(t => t![BackupJsonNames.Name]!.GetValue<string>()).ToList();
         Assert.Contains("Accounts", tables);
         Assert.Contains("AspNetUsers", tables);
@@ -829,7 +829,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         var migration = Unzip(await DownloadAsync((await CreateBackupAsync()).Id))[BackupJsonNames.Migration]!.GetValue<string>();
         var file = await OversizedBackupAsync(migration);
         var id = Guid.NewGuid();
-        await Services.GetRequiredService<BackupStore>().AddAsync(
+        await Services.GetRequiredService<IBackupStore>().AddAsync(
             id,
             async stream =>
             {
@@ -872,7 +872,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         await using (var gzip = new GZipStream(file, CompressionLevel.Fastest, leaveOpen: true))
         {
             await gzip.WriteAsync(Encoding.UTF8.GetBytes(
-                $"{{\"{BackupJsonNames.Format}\":\"{BackupService.Format}\",\"{BackupJsonNames.Version}\":1,"
+                $"{{\"{BackupJsonNames.Format}\":\"{BackupFormat.Name}\",\"{BackupJsonNames.Version}\":1,"
                 + $"\"{BackupJsonNames.CreatedAt}\":\"2026-09-19T00:00:00+00:00\",\"{BackupJsonNames.Migration}\":\"{migration}\",\"{BackupJsonNames.Tables}\":["));
             var padding = Encoding.UTF8.GetBytes(new string(' ', 1024 * 1024));
             for (long written = 0; written <= ApiFixture.BackupMaxDecompressedBytes; written += padding.Length)

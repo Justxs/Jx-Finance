@@ -10,7 +10,6 @@ using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Transfers;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Endpoints.Transactions.ExportTransactions;
-using JxFinance.Endpoints.Transactions.Mappers;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Endpoints.Users.Interfaces;
 using JxFinance.Infrastructure.Attachments;
@@ -24,7 +23,7 @@ namespace JxFinance.Endpoints.Users.Services;
 [RegisterService<IUserExportService>(LifeTime.Scoped)]
 public sealed class UserExportService(
     AppDbContext db,
-    AttachmentStore files,
+    IAttachmentStore files,
     IUserJournalSource journalSource,
     ICurrentUser currentUser,
     IClock clock,

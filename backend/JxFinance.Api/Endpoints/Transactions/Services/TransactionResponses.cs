@@ -5,7 +5,6 @@ using JxFinance.Domain.Tags;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Contacts.Shared;
 using JxFinance.Endpoints.Households.Shared;
-using JxFinance.Endpoints.Transactions.Mappers;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;

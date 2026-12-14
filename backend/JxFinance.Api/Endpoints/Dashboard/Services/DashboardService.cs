@@ -16,7 +16,7 @@ public sealed class DashboardService(
     IClock clock,
     ICurrentUser currentUser,
     ICategoryAttributionService attributions,
-    IAccountService accountService,
+    IAccountBalanceService accountBalances,
     IInvestmentCashFlowService investmentCashFlows)
     : IDashboardService
 {
@@ -29,7 +29,7 @@ public sealed class DashboardService(
         var (monthStart, monthEnd) = period;
 
         var balanceDate = period.InclusiveEnd < clock.Today ? period.InclusiveEnd : (DateOnly?)null;
-        var (totalBalance, isComplete) = await accountService.GetReportingTotalAsync(balanceDate, cancellationToken);
+        var (totalBalance, isComplete) = await accountBalances.GetReportingTotalAsync(balanceDate, cancellationToken);
 
         var (monthIncome, monthExpense) = (await db.Transactions.DailyFlowsAsync(
                 period,

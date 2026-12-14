@@ -16,7 +16,6 @@ using JxFinance.Endpoints.NetWorth.Shared;
 using JxFinance.Endpoints.NetWorth.UnlinkDebtPayment;
 using JxFinance.Endpoints.NetWorth.UpdateDebt;
 using JxFinance.Endpoints.NetWorth.UpdateDebtPayment;
-using JxFinance.Endpoints.Transactions.Mappers;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

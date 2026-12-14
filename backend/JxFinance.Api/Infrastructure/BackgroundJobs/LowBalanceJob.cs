@@ -35,8 +35,7 @@ public sealed class LowBalanceJob(
             return;
         }
 
-        await NotificationScan.RunAsync(
-            services,
+        await services.GetRequiredService<INotificationScan>().RunAsync(
             AppLock.LowBalanceAlerts,
             async () =>
             {

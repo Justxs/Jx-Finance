@@ -8,7 +8,7 @@ namespace JxFinance.Endpoints.Auth.Services;
 
 [RegisterService<IPersonalApiTokenService>(LifeTime.Scoped)]
 public sealed class PersonalApiTokenService(
-    IAuthService authService,
+    IReauthenticator reauthenticator,
     ICurrentUser currentUser,
     AppDbContext db,
     IClock clock) : IPersonalApiTokenService
@@ -35,7 +35,7 @@ public sealed class PersonalApiTokenService(
         CreatePersonalApiTokenRequest request,
         CancellationToken cancellationToken)
     {
-        var reauthenticated = await authService.ReauthenticateAsync(request.Password, UserMissing, cancellationToken);
+        var reauthenticated = await reauthenticator.ReauthenticateAsync(request.Password, UserMissing, cancellationToken);
         if (!reauthenticated.TryGetValue(out var user))
         {
             return reauthenticated.Error;

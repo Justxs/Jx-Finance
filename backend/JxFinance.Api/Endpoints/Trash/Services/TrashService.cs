@@ -24,7 +24,7 @@ public sealed class TrashService(
     IClock clock,
     IInstanceSettingsStore settings,
     IHoldingLedger ledger,
-    AttachmentStore attachmentFiles) : ITrashService
+    IAttachmentStore attachmentFiles) : ITrashService
 {
     private static readonly DomainError Gone =
         EntityLookup.NotFound("That record is no longer stored and cannot be restored.");

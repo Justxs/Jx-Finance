@@ -2,7 +2,7 @@ using JxFinance.Domain.Imports;
 using JxFinance.Endpoints.Accounts.Shared;
 using JxFinance.Endpoints.Imports.Parsing;
 
-namespace JxFinance.Endpoints.Imports.Inbox;
+namespace JxFinance.Endpoints.Imports.Shared;
 
 public static class InboxRules
 {

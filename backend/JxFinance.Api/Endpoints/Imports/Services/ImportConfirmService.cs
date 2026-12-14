@@ -13,11 +13,11 @@ using JxFinance.Domain.Transfers;
 using JxFinance.Endpoints.Accounts.Interfaces;
 using JxFinance.Endpoints.Imports.Confirm;
 using JxFinance.Endpoints.Imports.Interfaces;
-using JxFinance.Endpoints.Imports.Matching;
+using JxFinance.Endpoints.Imports.Shared;
 using JxFinance.Endpoints.TransactionGroups.AddToTransactionGroup;
 using JxFinance.Endpoints.TransactionGroups.CreateTransactionGroup;
 using JxFinance.Endpoints.TransactionGroups.Interfaces;
-using JxFinance.Endpoints.Transactions.Mappers;
+using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 

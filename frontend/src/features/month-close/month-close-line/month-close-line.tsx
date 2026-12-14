@@ -4,9 +4,9 @@ import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { RuledLine } from "@/components/ui/ruled-line/ruled-line";
 import { Skeleton, TextSkeleton } from "@/components/ui/skeleton/skeleton";
 import { TextLink } from "@/components/ui/text-link/text-link";
-import { openLineCount } from "@/features/month-close/close-checklist/close-checklist";
 import { monthTitleKey, statusMarkers, useStatusLine } from "@/features/month-close/status-markers";
 import { useMonthName } from "@/hooks/use-formatters";
+import { openLineCount } from "@/lib/month-close";
 import { cn } from "@/lib/utils";
 
 interface Props {

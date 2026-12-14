@@ -21,7 +21,7 @@ public sealed class SetupTwoFactorSummary : Summary<SetupTwoFactorEndpoint, Reau
     }
 }
 
-public sealed class SetupTwoFactorEndpoint(IAuthService authService)
+public sealed class SetupTwoFactorEndpoint(ITwoFactorService twoFactor)
     : Endpoint<ReauthenticateRequest, TwoFactorSetupResponse>
 {
     public override void Configure()
@@ -33,5 +33,5 @@ public sealed class SetupTwoFactorEndpoint(IAuthService authService)
     }
 
     public override async Task HandleAsync(ReauthenticateRequest req, CancellationToken ct) =>
-        await Send.OkOrProblemAsync(await authService.SetupTwoFactorAsync(req.Password, ct), ct);
+        await Send.OkOrProblemAsync(await twoFactor.SetupTwoFactorAsync(req.Password, ct), ct);
 }

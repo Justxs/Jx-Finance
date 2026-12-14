@@ -1,8 +1,8 @@
 import { CircleAlert, CircleCheck, CircleDashed, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { MonthCloseMonthStatus, MonthReviewResponse } from "@/api/generated/model";
-import { openLineCount } from "@/features/month-close/close-checklist/close-checklist";
 import { useDateTime } from "@/hooks/use-formatters";
+import { openLineCount } from "@/lib/month-close";
 import { EXPENSE_TONE, INCOME_TONE } from "@/lib/tone";
 
 export const statusMarkers = {

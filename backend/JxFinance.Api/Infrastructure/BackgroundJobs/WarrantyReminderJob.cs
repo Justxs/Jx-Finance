@@ -17,7 +17,7 @@ public sealed class WarrantyReminderJob(
 
 
     protected override Task RunAsync(IServiceProvider services, CancellationToken ct) =>
-        NotificationScan.RunAsync(services, AppLock.WarrantyReminders, () => PickAsync(services, ct), ct);
+        services.GetRequiredService<INotificationScan>().RunAsync(AppLock.WarrantyReminders, () => PickAsync(services, ct), ct);
 
     private static async Task<IReadOnlyCollection<Notification>> PickAsync(IServiceProvider services, CancellationToken ct)
     {

@@ -44,8 +44,7 @@ public sealed class BudgetAlertJob(
         var usage = await services.GetRequiredService<IBudgetUsageCalculator>().CalculateAsync(budgets, clock.Today, SpendingShare.Full, ct);
         var categories = await db.Categories.ToDictionaryAsync(c => c.Id, c => c.Name, ct);
         var tags = await db.Tags.ToDictionaryAsync(t => t.Id, t => t.Name, ct);
-        await NotificationScan.RunAsync(
-            services,
+        await services.GetRequiredService<INotificationScan>().RunAsync(
             AppLock.BudgetAlerts,
             async () =>
             {

@@ -28,9 +28,9 @@ public static class DependencyInjection
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, Time.SystemClock>();
-        services.AddSingleton<Backups.BackupStore>();
-        services.AddSingleton<Attachments.AttachmentStore>();
-        services.AddSingleton(sp => new Imports.ImportInboxFolder(configuration[ConfigKeys.ImportInbox], sp.GetRequiredService<IClock>()));
+        services.AddSingleton<Backups.IBackupStore, Backups.BackupStore>();
+        services.AddSingleton<Attachments.IAttachmentStore, Attachments.AttachmentStore>();
+        services.AddSingleton<Imports.IImportInboxFolder>(sp => new Imports.ImportInboxFolder(configuration[ConfigKeys.ImportInbox], sp.GetRequiredService<IClock>()));
         services.AddSingleton<Common.Email.IEmailTransport, Email.MailKitEmailTransport>();
         services.AddHttpContextAccessor();
         services.AddScoped<JobUser>();

@@ -19,7 +19,7 @@ public sealed class DeleteSharedExpenseSummary : Summary<DeleteSharedExpenseEndp
     }
 }
 
-public sealed class DeleteSharedExpenseEndpoint(ISettleUpService settleUpService) : DeleteEndpoint
+public sealed class DeleteSharedExpenseEndpoint(ISharedExpenseService sharedExpenseService) : DeleteEndpoint
 {
     private const string HouseholdParameter = "id";
 
@@ -33,5 +33,5 @@ public sealed class DeleteSharedExpenseEndpoint(ISettleUpService settleUpService
     }
 
     protected override Task<Result<Guid>> DeleteAsync(Guid id, CancellationToken ct) =>
-        settleUpService.DeleteSharedExpenseAsync(Route<Guid>(HouseholdParameter), id, ct);
+        sharedExpenseService.DeleteSharedExpenseAsync(Route<Guid>(HouseholdParameter), id, ct);
 }

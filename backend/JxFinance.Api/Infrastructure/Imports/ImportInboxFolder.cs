@@ -1,6 +1,6 @@
 namespace JxFinance.Infrastructure.Imports;
 
-public sealed class ImportInboxFolder(string? directory, IClock clock)
+public sealed class ImportInboxFolder(string? directory, IClock clock) : IImportInboxFolder
 {
     public const string DoneFolder = "done";
     public const string FailedFolder = "failed";

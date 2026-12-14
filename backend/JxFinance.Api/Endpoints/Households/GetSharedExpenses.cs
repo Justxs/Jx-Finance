@@ -25,7 +25,7 @@ public sealed class GetSharedExpensesSummary : Summary<GetSharedExpensesEndpoint
     }
 }
 
-public sealed class GetSharedExpensesEndpoint(ISettleUpService settleUpService)
+public sealed class GetSharedExpensesEndpoint(ISharedExpenseService sharedExpenseService)
     : Endpoint<GetSharedExpensesRequest, PagedResponse<SharedExpenseResponse>>
 {
     public override void Configure()
@@ -36,5 +36,5 @@ public sealed class GetSharedExpensesEndpoint(ISettleUpService settleUpService)
     }
 
     public override async Task HandleAsync(GetSharedExpensesRequest req, CancellationToken ct) =>
-        await Send.OkOrProblemAsync(await settleUpService.GetSharedExpensesAsync(req, ct), ct);
+        await Send.OkOrProblemAsync(await sharedExpenseService.GetSharedExpensesAsync(req, ct), ct);
 }

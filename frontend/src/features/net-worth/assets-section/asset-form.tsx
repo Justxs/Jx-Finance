@@ -10,6 +10,7 @@ import { FormGrid } from "@/components/ui/form-grid/form-grid";
 import type { BalanceItemFormProps } from "@/features/net-worth/balance-items-section/balance-items-section";
 import { useMoney, useMonthName } from "@/hooks/use-formatters";
 import { useToday } from "@/hooks/use-settings";
+import { monthKeyOfIso, shiftMonth } from "@/lib/calendar";
 import { toCents } from "@/lib/money";
 import { silentMutation, upsert } from "@/lib/mutations";
 import { optionsOf } from "@/lib/options";
@@ -77,11 +78,6 @@ function termsOf(values: AssetFormValues) {
   };
 }
 
-function reachMonth(startDate: string, steps: number) {
-  const index = Number(startDate.slice(0, 4)) * 12 + Number(startDate.slice(5, 7)) - 1 + steps;
-  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
-}
-
 function DepreciationPreview({ values }: Readonly<{ values: AssetFormValues }>) {
   const { t } = useTranslation();
   const formatMoney = useMoney();
@@ -106,7 +102,7 @@ function DepreciationPreview({ values }: Readonly<{ values: AssetFormValues }>) 
       {t("netWorth.depreciation.preview", {
         amount: formatMoney.format(monthly / 100),
         residual: formatMoney.format(toCents(terms.residualValue) / 100),
-        month: formatMonth(reachMonth(terms.startDate, Math.ceil(loss / monthly))),
+        month: formatMonth(shiftMonth(monthKeyOfIso(terms.startDate), Math.ceil(loss / monthly))),
       })}
     </p>
   );

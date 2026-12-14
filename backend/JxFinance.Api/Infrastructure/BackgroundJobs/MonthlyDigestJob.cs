@@ -68,7 +68,7 @@ public sealed class MonthlyDigestJob(
         DateOnly month,
         string monthText,
         CancellationToken ct) =>
-        NotificationScan.RunAsync(services, AppLock.MonthlyDigest, () => PickAsync(services, userId, household, month, monthText, ct), ct);
+        services.GetRequiredService<INotificationScan>().RunAsync(AppLock.MonthlyDigest, () => PickAsync(services, userId, household, month, monthText, ct), ct);
 
     private static async Task<IReadOnlyCollection<Notification>> PickAsync(
         IServiceProvider services,

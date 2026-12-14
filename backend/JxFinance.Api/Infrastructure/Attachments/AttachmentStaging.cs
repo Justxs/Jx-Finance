@@ -10,9 +10,9 @@ public sealed class AttachmentStaging(AttachmentStore store, string directory) :
     {
         var path = Path.Combine(directory, id.ToString("N"));
         StoredAttachment stored;
-        await using (var output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+        await using (var output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, HashingCopy.BufferBytes, useAsync: true))
         {
-            stored = await AttachmentStore.CopyAsync(content, output, path, maximumBytes, cancellationToken);
+            stored = await HashingCopy.CopyAsync(content, output, path, maximumBytes, cancellationToken);
         }
 
         staged.Add(id);

@@ -1,6 +1,6 @@
 using JxFinance.Common.Errors;
 using JxFinance.Domain.Imports;
-using JxFinance.Endpoints.Imports.Inbox;
+using JxFinance.Endpoints.Imports.Shared;
 
 namespace JxFinance.Tests.Unit;
 

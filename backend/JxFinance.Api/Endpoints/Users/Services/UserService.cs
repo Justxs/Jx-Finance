@@ -22,7 +22,8 @@ namespace JxFinance.Endpoints.Users.Services;
 [RegisterService<IUserService>(LifeTime.Scoped)]
 public sealed class UserService(
     UserManager<AppUser> userManager,
-    IAuthService authService,
+    IReauthenticator reauthenticator,
+    IUserProfiles userProfiles,
     IAccountEmailService accountEmails,
     ICurrentUser currentUser,
     ISessionService sessions,
@@ -72,7 +73,7 @@ public sealed class UserService(
         }
 
         var profiles = (await rows.OrderBy(row => row.User.Email).ToListAsync(cancellationToken))
-            .Select(row => authService.ToProfile(row.User, row.IsAdmin ? AppRoles.Admin : AppRoles.Member))
+            .Select(row => userProfiles.ToProfile(row.User, row.IsAdmin ? AppRoles.Admin : AppRoles.Member))
             .ToList();
 
         Func<UserProfileResponse, IComparable> key = request.Sort switch
@@ -113,7 +114,7 @@ public sealed class UserService(
         await StarterCategories.SeedAsync(db, user.Id, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         await accountEmails.SendVerificationAsync(user.Id, cancellationToken);
-        return await authService.ToProfileAsync(user);
+        return await userProfiles.ToProfileAsync(user);
     }
 
     public async Task<Result<UserProfileResponse>> ChangeRoleAsync(
@@ -150,7 +151,7 @@ public sealed class UserService(
 
         await userManager.UpdateSecurityStampAsync(user);
         await transaction.CommitAsync(cancellationToken);
-        return await authService.ToProfileAsync(user);
+        return await userProfiles.ToProfileAsync(user);
     }
 
     public async Task<Result<Guid>> DeactivateAsync(Guid id, CancellationToken cancellationToken)
@@ -226,7 +227,7 @@ public sealed class UserService(
             return new DomainError(ErrorCodes.UserSelfChange, "Change your own password on your profile.");
         }
 
-        var reauthenticated = await authService.ReauthenticateAsync(
+        var reauthenticated = await reauthenticator.ReauthenticateAsync(
             request.CurrentPassword,
             new DomainError(ErrorCodes.AccessForbidden, "Only administrators can reset a password."),
             cancellationToken);
@@ -259,7 +260,7 @@ public sealed class UserService(
         await PasswordReset.CompleteAsync(userManager, db, user, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return await authService.ToProfileAsync(user);
+        return await userProfiles.ToProfileAsync(user);
     }
 
     public async Task<Result<UserProfileResponse>> UpdateOwnProfileAsync(
@@ -273,7 +274,7 @@ public sealed class UserService(
 
         if (request.NewPassword is not null)
         {
-            var confirmed = await authService.ConfirmPasswordAsync(user, request.CurrentPassword);
+            var confirmed = await reauthenticator.ConfirmPasswordAsync(user, request.CurrentPassword);
             if (confirmed.IsFailure)
             {
                 return confirmed.Error;
@@ -299,7 +300,7 @@ public sealed class UserService(
         }
 
         await transaction.CommitAsync(cancellationToken);
-        var profile = await authService.ToProfileAsync(user);
+        var profile = await userProfiles.ToProfileAsync(user);
         if (request.NewPassword is not null)
         {
             await sessions.RenewAsync(user, cancellationToken);
@@ -369,7 +370,7 @@ public sealed class UserService(
             return result.ToDomainError();
         }
 
-        return await authService.ToProfileAsync(user);
+        return await userProfiles.ToProfileAsync(user);
     }
 
     private Task<AppUser?> FindAsync(Guid id, CancellationToken cancellationToken) =>

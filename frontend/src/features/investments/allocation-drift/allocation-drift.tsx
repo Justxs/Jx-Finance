@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FieldShell } from "@/components/form/field-shell/field-shell";
 import { ShareRow } from "@/components/share-row/share-row";
 import { Input } from "@/components/ui/input/input";
-import { allocationDrift, splitContribution } from "@/features/investments/allocation-split";
+import { allocationDrift, cents, splitContribution } from "@/features/investments/allocation-split";
 import { useMoney, useNumberFormat } from "@/hooks/use-formatters";
 import { shellAria } from "@/lib/field-aria";
 import { toCents } from "@/lib/money";
@@ -36,7 +36,7 @@ export function AllocationDrift({ rows, currency }: Readonly<Props>) {
   const amountCents = valid ? toCents(amount) : 0;
   const split = splitContribution(rows, amountCents);
   const drift = allocationDrift(rows);
-  const heldCents = drift.reduce((sum, row) => sum + Math.max(0, Math.round(row.value * 100)), 0);
+  const heldCents = drift.reduce((sum, row) => sum + cents(row.value), 0);
   const scale = Math.max(0, ...drift.flatMap((row) => [row.share, row.targetShare]));
 
   function driftText(value: number) {
@@ -52,7 +52,7 @@ export function AllocationDrift({ rows, currency }: Readonly<Props>) {
   }
 
   function shareAfter(value: number, added: number) {
-    return (Math.max(0, Math.round(value * 100)) + added) / (heldCents + amountCents);
+    return (cents(value) + added) / (heldCents + amountCents);
   }
 
   return (

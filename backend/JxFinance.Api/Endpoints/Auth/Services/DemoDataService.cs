@@ -11,7 +11,7 @@ namespace JxFinance.Endpoints.Auth.Services;
 public sealed class DemoDataService(
     AppDbContext db,
     IInstanceSettingsStore store,
-    ISettingsService settings,
+    IInstanceFlags flags,
     IClock clock) : IDemoDataService
 {
     private static readonly HashSet<string> KeptTables =
@@ -44,7 +44,7 @@ public sealed class DemoDataService(
         }
 
         await DemoDataCommand.SeedAsync(db, userId, clock, store.Current.ReportingCurrency, cancellationToken);
-        await settings.MarkDemoDataAsync(true, cancellationToken);
+        await flags.MarkDemoDataAsync(true, cancellationToken);
         return Result.Success();
     }
 
@@ -68,7 +68,7 @@ public sealed class DemoDataService(
         }
 
         db.ChangeTracker.Clear();
-        await settings.MarkDemoDataAsync(false, cancellationToken);
+        await flags.MarkDemoDataAsync(false, cancellationToken);
         return Result.Success();
     }
 }

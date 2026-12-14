@@ -14,7 +14,7 @@ namespace JxFinance.Endpoints.Attachments.Services;
 [RegisterService<IAttachmentService>(LifeTime.Scoped)]
 public sealed class AttachmentService(
     AppDbContext db,
-    AttachmentStore files,
+    IAttachmentStore files,
     IDeletionRecorder deletions,
     ILogger<AttachmentService> logger) : IAttachmentService
 {

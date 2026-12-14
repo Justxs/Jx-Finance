@@ -15,7 +15,6 @@ using JxFinance.Endpoints.Transactions.BulkMoveTransactions;
 using JxFinance.Endpoints.Transactions.BulkTagTransactions;
 using JxFinance.Endpoints.Transactions.CreateTransaction;
 using JxFinance.Endpoints.Transactions.Interfaces;
-using JxFinance.Endpoints.Transactions.Mappers;
 using JxFinance.Endpoints.Transactions.Shared;
 using JxFinance.Endpoints.Transactions.UpdateTransaction;
 using JxFinance.Infrastructure.Data;

@@ -19,6 +19,7 @@ public sealed class BrokerImportService(
     AppDbContext db,
     IExchangeRateService rates,
     ITransactionValuation valuations,
+    ITransferAmountResolver transfers,
     IFlexClient flex,
     IDataProtectionProvider protection,
     IClock clock,
@@ -102,7 +103,6 @@ public sealed class BrokerImportService(
             await rates.EnsureRangeAsync(foreignDates.Min(), foreignDates.Max(), cancellationToken);
         }
 
-        var transfers = new TransferAmountResolver(db, rates);
         for (var attempt = 1; ; attempt++)
         {
             try

@@ -16,10 +16,7 @@ import { Section, SectionTitle, TitledSection } from "@/components/ui/section/se
 import { StaleRegion } from "@/components/ui/stale-region/stale-region";
 import { ReconcileDialog } from "@/features/accounts/reconcile-dialog/reconcile-dialog";
 import { ImportDialog } from "@/features/imports/import-dialog/import-dialog";
-import {
-  CloseChecklist,
-  openLineCount,
-} from "@/features/month-close/close-checklist/close-checklist";
+import { CloseChecklist } from "@/features/month-close/close-checklist/close-checklist";
 import { CloseForm } from "@/features/month-close/close-form/close-form";
 import { DriftPanel } from "@/features/month-close/drift-panel/drift-panel";
 import { monthTitleKey, statusMarkers, useStatusLine } from "@/features/month-close/status-markers";
@@ -28,7 +25,7 @@ import { useDeferredParams } from "@/hooks/use-deferred-params";
 import { useMonthName } from "@/hooks/use-formatters";
 import { useTodayDate } from "@/hooks/use-settings";
 import { currentMonthKey, latestEndedMonth } from "@/lib/calendar";
-import { isClosedStatus } from "@/lib/month-close";
+import { isClosedStatus, openLineCount } from "@/lib/month-close";
 import { EXPENSE_TONE } from "@/lib/tone";
 import { cn } from "@/lib/utils";
 import { BillsDueLines } from "./bills-due-lines";

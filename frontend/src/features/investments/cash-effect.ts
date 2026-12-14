@@ -1,5 +1,5 @@
 import type { InvestmentTransactionType } from "@/api/generated/model";
-import { movesNoCash } from "@/features/investments/investment-types";
+import { isTrade, movesNoCash } from "@/features/investments/investment-types";
 import { isNonNegativeMoney, isQuantity, normalizeMoney } from "@/lib/validation";
 
 export interface CashEffectInput {
@@ -39,12 +39,16 @@ function formatCents(cents: bigint): string {
   return `${sign}${digits.slice(0, -CENT_DIGITS)}.${digits.slice(-CENT_DIGITS)}`;
 }
 
+export function hasNoCashEffect({ type, amount }: Pick<CashEffectInput, "type" | "amount">) {
+  return movesNoCash(type) || (type === "merger" && amount.trim() === "");
+}
+
 export function cashEffect({ type, quantity, price, fee, amount }: CashEffectInput): string | null {
-  if (movesNoCash(type) || (type === "merger" && amount.trim() === "")) {
+  if (hasNoCashEffect({ type, amount })) {
     return formatCents(0n);
   }
 
-  if (type === "buy" || type === "sell") {
+  if (isTrade(type)) {
     const shares = parseUnits(quantity);
     const unitPrice = parseUnits(price);
     const cost = fee.trim() === "" ? 0n : parseCents(fee);

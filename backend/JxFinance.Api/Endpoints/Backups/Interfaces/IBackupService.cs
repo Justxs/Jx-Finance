@@ -1,4 +1,3 @@
-using JxFinance.Endpoints.Backups.RestoreBackup;
 using JxFinance.Endpoints.Backups.Shared;
 
 namespace JxFinance.Endpoints.Backups.Interfaces;
@@ -16,6 +15,4 @@ public interface IBackupService
     Task<Result> DeleteAsync(Guid id, CancellationToken cancellationToken);
 
     Task<Result<BackupDownload>> OpenAsync(Guid id, CancellationToken cancellationToken);
-
-    Task<Result<RestoreBackupResponse>> RestoreAsync(Guid id, string password, CancellationToken cancellationToken);
 }

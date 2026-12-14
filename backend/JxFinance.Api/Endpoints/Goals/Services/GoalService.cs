@@ -23,7 +23,7 @@ public sealed class GoalService(
     IInstanceSettingsStore settings,
     IReferenceGuard references,
     IDeletionRecorder deletions,
-    IAccountService accounts,
+    IAccountBalanceService accountBalances,
     ISharingGuard sharing,
     ICurrentUser currentUser) : IGoalService
 {
@@ -147,7 +147,7 @@ public sealed class GoalService(
     private Task<IReadOnlyDictionary<AccountId, decimal>> BalancesAsync(
         IReadOnlyList<Goal> goals,
         CancellationToken cancellationToken) =>
-        accounts.GetReportingBalancesAsync(
+        accountBalances.GetReportingBalancesAsync(
             [.. goals.Where(g => g.Funding == GoalFunding.Account && g.FundingAccountId is not null)
                 .Select(g => g.FundingAccountId!.Value)
                 .Distinct()],

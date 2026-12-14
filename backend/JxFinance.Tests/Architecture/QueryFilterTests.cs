@@ -62,6 +62,7 @@ public sealed partial class QueryFilterTests
         "Common/ExchangeRates/ReportingRevaluation.cs",
         "Common/Sharing/ShareableSet.cs",
         "Endpoints/Accounts/Services/AccountService.cs",
+        "Endpoints/Backups/Services/BackupRestoreService.cs",
         "Endpoints/Backups/Services/BackupService.cs",
         "Endpoints/Categories/Services/CategoryService.cs",
         "Endpoints/Imports/Services/ImportInboxReceiver.cs",

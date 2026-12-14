@@ -3,11 +3,10 @@ using JxFinance.Infrastructure.Configuration;
 
 namespace JxFinance.Infrastructure.Attachments;
 
-public sealed class AttachmentStore(IConfiguration configuration, IHostEnvironment environment, IClock clock)
+public sealed class AttachmentStore(IConfiguration configuration, IHostEnvironment environment, IClock clock) : IAttachmentStore
 {
     private const string TemporarySuffix = ".tmp";
     private const string StagingPrefix = ".restore-";
-    private const int CopyBufferBytes = 81920;
 
     private static readonly TimeSpan OrphanAge = TimeSpan.FromHours(1);
 
@@ -21,8 +20,8 @@ public sealed class AttachmentStore(IConfiguration configuration, IHostEnvironme
         var path = Path.Combine(directory, $"{Guid.NewGuid():N}{TemporarySuffix}");
         try
         {
-            await using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, CopyBufferBytes, useAsync: true);
-            return await CopyAsync(content, output, path, maximumBytes, cancellationToken);
+            await using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, HashingCopy.BufferBytes, useAsync: true);
+            return await HashingCopy.CopyAsync(content, output, path, maximumBytes, cancellationToken);
         }
         catch
         {
@@ -50,7 +49,7 @@ public sealed class AttachmentStore(IConfiguration configuration, IHostEnvironme
     {
         try
         {
-            return new FileStream(PathOf(id), FileMode.Open, FileAccess.Read, FileShare.Read, CopyBufferBytes, useAsync: true);
+            return new FileStream(PathOf(id), FileMode.Open, FileAccess.Read, FileShare.Read, HashingCopy.BufferBytes, useAsync: true);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -98,32 +97,6 @@ public sealed class AttachmentStore(IConfiguration configuration, IHostEnvironme
         }
 
         return removed;
-    }
-
-    internal static async Task<StoredAttachment> CopyAsync(
-        Stream content,
-        Stream output,
-        string path,
-        long maximumBytes,
-        CancellationToken cancellationToken)
-    {
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        var buffer = new byte[CopyBufferBytes];
-        long total = 0;
-        int read;
-        while ((read = await content.ReadAsync(buffer, cancellationToken)) > 0)
-        {
-            total += read;
-            if (total > maximumBytes)
-            {
-                throw new AttachmentTooLargeException(maximumBytes);
-            }
-
-            hash.AppendData(buffer, 0, read);
-            await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-        }
-
-        return new StoredAttachment(path, total, Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
     internal string PathOf(Guid id) => Path.Combine(directory, id.ToString("N"));

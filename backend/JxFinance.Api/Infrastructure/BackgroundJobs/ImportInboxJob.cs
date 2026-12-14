@@ -1,12 +1,12 @@
-using JxFinance.Endpoints.Imports.Inbox;
 using JxFinance.Endpoints.Imports.Interfaces;
+using JxFinance.Endpoints.Imports.Shared;
 using JxFinance.Infrastructure.Imports;
 
 namespace JxFinance.Infrastructure.BackgroundJobs;
 
 public sealed class ImportInboxJob(
     IServiceScopeFactory scopeFactory,
-    ImportInboxFolder folder,
+    IImportInboxFolder folder,
     ILogger<ImportInboxJob> logger) : PeriodicJob(scopeFactory, logger)
 {
     protected override string Name => "Import inbox";

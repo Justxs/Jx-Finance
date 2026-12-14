@@ -23,7 +23,7 @@ public sealed class GetSettlementsSummary : Summary<GetSettlementsEndpoint, GetS
     }
 }
 
-public sealed class GetSettlementsEndpoint(ISettleUpService settleUpService)
+public sealed class GetSettlementsEndpoint(ISettlementService settlementService)
     : Endpoint<GetSettlementsRequest, PagedResponse<HouseholdSettlementResponse>>
 {
     public override void Configure()
@@ -34,5 +34,5 @@ public sealed class GetSettlementsEndpoint(ISettleUpService settleUpService)
     }
 
     public override async Task HandleAsync(GetSettlementsRequest req, CancellationToken ct) =>
-        await Send.OkOrProblemAsync(await settleUpService.GetSettlementsAsync(req, ct), ct);
+        await Send.OkOrProblemAsync(await settlementService.GetSettlementsAsync(req, ct), ct);
 }

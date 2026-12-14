@@ -15,7 +15,7 @@ public sealed record TrashRestore(
     Guid UserId,
     IClock Clock,
     IHoldingLedger Ledger,
-    AttachmentStore AttachmentFiles,
+    IAttachmentStore AttachmentFiles,
     DeletionEntry Entry,
     CancellationToken CancellationToken)
 {

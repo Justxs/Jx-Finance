@@ -46,7 +46,7 @@ public sealed class CreateContactSplitSummary : Summary<CreateContactSplitEndpoi
     }
 }
 
-public sealed class CreateContactSplitEndpoint(IContactService contactService)
+public sealed class CreateContactSplitEndpoint(IContactSplitService splitService)
     : Endpoint<CreateContactSplitRequest, ContactSplitResponse>
 {
     public override void Configure()
@@ -57,5 +57,5 @@ public sealed class CreateContactSplitEndpoint(IContactService contactService)
     }
 
     public override async Task HandleAsync(CreateContactSplitRequest req, CancellationToken ct) =>
-        await Send.CreatedOrProblemAsync(await contactService.CreateSplitAsync(req, ct), split => split.Id, ct);
+        await Send.CreatedOrProblemAsync(await splitService.CreateSplitAsync(req, ct), split => split.Id, ct);
 }
