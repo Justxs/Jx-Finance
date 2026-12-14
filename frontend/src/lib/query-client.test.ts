@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { ApiError } from "@/api/client";
 import { getCreateTagMutationKey, getTagsQueryKey } from "@/api/generated";
+import type { TagResponse } from "@/api/generated/model";
 import { queryClient, throwWithoutData } from "./query-client";
 
 const generic = "Something went wrong. Please try again.";
@@ -169,7 +170,11 @@ describe("mutation success", () => {
   });
 });
 
-function watchedTags(fetchTags: () => Promise<string>) {
+function tagsNamed(name: string): TagResponse[] {
+  return [{ id: name, name, scope: "personal", householdId: null, isMine: true }];
+}
+
+function watchedTags(fetchTags: () => Promise<TagResponse[]>) {
   const observer = new QueryObserver(queryClient, {
     queryKey: getTagsQueryKey(),
     queryFn: fetchTags,
@@ -184,9 +189,11 @@ describe("mutation refresh", () => {
     let answer = "before";
     const stop = watchedTags(() => {
       order.push(`fetched ${answer}`);
-      return Promise.resolve(answer);
+      return Promise.resolve(tagsNamed(answer));
     });
-    await vi.waitFor(() => expect(queryClient.getQueryData(getTagsQueryKey())).toBe("before"));
+    await vi.waitFor(() =>
+      expect(queryClient.getQueryData(getTagsQueryKey())).toEqual(tagsNamed("before")),
+    );
     const mutation = queryClient.getMutationCache().build(queryClient, {
       mutationKey: getCreateTagMutationKey(),
       mutationFn: () => {
@@ -207,21 +214,23 @@ describe("mutation refresh", () => {
   });
 
   test("a failed mutation refreshes after its own error handler has rolled back", async () => {
-    const stop = watchedTags(() => Promise.resolve("server"));
-    await vi.waitFor(() => expect(queryClient.getQueryData(getTagsQueryKey())).toBe("server"));
+    const stop = watchedTags(() => Promise.resolve(tagsNamed("server")));
+    await vi.waitFor(() =>
+      expect(queryClient.getQueryData(getTagsQueryKey())).toEqual(tagsNamed("server")),
+    );
     const mutation = queryClient.getMutationCache().build(queryClient, {
       mutationKey: getCreateTagMutationKey(),
       mutationFn: () => Promise.reject(new ApiError({ status: 409, title: "Conflict" })),
       meta: { silent: true },
       onError: () => {
-        queryClient.setQueryData(getTagsQueryKey(), "rolled back");
+        queryClient.setQueryData(getTagsQueryKey(), tagsNamed("rolled back"));
       },
     });
 
     await expect(mutation.execute(undefined)).rejects.toBeInstanceOf(ApiError);
     stop();
 
-    expect(queryClient.getQueryData(getTagsQueryKey())).toBe("server");
+    expect(queryClient.getQueryData(getTagsQueryKey())).toEqual(tagsNamed("server"));
   });
 });
 

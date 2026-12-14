@@ -196,7 +196,12 @@ export const recurringBills = async (
 };
 
 export const getRecurringBillsQueryKey = () => {
-  return [`/api/recurring-bills`] as const;
+  const queryKey = [`/api/recurring-bills`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof recurringBills>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getRecurringBillsSuspenseQueryOptions = <
@@ -220,7 +225,7 @@ export const getRecurringBillsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof recurringBills>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBills>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -246,7 +251,9 @@ export function useRecurringBillsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBills>>, TError>;
+};
 /**
  * Returns your scheduled expenses, income and transfers, each with its shape, its cadence and the date it next falls due. Inactive schedules are included so they can be reactivated.
  * @summary List recurring entries
@@ -262,7 +269,9 @@ export function useRecurringBillsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBills>>, TError>;
+};
 /**
  * Returns your scheduled expenses, income and transfers, each with its shape, its cadence and the date it next falls due. Inactive schedules are included so they can be reactivated.
  * @summary List recurring entries
@@ -278,7 +287,9 @@ export function useRecurringBillsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBills>>, TError>;
+};
 /**
  * Returns your scheduled expenses, income and transfers, each with its shape, its cadence and the date it next falls due. Inactive schedules are included so they can be reactivated.
  * @summary List recurring entries
@@ -294,13 +305,15 @@ export function useRecurringBillsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBills>>, TError>;
+} {
   const queryOptions = getRecurringBillsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBills>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -336,7 +349,12 @@ export const billsCalendar = async (
 };
 
 export const getBillsCalendarQueryKey = (params?: BillsCalendarParams) => {
-  return [`/api/recurring-bills/calendar`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/recurring-bills/calendar`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof billsCalendar>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getBillsCalendarSuspenseQueryOptions = <
@@ -363,7 +381,7 @@ export const getBillsCalendarSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof billsCalendar>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof billsCalendar>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -390,7 +408,9 @@ export function useBillsCalendarSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof billsCalendar>>, TError>;
+};
 /**
  * Answers every occurrence of your active recurring entries that falls in the month, walking each schedule forward from its next due date and back from it, never before the entry was created. Each occurrence has a status: paid when a ledger row with the entry's match key or name, on its account, lies within 5 days of the date (2 for a weekly entry), each row paying at most one occurrence; overdue when it is before today and not yet confirmed; noMatch for an earlier past date with no matching row; and due otherwise. A paid occurrence carries the row's amount and transactionId (null for a transfer), and unconfirmed when the entry still waits for that confirmation. Other occurrences carry the entry's amount, or the median of its newest six matching rows within 13 months for a variable entry, marked estimated, in the account's currency; without an account, or with one you cannot see (accountNotVisible), the amount is null. expectedOut and expectedIn add up every expense and income occurrence in the reporting currency at the newest exchange rate, paidOut the matched expense rows at their own reporting amounts; transfers count in none of them. partial is true when an estimate or an amount without a fresh rate is inside a figure, and unpriced counts the expense and income entries left out for want of an amount. Nothing is stored. Needs the recurringBills feature.
  * @summary Lay out one month of recurring entries
@@ -407,7 +427,9 @@ export function useBillsCalendarSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof billsCalendar>>, TError>;
+};
 /**
  * Answers every occurrence of your active recurring entries that falls in the month, walking each schedule forward from its next due date and back from it, never before the entry was created. Each occurrence has a status: paid when a ledger row with the entry's match key or name, on its account, lies within 5 days of the date (2 for a weekly entry), each row paying at most one occurrence; overdue when it is before today and not yet confirmed; noMatch for an earlier past date with no matching row; and due otherwise. A paid occurrence carries the row's amount and transactionId (null for a transfer), and unconfirmed when the entry still waits for that confirmation. Other occurrences carry the entry's amount, or the median of its newest six matching rows within 13 months for a variable entry, marked estimated, in the account's currency; without an account, or with one you cannot see (accountNotVisible), the amount is null. expectedOut and expectedIn add up every expense and income occurrence in the reporting currency at the newest exchange rate, paidOut the matched expense rows at their own reporting amounts; transfers count in none of them. partial is true when an estimate or an amount without a fresh rate is inside a figure, and unpriced counts the expense and income entries left out for want of an amount. Nothing is stored. Needs the recurringBills feature.
  * @summary Lay out one month of recurring entries
@@ -424,7 +446,9 @@ export function useBillsCalendarSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof billsCalendar>>, TError>;
+};
 /**
  * Answers every occurrence of your active recurring entries that falls in the month, walking each schedule forward from its next due date and back from it, never before the entry was created. Each occurrence has a status: paid when a ledger row with the entry's match key or name, on its account, lies within 5 days of the date (2 for a weekly entry), each row paying at most one occurrence; overdue when it is before today and not yet confirmed; noMatch for an earlier past date with no matching row; and due otherwise. A paid occurrence carries the row's amount and transactionId (null for a transfer), and unconfirmed when the entry still waits for that confirmation. Other occurrences carry the entry's amount, or the median of its newest six matching rows within 13 months for a variable entry, marked estimated, in the account's currency; without an account, or with one you cannot see (accountNotVisible), the amount is null. expectedOut and expectedIn add up every expense and income occurrence in the reporting currency at the newest exchange rate, paidOut the matched expense rows at their own reporting amounts; transfers count in none of them. partial is true when an estimate or an amount without a fresh rate is inside a figure, and unpriced counts the expense and income entries left out for want of an amount. Nothing is stored. Needs the recurringBills feature.
  * @summary Lay out one month of recurring entries
@@ -441,13 +465,15 @@ export function useBillsCalendarSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof billsCalendar>>, TError>;
+} {
   const queryOptions = getBillsCalendarSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof billsCalendar>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -470,7 +496,12 @@ export const subscriptionCandidates = async (
 };
 
 export const getSubscriptionCandidatesQueryKey = () => {
-  return [`/api/recurring-bills/suggestions`] as const;
+  const queryKey = [`/api/recurring-bills/suggestions`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof subscriptionCandidates>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSubscriptionCandidatesSuspenseQueryOptions = <
@@ -497,7 +528,9 @@ export const getSubscriptionCandidatesSuspenseQueryOptions = <
     Awaited<ReturnType<typeof subscriptionCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof subscriptionCandidates>>, TError>;
+  } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -522,7 +555,9 @@ export function useSubscriptionCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof subscriptionCandidates>>, TError>;
+};
 /**
  * Reads the expenses you can see from the last 24 months, groups them by a normalized description and account, and answers the groups that look like a subscription: at least 3 occurrences, a gap between them that fits one cadence, and amounts within a tolerance of their median. Call it to offer a ready-made recurring entry. Groups an active recurring entry already covers and groups you dismissed are left out. Nothing is written.
  * @summary Suggest subscriptions found in the ledger
@@ -538,7 +573,9 @@ export function useSubscriptionCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof subscriptionCandidates>>, TError>;
+};
 /**
  * Reads the expenses you can see from the last 24 months, groups them by a normalized description and account, and answers the groups that look like a subscription: at least 3 occurrences, a gap between them that fits one cadence, and amounts within a tolerance of their median. Call it to offer a ready-made recurring entry. Groups an active recurring entry already covers and groups you dismissed are left out. Nothing is written.
  * @summary Suggest subscriptions found in the ledger
@@ -554,7 +591,9 @@ export function useSubscriptionCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof subscriptionCandidates>>, TError>;
+};
 /**
  * Reads the expenses you can see from the last 24 months, groups them by a normalized description and account, and answers the groups that look like a subscription: at least 3 occurrences, a gap between them that fits one cadence, and amounts within a tolerance of their median. Call it to offer a ready-made recurring entry. Groups an active recurring entry already covers and groups you dismissed are left out. Nothing is written.
  * @summary Suggest subscriptions found in the ledger
@@ -570,13 +609,15 @@ export function useSubscriptionCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof subscriptionCandidates>>, TError>;
+} {
   const queryOptions = getSubscriptionCandidatesSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof subscriptionCandidates>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -693,7 +734,12 @@ export const recurringTotals = async (
 };
 
 export const getRecurringTotalsQueryKey = () => {
-  return [`/api/recurring-bills/totals`] as const;
+  const queryKey = [`/api/recurring-bills/totals`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof recurringTotals>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getRecurringTotalsSuspenseQueryOptions = <
@@ -717,7 +763,7 @@ export const getRecurringTotalsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof recurringTotals>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringTotals>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -743,7 +789,9 @@ export function useRecurringTotalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringTotals>>, TError>;
+};
 /**
  * Adds up your active expense entries (monthlyOut, yearlyOut) and, separately, your active income entries (monthlyIn, yearlyIn) in the reporting currency at the newest exchange rate. A weekly entry counts 52 times a year, a monthly one 12, a quarterly one 4 and a yearly one once, and a month is a twelfth of the year. A variable entry counts at the median of its newest 6 matching rows within 13 months. Transfers count in none of the figures. partial is true when an estimate or an amount without a fresh rate is inside a figure, and unpriced counts the entries left out for want of an amount. possiblyCancelled lists the active expense entries whose last 2 past occurrences no ledger row paid, matched as the calendar matches them. Nothing is stored. Needs the recurringBills feature.
  * @summary Sum what recurring entries cost a month and a year
@@ -759,7 +807,9 @@ export function useRecurringTotalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringTotals>>, TError>;
+};
 /**
  * Adds up your active expense entries (monthlyOut, yearlyOut) and, separately, your active income entries (monthlyIn, yearlyIn) in the reporting currency at the newest exchange rate. A weekly entry counts 52 times a year, a monthly one 12, a quarterly one 4 and a yearly one once, and a month is a twelfth of the year. A variable entry counts at the median of its newest 6 matching rows within 13 months. Transfers count in none of the figures. partial is true when an estimate or an amount without a fresh rate is inside a figure, and unpriced counts the entries left out for want of an amount. possiblyCancelled lists the active expense entries whose last 2 past occurrences no ledger row paid, matched as the calendar matches them. Nothing is stored. Needs the recurringBills feature.
  * @summary Sum what recurring entries cost a month and a year
@@ -775,7 +825,9 @@ export function useRecurringTotalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringTotals>>, TError>;
+};
 /**
  * Adds up your active expense entries (monthlyOut, yearlyOut) and, separately, your active income entries (monthlyIn, yearlyIn) in the reporting currency at the newest exchange rate. A weekly entry counts 52 times a year, a monthly one 12, a quarterly one 4 and a yearly one once, and a month is a twelfth of the year. A variable entry counts at the median of its newest 6 matching rows within 13 months. Transfers count in none of the figures. partial is true when an estimate or an amount without a fresh rate is inside a figure, and unpriced counts the entries left out for want of an amount. possiblyCancelled lists the active expense entries whose last 2 past occurrences no ledger row paid, matched as the calendar matches them. Nothing is stored. Needs the recurringBills feature.
  * @summary Sum what recurring entries cost a month and a year
@@ -791,13 +843,15 @@ export function useRecurringTotalsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringTotals>>, TError>;
+} {
   const queryOptions = getRecurringTotalsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringTotals>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -907,7 +961,12 @@ export const recurringBill = async (
 };
 
 export const getRecurringBillQueryKey = (id: string) => {
-  return [`/api/recurring-bills/${id}`] as const;
+  const queryKey = [`/api/recurring-bills/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof recurringBill>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getRecurringBillSuspenseQueryOptions = <
@@ -934,7 +993,7 @@ export const getRecurringBillSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof recurringBill>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBill>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -961,7 +1020,9 @@ export function useRecurringBillSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBill>>, TError>;
+};
 /**
  * Returns a single schedule with its shape, cadence, reminder lead time, and next due date.
  * @summary Get one recurring entry
@@ -978,7 +1039,9 @@ export function useRecurringBillSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBill>>, TError>;
+};
 /**
  * Returns a single schedule with its shape, cadence, reminder lead time, and next due date.
  * @summary Get one recurring entry
@@ -995,7 +1058,9 @@ export function useRecurringBillSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBill>>, TError>;
+};
 /**
  * Returns a single schedule with its shape, cadence, reminder lead time, and next due date.
  * @summary Get one recurring entry
@@ -1012,13 +1077,15 @@ export function useRecurringBillSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBill>>, TError>;
+} {
   const queryOptions = getRecurringBillSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof recurringBill>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

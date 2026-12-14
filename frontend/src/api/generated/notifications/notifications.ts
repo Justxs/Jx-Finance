@@ -73,7 +73,12 @@ export const notifications = async (
 };
 
 export const getNotificationsQueryKey = (params?: NotificationsParams) => {
-  return [`/api/notifications`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/notifications`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof notifications>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getNotificationsSuspenseQueryOptions = <
@@ -100,7 +105,7 @@ export const getNotificationsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof notifications>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof notifications>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -127,7 +132,9 @@ export function useNotificationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof notifications>>, TError>;
+};
 /**
  * Returns your notifications, newest first. Background jobs raise them: a recurring bill about to fall due, or a budget that has reached 80% or 100% of its effective limit in the current window. Each row carries a typed payload the client turns into localized text, and rows stay listed even when the feature that produced them is switched off afterwards.
  * @summary List notifications
@@ -144,7 +151,9 @@ export function useNotificationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof notifications>>, TError>;
+};
 /**
  * Returns your notifications, newest first. Background jobs raise them: a recurring bill about to fall due, or a budget that has reached 80% or 100% of its effective limit in the current window. Each row carries a typed payload the client turns into localized text, and rows stay listed even when the feature that produced them is switched off afterwards.
  * @summary List notifications
@@ -161,7 +170,9 @@ export function useNotificationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof notifications>>, TError>;
+};
 /**
  * Returns your notifications, newest first. Background jobs raise them: a recurring bill about to fall due, or a budget that has reached 80% or 100% of its effective limit in the current window. Each row carries a typed payload the client turns into localized text, and rows stay listed even when the feature that produced them is switched off afterwards.
  * @summary List notifications
@@ -178,13 +189,15 @@ export function useNotificationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof notifications>>, TError>;
+} {
   const queryOptions = getNotificationsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof notifications>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -121,7 +121,12 @@ export const settings = async (
 };
 
 export const getSettingsQueryKey = () => {
-  return [`/api/settings`] as const;
+  const queryKey = [`/api/settings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof settings>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSettingsQueryOptions = <
@@ -142,7 +147,7 @@ export const getSettingsQueryOptions = <
     Awaited<ReturnType<typeof settings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError> };
 };
 
 export type SettingsQueryResult = NonNullable<Awaited<ReturnType<typeof settings>>>;
@@ -169,7 +174,9 @@ export function useSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+};
 /**
  * Every signed-in user can read the settings, because they decide which pages, currencies and defaults the client offers. Only administrators can change them.
  * @summary Read installation settings
@@ -191,7 +198,9 @@ export function useSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+};
 /**
  * Every signed-in user can read the settings, because they decide which pages, currencies and defaults the client offers. Only administrators can change them.
  * @summary Read installation settings
@@ -205,7 +214,9 @@ export function useSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+};
 /**
  * Every signed-in user can read the settings, because they decide which pages, currencies and defaults the client offers. Only administrators can change them.
  * @summary Read installation settings
@@ -219,11 +230,13 @@ export function useSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+} {
   const queryOptions = getSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -248,7 +261,7 @@ export const getSettingsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof settings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -270,7 +283,9 @@ export function useSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+};
 /**
  * Every signed-in user can read the settings, because they decide which pages, currencies and defaults the client offers. Only administrators can change them.
  * @summary Read installation settings
@@ -284,7 +299,9 @@ export function useSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+};
 /**
  * Every signed-in user can read the settings, because they decide which pages, currencies and defaults the client offers. Only administrators can change them.
  * @summary Read installation settings
@@ -298,7 +315,9 @@ export function useSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+};
 /**
  * Every signed-in user can read the settings, because they decide which pages, currencies and defaults the client offers. Only administrators can change them.
  * @summary Read installation settings
@@ -312,13 +331,15 @@ export function useSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError>;
+} {
   const queryOptions = getSettingsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -427,7 +448,12 @@ export const discordSettings = async (
 };
 
 export const getDiscordSettingsQueryKey = () => {
-  return [`/api/settings/discord`] as const;
+  const queryKey = [`/api/settings/discord`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof discordSettings>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDiscordSettingsSuspenseQueryOptions = <
@@ -451,7 +477,7 @@ export const getDiscordSettingsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof discordSettings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discordSettings>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -477,7 +503,9 @@ export function useDiscordSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discordSettings>>, TError>;
+};
 /**
  * Answers whether Discord is switched on, whether a webhook is saved, when a message last reached it and the last error. The webhook URL is never part of the answer, because anyone holding it can post to the channel. disabledByDiscord is true after Discord answered that the webhook no longer exists; unreadable is true when the stored URL cannot be decrypted, which a restore into an installation with other data protection keys leaves behind. Administrators only.
  * @summary Read the installation's Discord channel
@@ -493,7 +521,9 @@ export function useDiscordSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discordSettings>>, TError>;
+};
 /**
  * Answers whether Discord is switched on, whether a webhook is saved, when a message last reached it and the last error. The webhook URL is never part of the answer, because anyone holding it can post to the channel. disabledByDiscord is true after Discord answered that the webhook no longer exists; unreadable is true when the stored URL cannot be decrypted, which a restore into an installation with other data protection keys leaves behind. Administrators only.
  * @summary Read the installation's Discord channel
@@ -509,7 +539,9 @@ export function useDiscordSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discordSettings>>, TError>;
+};
 /**
  * Answers whether Discord is switched on, whether a webhook is saved, when a message last reached it and the last error. The webhook URL is never part of the answer, because anyone holding it can post to the channel. disabledByDiscord is true after Discord answered that the webhook no longer exists; unreadable is true when the stored URL cannot be decrypted, which a restore into an installation with other data protection keys leaves behind. Administrators only.
  * @summary Read the installation's Discord channel
@@ -525,13 +557,15 @@ export function useDiscordSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discordSettings>>, TError>;
+} {
   const queryOptions = getDiscordSettingsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof discordSettings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -727,7 +761,12 @@ export const exchangeRateEntries = async (
 };
 
 export const getExchangeRateEntriesQueryKey = (params?: ExchangeRateEntriesParams) => {
-  return [`/api/settings/exchange-rates`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/settings/exchange-rates`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof exchangeRateEntries>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getExchangeRateEntriesSuspenseQueryOptions = <
@@ -754,7 +793,7 @@ export const getExchangeRateEntriesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof exchangeRateEntries>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exchangeRateEntries>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -781,7 +820,9 @@ export function useExchangeRateEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exchangeRateEntries>>, TError>;
+};
 /**
  * Administrators only. Returns the rates of one currency in units per euro, newest first: every rate synced from the ECB in the last 30 days and every rate an administrator entered by hand, whatever its date. A date with both shows the hand-entered rate, which wins, with the synced one beside it.
  * @summary List the stored exchange rates of a currency
@@ -798,7 +839,9 @@ export function useExchangeRateEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exchangeRateEntries>>, TError>;
+};
 /**
  * Administrators only. Returns the rates of one currency in units per euro, newest first: every rate synced from the ECB in the last 30 days and every rate an administrator entered by hand, whatever its date. A date with both shows the hand-entered rate, which wins, with the synced one beside it.
  * @summary List the stored exchange rates of a currency
@@ -815,7 +858,9 @@ export function useExchangeRateEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exchangeRateEntries>>, TError>;
+};
 /**
  * Administrators only. Returns the rates of one currency in units per euro, newest first: every rate synced from the ECB in the last 30 days and every rate an administrator entered by hand, whatever its date. A date with both shows the hand-entered rate, which wins, with the synced one beside it.
  * @summary List the stored exchange rates of a currency
@@ -832,13 +877,15 @@ export function useExchangeRateEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exchangeRateEntries>>, TError>;
+} {
   const queryOptions = getExchangeRateEntriesSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exchangeRateEntries>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1111,7 +1158,12 @@ export const marketPriceSettings = async (
 };
 
 export const getMarketPriceSettingsQueryKey = () => {
-  return [`/api/settings/market-prices`] as const;
+  const queryKey = [`/api/settings/market-prices`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof marketPriceSettings>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getMarketPriceSettingsSuspenseQueryOptions = <
@@ -1135,7 +1187,7 @@ export const getMarketPriceSettingsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof marketPriceSettings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marketPriceSettings>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1161,7 +1213,9 @@ export function useMarketPriceSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marketPriceSettings>>, TError>;
+};
 /**
  * Answers whether closing prices are fetched daily, whether an EODHD API key is saved (never the key itself), when the last fetch ran, how many EODHD calls are left today, and the securities whose last fetch failed with the reason. Administrators only.
  * @summary Read the market price settings of this installation
@@ -1177,7 +1231,9 @@ export function useMarketPriceSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marketPriceSettings>>, TError>;
+};
 /**
  * Answers whether closing prices are fetched daily, whether an EODHD API key is saved (never the key itself), when the last fetch ran, how many EODHD calls are left today, and the securities whose last fetch failed with the reason. Administrators only.
  * @summary Read the market price settings of this installation
@@ -1193,7 +1249,9 @@ export function useMarketPriceSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marketPriceSettings>>, TError>;
+};
 /**
  * Answers whether closing prices are fetched daily, whether an EODHD API key is saved (never the key itself), when the last fetch ran, how many EODHD calls are left today, and the securities whose last fetch failed with the reason. Administrators only.
  * @summary Read the market price settings of this installation
@@ -1209,13 +1267,15 @@ export function useMarketPriceSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marketPriceSettings>>, TError>;
+} {
   const queryOptions = getMarketPriceSettingsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marketPriceSettings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1398,7 +1458,12 @@ export const publicSettings = async (
 };
 
 export const getPublicSettingsQueryKey = () => {
-  return [`/api/settings/public`] as const;
+  const queryKey = [`/api/settings/public`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof publicSettings>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getPublicSettingsQueryOptions = <
@@ -1419,7 +1484,7 @@ export const getPublicSettingsQueryOptions = <
     Awaited<ReturnType<typeof publicSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError> };
 };
 
 export type PublicSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof publicSettings>>>;
@@ -1446,7 +1511,9 @@ export function usePublicSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+};
 /**
  * Anonymous. Returns only the installation name, the default language, whether this installation can send email, which is what decides if the sign-in page offers "Forgot password", and whether the installation's Discord channel and Telegram group are set up, which decide the profile's notification columns, and whether passkeys can work here, which is false when the configured site address is plain HTTP or an IP address, and whether the administrator shows the Ko-fi support link, which the signed-out landing page follows. No host name, no address and no credential is part of the answer.
  * @summary Read the settings the sign-in page needs
@@ -1468,7 +1535,9 @@ export function usePublicSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+};
 /**
  * Anonymous. Returns only the installation name, the default language, whether this installation can send email, which is what decides if the sign-in page offers "Forgot password", and whether the installation's Discord channel and Telegram group are set up, which decide the profile's notification columns, and whether passkeys can work here, which is false when the configured site address is plain HTTP or an IP address, and whether the administrator shows the Ko-fi support link, which the signed-out landing page follows. No host name, no address and no credential is part of the answer.
  * @summary Read the settings the sign-in page needs
@@ -1482,7 +1551,9 @@ export function usePublicSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+};
 /**
  * Anonymous. Returns only the installation name, the default language, whether this installation can send email, which is what decides if the sign-in page offers "Forgot password", and whether the installation's Discord channel and Telegram group are set up, which decide the profile's notification columns, and whether passkeys can work here, which is false when the configured site address is plain HTTP or an IP address, and whether the administrator shows the Ko-fi support link, which the signed-out landing page follows. No host name, no address and no credential is part of the answer.
  * @summary Read the settings the sign-in page needs
@@ -1496,11 +1567,13 @@ export function usePublicSettings<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+} {
   const queryOptions = getPublicSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1527,7 +1600,7 @@ export const getPublicSettingsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof publicSettings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1553,7 +1626,9 @@ export function usePublicSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+};
 /**
  * Anonymous. Returns only the installation name, the default language, whether this installation can send email, which is what decides if the sign-in page offers "Forgot password", and whether the installation's Discord channel and Telegram group are set up, which decide the profile's notification columns, and whether passkeys can work here, which is false when the configured site address is plain HTTP or an IP address, and whether the administrator shows the Ko-fi support link, which the signed-out landing page follows. No host name, no address and no credential is part of the answer.
  * @summary Read the settings the sign-in page needs
@@ -1569,7 +1644,9 @@ export function usePublicSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+};
 /**
  * Anonymous. Returns only the installation name, the default language, whether this installation can send email, which is what decides if the sign-in page offers "Forgot password", and whether the installation's Discord channel and Telegram group are set up, which decide the profile's notification columns, and whether passkeys can work here, which is false when the configured site address is plain HTTP or an IP address, and whether the administrator shows the Ko-fi support link, which the signed-out landing page follows. No host name, no address and no credential is part of the answer.
  * @summary Read the settings the sign-in page needs
@@ -1585,7 +1662,9 @@ export function usePublicSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+};
 /**
  * Anonymous. Returns only the installation name, the default language, whether this installation can send email, which is what decides if the sign-in page offers "Forgot password", and whether the installation's Discord channel and Telegram group are set up, which decide the profile's notification columns, and whether passkeys can work here, which is false when the configured site address is plain HTTP or an IP address, and whether the administrator shows the Ko-fi support link, which the signed-out landing page follows. No host name, no address and no credential is part of the answer.
  * @summary Read the settings the sign-in page needs
@@ -1601,13 +1680,15 @@ export function usePublicSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError>;
+} {
   const queryOptions = getPublicSettingsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof publicSettings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1630,7 +1711,12 @@ export const smtpSettings = async (
 };
 
 export const getSmtpSettingsQueryKey = () => {
-  return [`/api/settings/smtp`] as const;
+  const queryKey = [`/api/settings/smtp`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smtpSettings>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSmtpSettingsSuspenseQueryOptions = <
@@ -1652,7 +1738,7 @@ export const getSmtpSettingsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof smtpSettings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smtpSettings>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1676,7 +1762,9 @@ export function useSmtpSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smtpSettings>>, TError>;
+};
 /**
  * Answers the SMTP host, port, encryption mode, user name, sender address and sender name, plus the enabled switch. The password is never part of the answer; hasPassword says only whether one is stored. Administrators only, unlike GET /api/settings, because these values describe an outside system.
  * @summary Read the mail server of this installation
@@ -1692,7 +1780,9 @@ export function useSmtpSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smtpSettings>>, TError>;
+};
 /**
  * Answers the SMTP host, port, encryption mode, user name, sender address and sender name, plus the enabled switch. The password is never part of the answer; hasPassword says only whether one is stored. Administrators only, unlike GET /api/settings, because these values describe an outside system.
  * @summary Read the mail server of this installation
@@ -1708,7 +1798,9 @@ export function useSmtpSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smtpSettings>>, TError>;
+};
 /**
  * Answers the SMTP host, port, encryption mode, user name, sender address and sender name, plus the enabled switch. The password is never part of the answer; hasPassword says only whether one is stored. Administrators only, unlike GET /api/settings, because these values describe an outside system.
  * @summary Read the mail server of this installation
@@ -1724,13 +1816,15 @@ export function useSmtpSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smtpSettings>>, TError>;
+} {
   const queryOptions = getSmtpSettingsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smtpSettings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1903,7 +1997,12 @@ export const telegramSettings = async (
 };
 
 export const getTelegramSettingsQueryKey = () => {
-  return [`/api/settings/telegram`] as const;
+  const queryKey = [`/api/settings/telegram`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof telegramSettings>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTelegramSettingsSuspenseQueryOptions = <
@@ -1927,7 +2026,7 @@ export const getTelegramSettingsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof telegramSettings>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telegramSettings>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1953,7 +2052,9 @@ export function useTelegramSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telegramSettings>>, TError>;
+};
 /**
  * Answers whether Telegram is switched on, whether a bot token is saved, the group's chat id, when a message last reached it and the last error. The bot token is never part of the answer, because anyone holding it controls the bot. disabledByTelegram is true after Telegram answered that the bot was removed from the group or its token was revoked; unreadable is true when the stored token cannot be decrypted, which a restore into an installation with other data protection keys leaves behind. Administrators only.
  * @summary Read the installation's Telegram group
@@ -1969,7 +2070,9 @@ export function useTelegramSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telegramSettings>>, TError>;
+};
 /**
  * Answers whether Telegram is switched on, whether a bot token is saved, the group's chat id, when a message last reached it and the last error. The bot token is never part of the answer, because anyone holding it controls the bot. disabledByTelegram is true after Telegram answered that the bot was removed from the group or its token was revoked; unreadable is true when the stored token cannot be decrypted, which a restore into an installation with other data protection keys leaves behind. Administrators only.
  * @summary Read the installation's Telegram group
@@ -1985,7 +2088,9 @@ export function useTelegramSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telegramSettings>>, TError>;
+};
 /**
  * Answers whether Telegram is switched on, whether a bot token is saved, the group's chat id, when a message last reached it and the last error. The bot token is never part of the answer, because anyone holding it controls the bot. disabledByTelegram is true after Telegram answered that the bot was removed from the group or its token was revoked; unreadable is true when the stored token cannot be decrypted, which a restore into an installation with other data protection keys leaves behind. Administrators only.
  * @summary Read the installation's Telegram group
@@ -2001,13 +2106,15 @@ export function useTelegramSettingsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telegramSettings>>, TError>;
+} {
   const queryOptions = getTelegramSettingsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telegramSettings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

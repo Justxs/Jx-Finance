@@ -53,7 +53,12 @@ export const ping = async (
 };
 
 export const getPingQueryKey = () => {
-  return [`/api/ping`] as const;
+  const queryKey = [`/api/ping`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ping>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getPingSuspenseQueryOptions = <
@@ -75,7 +80,7 @@ export const getPingSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof ping>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -97,7 +102,9 @@ export function usePingSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError>;
+};
 /**
  * Answers with a fixed message and the server time in UTC. It touches no database and needs no session, so it checks that the process is up and serving. For a check that includes the database, use /health instead.
  * @summary Ping the API
@@ -111,7 +118,9 @@ export function usePingSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError>;
+};
 /**
  * Answers with a fixed message and the server time in UTC. It touches no database and needs no session, so it checks that the process is up and serving. For a check that includes the database, use /health instead.
  * @summary Ping the API
@@ -125,7 +134,9 @@ export function usePingSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError>;
+};
 /**
  * Answers with a fixed message and the server time in UTC. It touches no database and needs no session, so it checks that the process is up and serving. For a check that includes the database, use /health instead.
  * @summary Ping the API
@@ -139,13 +150,15 @@ export function usePingSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError>;
+} {
   const queryOptions = getPingSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

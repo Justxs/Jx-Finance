@@ -191,7 +191,12 @@ export const transactionGroups = async (
 };
 
 export const getTransactionGroupsQueryKey = () => {
-  return [`/api/transaction-groups`] as const;
+  const queryKey = [`/api/transaction-groups`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof transactionGroups>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTransactionGroupsSuspenseQueryOptions = <
@@ -215,7 +220,7 @@ export const getTransactionGroupsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof transactionGroups>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroups>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -241,7 +246,9 @@ export function useTransactionGroupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroups>>, TError>;
+};
 /**
  * Returns the transaction groups you can see, your own and those shared with your households, that still hold at least one live transaction you can see, the one with the newest member first, each with its member count and the dates of its first and last member. A personal group is never seen by a housemate.
  * @summary List your transaction groups
@@ -257,7 +264,9 @@ export function useTransactionGroupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroups>>, TError>;
+};
 /**
  * Returns the transaction groups you can see, your own and those shared with your households, that still hold at least one live transaction you can see, the one with the newest member first, each with its member count and the dates of its first and last member. A personal group is never seen by a housemate.
  * @summary List your transaction groups
@@ -273,7 +282,9 @@ export function useTransactionGroupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroups>>, TError>;
+};
 /**
  * Returns the transaction groups you can see, your own and those shared with your households, that still hold at least one live transaction you can see, the one with the newest member first, each with its member count and the dates of its first and last member. A personal group is never seen by a housemate.
  * @summary List your transaction groups
@@ -289,13 +300,15 @@ export function useTransactionGroupsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroups>>, TError>;
+} {
   const queryOptions = getTransactionGroupsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroups>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -608,7 +621,12 @@ export const getTransactionGroupMembersQueryKey = (
   id: string,
   params?: TransactionGroupMembersParams,
 ) => {
-  return [`/api/transaction-groups/${id}/members`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/transaction-groups/${id}/members`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof transactionGroupMembers>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTransactionGroupMembersSuspenseQueryOptions = <
@@ -640,7 +658,9 @@ export const getTransactionGroupMembersSuspenseQueryOptions = <
     Awaited<ReturnType<typeof transactionGroupMembers>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroupMembers>>, TError>;
+  } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -667,7 +687,9 @@ export function useTransactionGroupMembersSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroupMembers>>, TError>;
+};
 /**
  * Returns the members of a group you can see that match the same filters as the ledger, newest first, so an expanded group row shows exactly the members that made it appear. The list is not paged: at most 200 members are returned, and truncated says whether more matched.
  * @summary List the members of a group
@@ -685,7 +707,9 @@ export function useTransactionGroupMembersSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroupMembers>>, TError>;
+};
 /**
  * Returns the members of a group you can see that match the same filters as the ledger, newest first, so an expanded group row shows exactly the members that made it appear. The list is not paged: at most 200 members are returned, and truncated says whether more matched.
  * @summary List the members of a group
@@ -703,7 +727,9 @@ export function useTransactionGroupMembersSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroupMembers>>, TError>;
+};
 /**
  * Returns the members of a group you can see that match the same filters as the ledger, newest first, so an expanded group row shows exactly the members that made it appear. The list is not paged: at most 200 members are returned, and truncated says whether more matched.
  * @summary List the members of a group
@@ -721,13 +747,15 @@ export function useTransactionGroupMembersSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroupMembers>>, TError>;
+} {
   const queryOptions = getTransactionGroupMembersSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionGroupMembers>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

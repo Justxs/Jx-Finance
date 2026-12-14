@@ -12471,80 +12471,6 @@
       }
     },
     "/api/investments/securities": {
-      "get": {
-        "tags": [
-          "Investments"
-        ],
-        "summary": "List securities",
-        "description": "Securities are shared by everyone on the installation, because a price is the same for all holders.",
-        "operationId": "GetSecurities",
-        "parameters": [
-          {
-            "name": "search",
-            "in": "query",
-            "description": "Matches symbol, name or ISIN.",
-            "schema": {
-              "type": [
-                "null",
-                "string"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Matching securities ordered by symbol.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SecurityResponse"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Cookie": [ ]
-          },
-          {
-            "PersonalApiToken": [ ]
-          }
-        ]
-      },
       "post": {
         "tags": [
           "Investments"
@@ -12617,6 +12543,80 @@
         "security": [
           {
             "Cookie": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Investments"
+        ],
+        "summary": "List securities",
+        "description": "Securities are shared by everyone on the installation, because a price is the same for all holders.",
+        "operationId": "GetSecurities",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Matches symbol, name or ISIN.",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching securities ordered by symbol.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SecurityResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Cookie": [ ]
+          },
+          {
+            "PersonalApiToken": [ ]
           }
         ]
       }

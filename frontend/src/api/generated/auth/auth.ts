@@ -610,7 +610,12 @@ export const me = async (
 };
 
 export const getMeQueryKey = () => {
-  return [`/api/auth/me`] as const;
+  const queryKey = [`/api/auth/me`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof me>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getMeQueryOptions = <
@@ -631,7 +636,7 @@ export const getMeQueryOptions = <
     Awaited<ReturnType<typeof me>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError> };
 };
 
 export type MeQueryResult = NonNullable<Awaited<ReturnType<typeof me>>>;
@@ -655,7 +660,9 @@ export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+};
 /**
  * Returns the profile behind the current session cookie, including the role and whether two-factor authentication is on. The client uses this to decide what to render and to detect an expired session.
  * @summary Get the signed-in profile
@@ -674,7 +681,9 @@ export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+};
 /**
  * Returns the profile behind the current session cookie, including the role and whether two-factor authentication is on. The client uses this to decide what to render and to detect an expired session.
  * @summary Get the signed-in profile
@@ -685,7 +694,9 @@ export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+};
 /**
  * Returns the profile behind the current session cookie, including the role and whether two-factor authentication is on. The client uses this to decide what to render and to detect an expired session.
  * @summary Get the signed-in profile
@@ -696,11 +707,13 @@ export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+} {
   const queryOptions = getMeQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -725,7 +738,7 @@ export const getMeSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -747,7 +760,9 @@ export function useMeSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+};
 /**
  * Returns the profile behind the current session cookie, including the role and whether two-factor authentication is on. The client uses this to decide what to render and to detect an expired session.
  * @summary Get the signed-in profile
@@ -761,7 +776,9 @@ export function useMeSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+};
 /**
  * Returns the profile behind the current session cookie, including the role and whether two-factor authentication is on. The client uses this to decide what to render and to detect an expired session.
  * @summary Get the signed-in profile
@@ -775,7 +792,9 @@ export function useMeSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+};
 /**
  * Returns the profile behind the current session cookie, including the role and whether two-factor authentication is on. The client uses this to decide what to render and to detect an expired session.
  * @summary Get the signed-in profile
@@ -789,13 +808,15 @@ export function useMeSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+} {
   const queryOptions = getMeSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -904,7 +925,12 @@ export const passkeys = async (
 };
 
 export const getPasskeysQueryKey = () => {
-  return [`/api/auth/passkeys`] as const;
+  const queryKey = [`/api/auth/passkeys`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof passkeys>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getPasskeysSuspenseQueryOptions = <
@@ -926,7 +952,7 @@ export const getPasskeysSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof passkeys>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof passkeys>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -948,7 +974,9 @@ export function usePasskeysSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof passkeys>>, TError>;
+};
 /**
  * Returns the signed-in user's passkeys, oldest first: the base64url credential id, the name, when it was added and whether it is synced between devices (backup eligible) or tied to one authenticator. Public keys and sign counts are never returned.
  * @summary List your passkeys
@@ -962,7 +990,9 @@ export function usePasskeysSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof passkeys>>, TError>;
+};
 /**
  * Returns the signed-in user's passkeys, oldest first: the base64url credential id, the name, when it was added and whether it is synced between devices (backup eligible) or tied to one authenticator. Public keys and sign counts are never returned.
  * @summary List your passkeys
@@ -976,7 +1006,9 @@ export function usePasskeysSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof passkeys>>, TError>;
+};
 /**
  * Returns the signed-in user's passkeys, oldest first: the base64url credential id, the name, when it was added and whether it is synced between devices (backup eligible) or tied to one authenticator. Public keys and sign counts are never returned.
  * @summary List your passkeys
@@ -990,13 +1022,15 @@ export function usePasskeysSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof passkeys>>, TError>;
+} {
   const queryOptions = getPasskeysSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof passkeys>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1660,7 +1694,12 @@ export const sessions = async (
 };
 
 export const getSessionsQueryKey = () => {
-  return [`/api/auth/sessions`] as const;
+  const queryKey = [`/api/auth/sessions`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof sessions>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSessionsSuspenseQueryOptions = <
@@ -1682,7 +1721,7 @@ export const getSessionsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sessions>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sessions>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1704,7 +1743,9 @@ export function useSessionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sessions>>, TError>;
+};
 /**
  * Returns one row per browser that is signed in as the caller, most recently active first. Expired sessions and sessions from before the last password or two-factor change are left out. Each row carries the user agent sent at sign-in, when the session was created, last refreshed and when it expires, and marks the session that made this request. Token hashes are never returned.
  * @summary List signed-in browsers
@@ -1718,7 +1759,9 @@ export function useSessionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sessions>>, TError>;
+};
 /**
  * Returns one row per browser that is signed in as the caller, most recently active first. Expired sessions and sessions from before the last password or two-factor change are left out. Each row carries the user agent sent at sign-in, when the session was created, last refreshed and when it expires, and marks the session that made this request. Token hashes are never returned.
  * @summary List signed-in browsers
@@ -1732,7 +1775,9 @@ export function useSessionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sessions>>, TError>;
+};
 /**
  * Returns one row per browser that is signed in as the caller, most recently active first. Expired sessions and sessions from before the last password or two-factor change are left out. Each row carries the user agent sent at sign-in, when the session was created, last refreshed and when it expires, and marks the session that made this request. Token hashes are never returned.
  * @summary List signed-in browsers
@@ -1746,13 +1791,15 @@ export function useSessionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sessions>>, TError>;
+} {
   const queryOptions = getSessionsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sessions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2022,7 +2069,12 @@ export const personalApiTokens = async (
 };
 
 export const getPersonalApiTokensQueryKey = () => {
-  return [`/api/auth/tokens`] as const;
+  const queryKey = [`/api/auth/tokens`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof personalApiTokens>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getPersonalApiTokensSuspenseQueryOptions = <
@@ -2046,7 +2098,7 @@ export const getPersonalApiTokensSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof personalApiTokens>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof personalApiTokens>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2072,7 +2124,9 @@ export function usePersonalApiTokensSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof personalApiTokens>>, TError>;
+};
 /**
  * Returns the signed-in user's tokens, newest first: the name, the public prefix, when each was created, when it expires and when it was last used, to the minute. Expired tokens stay listed, marked as expired, until they are removed 30 days after expiry. The secret is never returned. Needs the ApiTokens feature switch.
  * @summary List your personal API tokens
@@ -2088,7 +2142,9 @@ export function usePersonalApiTokensSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof personalApiTokens>>, TError>;
+};
 /**
  * Returns the signed-in user's tokens, newest first: the name, the public prefix, when each was created, when it expires and when it was last used, to the minute. Expired tokens stay listed, marked as expired, until they are removed 30 days after expiry. The secret is never returned. Needs the ApiTokens feature switch.
  * @summary List your personal API tokens
@@ -2104,7 +2160,9 @@ export function usePersonalApiTokensSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof personalApiTokens>>, TError>;
+};
 /**
  * Returns the signed-in user's tokens, newest first: the name, the public prefix, when each was created, when it expires and when it was last used, to the minute. Expired tokens stay listed, marked as expired, until they are removed 30 days after expiry. The secret is never returned. Needs the ApiTokens feature switch.
  * @summary List your personal API tokens
@@ -2120,13 +2178,15 @@ export function usePersonalApiTokensSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof personalApiTokens>>, TError>;
+} {
   const queryOptions = getPersonalApiTokensSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof personalApiTokens>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

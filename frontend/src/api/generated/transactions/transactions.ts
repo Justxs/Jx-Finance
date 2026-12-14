@@ -225,7 +225,12 @@ export const transactions = async (
 };
 
 export const getTransactionsQueryKey = (params?: TransactionsParams) => {
-  return [`/api/transactions`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/transactions`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof transactions>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTransactionsSuspenseQueryOptions = <
@@ -252,7 +257,7 @@ export const getTransactionsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof transactions>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactions>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -277,7 +282,9 @@ export function useTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactions>>, TError>;
+};
 /**
  * Returns a page of the ledger, newest first, restricted to what you can see: your own transactions plus those on the shared accounts of your households. Every filter is optional and they combine with AND. A refund is an expense with a negative amount; it carries refundOf (the purchase it refunds, null when that is not visible), and a purchase carries refundedAmount, the reporting-currency total of the visible refunds that name it.
  * @summary List transactions
@@ -294,7 +301,9 @@ export function useTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactions>>, TError>;
+};
 /**
  * Returns a page of the ledger, newest first, restricted to what you can see: your own transactions plus those on the shared accounts of your households. Every filter is optional and they combine with AND. A refund is an expense with a negative amount; it carries refundOf (the purchase it refunds, null when that is not visible), and a purchase carries refundedAmount, the reporting-currency total of the visible refunds that name it.
  * @summary List transactions
@@ -311,7 +320,9 @@ export function useTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactions>>, TError>;
+};
 /**
  * Returns a page of the ledger, newest first, restricted to what you can see: your own transactions plus those on the shared accounts of your households. Every filter is optional and they combine with AND. A refund is an expense with a negative amount; it carries refundOf (the purchase it refunds, null when that is not visible), and a purchase carries refundedAmount, the reporting-currency total of the visible refunds that name it.
  * @summary List transactions
@@ -328,13 +339,15 @@ export function useTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactions>>, TError>;
+} {
   const queryOptions = getTransactionsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -728,7 +741,12 @@ export const exportTransactions = async (
 };
 
 export const getExportTransactionsQueryKey = (params?: ExportTransactionsParams) => {
-  return [`/api/transactions/export`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/transactions/export`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof exportTransactions>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getExportTransactionsSuspenseQueryOptions = <
@@ -755,7 +773,7 @@ export const getExportTransactionsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof exportTransactions>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactions>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -782,7 +800,9 @@ export function useExportTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactions>>, TError>;
+};
 /**
  * Returns the filtered ledger as a UTF-8 CSV attachment named jx-finance-transactions-<from>-to-<to>.csv (or with only the dates given, or none), with account and category names resolved. It takes the same filters as the list endpoint but ignores paging: every matching row is included. Rows are streamed from the database into the response, so the size of the ledger does not matter.
  * @summary Export transactions as CSV
@@ -799,7 +819,9 @@ export function useExportTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactions>>, TError>;
+};
 /**
  * Returns the filtered ledger as a UTF-8 CSV attachment named jx-finance-transactions-<from>-to-<to>.csv (or with only the dates given, or none), with account and category names resolved. It takes the same filters as the list endpoint but ignores paging: every matching row is included. Rows are streamed from the database into the response, so the size of the ledger does not matter.
  * @summary Export transactions as CSV
@@ -816,7 +838,9 @@ export function useExportTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactions>>, TError>;
+};
 /**
  * Returns the filtered ledger as a UTF-8 CSV attachment named jx-finance-transactions-<from>-to-<to>.csv (or with only the dates given, or none), with account and category names resolved. It takes the same filters as the list endpoint but ignores paging: every matching row is included. Rows are streamed from the database into the response, so the size of the ledger does not matter.
  * @summary Export transactions as CSV
@@ -833,13 +857,15 @@ export function useExportTransactionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactions>>, TError>;
+} {
   const queryOptions = getExportTransactionsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -875,7 +901,12 @@ export const exportTransactionsPdf = async (
 };
 
 export const getExportTransactionsPdfQueryKey = (params?: ExportTransactionsPdfParams) => {
-  return [`/api/transactions/export/pdf`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/transactions/export/pdf`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof exportTransactionsPdf>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getExportTransactionsPdfSuspenseQueryOptions = <
@@ -905,7 +936,7 @@ export const getExportTransactionsPdfSuspenseQueryOptions = <
     Awaited<ReturnType<typeof exportTransactionsPdf>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactionsPdf>>, TError> } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -931,7 +962,9 @@ export function useExportTransactionsPdfSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactionsPdf>>, TError>;
+};
 /**
  * Renders the filtered ledger as a printable PDF, attached as jx-finance-transactions-<from>-to-<to>.pdf (or with only the dates given, or none). It takes the same filters as the list endpoint but ignores paging. A PDF is built in memory, so it holds at most 5000 rows (App:PdfExportMaxRows); a larger result is refused with export.tooManyRows. Narrow the filters or use the CSV export, which has no limit.
  * @summary Export transactions as PDF
@@ -948,7 +981,9 @@ export function useExportTransactionsPdfSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactionsPdf>>, TError>;
+};
 /**
  * Renders the filtered ledger as a printable PDF, attached as jx-finance-transactions-<from>-to-<to>.pdf (or with only the dates given, or none). It takes the same filters as the list endpoint but ignores paging. A PDF is built in memory, so it holds at most 5000 rows (App:PdfExportMaxRows); a larger result is refused with export.tooManyRows. Narrow the filters or use the CSV export, which has no limit.
  * @summary Export transactions as PDF
@@ -965,7 +1000,9 @@ export function useExportTransactionsPdfSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactionsPdf>>, TError>;
+};
 /**
  * Renders the filtered ledger as a printable PDF, attached as jx-finance-transactions-<from>-to-<to>.pdf (or with only the dates given, or none). It takes the same filters as the list endpoint but ignores paging. A PDF is built in memory, so it holds at most 5000 rows (App:PdfExportMaxRows); a larger result is refused with export.tooManyRows. Narrow the filters or use the CSV export, which has no limit.
  * @summary Export transactions as PDF
@@ -982,13 +1019,15 @@ export function useExportTransactionsPdfSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactionsPdf>>, TError>;
+} {
   const queryOptions = getExportTransactionsPdfSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportTransactionsPdf>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1024,7 +1063,12 @@ export const ledger = async (
 };
 
 export const getLedgerQueryKey = (params?: LedgerParams) => {
-  return [`/api/transactions/ledger`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/transactions/ledger`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ledger>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getLedgerSuspenseQueryOptions = <
@@ -1049,7 +1093,7 @@ export const getLedgerSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof ledger>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ledger>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1072,7 +1116,9 @@ export function useLedgerSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ledger>>, TError>;
+};
 /**
  * Returns a page of the ledger in which the members of each of your transaction groups are folded into one item of kind Group, and every other transaction is an item of kind Transaction. Filters apply to the members: a group appears when at least one member matches, and its matchingCount, date range and net count only the matching members, while memberCount counts them all. The net is the sum of the members' reporting amounts with income positive. Sorting by date places a group at its newest matching member, by amount at the size of its net, by description at its name, and by category or account after every transaction, by name. The total counts ledger items, not transactions; GET /api/transactions/summary still counts transactions. A group is personal, so a housemate sees its members on a shared account as ordinary transactions. GET /api/transactions is unchanged and never folds anything.
  * @summary List the ledger with transaction groups folded
@@ -1087,7 +1133,9 @@ export function useLedgerSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ledger>>, TError>;
+};
 /**
  * Returns a page of the ledger in which the members of each of your transaction groups are folded into one item of kind Group, and every other transaction is an item of kind Transaction. Filters apply to the members: a group appears when at least one member matches, and its matchingCount, date range and net count only the matching members, while memberCount counts them all. The net is the sum of the members' reporting amounts with income positive. Sorting by date places a group at its newest matching member, by amount at the size of its net, by description at its name, and by category or account after every transaction, by name. The total counts ledger items, not transactions; GET /api/transactions/summary still counts transactions. A group is personal, so a housemate sees its members on a shared account as ordinary transactions. GET /api/transactions is unchanged and never folds anything.
  * @summary List the ledger with transaction groups folded
@@ -1102,7 +1150,9 @@ export function useLedgerSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ledger>>, TError>;
+};
 /**
  * Returns a page of the ledger in which the members of each of your transaction groups are folded into one item of kind Group, and every other transaction is an item of kind Transaction. Filters apply to the members: a group appears when at least one member matches, and its matchingCount, date range and net count only the matching members, while memberCount counts them all. The net is the sum of the members' reporting amounts with income positive. Sorting by date places a group at its newest matching member, by amount at the size of its net, by description at its name, and by category or account after every transaction, by name. The total counts ledger items, not transactions; GET /api/transactions/summary still counts transactions. A group is personal, so a housemate sees its members on a shared account as ordinary transactions. GET /api/transactions is unchanged and never folds anything.
  * @summary List the ledger with transaction groups folded
@@ -1117,13 +1167,15 @@ export function useLedgerSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ledger>>, TError>;
+} {
   const queryOptions = getLedgerSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ledger>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1159,7 +1211,12 @@ export const places = async (
 };
 
 export const getPlacesQueryKey = (params?: PlacesParams) => {
-  return [`/api/transactions/places`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/transactions/places`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof places>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getPlacesSuspenseQueryOptions = <
@@ -1184,7 +1241,7 @@ export const getPlacesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof places>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof places>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1207,7 +1264,9 @@ export function usePlacesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof places>>, TError>;
+};
 /**
  * Answers up to 20 distinct places of the transactions you can see, narrowed by the active household, most used first. Places that differ only in case or surrounding spaces are one entry, named by the newest spelling, with the number of transactions and the average of the coordinates stored with them (null when none has any). With lat and lon, the nearest place within 150 metres comes first with nearby true, so a position taken in a shop can be named after the shop. With own true it answers every place of the transactions you entered, by name, which is the list a rename or merge works on. Nothing is looked up outside the installation. Needs the locations feature.
  * @summary Suggest places used before
@@ -1222,7 +1281,9 @@ export function usePlacesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof places>>, TError>;
+};
 /**
  * Answers up to 20 distinct places of the transactions you can see, narrowed by the active household, most used first. Places that differ only in case or surrounding spaces are one entry, named by the newest spelling, with the number of transactions and the average of the coordinates stored with them (null when none has any). With lat and lon, the nearest place within 150 metres comes first with nearby true, so a position taken in a shop can be named after the shop. With own true it answers every place of the transactions you entered, by name, which is the list a rename or merge works on. Nothing is looked up outside the installation. Needs the locations feature.
  * @summary Suggest places used before
@@ -1237,7 +1298,9 @@ export function usePlacesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof places>>, TError>;
+};
 /**
  * Answers up to 20 distinct places of the transactions you can see, narrowed by the active household, most used first. Places that differ only in case or surrounding spaces are one entry, named by the newest spelling, with the number of transactions and the average of the coordinates stored with them (null when none has any). With lat and lon, the nearest place within 150 metres comes first with nearby true, so a position taken in a shop can be named after the shop. With own true it answers every place of the transactions you entered, by name, which is the list a rename or merge works on. Nothing is looked up outside the installation. Needs the locations feature.
  * @summary Suggest places used before
@@ -1252,13 +1315,15 @@ export function usePlacesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof places>>, TError>;
+} {
   const queryOptions = getPlacesSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof places>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1468,7 +1533,12 @@ export const transactionsSummary = async (
 };
 
 export const getTransactionsSummaryQueryKey = (params?: TransactionsSummaryParams) => {
-  return [`/api/transactions/summary`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/transactions/summary`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof transactionsSummary>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTransactionsSummarySuspenseQueryOptions = <
@@ -1495,7 +1565,7 @@ export const getTransactionsSummarySuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof transactionsSummary>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionsSummary>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1522,7 +1592,9 @@ export function useTransactionsSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionsSummary>>, TError>;
+};
 /**
  * Returns the row count and the income and expense totals of every transaction the list endpoint would return for the same filters, across all pages. Transfers are not transactions and are never counted. A refund is an expense with a negative amount, so the expense total is net of refunds.
  * @summary Total the filtered transactions
@@ -1539,7 +1611,9 @@ export function useTransactionsSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionsSummary>>, TError>;
+};
 /**
  * Returns the row count and the income and expense totals of every transaction the list endpoint would return for the same filters, across all pages. Transfers are not transactions and are never counted. A refund is an expense with a negative amount, so the expense total is net of refunds.
  * @summary Total the filtered transactions
@@ -1556,7 +1630,9 @@ export function useTransactionsSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionsSummary>>, TError>;
+};
 /**
  * Returns the row count and the income and expense totals of every transaction the list endpoint would return for the same filters, across all pages. Transfers are not transactions and are never counted. A refund is an expense with a negative amount, so the expense total is net of refunds.
  * @summary Total the filtered transactions
@@ -1573,13 +1649,15 @@ export function useTransactionsSummarySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionsSummary>>, TError>;
+} {
   const queryOptions = getTransactionsSummarySuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transactionsSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1615,7 +1693,15 @@ export const uncategorizedSuggestions = async (
 };
 
 export const getUncategorizedSuggestionsQueryKey = (params?: UncategorizedSuggestionsParams) => {
-  return [`/api/transactions/uncategorized-suggestions`, ...(params ? [params] : [])] as const;
+  const queryKey = [
+    `/api/transactions/uncategorized-suggestions`,
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof uncategorizedSuggestions>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getUncategorizedSuggestionsSuspenseQueryOptions = <
@@ -1646,7 +1732,9 @@ export const getUncategorizedSuggestionsSuspenseQueryOptions = <
     Awaited<ReturnType<typeof uncategorizedSuggestions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof uncategorizedSuggestions>>, TError>;
+  } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -1672,7 +1760,9 @@ export function useUncategorizedSuggestionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof uncategorizedSuggestions>>, TError>;
+};
 /**
  * Takes the newest 200 transactions that match the filters, have no category and are not split, and suggests a category for each: the first matching categorization rule while the categorizationRules feature is on, otherwise a naive Bayes model trained inside the API on the categorized transactions you can see, when it is sure enough. Only transactions that got a suggestion are answered, each with the transaction itself, the category, the source and the rule's name or the model's confidence. Nothing is written: apply a suggestion through POST /api/transactions/bulk-category with onlyUncategorized. Needs the learnedCategories feature.
  * @summary Suggest categories for uncategorized transactions
@@ -1689,7 +1779,9 @@ export function useUncategorizedSuggestionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof uncategorizedSuggestions>>, TError>;
+};
 /**
  * Takes the newest 200 transactions that match the filters, have no category and are not split, and suggests a category for each: the first matching categorization rule while the categorizationRules feature is on, otherwise a naive Bayes model trained inside the API on the categorized transactions you can see, when it is sure enough. Only transactions that got a suggestion are answered, each with the transaction itself, the category, the source and the rule's name or the model's confidence. Nothing is written: apply a suggestion through POST /api/transactions/bulk-category with onlyUncategorized. Needs the learnedCategories feature.
  * @summary Suggest categories for uncategorized transactions
@@ -1706,7 +1798,9 @@ export function useUncategorizedSuggestionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof uncategorizedSuggestions>>, TError>;
+};
 /**
  * Takes the newest 200 transactions that match the filters, have no category and are not split, and suggests a category for each: the first matching categorization rule while the categorizationRules feature is on, otherwise a naive Bayes model trained inside the API on the categorized transactions you can see, when it is sure enough. Only transactions that got a suggestion are answered, each with the transaction itself, the category, the source and the rule's name or the model's confidence. Nothing is written: apply a suggestion through POST /api/transactions/bulk-category with onlyUncategorized. Needs the learnedCategories feature.
  * @summary Suggest categories for uncategorized transactions
@@ -1723,13 +1817,15 @@ export function useUncategorizedSuggestionsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof uncategorizedSuggestions>>, TError>;
+} {
   const queryOptions = getUncategorizedSuggestionsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof uncategorizedSuggestions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1839,7 +1935,12 @@ export const transaction = async (
 };
 
 export const getTransactionQueryKey = (id: string) => {
-  return [`/api/transactions/${id}`] as const;
+  const queryKey = [`/api/transactions/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof transaction>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getTransactionSuspenseQueryOptions = <
@@ -1866,7 +1967,7 @@ export const getTransactionSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof transaction>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transaction>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1889,7 +1990,9 @@ export function useTransactionSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transaction>>, TError>;
+};
 /**
  * Returns a single transaction, including its split lines when it has any and the ids of the tags it carries, and for a refund the purchase it refunds (refundOf) or for a purchase the total refunded (refundedAmount). A transaction you cannot see is reported as missing rather than forbidden.
  * @summary Get one transaction
@@ -1906,7 +2009,9 @@ export function useTransactionSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transaction>>, TError>;
+};
 /**
  * Returns a single transaction, including its split lines when it has any and the ids of the tags it carries, and for a refund the purchase it refunds (refundOf) or for a purchase the total refunded (refundedAmount). A transaction you cannot see is reported as missing rather than forbidden.
  * @summary Get one transaction
@@ -1923,7 +2028,9 @@ export function useTransactionSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transaction>>, TError>;
+};
 /**
  * Returns a single transaction, including its split lines when it has any and the ids of the tags it carries, and for a refund the purchase it refunds (refundOf) or for a purchase the total refunded (refundedAmount). A transaction you cannot see is reported as missing rather than forbidden.
  * @summary Get one transaction
@@ -1940,13 +2047,15 @@ export function useTransactionSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transaction>>, TError>;
+} {
   const queryOptions = getTransactionSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof transaction>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -203,7 +203,12 @@ export const households = async (
 };
 
 export const getHouseholdsQueryKey = () => {
-  return [`/api/households`] as const;
+  const queryKey = [`/api/households`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof households>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getHouseholdsSuspenseQueryOptions = <
@@ -225,7 +230,7 @@ export const getHouseholdsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof households>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof households>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -247,7 +252,9 @@ export function useHouseholdsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof households>>, TError>;
+};
 /**
  * Returns the households you belong to, each with its member list and their roles. Households you are not a member of are never listed.
  * @summary List households
@@ -261,7 +268,9 @@ export function useHouseholdsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof households>>, TError>;
+};
 /**
  * Returns the households you belong to, each with its member list and their roles. Households you are not a member of are never listed.
  * @summary List households
@@ -275,7 +284,9 @@ export function useHouseholdsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof households>>, TError>;
+};
 /**
  * Returns the households you belong to, each with its member list and their roles. Households you are not a member of are never listed.
  * @summary List households
@@ -289,13 +300,15 @@ export function useHouseholdsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof households>>, TError>;
+} {
   const queryOptions = getHouseholdsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof households>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -318,7 +331,12 @@ export const householdInvitations = async (
 };
 
 export const getHouseholdInvitationsQueryKey = () => {
-  return [`/api/households/invitations`] as const;
+  const queryKey = [`/api/households/invitations`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof householdInvitations>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getHouseholdInvitationsSuspenseQueryOptions = <
@@ -342,7 +360,7 @@ export const getHouseholdInvitationsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdInvitations>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdInvitations>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -368,7 +386,9 @@ export function useHouseholdInvitationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdInvitations>>, TError>;
+};
 /**
  * Lists the household invitations sent to the signed-in user's email address that are still waiting for an answer, oldest first. An invitation to a deleted household is left out until the household is restored.
  * @summary List my invitations
@@ -384,7 +404,9 @@ export function useHouseholdInvitationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdInvitations>>, TError>;
+};
 /**
  * Lists the household invitations sent to the signed-in user's email address that are still waiting for an answer, oldest first. An invitation to a deleted household is left out until the household is restored.
  * @summary List my invitations
@@ -400,7 +422,9 @@ export function useHouseholdInvitationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdInvitations>>, TError>;
+};
 /**
  * Lists the household invitations sent to the signed-in user's email address that are still waiting for an answer, oldest first. An invitation to a deleted household is left out until the household is restored.
  * @summary List my invitations
@@ -416,13 +440,15 @@ export function useHouseholdInvitationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdInvitations>>, TError>;
+} {
   const queryOptions = getHouseholdInvitationsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdInvitations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -711,7 +737,12 @@ export const household = async (
 };
 
 export const getHouseholdQueryKey = (id: string) => {
-  return [`/api/households/${id}`] as const;
+  const queryKey = [`/api/households/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof household>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getHouseholdSuspenseQueryOptions = <
@@ -736,7 +767,7 @@ export const getHouseholdSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof household>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof household>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -759,7 +790,9 @@ export function useHouseholdSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof household>>, TError>;
+};
 /**
  * Returns a household with its members. A household you are not a member of is reported as missing rather than forbidden, so the endpoint cannot be used to discover that a given household exists.
  * @summary Get one household
@@ -774,7 +807,9 @@ export function useHouseholdSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof household>>, TError>;
+};
 /**
  * Returns a household with its members. A household you are not a member of is reported as missing rather than forbidden, so the endpoint cannot be used to discover that a given household exists.
  * @summary Get one household
@@ -789,7 +824,9 @@ export function useHouseholdSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof household>>, TError>;
+};
 /**
  * Returns a household with its members. A household you are not a member of is reported as missing rather than forbidden, so the endpoint cannot be used to discover that a given household exists.
  * @summary Get one household
@@ -804,13 +841,15 @@ export function useHouseholdSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof household>>, TError>;
+} {
   const queryOptions = getHouseholdSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof household>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -936,7 +975,12 @@ export const householdAudit = async (
 };
 
 export const getHouseholdAuditQueryKey = (id: string, params?: HouseholdAuditParams) => {
-  return [`/api/households/${id}/audit`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/households/${id}/audit`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof householdAudit>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getHouseholdAuditSuspenseQueryOptions = <
@@ -964,7 +1008,7 @@ export const getHouseholdAuditSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof householdAudit>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdAudit>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -992,7 +1036,9 @@ export function useHouseholdAuditSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdAudit>>, TError>;
+};
 /**
  * Returns a page of the household's activity, newest first: who created, changed, deleted or restored a record shared into the household, who shared or unshared an account, category or tag, and who added, removed or re-roled a member or renamed the household. Each row carries the words the record was known by at the time and, for an edit, the fields that changed with their old and new values as they read then. An import or a bulk edit is one row that counts what it touched. Personal records are never listed. Only members of the household can read it; while another household is active in the X-Active-Household header, this one is reported as missing. Rows older than 400 days are pruned.
  * @summary List what members changed in a household
@@ -1010,7 +1056,9 @@ export function useHouseholdAuditSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdAudit>>, TError>;
+};
 /**
  * Returns a page of the household's activity, newest first: who created, changed, deleted or restored a record shared into the household, who shared or unshared an account, category or tag, and who added, removed or re-roled a member or renamed the household. Each row carries the words the record was known by at the time and, for an edit, the fields that changed with their old and new values as they read then. An import or a bulk edit is one row that counts what it touched. Personal records are never listed. Only members of the household can read it; while another household is active in the X-Active-Household header, this one is reported as missing. Rows older than 400 days are pruned.
  * @summary List what members changed in a household
@@ -1028,7 +1076,9 @@ export function useHouseholdAuditSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdAudit>>, TError>;
+};
 /**
  * Returns a page of the household's activity, newest first: who created, changed, deleted or restored a record shared into the household, who shared or unshared an account, category or tag, and who added, removed or re-roled a member or renamed the household. Each row carries the words the record was known by at the time and, for an edit, the fields that changed with their old and new values as they read then. An import or a bulk edit is one row that counts what it touched. Personal records are never listed. Only members of the household can read it; while another household is active in the X-Active-Household header, this one is reported as missing. Rows older than 400 days are pruned.
  * @summary List what members changed in a household
@@ -1046,13 +1096,15 @@ export function useHouseholdAuditSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdAudit>>, TError>;
+} {
   const queryOptions = getHouseholdAuditSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof householdAudit>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1513,7 +1565,12 @@ export const settleUp = async (
 };
 
 export const getSettleUpQueryKey = (id: string) => {
-  return [`/api/households/${id}/settle-up`] as const;
+  const queryKey = [`/api/households/${id}/settle-up`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof settleUp>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSettleUpSuspenseQueryOptions = <
@@ -1538,7 +1595,7 @@ export const getSettleUpSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof settleUp>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settleUp>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1561,7 +1618,9 @@ export function useSettleUpSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settleUp>>, TError>;
+};
 /**
  * Returns each member's open balance per currency and the fewest payments that would settle them. A positive balance is owed to the member, a negative one is owed by them. A balance is what the member paid for others in splits, minus what others paid for them, plus the payments they made, minus the payments they received. A split whose transaction is deleted stops counting until the transaction is restored. Currencies are never converted. A former member with an open balance is still listed. Nothing here enters reports, budgets or net worth.
  * @summary Who owes whom in a household
@@ -1576,7 +1635,9 @@ export function useSettleUpSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settleUp>>, TError>;
+};
 /**
  * Returns each member's open balance per currency and the fewest payments that would settle them. A positive balance is owed to the member, a negative one is owed by them. A balance is what the member paid for others in splits, minus what others paid for them, plus the payments they made, minus the payments they received. A split whose transaction is deleted stops counting until the transaction is restored. Currencies are never converted. A former member with an open balance is still listed. Nothing here enters reports, budgets or net worth.
  * @summary Who owes whom in a household
@@ -1591,7 +1652,9 @@ export function useSettleUpSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settleUp>>, TError>;
+};
 /**
  * Returns each member's open balance per currency and the fewest payments that would settle them. A positive balance is owed to the member, a negative one is owed by them. A balance is what the member paid for others in splits, minus what others paid for them, plus the payments they made, minus the payments they received. A split whose transaction is deleted stops counting until the transaction is restored. Currencies are never converted. A former member with an open balance is still listed. Nothing here enters reports, budgets or net worth.
  * @summary Who owes whom in a household
@@ -1606,13 +1669,15 @@ export function useSettleUpSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settleUp>>, TError>;
+} {
   const queryOptions = getSettleUpSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settleUp>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1738,7 +1803,12 @@ export const settlements = async (
 };
 
 export const getSettlementsQueryKey = (id: string, params?: SettlementsParams) => {
-  return [`/api/households/${id}/settlements`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/households/${id}/settlements`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof settlements>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSettlementsSuspenseQueryOptions = <
@@ -1766,7 +1836,7 @@ export const getSettlementsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof settlements>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settlements>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1790,7 +1860,9 @@ export function useSettlementsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settlements>>, TError>;
+};
 /**
  * Returns a page of the payments members recorded to settle up, newest first. hasTransfer says whether an ordinary transfer between the two members' accounts was recorded with it.
  * @summary List a household's recorded payments
@@ -1808,7 +1880,9 @@ export function useSettlementsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settlements>>, TError>;
+};
 /**
  * Returns a page of the payments members recorded to settle up, newest first. hasTransfer says whether an ordinary transfer between the two members' accounts was recorded with it.
  * @summary List a household's recorded payments
@@ -1826,7 +1900,9 @@ export function useSettlementsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settlements>>, TError>;
+};
 /**
  * Returns a page of the payments members recorded to settle up, newest first. hasTransfer says whether an ordinary transfer between the two members' accounts was recorded with it.
  * @summary List a household's recorded payments
@@ -1844,13 +1920,15 @@ export function useSettlementsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settlements>>, TError>;
+} {
   const queryOptions = getSettlementsSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof settlements>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2063,7 +2141,12 @@ export const sharedExpenses = async (
 };
 
 export const getSharedExpensesQueryKey = (id: string, params?: SharedExpensesParams) => {
-  return [`/api/households/${id}/shared-expenses`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/households/${id}/shared-expenses`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof sharedExpenses>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getSharedExpensesSuspenseQueryOptions = <
@@ -2091,7 +2174,7 @@ export const getSharedExpensesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sharedExpenses>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sharedExpenses>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2119,7 +2202,9 @@ export function useSharedExpensesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sharedExpenses>>, TError>;
+};
 /**
  * Returns a page of the household's splits, newest first, with the payer, the copied date, description and amount, every member's share and your own. counted is false while the split's transaction is deleted. transactionId and amountDiffers are filled only for the member who paid, because the transaction may sit on an account the others cannot see.
  * @summary List a household's split expenses
@@ -2137,7 +2222,9 @@ export function useSharedExpensesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sharedExpenses>>, TError>;
+};
 /**
  * Returns a page of the household's splits, newest first, with the payer, the copied date, description and amount, every member's share and your own. counted is false while the split's transaction is deleted. transactionId and amountDiffers are filled only for the member who paid, because the transaction may sit on an account the others cannot see.
  * @summary List a household's split expenses
@@ -2155,7 +2242,9 @@ export function useSharedExpensesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sharedExpenses>>, TError>;
+};
 /**
  * Returns a page of the household's splits, newest first, with the payer, the copied date, description and amount, every member's share and your own. counted is false while the split's transaction is deleted. transactionId and amountDiffers are filled only for the member who paid, because the transaction may sit on an account the others cannot see.
  * @summary List a household's split expenses
@@ -2173,13 +2262,15 @@ export function useSharedExpensesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sharedExpenses>>, TError>;
+} {
   const queryOptions = getSharedExpensesSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sharedExpenses>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

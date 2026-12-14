@@ -1,4 +1,4 @@
-import { createSequenceMatcher } from "@tanstack/react-hotkeys";
+import { createSequenceMatcher, findAppHotkeyConflicts } from "@tanstack/react-hotkeys";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { readPreferences, savePreferences } from "@/stores/preferences";
@@ -54,12 +54,14 @@ describe("key map", () => {
     }
   });
 
-  test("every shortcut has a unique id and key sequence", () => {
-    const sequences = shortcuts.map((shortcut) => shortcut.keys.join(" "));
+  test("every shortcut has a unique id and collides with no other on any platform", () => {
     const ids = shortcuts.map((shortcut) => shortcut.id);
+    const hotkeys = Object.fromEntries(
+      shortcuts.map((shortcut) => [shortcut.id, { hotkey: toHotkeySteps(shortcut) }]),
+    );
 
-    expect(new Set(sequences).size).toBe(sequences.length);
     expect(new Set(ids).size).toBe(ids.length);
+    expect(findAppHotkeyConflicts(hotkeys)).toEqual([]);
   });
 
   test("sequences complete within the prefix timeout and expire after it", () => {

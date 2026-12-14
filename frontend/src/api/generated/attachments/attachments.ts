@@ -187,7 +187,12 @@ export const downloadAttachment = async (
 };
 
 export const getDownloadAttachmentQueryKey = (id: string) => {
-  return [`/api/attachments/${id}/content`] as const;
+  const queryKey = [`/api/attachments/${id}/content`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof downloadAttachment>>,
+    ErrorType<void | ProblemDetails>
+  >;
 };
 
 export const getDownloadAttachmentSuspenseQueryOptions = <
@@ -214,7 +219,7 @@ export const getDownloadAttachmentSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof downloadAttachment>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAttachment>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -241,7 +246,9 @@ export function useDownloadAttachmentSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAttachment>>, TError>;
+};
 /**
  * Streams the stored file with the content type detected at upload, always as an attachment (Content-Disposition: attachment) with X-Content-Type-Options: nosniff and a sandboxing Content-Security-Policy, so a browser never renders it as a page. An image element may still show an image from this address, which is how thumbnails are drawn. The ETag is the file's SHA-256; send it back in If-None-Match to get 304 instead of the bytes.
  * @summary Download a file of a transaction
@@ -258,7 +265,9 @@ export function useDownloadAttachmentSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAttachment>>, TError>;
+};
 /**
  * Streams the stored file with the content type detected at upload, always as an attachment (Content-Disposition: attachment) with X-Content-Type-Options: nosniff and a sandboxing Content-Security-Policy, so a browser never renders it as a page. An image element may still show an image from this address, which is how thumbnails are drawn. The ETag is the file's SHA-256; send it back in If-None-Match to get 304 instead of the bytes.
  * @summary Download a file of a transaction
@@ -275,7 +284,9 @@ export function useDownloadAttachmentSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAttachment>>, TError>;
+};
 /**
  * Streams the stored file with the content type detected at upload, always as an attachment (Content-Disposition: attachment) with X-Content-Type-Options: nosniff and a sandboxing Content-Security-Policy, so a browser never renders it as a page. An image element may still show an image from this address, which is how thumbnails are drawn. The ETag is the file's SHA-256; send it back in If-None-Match to get 304 instead of the bytes.
  * @summary Download a file of a transaction
@@ -292,13 +303,15 @@ export function useDownloadAttachmentSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAttachment>>, TError>;
+} {
   const queryOptions = getDownloadAttachmentSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadAttachment>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -414,7 +427,12 @@ export const attachments = async (
 };
 
 export const getAttachmentsQueryKey = (transactionId: string) => {
-  return [`/api/transactions/${transactionId}/attachments`] as const;
+  const queryKey = [`/api/transactions/${transactionId}/attachments`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof attachments>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getAttachmentsSuspenseQueryOptions = <
@@ -441,7 +459,7 @@ export const getAttachmentsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof attachments>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof attachments>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -464,7 +482,9 @@ export function useAttachmentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof attachments>>, TError>;
+};
 /**
  * Returns the receipts and documents attached to one transaction, oldest first, with their sanitized file name, detected content type, size, SHA-256 and who uploaded them. Anyone who can see the transaction sees its files: the owner of the account and, for a shared account, every member of its household, narrowed by the active household like the transaction itself. Files in the trash are left out.
  * @summary List the files of a transaction
@@ -481,7 +501,9 @@ export function useAttachmentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof attachments>>, TError>;
+};
 /**
  * Returns the receipts and documents attached to one transaction, oldest first, with their sanitized file name, detected content type, size, SHA-256 and who uploaded them. Anyone who can see the transaction sees its files: the owner of the account and, for a shared account, every member of its household, narrowed by the active household like the transaction itself. Files in the trash are left out.
  * @summary List the files of a transaction
@@ -498,7 +520,9 @@ export function useAttachmentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof attachments>>, TError>;
+};
 /**
  * Returns the receipts and documents attached to one transaction, oldest first, with their sanitized file name, detected content type, size, SHA-256 and who uploaded them. Anyone who can see the transaction sees its files: the owner of the account and, for a shared account, every member of its household, narrowed by the active household like the transaction itself. Files in the trash are left out.
  * @summary List the files of a transaction
@@ -515,13 +539,15 @@ export function useAttachmentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof attachments>>, TError>;
+} {
   const queryOptions = getAttachmentsSuspenseQueryOptions(transactionId, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof attachments>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

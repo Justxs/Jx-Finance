@@ -205,7 +205,12 @@ export const assets = async (
 };
 
 export const getAssetsQueryKey = () => {
-  return [`/api/assets`] as const;
+  const queryKey = [`/api/assets`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof assets>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getAssetsSuspenseQueryOptions = <
@@ -227,7 +232,7 @@ export const getAssetsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof assets>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assets>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -249,7 +254,9 @@ export function useAssetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assets>>, TError>;
+};
 /**
  * Returns the assets you track outside the ledger, such as property or vehicles, each with its latest valuation, the date that valuation is as of, and its value today, which is lower than the latest valuation when the asset depreciates.
  * @summary List assets
@@ -263,7 +270,9 @@ export function useAssetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assets>>, TError>;
+};
 /**
  * Returns the assets you track outside the ledger, such as property or vehicles, each with its latest valuation, the date that valuation is as of, and its value today, which is lower than the latest valuation when the asset depreciates.
  * @summary List assets
@@ -277,7 +286,9 @@ export function useAssetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assets>>, TError>;
+};
 /**
  * Returns the assets you track outside the ledger, such as property or vehicles, each with its latest valuation, the date that valuation is as of, and its value today, which is lower than the latest valuation when the asset depreciates.
  * @summary List assets
@@ -291,13 +302,15 @@ export function useAssetsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assets>>, TError>;
+} {
   const queryOptions = getAssetsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assets>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -492,7 +505,12 @@ export const assetValuations = async (
 };
 
 export const getAssetValuationsQueryKey = (id: string) => {
-  return [`/api/assets/${id}/valuations`] as const;
+  const queryKey = [`/api/assets/${id}/valuations`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof assetValuations>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getAssetValuationsSuspenseQueryOptions = <
@@ -519,7 +537,7 @@ export const getAssetValuationsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof assetValuations>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValuations>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -546,7 +564,9 @@ export function useAssetValuationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValuations>>, TError>;
+};
 /**
  * Returns the dated valuations of an asset, newest first. Each is a value set by hand for one date, in the currency of the asset. Depreciation writes no valuations: it is computed from them on every read.
  * @summary List the valuations of an asset
@@ -563,7 +583,9 @@ export function useAssetValuationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValuations>>, TError>;
+};
 /**
  * Returns the dated valuations of an asset, newest first. Each is a value set by hand for one date, in the currency of the asset. Depreciation writes no valuations: it is computed from them on every read.
  * @summary List the valuations of an asset
@@ -580,7 +602,9 @@ export function useAssetValuationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValuations>>, TError>;
+};
 /**
  * Returns the dated valuations of an asset, newest first. Each is a value set by hand for one date, in the currency of the asset. Depreciation writes no valuations: it is computed from them on every read.
  * @summary List the valuations of an asset
@@ -597,13 +621,15 @@ export function useAssetValuationsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValuations>>, TError>;
+} {
   const queryOptions = getAssetValuationsSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValuations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -821,7 +847,12 @@ export const assetValueHistory = async (
 };
 
 export const getAssetValueHistoryQueryKey = (id: string, params?: AssetValueHistoryParams) => {
-  return [`/api/assets/${id}/value-history`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/assets/${id}/value-history`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof assetValueHistory>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getAssetValueHistorySuspenseQueryOptions = <
@@ -849,7 +880,7 @@ export const getAssetValueHistorySuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof assetValueHistory>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValueHistory>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -877,7 +908,9 @@ export function useAssetValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValueHistory>>, TError>;
+};
 /**
  * Returns the value of an asset for a series of dates, in its own currency. Nothing is stored: each value is the latest valuation on or before the date, less the straight-line depreciation since then when the asset depreciates. The series is daily for ranges up to about three months, weekly up to two years and monthly beyond, always ends on the last date of the range, and also holds every valuation date in the range, marked with isValuation. Dates before the first valuation have no point.
  * @summary Get the value of an asset over time
@@ -895,7 +928,9 @@ export function useAssetValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValueHistory>>, TError>;
+};
 /**
  * Returns the value of an asset for a series of dates, in its own currency. Nothing is stored: each value is the latest valuation on or before the date, less the straight-line depreciation since then when the asset depreciates. The series is daily for ranges up to about three months, weekly up to two years and monthly beyond, always ends on the last date of the range, and also holds every valuation date in the range, marked with isValuation. Dates before the first valuation have no point.
  * @summary Get the value of an asset over time
@@ -913,7 +948,9 @@ export function useAssetValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValueHistory>>, TError>;
+};
 /**
  * Returns the value of an asset for a series of dates, in its own currency. Nothing is stored: each value is the latest valuation on or before the date, less the straight-line depreciation since then when the asset depreciates. The series is daily for ranges up to about three months, weekly up to two years and monthly beyond, always ends on the last date of the range, and also holds every valuation date in the range, marked with isValuation. Dates before the first valuation have no point.
  * @summary Get the value of an asset over time
@@ -931,13 +968,15 @@ export function useAssetValueHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValueHistory>>, TError>;
+} {
   const queryOptions = getAssetValueHistorySuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assetValueHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1046,7 +1085,12 @@ export const debts = async (
 };
 
 export const getDebtsQueryKey = () => {
-  return [`/api/debts`] as const;
+  const queryKey = [`/api/debts`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof debts>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDebtsSuspenseQueryOptions = <
@@ -1068,7 +1112,7 @@ export const getDebtsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof debts>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debts>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1090,7 +1134,9 @@ export function useDebtsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debts>>, TError>;
+};
 /**
  * Returns the debts you track, each with its outstanding amount, optional interest rate, the date those figures are as of, the repayment terms when set, and payoffDate, the date of the last scheduled payment when the terms are complete.
  * @summary List debts
@@ -1104,7 +1150,9 @@ export function useDebtsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debts>>, TError>;
+};
 /**
  * Returns the debts you track, each with its outstanding amount, optional interest rate, the date those figures are as of, the repayment terms when set, and payoffDate, the date of the last scheduled payment when the terms are complete.
  * @summary List debts
@@ -1118,7 +1166,9 @@ export function useDebtsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debts>>, TError>;
+};
 /**
  * Returns the debts you track, each with its outstanding amount, optional interest rate, the date those figures are as of, the repayment terms when set, and payoffDate, the date of the last scheduled payment when the terms are complete.
  * @summary List debts
@@ -1132,13 +1182,15 @@ export function useDebtsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debts>>, TError>;
+} {
   const queryOptions = getDebtsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1333,7 +1385,12 @@ export const debtBalances = async (
 };
 
 export const getDebtBalancesQueryKey = (id: string) => {
-  return [`/api/debts/${id}/balances`] as const;
+  const queryKey = [`/api/debts/${id}/balances`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof debtBalances>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDebtBalancesSuspenseQueryOptions = <
@@ -1360,7 +1417,7 @@ export const getDebtBalancesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof debtBalances>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtBalances>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1385,7 +1442,9 @@ export function useDebtBalancesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtBalances>>, TError>;
+};
 /**
  * Returns the dated outstanding amounts recorded for a debt, newest first, in the currency of the debt. Creating or editing the debt records one, and the newest is the outstanding amount and as-of date of the debt. Tracked payments write none: they are counted from the newest on every read.
  * @summary List the recorded balances of a debt
@@ -1402,7 +1461,9 @@ export function useDebtBalancesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtBalances>>, TError>;
+};
 /**
  * Returns the dated outstanding amounts recorded for a debt, newest first, in the currency of the debt. Creating or editing the debt records one, and the newest is the outstanding amount and as-of date of the debt. Tracked payments write none: they are counted from the newest on every read.
  * @summary List the recorded balances of a debt
@@ -1419,7 +1480,9 @@ export function useDebtBalancesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtBalances>>, TError>;
+};
 /**
  * Returns the dated outstanding amounts recorded for a debt, newest first, in the currency of the debt. Creating or editing the debt records one, and the newest is the outstanding amount and as-of date of the debt. Tracked payments write none: they are counted from the newest on every read.
  * @summary List the recorded balances of a debt
@@ -1436,13 +1499,15 @@ export function useDebtBalancesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtBalances>>, TError>;
+} {
   const queryOptions = getDebtBalancesSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtBalances>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1661,7 +1726,12 @@ export const getDebtPaymentCandidatesQueryKey = (
   id: string,
   params?: DebtPaymentCandidatesParams,
 ) => {
-  return [`/api/debts/${id}/payment-candidates`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/debts/${id}/payment-candidates`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof debtPaymentCandidates>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDebtPaymentCandidatesSuspenseQueryOptions = <
@@ -1692,7 +1762,7 @@ export const getDebtPaymentCandidatesSuspenseQueryOptions = <
     Awaited<ReturnType<typeof debtPaymentCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPaymentCandidates>>, TError> } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
 };
@@ -1719,7 +1789,9 @@ export function useDebtPaymentCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPaymentCandidates>>, TError>;
+};
 /**
  * Lists up to 50 expense transactions that are not split and not linked to any of the signed-in user's debts, best matches first. A description equal to the name of a recurring entry that pays this debt, or to the description of a payment already linked, counts most; an amount within 5% of the schedule's regular payment counts next. Ties go to the newest.
  * @summary Suggest transactions to link to a debt
@@ -1737,7 +1809,9 @@ export function useDebtPaymentCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPaymentCandidates>>, TError>;
+};
 /**
  * Lists up to 50 expense transactions that are not split and not linked to any of the signed-in user's debts, best matches first. A description equal to the name of a recurring entry that pays this debt, or to the description of a payment already linked, counts most; an amount within 5% of the schedule's regular payment counts next. Ties go to the newest.
  * @summary Suggest transactions to link to a debt
@@ -1755,7 +1829,9 @@ export function useDebtPaymentCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPaymentCandidates>>, TError>;
+};
 /**
  * Lists up to 50 expense transactions that are not split and not linked to any of the signed-in user's debts, best matches first. A description equal to the name of a recurring entry that pays this debt, or to the description of a payment already linked, counts most; an amount within 5% of the schedule's regular payment counts next. Ties go to the newest.
  * @summary Suggest transactions to link to a debt
@@ -1773,13 +1849,15 @@ export function useDebtPaymentCandidatesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPaymentCandidates>>, TError>;
+} {
   const queryOptions = getDebtPaymentCandidatesSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPaymentCandidates>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1803,7 +1881,12 @@ export const debtPayments = async (
 };
 
 export const getDebtPaymentsQueryKey = (id: string) => {
-  return [`/api/debts/${id}/payments`] as const;
+  const queryKey = [`/api/debts/${id}/payments`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof debtPayments>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDebtPaymentsSuspenseQueryOptions = <
@@ -1830,7 +1913,7 @@ export const getDebtPaymentsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof debtPayments>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPayments>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -1855,7 +1938,9 @@ export function useDebtPaymentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPayments>>, TError>;
+};
 /**
  * Returns the linked payments dated after the as-of date of a debt that tracks its payments, oldest first. Each row splits the payment, in the currency of the debt, into interest and principal and carries the balance after it. A regular payment pays a month of interest at the debt's rate first, an extra payment is all principal, and a principal typed on the link wins over both. Payments whose transaction was deleted or is no longer visible, and payments without an exchange rate, are left out; the debt counts them in unavailablePayments and trackedIncomplete. A debt that does not track payments has none.
  * @summary List the payments of a debt
@@ -1872,7 +1957,9 @@ export function useDebtPaymentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPayments>>, TError>;
+};
 /**
  * Returns the linked payments dated after the as-of date of a debt that tracks its payments, oldest first. Each row splits the payment, in the currency of the debt, into interest and principal and carries the balance after it. A regular payment pays a month of interest at the debt's rate first, an extra payment is all principal, and a principal typed on the link wins over both. Payments whose transaction was deleted or is no longer visible, and payments without an exchange rate, are left out; the debt counts them in unavailablePayments and trackedIncomplete. A debt that does not track payments has none.
  * @summary List the payments of a debt
@@ -1889,7 +1976,9 @@ export function useDebtPaymentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPayments>>, TError>;
+};
 /**
  * Returns the linked payments dated after the as-of date of a debt that tracks its payments, oldest first. Each row splits the payment, in the currency of the debt, into interest and principal and carries the balance after it. A regular payment pays a month of interest at the debt's rate first, an extra payment is all principal, and a principal typed on the link wins over both. Payments whose transaction was deleted or is no longer visible, and payments without an exchange rate, are left out; the debt counts them in unavailablePayments and trackedIncomplete. A debt that does not track payments has none.
  * @summary List the payments of a debt
@@ -1906,13 +1995,15 @@ export function useDebtPaymentsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPayments>>, TError>;
+} {
   const queryOptions = getDebtPaymentsSuspenseQueryOptions(id, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtPayments>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2219,7 +2310,12 @@ export const debtSchedule = async (
 };
 
 export const getDebtScheduleQueryKey = (id: string, params?: DebtScheduleParams) => {
-  return [`/api/debts/${id}/schedule`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/debts/${id}/schedule`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof debtSchedule>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getDebtScheduleSuspenseQueryOptions = <
@@ -2247,7 +2343,7 @@ export const getDebtScheduleSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof debtSchedule>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtSchedule>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2273,7 +2369,9 @@ export function useDebtScheduleSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtSchedule>>, TError>;
+};
 /**
  * Computes the monthly amortization schedule of a debt from its loan amount, annual interest rate, first payment date and either its term or its fixed monthly payment. Every row splits the payment into interest and principal, amounts are rounded to cents and the last payment absorbs the rounding. The schedule is computed on every request and never stored. With extraMonthly or lumpSum the response also carries withExtra, the same debt repaid with those overpayments and the same payment, and what they save, and lowerPayment, the other choice: the same number of payments, with the payment recomputed for the remaining term after every overpayment, the first lowered payment and the interest that saves.
  * @summary Get the repayment schedule of a debt
@@ -2291,7 +2389,9 @@ export function useDebtScheduleSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtSchedule>>, TError>;
+};
 /**
  * Computes the monthly amortization schedule of a debt from its loan amount, annual interest rate, first payment date and either its term or its fixed monthly payment. Every row splits the payment into interest and principal, amounts are rounded to cents and the last payment absorbs the rounding. The schedule is computed on every request and never stored. With extraMonthly or lumpSum the response also carries withExtra, the same debt repaid with those overpayments and the same payment, and what they save, and lowerPayment, the other choice: the same number of payments, with the payment recomputed for the remaining term after every overpayment, the first lowered payment and the interest that saves.
  * @summary Get the repayment schedule of a debt
@@ -2309,7 +2409,9 @@ export function useDebtScheduleSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtSchedule>>, TError>;
+};
 /**
  * Computes the monthly amortization schedule of a debt from its loan amount, annual interest rate, first payment date and either its term or its fixed monthly payment. Every row splits the payment into interest and principal, amounts are rounded to cents and the last payment absorbs the rounding. The schedule is computed on every request and never stored. With extraMonthly or lumpSum the response also carries withExtra, the same debt repaid with those overpayments and the same payment, and what they save, and lowerPayment, the other choice: the same number of payments, with the payment recomputed for the remaining term after every overpayment, the first lowered payment and the interest that saves.
  * @summary Get the repayment schedule of a debt
@@ -2327,13 +2429,15 @@ export function useDebtScheduleSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtSchedule>>, TError>;
+} {
   const queryOptions = getDebtScheduleSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof debtSchedule>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2356,7 +2460,12 @@ export const netWorth = async (
 };
 
 export const getNetWorthQueryKey = () => {
-  return [`/api/networth`] as const;
+  const queryKey = [`/api/networth`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof netWorth>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getNetWorthSuspenseQueryOptions = <
@@ -2378,7 +2487,7 @@ export const getNetWorthSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof netWorth>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorth>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2400,7 +2509,9 @@ export function useNetWorthSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorth>>, TError>;
+};
 /**
  * Returns assets, debts, and the difference between them as of now. Account balances count towards assets, so cash in the ledger and tracked assets are not double counted against each other. Every total is in the reporting currency; assets and debts are converted from their own currency at today's rate. IsComplete is false when a balance, holding, asset or debt could not be valued and was left out, and no snapshot is taken then. CountsOpenBalances is your choice made with PUT /api/networth/open-balances; while it is true, Receivable, what your households and people outside them owe you, is inside Assets and Payable, what you owe them, is inside Debts, and the snapshot carries both. They are zero otherwise.
  * @summary Get current net worth
@@ -2414,7 +2525,9 @@ export function useNetWorthSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorth>>, TError>;
+};
 /**
  * Returns assets, debts, and the difference between them as of now. Account balances count towards assets, so cash in the ledger and tracked assets are not double counted against each other. Every total is in the reporting currency; assets and debts are converted from their own currency at today's rate. IsComplete is false when a balance, holding, asset or debt could not be valued and was left out, and no snapshot is taken then. CountsOpenBalances is your choice made with PUT /api/networth/open-balances; while it is true, Receivable, what your households and people outside them owe you, is inside Assets and Payable, what you owe them, is inside Debts, and the snapshot carries both. They are zero otherwise.
  * @summary Get current net worth
@@ -2428,7 +2541,9 @@ export function useNetWorthSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorth>>, TError>;
+};
 /**
  * Returns assets, debts, and the difference between them as of now. Account balances count towards assets, so cash in the ledger and tracked assets are not double counted against each other. Every total is in the reporting currency; assets and debts are converted from their own currency at today's rate. IsComplete is false when a balance, holding, asset or debt could not be valued and was left out, and no snapshot is taken then. CountsOpenBalances is your choice made with PUT /api/networth/open-balances; while it is true, Receivable, what your households and people outside them owe you, is inside Assets and Payable, what you owe them, is inside Debts, and the snapshot carries both. They are zero otherwise.
  * @summary Get current net worth
@@ -2442,13 +2557,15 @@ export function useNetWorthSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorth>>, TError>;
+} {
   const queryOptions = getNetWorthSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorth>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2471,7 +2588,12 @@ export const netWorthHistory = async (
 };
 
 export const getNetWorthHistoryQueryKey = () => {
-  return [`/api/networth/history`] as const;
+  const queryKey = [`/api/networth/history`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof netWorthHistory>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getNetWorthHistorySuspenseQueryOptions = <
@@ -2495,7 +2617,7 @@ export const getNetWorthHistorySuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof netWorthHistory>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorthHistory>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -2521,7 +2643,9 @@ export function useNetWorthHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorthHistory>>, TError>;
+};
 /**
  * Returns the snapshots taken by the nightly background job, oldest first. Snapshots are only written while the job runs, so a freshly seeded instance can answer with an empty series. A snapshot taken in an earlier reporting currency is converted at the rate of its date, and left out when no rate is known.
  * @summary Get the net worth history
@@ -2537,7 +2661,9 @@ export function useNetWorthHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorthHistory>>, TError>;
+};
 /**
  * Returns the snapshots taken by the nightly background job, oldest first. Snapshots are only written while the job runs, so a freshly seeded instance can answer with an empty series. A snapshot taken in an earlier reporting currency is converted at the rate of its date, and left out when no rate is known.
  * @summary Get the net worth history
@@ -2553,7 +2679,9 @@ export function useNetWorthHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorthHistory>>, TError>;
+};
 /**
  * Returns the snapshots taken by the nightly background job, oldest first. Snapshots are only written while the job runs, so a freshly seeded instance can answer with an empty series. A snapshot taken in an earlier reporting currency is converted at the rate of its date, and left out when no rate is known.
  * @summary Get the net worth history
@@ -2569,13 +2697,15 @@ export function useNetWorthHistorySuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorthHistory>>, TError>;
+} {
   const queryOptions = getNetWorthHistorySuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof netWorthHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

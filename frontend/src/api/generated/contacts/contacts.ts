@@ -193,7 +193,12 @@ export const contacts = async (
 };
 
 export const getContactsQueryKey = () => {
-  return [`/api/contacts`] as const;
+  const queryKey = [`/api/contacts`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof contacts>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getContactsSuspenseQueryOptions = <
@@ -215,7 +220,7 @@ export const getContactsSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof contacts>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contacts>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -237,7 +242,9 @@ export function useContactsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contacts>>, TError>;
+};
 /**
  * Returns your people outside the household, by name, each with the open balance per currency. A positive amount is owed to you, a negative one is owed by you. A balance is what the person's shares of your splits add up to, plus the payments you made to them, minus the payments they made to you. A split whose transaction is deleted stops counting until the transaction is restored. Currencies are never converted, and nothing here enters reports, budgets or net worth. People are personal: nobody else sees them.
  * @summary List the people you keep money with
@@ -251,7 +258,9 @@ export function useContactsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contacts>>, TError>;
+};
 /**
  * Returns your people outside the household, by name, each with the open balance per currency. A positive amount is owed to you, a negative one is owed by you. A balance is what the person's shares of your splits add up to, plus the payments you made to them, minus the payments they made to you. A split whose transaction is deleted stops counting until the transaction is restored. Currencies are never converted, and nothing here enters reports, budgets or net worth. People are personal: nobody else sees them.
  * @summary List the people you keep money with
@@ -265,7 +274,9 @@ export function useContactsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contacts>>, TError>;
+};
 /**
  * Returns your people outside the household, by name, each with the open balance per currency. A positive amount is owed to you, a negative one is owed by you. A balance is what the person's shares of your splits add up to, plus the payments you made to them, minus the payments they made to you. A split whose transaction is deleted stops counting until the transaction is restored. Currencies are never converted, and nothing here enters reports, budgets or net worth. People are personal: nobody else sees them.
  * @summary List the people you keep money with
@@ -279,13 +290,15 @@ export function useContactsSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contacts>>, TError>;
+} {
   const queryOptions = getContactsSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contacts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -842,7 +855,12 @@ export const contactEntries = async (
 };
 
 export const getContactEntriesQueryKey = (id: string, params?: ContactEntriesParams) => {
-  return [`/api/contacts/${id}/entries`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/contacts/${id}/entries`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof contactEntries>>,
+    ErrorType<ProblemDetails>
+  >;
 };
 
 export const getContactEntriesSuspenseQueryOptions = <
@@ -870,7 +888,7 @@ export const getContactEntriesSuspenseQueryOptions = <
     ...queryOptions,
     queryFn: queryOptions?.queryFn ?? queryFn,
   }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof contactEntries>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contactEntries>>, TError>;
   } & {
     throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
   };
@@ -898,7 +916,9 @@ export function useContactEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contactEntries>>, TError>;
+};
 /**
  * Returns a page of the person's history, newest first: each split with its copied date and description and the person's share as amount, and each payment with its direction and note. counted is false while a split's transaction is deleted; a payment always counts.
  * @summary List what you shared with a person
@@ -916,7 +936,9 @@ export function useContactEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contactEntries>>, TError>;
+};
 /**
  * Returns a page of the person's history, newest first: each split with its copied date and description and the person's share as amount, and each payment with its direction and note. counted is false while a split's transaction is deleted; a payment always counts.
  * @summary List what you shared with a person
@@ -934,7 +956,9 @@ export function useContactEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contactEntries>>, TError>;
+};
 /**
  * Returns a page of the person's history, newest first: each split with its copied date and description and the person's share as amount, and each payment with its direction and note. counted is false while a split's transaction is deleted; a payment always counts.
  * @summary List what you shared with a person
@@ -952,13 +976,15 @@ export function useContactEntriesSuspense<
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseSuspenseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contactEntries>>, TError>;
+} {
   const queryOptions = getContactEntriesSuspenseQueryOptions(id, params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof contactEntries>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
