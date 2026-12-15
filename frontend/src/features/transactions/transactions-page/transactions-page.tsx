@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header/page-header";
 import { Pagination } from "@/components/pagination/pagination";
 import { Button } from "@/components/ui/button/button";
 import { EmptyText } from "@/components/ui/empty-text/empty-text";
+import { Input } from "@/components/ui/input/input";
 import { Section } from "@/components/ui/section/section";
 import { TextLink } from "@/components/ui/text-link/text-link";
 import { ImportDialog } from "@/features/imports/import-dialog/import-dialog";
@@ -15,6 +16,7 @@ import { TransactionsList } from "@/features/transactions/transactions-list/tran
 import { TransactionsTable } from "@/features/transactions/transactions-table/transactions-table";
 import { TransactionsToolbar } from "@/features/transactions/transactions-toolbar/transactions-toolbar";
 import { TransactionsTotals } from "@/features/transactions/transactions-totals/transactions-totals";
+import { useDebouncedDraft } from "@/hooks/use-debounced-draft";
 import { cn } from "@/lib/utils";
 import { useTransactionsPageModel } from "./use-transactions-page-model";
 
@@ -46,6 +48,8 @@ export function TransactionsPage() {
     bulkDelete,
     importDialog,
   } = useTransactionsPageModel();
+  const { search } = filters.fields;
+  const text = useDebouncedDraft(search.value, search.set, search.debounceMs);
   const selecting = selectedItems.length > 0;
 
   return (
@@ -103,6 +107,14 @@ export function TransactionsPage() {
               selecting && "md:invisible",
             )}
           >
+            <Input
+              type="search"
+              className="min-w-36 flex-1 md:max-w-80"
+              aria-label={search.placeholder}
+              placeholder={search.placeholder}
+              value={text.draft}
+              onChange={(event) => text.change(event.target.value)}
+            />
             <TransactionsTotals params={filterParams} stale={stale} />
             <TransactionsFiltersDialog filters={filters} tags={tags} className="md:hidden" />
           </div>

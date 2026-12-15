@@ -51,7 +51,8 @@ import { useTransactionSelection } from "./use-transaction-selection";
 export function useTransactionsPageModel() {
   const { t } = useTranslation();
   const { defaultPageSize } = useSettingsSuspense();
-  const pageSize = usePreferences().pageSize ?? defaultPageSize;
+  const { accountAliases, pageSize: preferredSize } = usePreferences();
+  const pageSize = preferredSize ?? defaultPageSize;
   const money = useMoney();
   const formatDate = useIsoDate();
 
@@ -130,7 +131,9 @@ export function useTransactionsPageModel() {
   );
 
   const rowHandlers: TransactionRowHandlers = {
-    accountNames,
+    accountNames: nameById(
+      accounts.map(({ id, name }) => ({ id, name: accountAliases[id] ?? name })),
+    ),
     categoryById,
     tagById: byId(tags),
     onEdit: (transaction) => formSection.startEditing(transaction),

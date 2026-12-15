@@ -66,7 +66,9 @@ export function ImportUploadForm({
   return (
     <form.AppForm>
       <form.FormShell>
-        <SectionTitle className="mb-4">{t("imports.fileSection")}</SectionTitle>
+        {collapsed ? null : (
+          <SectionTitle className="mb-4">{t("imports.fileSection")}</SectionTitle>
+        )}
         {collapsed ? (
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
             <span className="min-w-0 font-medium wrap-break-word">{fileName}</span>

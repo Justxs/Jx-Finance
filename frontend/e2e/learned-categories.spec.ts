@@ -39,7 +39,8 @@ test("a category learned from three earlier rows is suggested for a new payee br
     const transactionId = await createTransaction(member.request, accountId, newcomer, "4.90");
 
     await member.goto(`/transactions?search=${encodeURIComponent(newcomer)}&uncategorized=true`);
-    await member.getByRole("button", { name: "Suggest categories" }).click();
+    await member.getByRole("button", { name: "More", exact: true }).click();
+    await member.getByRole("menuitem", { name: "Suggest categories" }).click();
     const dialog = member.getByRole("dialog", { name: "Suggested categories" });
     const group = dialog.getByRole("listitem").filter({ hasText: `${category}, 1 transaction` });
     await expect(group).toContainText("From your history");

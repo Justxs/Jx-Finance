@@ -1,4 +1,13 @@
-import { Bookmark, Download, Ellipsis, FileUp, ListChecks, NotebookPen } from "lucide-react";
+import {
+  Bookmark,
+  Rows3,
+  Tag,
+  Download,
+  Ellipsis,
+  FileUp,
+  ListChecks,
+  NotebookPen,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
@@ -17,6 +26,8 @@ import { UncategorizedSuggestionsDialog } from "@/features/transactions/uncatego
 import type { TransactionFilters } from "@/features/transactions/use-transaction-filters";
 import { useFeature } from "@/hooks/use-settings";
 import type { TransactionDraft } from "@/lib/transaction-draft";
+import { savePreferences, usePreferences } from "@/stores/preferences";
+import { ShortAccountNames } from "./short-account-names";
 
 interface Props {
   filters: TransactionFilters;
@@ -47,7 +58,8 @@ export function TransactionsToolbar({
   const learnedCategories = useFeature("learnedCategories");
   const [suggesting, setSuggesting] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [fromMenu, setFromMenu] = useState(false);
+  const { compactLedger } = usePreferences();
+  const [naming, setNaming] = useState(false);
   const moreRef = useRef<HTMLButtonElement>(null);
   const canSuggest = learnedCategories && filterParams.uncategorized;
 
@@ -56,28 +68,14 @@ export function TransactionsToolbar({
       open: panel === name,
       onOpenChange: (open) => {
         setPanel(open ? name : null);
-        if (open) {
-          setFromMenu(false);
-        }
       },
-      anchor: fromMenu ? moreRef : undefined,
+      anchor: moreRef,
     };
-  }
-
-  function openFromMenu(name: Panel) {
-    setPanel(name);
-    setFromMenu(true);
   }
 
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <div className="contents max-sm:hidden">
-        {canSuggest ? (
-          <Button variant="outline" size="sm" onClick={() => setSuggesting(true)}>
-            <ListChecks />
-            {t("transactions.uncategorizedSuggestions.open")}
-          </Button>
-        ) : null}
+      <div hidden>
         <SavedFilters
           filters={filters}
           accounts={accounts}
@@ -89,10 +87,7 @@ export function TransactionsToolbar({
         <ExportMenu csvUrl={exportUrl} pdfUrl={exportPdfUrl} control={control("export")} />
       </div>
       <Menu>
-        <MenuTrigger
-          ref={moreRef}
-          render={<Button type="button" variant="outline" className="sm:hidden" />}
-        >
+        <MenuTrigger ref={moreRef} render={<Button type="button" variant="outline" />}>
           <Ellipsis />
           {t("transactions.moreActions")}
         </MenuTrigger>
@@ -103,26 +98,38 @@ export function TransactionsToolbar({
               {t("transactions.uncategorizedSuggestions.open")}
             </MenuItem>
           ) : null}
-          <MenuItem onClick={() => openFromMenu("savedFilters")}>
+          <MenuItem onClick={() => setPanel("savedFilters")}>
             <Bookmark />
             {t("transactions.savedFilters")}
           </MenuItem>
-          <MenuItem onClick={() => openFromMenu("templates")}>
+          <MenuItem onClick={() => setPanel("templates")}>
             <NotebookPen />
             {t("transactions.templates")}
           </MenuItem>
-          <MenuItem onClick={() => openFromMenu("export")}>
+          <MenuItem onClick={() => setPanel("export")}>
             <Download />
             {t("export.button")}
           </MenuItem>
           {onImport ? (
-            <MenuItem disabled={accounts.length === 0} onClick={onImport}>
+            <MenuItem className="sm:hidden" disabled={accounts.length === 0} onClick={onImport}>
               <FileUp />
               {t("imports.open")}
             </MenuItem>
           ) : null}
+          <MenuItem
+            className="max-md:hidden"
+            onClick={() => savePreferences({ compactLedger: !compactLedger })}
+          >
+            <Rows3 />
+            {t(compactLedger ? "transactions.comfortableRows" : "transactions.compactRows")}
+          </MenuItem>
+          <MenuItem disabled={accounts.length === 0} onClick={() => setNaming(true)}>
+            <Tag />
+            {t("transactions.shortNames")}
+          </MenuItem>
         </MenuContent>
       </Menu>
+      {naming ? <ShortAccountNames accounts={accounts} onClose={() => setNaming(false)} /> : null}
       {canSuggest ? (
         <UncategorizedSuggestionsDialog
           filter={filterParams}

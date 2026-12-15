@@ -6,8 +6,10 @@ public sealed record ParsedStatement(
     DateOnly? ClosingDate = null,
     Money? ClosingBalance = null,
     int NotBooked = 0,
-    int Unreadable = 0)
+    int Unreadable = 0,
+    IReadOnlyList<int>? UnreadableEntries = null)
 {
+    public const int MaxReportedEntries = 100;
     public const int MaxRows = 10000;
     public const int DescriptionMaxLength = 500;
 }

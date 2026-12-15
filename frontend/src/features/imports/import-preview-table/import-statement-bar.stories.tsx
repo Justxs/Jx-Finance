@@ -46,7 +46,7 @@ export const IbanOfNoKnownAccount = meta.story({
 });
 
 export const SkippedAndUnreadableEntries = meta.story({
-  args: { statement: { ...camtStatement, notBooked: 3, unreadable: 1 } },
+  args: { statement: { ...camtStatement, notBooked: 3, unreadable: 1, unreadableEntries: [4] } },
 });
 
 export const LedgerInAnotherCurrency = meta.story({

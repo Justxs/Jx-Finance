@@ -35,8 +35,11 @@ public static class Camt053Parser
         var rows = new List<ParsedRow>();
         var notBooked = 0;
         var unreadable = 0;
+        var unreadableEntries = new List<int>();
+        var entryNumber = 0;
         foreach (var entry in matching.SelectMany(s => Children(s, "Ntry")))
         {
+            entryNumber++;
             if (Text(entry, "Sts") != "BOOK")
             {
                 notBooked++;
@@ -48,6 +51,10 @@ public static class Camt053Parser
             else
             {
                 unreadable++;
+                if (unreadableEntries.Count < ParsedStatement.MaxReportedEntries)
+                {
+                    unreadableEntries.Add(entryNumber);
+                }
             }
         }
 
@@ -71,7 +78,8 @@ public static class Camt053Parser
                 ? new Money(Text(closing, "CdtDbtInd") == "DBIT" ? -balance : balance, currency)
                 : null,
             notBooked,
-            unreadable);
+            unreadable,
+            unreadableEntries);
     }
 
     private static List<ParsedRow>? Entry(XElement entry)

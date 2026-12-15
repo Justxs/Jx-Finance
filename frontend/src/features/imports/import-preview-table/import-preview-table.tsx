@@ -8,7 +8,6 @@ import type {
   TransactionGroupResponse,
 } from "@/api/generated/model";
 import { FormError } from "@/components/form-error/form-error";
-import { FieldShell } from "@/components/form/field-shell/field-shell";
 import { FormActions } from "@/components/form/form-actions/form-actions";
 import { Pagination } from "@/components/pagination/pagination";
 import { amountColumnWide } from "@/components/transaction-amount/transaction-amount";
@@ -153,14 +152,15 @@ export function ImportPreviewTable({
             ),
           }))}
         />
-        <FieldShell id={searchId} label={t("imports.views.search")} className="w-full sm:w-64">
-          <Input
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(event) => search(event.target.value)}
-          />
-        </FieldShell>
+        <Input
+          className="w-full sm:w-64"
+          aria-label={t("imports.views.search")}
+          placeholder={t("imports.views.search")}
+          id={searchId}
+          type="search"
+          value={query}
+          onChange={(event) => search(event.target.value)}
+        />
       </div>
 
       {visible.length === 0 ? (

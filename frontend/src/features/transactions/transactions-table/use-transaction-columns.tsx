@@ -218,6 +218,7 @@ export function useTransactionColumns({
       header: () => <span className="sr-only">{t("common.actions")}</span>,
       cell: (info) => (
         <TransactionRowActions
+          quickEdit
           transaction={info.row.original}
           label={rowName(info.row.original)}
           moreActions={moreActions(info.row.original)}

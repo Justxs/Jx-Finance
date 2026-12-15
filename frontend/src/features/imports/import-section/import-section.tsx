@@ -316,7 +316,7 @@ export function ImportSection({
       ) : null}
 
       {review ? (
-        <Section className="space-y-4" aria-labelledby="import-review-title" data-wide="">
+        <Section className="space-y-2" aria-labelledby="import-review-title" data-wide="">
           <SectionTitle id="import-review-title">{t("imports.reviewSection")}</SectionTitle>
           {review.statement ? (
             <ImportStatementBar

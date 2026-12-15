@@ -146,6 +146,7 @@ public sealed class ImportPreviewService(
                 matches ? null : OtherAccount(statement.Iban),
                 statement.NotBooked,
                 statement.Unreadable,
+                statement.UnreadableEntries ?? [],
                 statement.ClosingDate,
                 closing?.Amount,
                 closing?.Currency,

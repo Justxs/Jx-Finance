@@ -163,7 +163,7 @@ function RootLayout() {
         <MobileNav pages={visiblePages} />
         <main
           id="main-content"
-          className="w-full min-w-0 flex-1 space-y-5 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10 2xl:px-14 print:px-0 print:py-0"
+          className="w-full min-w-0 flex-1 space-y-5 px-4 py-6 sm:px-8 sm:py-8 2xl:px-10 print:px-0 print:py-0"
         >
           <div className="hidden border-b border-rule pb-3 print:block">
             <Brand size="sm" />

@@ -8,16 +8,17 @@ import { GettingStartedCard } from "./getting-started-card";
 
 const api = mockApi();
 
-test("a fresh installation sees every step as a link to where it is done", async () => {
+test("a fresh installation starts with a single account action and can reveal all steps", async () => {
   api.use(getGettingStartedMockHandler(gettingStartedFresh));
   renderInApp(<GettingStartedCard />);
 
   expect(await screen.findByText("0 of 10 done")).toBeInTheDocument();
+  expect(screen.getByRole("link")).toHaveAttribute("href", "/accounts?new=account");
+  fireEvent.click(screen.getByRole("button", { name: "Show steps" }));
   expect(screen.getByRole("link", { name: "Take a backup" })).toHaveAttribute(
     "href",
     "/settings?section=backups",
   );
-  expect(screen.queryByRole("button", { name: "Show steps" })).toBeNull();
 });
 
 test("once half the steps are done the list folds behind a disclosure", async () => {

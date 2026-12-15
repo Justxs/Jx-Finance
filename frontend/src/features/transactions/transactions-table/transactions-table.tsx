@@ -27,6 +27,7 @@ import type { LedgerGroupHandlers } from "@/features/transactions/ledger-groups/
 import { useMoney } from "@/hooks/use-formatters";
 import { isOptimistic } from "@/lib/transaction-row";
 import { cn } from "@/lib/utils";
+import { usePreferences } from "@/stores/preferences";
 import { transactionTableFeatures } from "./table-features";
 import {
   isSelectableTransaction,
@@ -176,7 +177,7 @@ export function TransactionsTable({
         ref={focusRef}
         tabIndex={focusRef ? -1 : undefined}
         data-kind={member ? "member" : undefined}
-        className={isOptimistic(transaction) ? "stale" : undefined}
+        className={cn("group/row", isOptimistic(transaction) && "stale")}
         aria-busy={isOptimistic(transaction) || undefined}
         data-state={selection?.selectedIds.has(transaction.id) ? "selected" : undefined}
       >
@@ -232,11 +233,13 @@ export function TransactionsTable({
     body = rows.map(ledgerRow);
   }
 
+  const { compactLedger } = usePreferences();
   const columnWidths = ledgerColumnWidths(columnIds, wideAmounts);
 
   return (
     <ViewTransition name="transactions-rows" enter="none" exit="none">
       <Table
+        compact={compactLedger}
         label={t("transactions.title")}
         columns={selection ? [SELECT_WIDTH, ...columnWidths] : columnWidths}
         className={cn(

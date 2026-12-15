@@ -266,6 +266,7 @@ export const SpreadARow = meta.story({
 export const GroupingTheSelectedRows = meta.story({
   play: async ({ canvas }) => {
     const group = first(transactionGroups);
+    await userEvent.click(canvas.getByRole("button", { name: "Category and group" }));
     await chooseOption(
       canvas.getByRole("combobox", {
         name: "Put the selected rows in a group",
@@ -279,6 +280,7 @@ export const GroupingTheSelectedRows = meta.story({
 
 export const NamingANewGroup = meta.story({
   play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Category and group" }));
     await chooseOption(
       canvas.getByRole("combobox", {
         name: "Put the selected rows in a group",

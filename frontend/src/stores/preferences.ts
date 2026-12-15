@@ -34,6 +34,8 @@ const preferencesSchema = z.object({
   palette: z.enum(palettes).catch(DEFAULT_PALETTE),
   font: z.enum(fonts).catch(DEFAULT_FONT),
   textSize: z.enum(textSizes).catch(DEFAULT_TEXT_SIZE),
+  accountAliases: z.record(z.string(), z.string()).catch({}),
+  compactLedger: z.boolean().catch(false),
   sidebarCollapsed: z.boolean().catch(false),
   locale: z.enum(locales).optional().catch(undefined),
   activeHouseholdId: z.uuid().optional().catch(undefined),
@@ -86,6 +88,7 @@ export function forgetUserPreferences() {
     savePreferences({
       activeHouseholdId: undefined,
       lastAccountId: undefined,
+      accountAliases: {},
       commandRecents: undefined,
       paceMilestones: undefined,
       monthClosePromptHidden: undefined,

@@ -16,6 +16,8 @@ const defaults = {
   palette: DEFAULT_PALETTE,
   font: DEFAULT_FONT,
   textSize: DEFAULT_TEXT_SIZE,
+  accountAliases: {},
+  compactLedger: false,
   sidebarCollapsed: false,
   supportLinkHidden: false,
   amountsHidden: false,
@@ -70,6 +72,16 @@ describe("reading", () => {
 });
 
 describe("writing", () => {
+  test("short account names clear on sign out while density stays on the device", async () => {
+    const preferences = await loadPreferences();
+    preferences.savePreferences({ accountAliases: { current: "Joint" }, compactLedger: true });
+    expect(preferences.readPreferences().accountAliases).toEqual({ current: "Joint" });
+    preferences.forgetUserPreferences();
+    expect(preferences.readPreferences()).toMatchObject({
+      accountAliases: {},
+      compactLedger: true,
+    });
+  });
   test("the first write inserts the row and later writes update it", async () => {
     const preferences = await loadPreferences();
 

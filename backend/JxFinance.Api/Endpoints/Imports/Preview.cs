@@ -45,6 +45,7 @@ public sealed class ImportPreviewSummary : Summary<ImportPreviewEndpoint, Import
             + "informational entries and entries that could not be read are counted in statement. A mapped CSV counts "
             + "rows its status filter leaves out or whose amount is zero in notBooked and rows it cannot read in unreadable, "
             + "and with a balance column answers the balance of its latest row as the closing balance. "
+            + "The first 100 unreadable entry numbers appear in unreadableEntries, counting from 1 after the CSV header or across matching XML entries. "
             + "When the file holds several statements, the one for the account's IBAN is read. A "
             + "counterparty IBAN that belongs to another of your accounts fills in "
             + "suggestedTransferAccountId. Your categorization rules are evaluated against each row's "

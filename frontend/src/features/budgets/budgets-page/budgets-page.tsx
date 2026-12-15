@@ -31,15 +31,28 @@ function BudgetsSummary({ budgets }: Readonly<{ budgets: readonly BudgetResponse
   const { over, overCents, periods } = budgetOverview(budgets);
   const leadPeriod = periods.find((totals) => totals.period === "monthly") ?? periods[0];
 
-  const periodStats = periods.map((totals) => ({
-    label: t(`budgets.summary.left.${totals.period}`),
-    value: fromCents(totals.leftCents),
-    detail: t("budgets.spentOf", {
-      spent: money.format(totals.spentCents / 100),
-      limit: money.format(totals.limitCents / 100),
-    }),
-    lead: over.length === 0 && totals === leadPeriod,
-  }));
+  const periodStats = periods.map((totals) => {
+    const balance = totals.limitCents - totals.spentCents;
+    return {
+      label:
+        balance < 0
+          ? t(`budgets.summary.excess.${totals.period}`)
+          : t(`budgets.summary.left.${totals.period}`),
+      value: fromCents(Math.abs(balance)),
+      tone: balance < 0 ? EXPENSE_TONE : undefined,
+      detail: t("budgets.spentOf", {
+        spent: money.format(totals.spentCents / 100),
+        limit: money.format(totals.limitCents / 100),
+      }),
+      note:
+        totals.leftCents > 0 && totals.leftCents > balance ? (
+          <span className="text-xs text-muted-foreground">
+            {t("budgets.summary.unused", { amount: money.format(totals.leftCents / 100) })}
+          </span>
+        ) : undefined,
+      lead: over.length === 0 && totals === leadPeriod,
+    };
+  });
 
   if (over.length === 0) {
     return <SummaryStats items={periodStats} />;
@@ -91,6 +104,9 @@ export function BudgetsPage() {
         )}
       </EditModal>
       {budgetList.length > 0 ? <BudgetsSummary budgets={budgetList} /> : null}
+      {budgetList.length > 1 && budgetList.some((budget) => budget.tagId) ? (
+        <p className="text-sm text-muted-foreground">{t("budgets.summary.overlap")}</p>
+      ) : null}
       <PanelRows count={budgetList.length} emptyText={t("budgets.empty")}>
         {budgetList.map((budget) => (
           <BudgetRow key={budget.id} budget={budget} {...budgets.rowProps(budget)} />

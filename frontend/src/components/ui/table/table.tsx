@@ -5,14 +5,20 @@ import { cn } from "@/lib/utils";
 
 interface TableProps extends ComponentProps<"table"> {
   label?: string;
+  compact?: boolean;
   columns?: readonly (`w-${string}` | undefined)[];
 }
 
-function Table({ label, columns, className, children, ...props }: Readonly<TableProps>) {
+function Table({ compact, label, columns, className, children, ...props }: Readonly<TableProps>) {
   const table = (
     <table
       data-slot="table"
-      className={cn("w-full caption-bottom text-sm", columns && "table-fixed", className)}
+      className={cn(
+        "w-full caption-bottom text-sm",
+        columns && "table-fixed",
+        compact && "[&_tbody_td]:py-1",
+        className,
+      )}
       {...props}
     >
       {columns ? (

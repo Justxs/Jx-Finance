@@ -46,14 +46,11 @@ export const Default = meta.story({
     await expect(lead.nextElementSibling).toHaveTextContent("€54.11");
     await expect(lead.nextElementSibling).toHaveClass("text-expense");
     await expect(lead.parentElement).toHaveTextContent(/Maistas$/u);
-    await expect(canvas.getAllByText(/^Left this /u).map((label) => label.textContent)).toEqual([
-      "Left this week",
-      "Left this month",
-      "Left this quarter",
-      "Left this year",
-    ]);
-    await expect(canvas.getByText("Left this month").parentElement).toHaveTextContent(
-      /spent of €210\.00$/u,
+    await expect(
+      canvas.getAllByText(/^(?:Left|Over) this /u).map((label) => label.textContent),
+    ).toEqual(["Left this week", "Over this month", "Left this quarter", "Left this year"]);
+    await expect(canvas.getByText("Over this month").parentElement).toHaveTextContent(
+      /€23\.10.*€233\.10 spent of €210\.00.*€31\.01 unused/u,
     );
     const ledgerLink = canvas
       .getAllByRole("link")
@@ -89,7 +86,7 @@ export const SuggestionsFail = meta.story({
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "Steady spending without a budget could not be loaded.",
     );
-    await expect(canvas.getByText("Left this month")).toBeVisible();
+    await expect(canvas.getByText("Over this month")).toBeVisible();
   },
 });
 
@@ -112,7 +109,9 @@ export const AllOverLimit = meta.story({
     const label = await canvas.findByText("2 of 2 budgets over");
     await expect(label.nextElementSibling).toHaveClass("text-expense");
     await expect(label.nextElementSibling).toHaveTextContent("€142.51");
-    await expect(canvas.getByText("Left this month").nextElementSibling).toHaveTextContent("€0.00");
+    await expect(canvas.getByText("Over this month").nextElementSibling).toHaveTextContent(
+      "€142.51",
+    );
     const rowFigure = canvas.getByText(/88\.40 over$/u);
     await expect(rowFigure).toHaveClass("text-expense");
     await expect(canvas.getByText(/98\.40 spent of .*10\.00/u)).toBeVisible();

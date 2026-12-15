@@ -11,7 +11,7 @@ import { CashFlowCard } from "@/features/dashboard/cash-flow-card/cash-flow-card
 import { CategoryBreakdownChart } from "@/features/dashboard/category-breakdown-chart/category-breakdown-chart";
 import {
   cardSkeletons,
-  cardSpan,
+  cardWidth,
   DashboardStatsSkeleton,
 } from "@/features/dashboard/dashboard-page/dashboard-pending";
 import { pastMonthEnd } from "@/features/dashboard/dashboard-queries";
@@ -27,10 +27,6 @@ import { UpcomingBills } from "@/features/dashboard/upcoming-bills/upcoming-bill
 import { useTodayDate } from "@/hooks/use-settings";
 import type { Translate, TranslationKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-
-const third = "lg:col-span-3 xl:col-span-4";
-const wide = "lg:col-span-6 xl:col-span-8";
-const narrow = "lg:col-span-6 xl:col-span-4";
 
 const titleKeys = {
   gettingStarted: "dashboard.gettingStarted.title",
@@ -123,33 +119,38 @@ export function DashboardCard({ card, cards, month }: Readonly<Props>) {
   if (card === "gettingStarted") {
     return (
       <QueryBoundary fallback={null} error={null}>
-        <GettingStartedCard className={wide} />
+        <GettingStartedCard className="basis-full" />
       </QueryBoundary>
     );
   }
 
   if (card === "summary") {
     return (
-      <Section className={narrow} aria-label={title}>
+      <Section className="basis-full" aria-label={title}>
         <QueryBoundary fallback={<DashboardStatsSkeleton />} errorSubject={title}>
-          <DashboardStats month={month} />
+          <DashboardStats month={month} cards={cards} />
         </QueryBoundary>
       </Section>
     );
   }
 
   if (card === "recentTransactions") {
-    return <RecentTransactionsList month={month} className={wide} />;
+    return (
+      <RecentTransactionsList
+        month={month}
+        className="grow basis-full xl:basis-[calc(66.666%-0.5rem)]"
+      />
+    );
   }
 
   const section = sectionCards[card];
-  const span = cardSpan(card, cards);
   return (
     <DashboardSection
       className={cn(
-        span === "third" && third,
-        span === "wide" && wide,
-        span === "narrow" && narrow,
+        cardWidth[card] === "third" &&
+          "grow basis-full lg:basis-[calc(50%-0.5rem)] xl:basis-[calc(33.333%-0.875rem)]",
+        cardWidth[card] === "wide" && "grow basis-full xl:basis-[calc(66.666%-0.5rem)]",
+        cardWidth[card] === "narrow" && "grow basis-full xl:basis-[calc(33.333%-0.875rem)]",
       )}
       title={title}
       to={section.link?.to}

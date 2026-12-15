@@ -4,6 +4,7 @@ import type {
   ImportStatementSummary,
   StatementFormat,
 } from "@/api/generated/model";
+import { Disclosure } from "@/components/disclosure/disclosure";
 import { Button } from "@/components/ui/button/button";
 import { useIsoDate, useMoney } from "@/hooks/use-formatters";
 import { toCents } from "@/lib/money";
@@ -52,9 +53,9 @@ export function ImportStatementBar({
   }
 
   return (
-    <div className="space-y-1 border-b pb-3 text-sm">
+    <>
       {statement.iban ? (
-        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
           <span>{t("imports.statement.iban", { iban: statement.iban })}</span>
           {statement.ibanMatchesAccount ? null : (
             <span role="alert" className="font-medium text-expense">
@@ -74,7 +75,7 @@ export function ImportStatementBar({
         </p>
       ) : null}
       {statement.notBooked > 0 ? (
-        <p className="text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t(
             format === "genericCsv" ? "imports.statement.skipped" : "imports.statement.notBooked",
             { count: statement.notBooked },
@@ -82,34 +83,57 @@ export function ImportStatementBar({
         </p>
       ) : null}
       {statement.unreadable > 0 ? (
-        <p className="font-medium text-expense">
-          {t("imports.statement.unreadable", { count: statement.unreadable })}
-        </p>
+        <Disclosure
+          summary={
+            <span className="text-expense">
+              {t("imports.statement.unreadable", { count: statement.unreadable })}
+            </span>
+          }
+        >
+          <p className="text-sm">
+            {t(
+              format === "genericCsv"
+                ? "imports.statement.csvEntries"
+                : "imports.statement.xmlEntries",
+              { entries: statement.unreadableEntries.join(", ") },
+            )}
+            {statement.unreadableEntries.length < statement.unreadable ? (
+              <> {t("imports.statement.limited")}</>
+            ) : null}
+          </p>
+        </Disclosure>
       ) : null}
       {statement.closingBalance ? (
-        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums" role="status">
-          <span>
-            {t("imports.statement.closing", {
-              date: formatDate(statement.closingDate),
-              amount: money.format(Number(statement.closingBalance), currency),
-            })}
-          </span>
-          {ledger === null || difference === null ? null : (
-            <span
-              className={difference === 0 ? "text-muted-foreground" : "font-medium text-expense"}
-            >
-              {difference === 0
-                ? t("imports.statement.agrees", {
-                    ledger: money.format(ledger / 100, currency),
-                  })
-                : t("imports.statement.differs", {
-                    ledger: money.format(ledger / 100, currency),
-                    difference: money.formatSigned(difference / 100, "auto", currency),
-                  })}
+        <div
+          role="status"
+          className="sticky top-0 z-10 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-y bg-popover py-2 text-sm tabular-nums"
+        >
+          <p>
+            <span className="block text-xs text-muted-foreground">
+              {t("imports.statement.closing", { date: formatDate(statement.closingDate) })}
             </span>
+            {money.format(Number(statement.closingBalance), currency)}
+          </p>
+          {ledger === null || difference === null ? null : (
+            <>
+              <p>
+                <span className="block text-xs text-muted-foreground">
+                  {t("imports.statement.projected")}
+                </span>
+                {money.format(ledger / 100, currency)}
+              </p>
+              {difference === 0 ? (
+                <p className="font-medium">{t("imports.statement.agrees")}</p>
+              ) : (
+                <p className="font-semibold text-expense">
+                  <span className="block text-xs">{t("imports.statement.gap")}</span>
+                  {money.formatSigned(difference / 100, "auto", currency)}
+                </p>
+              )}
+            </>
           )}
-        </p>
+        </div>
       ) : null}
-    </div>
+    </>
   );
 }

@@ -91,6 +91,7 @@ test("a payment spread over three months counts one slice in a later month's rep
   await choose(page, create.getByRole("combobox", { name: "Account", exact: true }), account);
   await choose(page, create.getByRole("combobox", { name: "Category", exact: true }), category);
   await create.getByLabel("Amount", { exact: true }).fill("3600.00");
+  await create.getByText("More details").click();
   await choose(page, create.getByRole("combobox", { name: "Spread over" }), "3 months");
   await create.getByLabel("Description").fill(payment);
   await create.getByRole("button", { name: "Add", exact: true }).click();
@@ -138,6 +139,7 @@ test("a bill paid in arrears counts its slices in the months up to the payment",
   await choose(page, create.getByRole("combobox", { name: "Account", exact: true }), account);
   await choose(page, create.getByRole("combobox", { name: "Category", exact: true }), category);
   await create.getByLabel("Amount", { exact: true }).fill("90.00");
+  await create.getByText("More details").click();
   await choose(page, create.getByRole("combobox", { name: "Spread over" }), "3 months");
   await choose(
     page,
@@ -231,6 +233,7 @@ test("a refund spread over three months takes a slice off each month's spending"
   await page.getByRole("menuitem", { name: "Record refund" }).click();
   const refund = page.getByRole("dialog");
   await refund.getByLabel("Amount").fill("300");
+  await refund.getByText("More details").click();
   await choose(page, refund.getByRole("combobox", { name: "Spread over" }), "3 months");
   await refund.getByRole("button", { name: "Add", exact: true }).click();
   await expect(refund).toBeHidden();

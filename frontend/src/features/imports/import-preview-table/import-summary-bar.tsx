@@ -52,6 +52,7 @@ export function ImportSummaryBar({
   disabled = false,
 }: Readonly<Props>) {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
   const [bulkCategoryId, setBulkCategoryId] = useState("");
 
   const summary = summarizeSelection(rows);
@@ -70,12 +71,24 @@ export function ImportSummaryBar({
   }
 
   return (
-    <div className="z-10 space-y-3 border-b bg-popover py-3 md:sticky md:top-0">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div className="space-y-2 border-b pb-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="text-sm font-semibold tabular-nums" role="status">
           {t("imports.selectedOf", { selected: summary.selected, total: summary.total })}
         </p>
-        <p className="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1 text-sm">
+        {summary.selected > 0 && !group.groupId ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-expanded={expanded}
+            disabled={disabled}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {t("imports.selectedActions")}
+          </Button>
+        ) : null}
+        <p className="ml-auto flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1 text-sm">
           <span className="text-muted-foreground">{t("imports.netSelected")}</span>
           {nets.map((net) => (
             <SignedAmount
@@ -88,62 +101,64 @@ export function ImportSummaryBar({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="w-full max-w-64 min-w-0 space-y-1.5">
-          <label className="text-xs text-muted-foreground" htmlFor="import-bulk-category">
-            {t("imports.bulkCategory")}
-          </label>
-          <ComboboxField
-            id="import-bulk-category"
-            value={bulkCategory ? bulkCategoryId : ""}
-            disabled={disabled || offered.length === 0}
-            onChange={setBulkCategoryId}
-            placeholder={t("imports.bulkCategoryPlaceholder")}
-            options={offered.map((category) => ({
-              value: category.id,
-              label: mixedTypes
-                ? `${category.name} · ${t(`transactions.${category.type}`)}`
-                : category.name,
-            }))}
-          />
-        </div>
-        <Button variant="outline" disabled={disabled || !bulkCategory} onClick={handleApply}>
-          {bulkCategory
-            ? t("imports.bulkApplyCount", { count: targetCount })
-            : t("imports.bulkApply")}
-        </Button>
-        <div className="w-full max-w-64 min-w-0 space-y-1.5">
-          <label className="text-xs text-muted-foreground" htmlFor="import-group">
-            {t("imports.groupLabel")}
-          </label>
-          <ComboboxField
-            id="import-group"
-            value={group.groupId}
-            disabled={disabled}
-            onChange={(groupId) => onGroupChange({ ...group, groupId })}
-            options={[
-              { value: "", label: t("imports.noGroup") },
-              { value: NEW_GROUP, label: t("transactions.groups.newGroup") },
-              ...groups.map((item) => ({ value: item.id, label: item.name })),
-            ]}
-          />
-        </div>
-        {group.groupId === NEW_GROUP ? (
+      {summary.selected > 0 && (expanded || group.groupId) ? (
+        <div className="flex flex-wrap items-end gap-2">
           <div className="w-full max-w-64 min-w-0 space-y-1.5">
-            <label className="text-xs text-muted-foreground" htmlFor="import-group-name">
-              {t("transactions.groups.name")}
+            <label className="text-xs text-muted-foreground" htmlFor="import-bulk-category">
+              {t("imports.bulkCategory")}
             </label>
-            <Input
-              id="import-group-name"
-              value={group.name}
-              maxLength={createTransactionGroupBodyNameMax}
-              placeholder={t("transactions.groups.namePlaceholder")}
-              disabled={disabled}
-              onChange={(event) => onGroupChange({ ...group, name: event.target.value })}
+            <ComboboxField
+              id="import-bulk-category"
+              value={bulkCategory ? bulkCategoryId : ""}
+              disabled={disabled || offered.length === 0}
+              onChange={setBulkCategoryId}
+              placeholder={t("imports.bulkCategoryPlaceholder")}
+              options={offered.map((category) => ({
+                value: category.id,
+                label: mixedTypes
+                  ? `${category.name} · ${t(`transactions.${category.type}`)}`
+                  : category.name,
+              }))}
             />
           </div>
-        ) : null}
-      </div>
+          <Button variant="outline" disabled={disabled || !bulkCategory} onClick={handleApply}>
+            {bulkCategory
+              ? t("imports.bulkApplyCount", { count: targetCount })
+              : t("imports.bulkApply")}
+          </Button>
+          <div className="w-full max-w-64 min-w-0 space-y-1.5">
+            <label className="text-xs text-muted-foreground" htmlFor="import-group">
+              {t("imports.groupLabel")}
+            </label>
+            <ComboboxField
+              id="import-group"
+              value={group.groupId}
+              disabled={disabled}
+              onChange={(groupId) => onGroupChange({ ...group, groupId })}
+              options={[
+                { value: "", label: t("imports.noGroup") },
+                { value: NEW_GROUP, label: t("transactions.groups.newGroup") },
+                ...groups.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
+          </div>
+          {group.groupId === NEW_GROUP ? (
+            <div className="w-full max-w-64 min-w-0 space-y-1.5">
+              <label className="text-xs text-muted-foreground" htmlFor="import-group-name">
+                {t("transactions.groups.name")}
+              </label>
+              <Input
+                id="import-group-name"
+                value={group.name}
+                maxLength={createTransactionGroupBodyNameMax}
+                placeholder={t("transactions.groups.namePlaceholder")}
+                disabled={disabled}
+                onChange={(event) => onGroupChange({ ...group, name: event.target.value })}
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -52,8 +52,11 @@ public static class GenericCsvParser
         var rows = new List<(ParsedRow Row, decimal? Balance)>();
         var notBooked = 0;
         var unreadable = 0;
+        var unreadableEntries = new List<int>();
+        var entryNumber = 0;
         foreach (var cells in records)
         {
+            entryNumber++;
             if (!reader.IsBooked(cells))
             {
                 notBooked++;
@@ -63,6 +66,10 @@ public static class GenericCsvParser
             if (reader.Row(cells) is not { } entry)
             {
                 unreadable++;
+                if (unreadableEntries.Count < ParsedStatement.MaxReportedEntries)
+                {
+                    unreadableEntries.Add(entryNumber);
+                }
             }
             else if (entry.Row.Amount == 0)
             {
@@ -87,7 +94,7 @@ public static class GenericCsvParser
         var parsed = rows.Select(entry => entry.Row).ToList();
         ImportReferences.Disambiguate(parsed);
         var (closingDate, closingBalance) = reader.Closing(rows);
-        return new ParsedStatement(parsed, null, closingDate, closingBalance, notBooked, unreadable);
+        return new ParsedStatement(parsed, null, closingDate, closingBalance, notBooked, unreadable, unreadableEntries);
     }
 
     private static DomainError Invalid() => new(

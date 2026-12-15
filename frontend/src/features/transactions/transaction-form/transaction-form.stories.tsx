@@ -95,7 +95,7 @@ const meta = preview.meta({
     onSubmit: fn(),
     onCancel: fn(),
   },
-  decorators: [withWidth("w-[min(42rem,90vw)]")],
+  decorators: [withWidth("w-[min(42rem,calc(100vw-6rem))]")],
 });
 
 export const Default = meta.story();
@@ -360,6 +360,7 @@ export const SpreadOverTwelveMonths = meta.story({
     await fireEvent.change(await canvas.findByLabelText("Amount"), {
       target: { value: "360.00" },
     });
+    await userEvent.click(canvas.getByText("More details"));
     await chooseOption(canvas.getByRole("combobox", { name: "Spread over" }), "12 months");
     await submitForm(canvas);
 
