@@ -55,8 +55,8 @@ public static partial class AppLog
     [LoggerMessage(LogLevel.Warning, "Backup restore was rolled back because the database was busy.")]
     public static partial void RestoreDatabaseBusy(this ILogger logger, Exception exception);
 
-    [LoggerMessage(LogLevel.Error, "The database was restored, but moving the restored attachment files into place failed part-way.")]
-    public static partial void RestoreAttachmentMoveFailed(this ILogger logger, Exception exception);
+    [LoggerMessage(LogLevel.Error, "Backup restore could not finish reading the archive or publishing its attachments.")]
+    public static partial void RestoreFileFailed(this ILogger logger, Exception exception);
 
     [LoggerMessage(LogLevel.Warning, "Installation restored from a backup taken at {CreatedAt}: {Tables} tables, {Rows} rows, {Attachments} attachment files.")]
     public static partial void InstallationRestored(this ILogger logger, DateTimeOffset createdAt, int tables, long rows, int attachments);

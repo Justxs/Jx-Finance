@@ -2,7 +2,9 @@ namespace JxFinance.Domain.ExchangeRates;
 
 public sealed class RateHistory
 {
-    private readonly List<RateTable> tables = [];
+    private sealed record Quotes(DateOnly Date, DateOnly? SyncedAsOf, Dictionary<Currency, (DateOnly Date, decimal Rate)> Rates);
+
+    private readonly List<Quotes> tables = [];
 
     public RateHistory(IEnumerable<ExchangeRate> synced, IEnumerable<ManualExchangeRate> manual)
     {
@@ -25,20 +27,18 @@ public sealed class RateHistory
                 syncedAsOf = day.Key;
             }
 
-            var oldest = day.Key.AddDays(-RateTable.MaxGapDays);
-            var current = newest.Where(p => p.Value.Date >= oldest).ToDictionary(p => p.Key, p => p.Value.Rate);
-            tables.Add(new RateTable(day.Key, current) { SyncedAsOf = syncedAsOf });
+            tables.Add(new Quotes(day.Key, syncedAsOf, newest.ToDictionary()));
         }
     }
 
     public RateTable OnOrBefore(DateOnly date)
     {
         var (low, high) = (0, tables.Count - 1);
-        var found = RateTable.Empty;
+        Quotes? found = null;
         while (low <= high)
         {
             var middle = (low + high) / 2;
-            if (tables[middle].AsOf <= date)
+            if (tables[middle].Date <= date)
             {
                 found = tables[middle];
                 low = middle + 1;
@@ -49,6 +49,14 @@ public sealed class RateHistory
             }
         }
 
-        return found;
+        if (found is null)
+        {
+            return RateTable.Empty;
+        }
+
+        var current = found.Rates
+            .Where(p => date.DayNumber - p.Value.Date.DayNumber <= RateTable.MaxGapDays)
+            .ToDictionary(p => p.Key, p => p.Value.Rate);
+        return new RateTable(found.Date, current) { SyncedAsOf = found.SyncedAsOf };
     }
 }

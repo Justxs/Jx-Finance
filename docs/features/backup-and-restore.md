@@ -65,8 +65,8 @@ sequenceDiagram
         else ok
             Rd->>Db: read id and Sha256 of every restored attachment row
             Rd->>Rd: copy each archive entry to a staging folder, hashing it
-            Rd->>Db: commit, or roll back with backup.invalidFile when a hash differs
-            Rd->>Rd: move the staged files into the attachment directory
+            Rd->>Rd: publish verified files and reuse identical files
+            Rd->>Db: commit only if publication succeeds
             Api->>Api: reload the instance settings snapshot
             Api-->>Dlg: cookies cleared, every session and API token ended
             Dlg->>Dlg: clear the query cache, go to the sign-in page

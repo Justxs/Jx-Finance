@@ -31,7 +31,8 @@ public sealed class BulkMoveTransactionsSummary
             + "is and is listed in refused with its code: the fee of a currency conversion "
             + "(transaction.conversionFee), an expense split with a household when its payer does not own "
             + "the account (settleUp.notPayer), and a payment of a shared debt when the account is not shared "
-            + "with the debt's household (household.referenceNotShared). Split rows and members of a "
+            + "with the debt's household (household.referenceNotShared), or a conflicting import reference "
+            + "(transaction.importConflict). Split rows and members of a "
             + "transaction group move like any other row. An invisible id or account refuses the whole "
             + "request. Repeated ids count once. A read-and-write API token cannot call it.";
         ExampleRequest = new BulkMoveTransactionsRequest([Guid.Empty], Guid.Empty);

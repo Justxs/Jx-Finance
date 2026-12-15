@@ -151,6 +151,39 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         Assert.Equal(account, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{row.Id}")).AccountId);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_move_refuses_a_bank_reference_already_reserved_on_the_target(bool deleted)
+    {
+        using var member = await CreateUserClientAsync();
+        var source = await CreateAccountAsync(client: member);
+        var target = await CreateAccountAsync(client: member);
+        var rows = new List<Guid>();
+        foreach (var accountId in new[] { source, target })
+        {
+            var entry = await CreateTransactionAsync(member, accountId, null, "expense", "10.00", Date);
+            rows.Add(entry.Id);
+            var statement = new { importRef = "bank-row", date = Date, type = "expense", amount = "10.00", existingTransactionId = entry.Id };
+            (await member.PostAsJsonAsync("/api/import/confirm", new { accountId, rows = new[] { statement } }, TestContext.Current.CancellationToken))
+                .EnsureSuccessStatusCode();
+        }
+
+        if (deleted)
+        {
+            (await member.DeleteAsync($"/api/transactions/{rows[1]}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        }
+
+        var update = await PutVersionedAsync(member, $"/api/transactions/{rows[0]}", new { accountId = target, date = Date, type = "expense", amount = "10.00" });
+        await AssertProblemAsync(update, HttpStatusCode.BadRequest, "transaction.importConflict");
+        var other = await CreateTransactionAsync(member, source, null, "expense", "1.00", Date);
+        var result = await ReadOkAsync<MoveDto>(await MoveAsync(member, target, rows[0], other.Id));
+
+        Assert.Equal(1, result.Moved);
+        Assert.Equal("transaction.importConflict", Assert.Single(result.Refused).Code);
+        Assert.Equal(source, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{rows[0]}")).AccountId);
+    }
+
     [Fact]
     public async Task A_conversion_fee_stays_on_the_conversion_account()
     {
@@ -179,6 +212,8 @@ public sealed class BulkDeleteAndMoveTests(LedgerFixture fixture) : IntegrationT
         Assert.Equal(1, result.Moved);
         var refusal = Assert.Single(result.Refused);
         Assert.Equal((conversion.FeeTransactionId.Value, "transaction.conversionFee"), (refusal.TransactionId, refusal.Code));
+        var edit = await PutVersionedAsync(member, $"/api/transactions/{refusal.TransactionId}", new { accountId = other, date = Date, type = "expense", amount = "0.50" });
+        await AssertProblemAsync(edit, HttpStatusCode.BadRequest, "transaction.conversionFee");
         Assert.Equal(account, (await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{refusal.TransactionId}")).AccountId);
     }
 

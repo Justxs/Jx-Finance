@@ -1,5 +1,7 @@
 using System.IO.Compression;
+using System.Text;
 using System.Text.Json;
+using JxFinance.Common.Settings;
 using JxFinance.Domain.Transactions;
 using JxFinance.Endpoints.Backups.Shared;
 using JxFinance.Endpoints.Users.ImportMyData;
@@ -19,6 +21,7 @@ public sealed class UserImportService(
     AppDbContext db,
     IAttachmentStore files,
     ICurrentUser currentUser,
+    IInstanceSettingsStore settings,
     IOptions<AppOptions> options,
     ILogger<UserImportService> logger) : IUserImportService
 {
@@ -44,6 +47,7 @@ public sealed class UserImportService(
         await using var import = new MemberImport(db, userId, options.Value.BackupLockTimeoutSeconds);
         using var staging = files.BeginStaging();
         int removed;
+        int attachments;
         try
         {
             await using var archive = await ZipArchive.CreateAsync(input, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken);
@@ -54,9 +58,18 @@ public sealed class UserImportService(
                 await new BackupReader(import).ReadAsync(limited, cancellationToken);
             }
 
+            var source = import.Header.Version == 1
+                ? await LegacyCurrencyAsync(archive, cancellationToken)
+                : import.Header.ReportingCurrency;
+            var target = (await StoredSettings.ReadAsync(db, settings, cancellationToken)).ReportingCurrency;
+            if (source != target.Code)
+            {
+                return new DomainError(ErrorCodes.ImportReportingCurrency, "The export must use this installation's reporting currency.");
+            }
+
             var withoutFile = await StageAsync(archive, import.Attachments, staging, cancellationToken);
             removed = await import.RepairAsync(withoutFile, cancellationToken);
-            await import.CompleteAsync(cancellationToken);
+            attachments = await import.CompleteAsync(staging, cancellationToken);
         }
         catch (BackupFileException ex)
         {
@@ -99,10 +112,26 @@ public sealed class UserImportService(
                 "The database was busy with other work. Nothing was changed; try again in a moment.");
         }
 
-        var attachments = staging.Publish();
         db.ChangeTracker.Clear();
         logger.UserDataImported(userId, import.Tables, import.Rows, attachments, removed);
         return new ImportMyDataResponse(import.Tables, import.Rows, attachments, removed);
+    }
+
+    private static async Task<string?> LegacyCurrencyAsync(ZipArchive archive, CancellationToken cancellationToken)
+    {
+        if (archive.GetEntry(UserExportService.JournalEntry) is not { } entry)
+        {
+            return null;
+        }
+
+        await using var stream = await entry.OpenAsync(cancellationToken);
+        var buffer = new byte[4096];
+        var length = await stream.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, cancellationToken);
+        var line = Encoding.UTF8.GetString(buffer, 0, length).Split('\n', 3).ElementAtOrDefault(1)?.TrimEnd();
+        const string prefix = "option \"operating_currency\" \"";
+        return line is not null && line.Length == prefix.Length + 4 && line.StartsWith(prefix, StringComparison.Ordinal) && line.EndsWith('"')
+            ? line[prefix.Length..^1]
+            : null;
     }
 
     private async Task<bool> HasDataAsync(Guid userId, CancellationToken cancellationToken) =>

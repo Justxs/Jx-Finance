@@ -1,4 +1,5 @@
 using JxFinance.Domain.ExchangeRates;
+using JxFinance.Domain.Investments;
 
 namespace JxFinance.Tests.Unit;
 
@@ -66,6 +67,33 @@ public class RateHistoryTests
         Assert.Equal(1.20m, table.Rate(Currency.Eur, Currency.Usd));
         Assert.Null(table.SyncedAsOf);
         Assert.Same(RateTable.Empty, history.OnOrBefore(Friday.AddDays(-1)));
+    }
+
+    [Fact]
+    public void Age_is_checked_for_both_sides_of_the_conversion_on_the_requested_day()
+    {
+        var history = new RateHistory(
+            [Synced(Friday, Currency.Usd, 1.20m)],
+            [Manual(Friday.AddDays(5), Currency.Gbp, 0.80m)]);
+
+        Assert.Equal(80m, history.OnOrBefore(Friday.AddDays(5)).Convert(120m, Currency.Usd, Currency.Gbp));
+        var later = history.OnOrBefore(Friday.AddDays(9));
+        Assert.True(later.IsFreshOn(Friday.AddDays(9)));
+        Assert.Null(later.Convert(120m, Currency.Usd, Currency.Gbp));
+        Assert.Null(later.Convert(80m, Currency.Gbp, Currency.Usd));
+        Assert.Equal(100m, later.Convert(80m, Currency.Gbp, Currency.Eur));
+    }
+
+    [Fact]
+    public void A_holding_needs_a_recent_foreign_quote_even_when_there_are_no_newer_rates()
+    {
+        var position = new Position(new SecurityId(Guid.NewGuid()));
+        position.Buy(Friday, 1m, 120m, 100m);
+        var history = new RateHistory([Synced(Friday, Currency.Usd, 1.20m)], []);
+        var stale = history.OnOrBefore(Friday.AddDays(6));
+
+        Assert.Equal(new PositionValue(120m, null, false), position.Value(120m, Currency.Usd, stale, Currency.Eur));
+        Assert.True(position.Value(120m, Currency.Usd, stale, Currency.Usd).IsComplete);
     }
 
     private static ExchangeRate Synced(DateOnly date, Currency currency, decimal rate) =>

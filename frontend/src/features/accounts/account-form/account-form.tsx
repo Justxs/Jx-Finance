@@ -17,6 +17,7 @@ import { SharingFields } from "@/components/sharing-fields/sharing-fields";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
 import { accountTypes } from "@/features/accounts/account-types";
 import { useReportingCurrency } from "@/hooks/use-currencies";
+import { useEditVersion } from "@/hooks/use-edit-version";
 import { useDecimalMark } from "@/hooks/use-formatters";
 import { silentMutation, upsert } from "@/lib/mutations";
 import { optionsOf } from "@/lib/options";
@@ -82,6 +83,7 @@ export function AccountForm({ initial, onClose }: Readonly<Props>) {
     useCreateAccount({ mutation: { ...silentMutation, onSuccess: onClose } }),
     useUpdateAccount({ mutation: { ...silentMutation, onSuccess: onClose } }),
   );
+  const version = useEditVersion(initial?.version, error);
 
   const form = useServerForm({
     defaultValues: {
@@ -97,7 +99,7 @@ export function AccountForm({ initial, onClose }: Readonly<Props>) {
     submit: (value) => {
       const data = buildValues(value);
       return initial
-        ? update({ id: initial.id, data: { ...data, version: initial.version } })
+        ? update({ id: initial.id, data: { ...data, version: version ?? initial.version } })
         : create({ data });
     },
   });

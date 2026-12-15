@@ -3408,6 +3408,7 @@
       "missingColumns": "The file has no column named {{reason}}. Update the mapping from this file, or check that it is the right bank's export.",
       "mappingIncomplete": "Choose the columns this amount style needs, and the booked values when a status column is set.",
       "invalidDateFormat": "Choose one of the listed date formats.",
+      "reportingCurrency": "Use a download with the same reporting currency as this installation. If the currency is missing, export your data again.",
       "targetNotEmpty": "You already have accounts or tags. Import into a new, empty member instead.",
       "alreadyPresent": "Some of these records already exist here, so nothing was imported.",
       "newerVersion": "This download comes from a newer version of Jx Finance. Upgrade this installation, then import it.",
@@ -3480,6 +3481,7 @@
       "splitNotAllowed": "This cannot be done with a split transaction.",
       "refundOriginalInvalid": "The purchase this refund names is not an expense you can see. Unlink it or choose another purchase.",
       "locationInvalid": "The location is not valid: latitude and longitude go together and must be within range.",
+      "importConflict": "Moving this entry would duplicate an import reference on the destination account.",
       "conversionFee": "The fee of a currency conversion stays on the conversion's account."
     },
     "transfer": {

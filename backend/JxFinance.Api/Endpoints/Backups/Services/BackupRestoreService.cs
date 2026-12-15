@@ -55,6 +55,7 @@ public sealed class BackupRestoreService(
         await using var restorer = new BackupRestorer(db, BackupDatabase.ReadShapes(db), migration, options.Value.BackupLockTimeoutSeconds);
         using var staging = files.BeginStaging();
         var missing = 0;
+        int attachments;
 
         try
         {
@@ -70,7 +71,7 @@ public sealed class BackupRestoreService(
                 return failure;
             }
 
-            await restorer.CompleteAsync(cancellationToken);
+            attachments = await restorer.CompleteAsync(staging, cancellationToken);
         }
         catch (BackupFileException ex)
         {
@@ -93,21 +94,15 @@ public sealed class BackupRestoreService(
                 ErrorCodes.ConflictBusy,
                 "The database was busy with other work. Nothing was changed; try again in a moment.");
         }
-
-        int attachments;
-        try
-        {
-            attachments = staging.Publish();
-        }
         catch (IOException ex)
         {
-            logger.RestoreAttachmentMoveFailed(ex);
+            logger.RestoreFileFailed(ex);
             throw;
         }
 
         var header = restorer.Header!;
         db.ChangeTracker.Clear();
-        await StoredSettings.ReloadAsync(db, store, cancellationToken);
+        await StoredSettings.ReloadAsync(db, store, CancellationToken.None);
         logger.InstallationRestored(header.CreatedAt, restorer.Tables, restorer.Rows, attachments);
         if (missing > 0)
         {

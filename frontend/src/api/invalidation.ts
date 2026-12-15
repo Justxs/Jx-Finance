@@ -35,5 +35,15 @@ export function invalidateAfterMutation(
   if (!mutationKey || mutationsWithoutRefresh.has(mutationKey[0])) {
     return Promise.resolve();
   }
+  for (const query of client.getQueryCache().findAll({ fetchStatus: "fetching" })) {
+    void query.promise?.then(
+      () =>
+        query.state.fetchStatus === "idle"
+          ? client.invalidateQueries({ predicate: (candidate) => candidate === query })
+          : undefined,
+      () => undefined,
+    );
+  }
+
   return client.invalidateQueries({ predicate: (query) => query.state.fetchStatus !== "fetching" });
 }

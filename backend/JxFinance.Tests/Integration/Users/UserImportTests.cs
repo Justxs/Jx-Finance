@@ -58,6 +58,46 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         await AssertProblemAsync(again, HttpStatusCode.BadRequest, "import.targetNotEmpty");
     }
 
+    [Theory]
+    [InlineData("USD")]
+    [InlineData(null)]
+    public async Task A_different_or_missing_reporting_currency_leaves_the_target_unchanged(string? currency)
+    {
+        using var source = await CreateUserClientAsync();
+        await CreateAccountAsync(client: source);
+        var file = WithData(WithNewIds(await DownloadAsync(source)), document =>
+        {
+            if (currency is null)
+            {
+                document.Remove(BackupJsonNames.ReportingCurrency);
+            }
+            else
+            {
+                document[BackupJsonNames.ReportingCurrency] = currency;
+            }
+        });
+        using var target = await CreateUserClientAsync();
+
+        await AssertProblemAsync(await ImportAsync(target, file), HttpStatusCode.BadRequest, "import.reportingCurrency");
+        Assert.Empty(await GetJsonAsync<List<NamedDto>>(target, "/api/accounts"));
+    }
+
+    [Fact]
+    public async Task An_older_download_uses_the_currency_in_its_journal()
+    {
+        using var source = await CreateUserClientAsync();
+        await CreateAccountAsync(client: source);
+        var file = WithData(WithNewIds(await DownloadAsync(source)), document =>
+        {
+            document[BackupJsonNames.Version] = 1;
+            document.Remove(BackupJsonNames.ReportingCurrency);
+        });
+        using var target = await CreateUserClientAsync();
+
+        (await ImportAsync(target, file)).EnsureSuccessStatusCode();
+        Assert.Single(await GetJsonAsync<List<NamedDto>>(target, "/api/accounts"));
+    }
+
     [Fact]
     public async Task Records_that_already_exist_here_roll_the_whole_import_back()
     {

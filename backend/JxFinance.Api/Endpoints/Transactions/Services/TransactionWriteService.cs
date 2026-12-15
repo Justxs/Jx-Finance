@@ -116,6 +116,21 @@ public sealed class TransactionWriteService(
             return inputError;
         }
 
+        var targetId = new AccountId(request.AccountId);
+        var moving = transaction.AccountId != targetId;
+        await using var move = moving
+            ? await db.Database.BeginLockedAsync(request.AccountId, cancellationToken)
+            : null;
+        if (moving)
+        {
+            var target = await db.Accounts.AsNoTracking().FirstAsync(a => a.Id == targetId, cancellationToken);
+            var refusals = await AccountMoves.RefusalsAsync(db, [transaction], target, cancellationToken);
+            if (refusals.TryGetValue(transaction.Id, out var refusal))
+            {
+                return refusal;
+            }
+        }
+
         var valuation = await ValueAsync(
             request.AccountId,
             request.Currency,
@@ -146,6 +161,11 @@ public sealed class TransactionWriteService(
         if (await db.SaveOrStaleAsync(transaction, request.Version, cancellationToken) is { } stale)
         {
             return stale;
+        }
+
+        if (move is not null)
+        {
+            await move.CommitAsync(cancellationToken);
         }
 
         return await TransactionResponses.ResponseAsync(db, currentUser, settings, transaction, cancellationToken);
@@ -223,6 +243,11 @@ public sealed class TransactionWriteService(
 
         await using var dbTransaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
+        foreach (var transaction in transactions)
+        {
+            db.Entry(transaction).Property(t => t.UpdatedAt).IsModified = true;
+        }
+
         await db.TransactionTags.Where(x => ids.Contains(x.TransactionId)).ExecuteDeleteAsync(cancellationToken);
         db.TransactionTags.AddRange(ids.SelectMany(id => request.TagIds.ToTransactionTags(id)));
         var wanted = (request.TagIds ?? []).Distinct().Select(id => new TagId(id)).ToList();
@@ -288,6 +313,7 @@ public sealed class TransactionWriteService(
         }
 
         var target = await db.Accounts.AsNoTracking().FirstAsync(a => a.Id == targetId, cancellationToken);
+        await using var move = await db.Database.BeginLockedAsync(request.AccountId, cancellationToken);
         var moving = transactions.Where(t => t.AccountId != targetId).ToList();
         var refusals = await AccountMoves.RefusalsAsync(db, moving, target, cancellationToken);
         var moved = moving.Where(t => !refusals.ContainsKey(t.Id)).ToList();
@@ -305,9 +331,13 @@ public sealed class TransactionWriteService(
                 TrashLabel.Counted($"Moved to {target.Name}", (moved.Count, "transaction", "transactions")),
                 moved.Count,
                 accounts: touched);
-            await db.SaveChangesAsync(cancellationToken);
+            if (await db.SaveOrConflictAsync(AccountMoves.ImportConflict, cancellationToken) is { } conflict)
+            {
+                return conflict;
+            }
         }
 
+        await move.CommitAsync(cancellationToken);
         return new BulkMoveTransactionsResponse(
             moved.Count,
             [.. refusals.Select(r => new TransactionRefusalResponse(r.Key.Value, r.Value.Code, r.Value.Message))]);

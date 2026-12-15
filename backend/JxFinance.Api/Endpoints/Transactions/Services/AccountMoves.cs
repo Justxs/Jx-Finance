@@ -7,6 +7,10 @@ namespace JxFinance.Endpoints.Transactions.Services;
 
 public static class AccountMoves
 {
+    public static readonly DomainError ImportConflict = new(
+        ErrorCodes.TransactionImportConflict,
+        "Moving this entry would duplicate an import reference on the destination account.");
+
     private static readonly DomainError ConversionFee = new(
         ErrorCodes.TransactionConversionFee,
         "This is the fee of a currency conversion, which stays on the conversion's account.");
@@ -65,6 +69,28 @@ public static class AccountMoves
         foreach (var payment in sharedDebts.Where(p => target.Scope != Scope.Shared || target.HouseholdId != p.HouseholdId))
         {
             refusals.TryAdd(payment.TransactionId, DebtNotShared);
+        }
+
+        var imported = rows.Where(t => t.ImportRef != null && !refusals.ContainsKey(t.Id)).ToList();
+        if (imported.Count > 0)
+        {
+            var refs = imported.Select(t => t.ImportRef!).ToList();
+            var existing = await db.Transactions
+                .IgnoreQueryFilters(QueryFilters.SoftDeleteOnly)
+                .Where(t => t.AccountId == target.Id && t.ImportRef != null && refs.Contains(t.ImportRef))
+                .Select(t => t.ImportRef!)
+                .Union(db.TransferImports.Where(r => r.AccountId == target.Id && refs.Contains(r.ImportRef)).Select(r => r.ImportRef))
+                .ToHashSetAsync(cancellationToken);
+            foreach (var group in imported.GroupBy(t => t.ImportRef!))
+            {
+                if (existing.Contains(group.Key) || group.Count() > 1)
+                {
+                    foreach (var row in group)
+                    {
+                        refusals.Add(row.Id, ImportConflict);
+                    }
+                }
+            }
         }
 
         return refusals;

@@ -3532,6 +3532,7 @@
       "missingColumns": "Faile nėra stulpelio {{reason}}. Atnaujinkite susiejimą pagal šį failą arba patikrinkite, ar tai tinkamo banko eksportas.",
       "mappingIncomplete": "Pasirinkite šiam sumos būdui reikalingus stulpelius ir, jei nurodytas būsenos stulpelis, įvykdytos būsenos reikšmes.",
       "invalidDateFormat": "Pasirinkite vieną iš išvardytų datos formatų.",
+      "reportingCurrency": "Naudokite failą su tokia pačia ataskaitų valiuta kaip šioje sistemoje. Jei valiuta nenurodyta, eksportuokite duomenis iš naujo.",
       "targetNotEmpty": "Jau turite sąskaitų ar žymų. Importuokite į naują, tuščią paskyrą.",
       "alreadyPresent": "Kai kurie šie įrašai čia jau yra, todėl niekas neimportuota.",
       "newerVersion": "Šis failas sukurtas naujesne Jx Finance versija. Atnaujinkite šią sistemą, tada importuokite jį.",
@@ -3604,6 +3605,7 @@
       "splitNotAllowed": "Išskaidytai operacijai to atlikti negalima.",
       "refundOriginalInvalid": "Šiam grąžinimui nurodytas pirkinys nėra jums matoma išlaida. Atsiekite jį arba pasirinkite kitą pirkinį.",
       "locationInvalid": "Vieta netinkama: platuma ir ilguma nurodomos kartu ir turi neviršyti ribų.",
+      "importConflict": "Perkėlus šį įrašą paskirties sąskaitoje atsirastų du vienodi importo identifikatoriai.",
       "conversionFee": "Valiutos keitimo mokestis lieka keitimo sąskaitoje."
     },
     "transfer": {

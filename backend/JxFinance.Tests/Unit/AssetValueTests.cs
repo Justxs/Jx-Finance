@@ -63,6 +63,18 @@ public sealed class AssetValueTests
     public void A_residual_equal_to_the_start_value_keeps_the_value() =>
         Assert.Equal(10000m, AssetValue.On(new DateOnly(2030, 1, 1), Bought, Car with { ResidualValue = 10000m }));
 
+    [Theory]
+    [InlineData(1200)]
+    [InlineData(100000000)]
+    public void Revaluation_beyond_the_last_calendar_month_has_no_end_date(int value)
+    {
+        var terms = new Depreciation(Start, 100m, 120, 99m);
+        var valuation = Valuation("2025-02-01", value);
+
+        Assert.Null(AssetValue.FullyDepreciatedOn([valuation], terms));
+        Assert.Equal(value - 0.01m, AssetValue.On(Day("2025-02-28"), [valuation], terms));
+    }
+
     [Fact]
     public void Full_depreciation_is_reached_on_the_step_that_hits_the_residual()
     {

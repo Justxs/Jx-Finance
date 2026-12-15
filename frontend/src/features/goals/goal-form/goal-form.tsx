@@ -15,6 +15,7 @@ import { useServerForm } from "@/components/form";
 import { FormError } from "@/components/form-error/form-error";
 import { SharingFields, sharingFieldCount } from "@/components/sharing-fields/sharing-fields";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
+import { useEditVersion } from "@/hooks/use-edit-version";
 import { silentMutation, upsert } from "@/lib/mutations";
 import { namedOptions, optionsOf, withMissingOption } from "@/lib/options";
 import {
@@ -81,6 +82,7 @@ export function GoalForm({ initial, accounts, onClose }: Readonly<Props>) {
     useCreateGoal({ mutation: { ...silentMutation, onSuccess: onClose } }),
     useUpdateGoal({ mutation: { ...silentMutation, onSuccess: onClose } }),
   );
+  const version = useEditVersion(initial?.version, error);
 
   const defaultValues: FormValues = {
     name: initial?.name ?? "",
@@ -114,7 +116,7 @@ export function GoalForm({ initial, accounts, onClose }: Readonly<Props>) {
             data: {
               ...data,
               currentAmount: fromAccount ? null : value.currentAmount || "0",
-              version: initial.version,
+              version: version ?? initial.version,
             },
           })
         : create({

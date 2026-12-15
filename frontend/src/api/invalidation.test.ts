@@ -1,5 +1,5 @@
-import { QueryClient } from "@tanstack/react-query";
-import { describe, expect, test } from "vite-plus/test";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { describe, expect, test, vi } from "vite-plus/test";
 import * as api from "@/api/generated";
 import { invalidateAfterMutation } from "./invalidation";
 
@@ -39,6 +39,30 @@ describe("invalidateAfterMutation", () => {
     expect(isInvalidated(client, accountsKey)).toBe(true);
     expect(isInvalidated(client, ["/api/debts"])).toBe(false);
   });
+
+  test.each([true, false])(
+    "refreshes an older in-flight response after a write (cached %s)",
+    async (cached) => {
+      const client = new QueryClient();
+      const before = Promise.withResolvers<number>();
+      const read = vi.fn().mockReturnValueOnce(before.promise).mockResolvedValue(150);
+      if (cached) {
+        client.setQueryData(accountsKey, 90);
+      }
+      const observer = new QueryObserver(client, { queryKey: accountsKey, queryFn: read });
+      const stop = observer.subscribe(() => {});
+
+      try {
+        await invalidateAfterMutation(client, api.getCreateAccountMutationKey());
+        before.resolve(100);
+        await vi.waitFor(() => expect(client.getQueryData(accountsKey)).toBe(150));
+        expect(read).toHaveBeenCalledTimes(2);
+      } finally {
+        stop();
+        client.clear();
+      }
+    },
+  );
 
   test.each([[api.getLoginMutationKey()], [api.getSaveDashboardLayoutMutationKey()], [undefined]])(
     "leaves the cache alone for %j",

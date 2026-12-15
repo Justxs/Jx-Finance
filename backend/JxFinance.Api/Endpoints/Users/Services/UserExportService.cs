@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using JxFinance.Common.Formats;
 using JxFinance.Common.Journal;
+using JxFinance.Common.Settings;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Transactions;
 using JxFinance.Domain.Transfers;
@@ -25,12 +26,13 @@ public sealed class UserExportService(
     AppDbContext db,
     IAttachmentStore files,
     IUserJournalSource journalSource,
+    IInstanceSettingsStore settings,
     ICurrentUser currentUser,
     IClock clock,
     ILogger<UserExportService> logger) : IUserExportService
 {
     public const string Format = "jx-finance-user-export";
-    public const int Version = 1;
+    public const int Version = 2;
     public const string DataEntry = "data.json";
     public const string AccountsEntry = "accounts.csv";
     public const string TransactionsEntry = "transactions.csv";
@@ -104,6 +106,8 @@ public sealed class UserExportService(
         json.WriteString(BackupJsonNames.CreatedAt, clock.UtcNow);
         json.WriteString(BackupJsonNames.Migration, migration);
         json.WriteString(BackupJsonNames.UserId, userId);
+        var reporting = (await StoredSettings.ReadAsync(db, settings, cancellationToken)).ReportingCurrency;
+        json.WriteString(BackupJsonNames.ReportingCurrency, reporting.Code);
         json.WriteNumber(BackupJsonNames.MissingAttachments, missing);
         json.WriteStartArray(BackupJsonNames.Tables);
 

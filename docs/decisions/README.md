@@ -11,7 +11,7 @@ Before changing behaviour that a page here covers, read that page. When you choo
 
 | Topic | Current subjects | Log entries | Feature page |
 | --- | --- | --- | --- |
-| [General](general.md) | Architecture, Release scope, Database lifecycle, Concurrent edits | 9 |  |
+| [General](general.md) | Architecture, Release scope, Database lifecycle, Concurrent edits | 10 |  |
 | [Development and testing](development.md) | Development and testing | 10 |  |
 | [Deployment](deployment.md) | CI | 5 |  |
 | [Authentication and sessions](authentication.md) | Authentication, Sessions, Passkeys, Personal API tokens | 10 | [Sign-in, sessions and lockout](../features/sign-in-and-sessions.md), [Passkeys](../features/passkeys.md), [Personal API tokens](../features/personal-api-tokens.md) |
@@ -32,7 +32,7 @@ Before changing behaviour that a page here covers, read that page. When you choo
 | [Exports](exports.md) | Data export per user, Ledger exports | 10 | [Exports](../features/exports.md), [Data export per user](../features/data-export-per-user.md) |
 | [Investments](investments.md) | Investments | 10 | [Investments](../features/investments.md) |
 | [Installation settings and feature switches](installation-settings.md) | none | 5 | [Installation settings and feature switches](../features/installation-settings.md) |
-| [Backup and restore](backup-and-restore.md) | Backup and restore | 5 | [Backup and restore](../features/backup-and-restore.md) |
+| [Backup and restore](backup-and-restore.md) | Backup and restore | 6 | [Backup and restore](../features/backup-and-restore.md) |
 | [Interface and command palette](interface.md) | Design, Navigation, Command palette | 10 | [Interface](../features/interface.md) |
 | [Email](email.md) | Email | 10 | [Email](../features/email.md) |
 | [Discord notifications](discord-notifications.md) | Discord notifications | 10 | [Discord notifications](../features/discord-notifications.md) |

@@ -24,6 +24,7 @@ import { EmptyText } from "@/components/ui/empty-text/empty-text";
 import { FormGrid } from "@/components/ui/form-grid/form-grid";
 import { TextLink } from "@/components/ui/text-link/text-link";
 import { budgetPeriodOptions } from "@/features/budgets/budget-periods";
+import { useEditVersion } from "@/hooks/use-edit-version";
 import { useDecimalMark, useMoney } from "@/hooks/use-formatters";
 import { silentMutation, upsert } from "@/lib/mutations";
 import { namedOptions } from "@/lib/options";
@@ -144,6 +145,7 @@ export function BudgetForm({ categories, tags, initial, onClose }: Readonly<Prop
     useCreateBudget({ mutation: { ...silentMutation, onSuccess: onClose } }),
     useUpdateBudget({ mutation: { ...silentMutation, onSuccess: onClose } }),
   );
+  const version = useEditVersion(initial?.version, error);
 
   const defaultValues: FormValues = {
     target: initial?.tagId ? "tag" : "category",
@@ -167,7 +169,7 @@ export function BudgetForm({ categories, tags, initial, onClose }: Readonly<Prop
         ...sharingPayload({ scope, householdId }),
       };
       return initial
-        ? update({ id: initial.id, data: { ...data, version: initial.version } })
+        ? update({ id: initial.id, data: { ...data, version: version ?? initial.version } })
         : create({ data });
     },
   });
