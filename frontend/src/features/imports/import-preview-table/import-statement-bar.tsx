@@ -32,9 +32,16 @@ export function ImportStatementBar({
   const formatDate = useIsoDate();
   const currency = statement.closingCurrency ?? undefined;
   const other = accounts.find((account) => account.id === statement.otherAccountId);
+  const { closingDate } = statement;
   const net =
     summarizeSelection(
-      rows.filter((row) => !row.existingTransferId && !row.existingTransactionId),
+      rows.filter(
+        (row) =>
+          closingDate !== null &&
+          row.date <= closingDate &&
+          !row.existingTransferId &&
+          !row.existingTransactionId,
+      ),
     ).nets.find((item) => item.currency === currency)?.cents ?? 0;
   const ledger =
     statement.ledgerBalanceAtClose === null ? null : toCents(statement.ledgerBalanceAtClose) + net;

@@ -223,6 +223,24 @@ export const SaveAndAddAnother = meta.story({
   },
 });
 
+export const ClearingTheLastDetail = meta.story({
+  play: async ({ canvas }) => {
+    const summary = await canvas.findByText("More details");
+    await userEvent.click(summary);
+    await userEvent.tab();
+    await expect(canvas.getByRole("combobox", { name: "Spread over" })).toHaveFocus();
+    await userEvent.tab();
+    const note = canvas.getByLabelText("Note");
+    await expect(note).toHaveFocus();
+    await userEvent.keyboard("x{Backspace}");
+    await expect(note).toHaveValue("");
+    await expect(summary.closest("details")).toHaveAttribute("open");
+    await expect(note).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(canvas.getByRole("combobox", { name: "Spread over" })).toHaveFocus();
+  },
+});
+
 export const EditingANote = meta.story({
   args: { initial: transactions[7] },
   play: async ({ canvas, args }) => {
@@ -411,6 +429,33 @@ export const SuggestsACategory = meta.story({
       description: "MAXIMA LT 0412",
       amount: "12.40",
     });
+  },
+});
+
+export const RefreshesCategorySuggestion = meta.story({
+  args: { prefill: { accountId: ids.accounts.checking, amount: "12.40" } },
+  parameters: learnedCategoriesOn,
+  beforeEach: () => suggestionRequested.mockClear(),
+  play: async ({ canvas }) => {
+    await leaveDescription(canvas, "MAXIMA LT 0412");
+    const suggested = { name: /^Suggested: / };
+    await canvas.findByRole("button", suggested);
+    const amount = canvas.getByLabelText("Amount");
+    await userEvent.click(amount);
+    await fireEvent.change(amount, { target: { value: "42.15" } });
+    await expect(canvas.queryByRole("button", suggested)).toBeNull();
+    await userEvent.tab();
+    await canvas.findByRole("button", suggested);
+    await expect(suggestionRequested).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amount: "42.15", accountId: ids.accounts.checking }),
+    );
+    await chooseOption(canvas.getByRole("combobox", { name: "Account" }), "Grynieji");
+    await waitFor(() =>
+      expect(suggestionRequested).toHaveBeenLastCalledWith(
+        expect.objectContaining({ amount: "42.15", accountId: ids.accounts.cash }),
+      ),
+    );
+    await canvas.findByRole("button", suggested);
   },
 });
 

@@ -1,5 +1,6 @@
 import preview from "#.storybook/preview";
 import { toast } from "sonner";
+import { expect } from "storybook/test";
 import { withWidth } from "@/storybook/decorators";
 import {
   accounts,
@@ -29,6 +30,31 @@ export const BalanceDiffers = meta.story();
 
 export const BalanceAgrees = meta.story({
   args: { rows: rows.map((row) => ({ ...row, selected: !row.isDuplicate })) },
+});
+
+export const ExcludesLaterRows = meta.story({
+  args: {
+    statement: {
+      ...camtStatement,
+      closingDate: "2026-09-30",
+      closingCurrency: "eur",
+      closingBalance: "90.00",
+      ledgerBalanceAtClose: "100.00",
+    },
+    rows: ["2026-09-30", "2026-10-01"].map((date) => ({
+      ...rows[0]!,
+      date,
+      type: "expense" as const,
+      amount: "10.00",
+      currency: "eur" as const,
+      selected: true,
+      existingTransferId: "",
+      existingTransactionId: "",
+    })),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Matches the ledger after the selected rows")).toBeVisible();
+  },
 });
 
 export const OtherAccountsIban = meta.story({

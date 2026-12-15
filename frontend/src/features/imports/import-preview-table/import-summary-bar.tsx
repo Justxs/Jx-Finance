@@ -7,7 +7,6 @@ import type {
 } from "@/api/generated/model";
 import { createTransactionGroupBodyNameMax } from "@/api/schemas/transaction-groups/transaction-groups.zod";
 import { ComboboxField } from "@/components/combobox-field/combobox-field";
-import { SignedAmount } from "@/components/signed-amount/signed-amount";
 import { Button } from "@/components/ui/button/button";
 import { Input } from "@/components/ui/input/input";
 import { categoryTargetCount, type PreviewRowState, summarizeSelection } from "./preview-rows";
@@ -56,7 +55,6 @@ export function ImportSummaryBar({
   const [bulkCategoryId, setBulkCategoryId] = useState("");
 
   const summary = summarizeSelection(rows);
-  const nets = summary.nets.length > 0 ? summary.nets : [{ currency: rows[0]?.currency, cents: 0 }];
   const offered = categories.filter((category) => categoryTargetCount(rows, category) > 0);
   const mixedTypes = new Set(offered.map((category) => category.type)).size > 1;
   const bulkCategory = offered.find((category) => category.id === bulkCategoryId);
@@ -88,17 +86,6 @@ export function ImportSummaryBar({
             {t("imports.selectedActions")}
           </Button>
         ) : null}
-        <p className="ml-auto flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1 text-sm">
-          <span className="text-muted-foreground">{t("imports.netSelected")}</span>
-          {nets.map((net) => (
-            <SignedAmount
-              key={net.currency ?? ""}
-              value={net.cents / 100}
-              currency={net.currency}
-              className="border-b-3 border-double border-rule pb-0.5 text-base font-semibold whitespace-nowrap"
-            />
-          ))}
-        </p>
       </div>
 
       {summary.selected > 0 && (expanded || group.groupId) ? (

@@ -25,10 +25,10 @@ interface Props {
 
 function restGrid(count: number) {
   return cn(
-    "grid min-w-0 gap-x-8 gap-y-4",
+    "grid min-w-0 gap-y-4",
     count === 4
-      ? "grid-cols-1 min-[420px]:grid-cols-2"
-      : "grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]",
+      ? "grid-cols-1 gap-x-4 sm:gap-x-8 @min-[17rem]:grid-cols-2"
+      : "grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-8",
   );
 }
 
@@ -59,7 +59,7 @@ export function SummaryStats({ items, currency, className }: Readonly<Props>) {
   }
 
   return (
-    <Section as={SplitColumns} className={cn("gap-y-6 lg:items-end", className)}>
+    <Section as={SplitColumns} className={cn("@container gap-y-6 lg:items-end", className)}>
       {lead ? (
         <dl className="min-w-0">
           <dt className="text-sm text-muted-foreground">{lead.label}</dt>
@@ -111,7 +111,7 @@ export function SummaryStatsSkeleton({
       as={SplitColumns}
       data-slot="summary-stats-skeleton"
       aria-hidden="true"
-      className={cn("gap-y-6 lg:items-end", className)}
+      className={cn("@container gap-y-6 lg:items-end", className)}
     >
       <div className="min-w-0">
         <TextSkeleton size="sm" />

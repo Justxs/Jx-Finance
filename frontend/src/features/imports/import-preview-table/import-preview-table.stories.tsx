@@ -2,6 +2,7 @@ import preview from "#.storybook/preview";
 import { useState } from "react";
 import { toast } from "sonner";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import { withWidth } from "@/storybook/decorators";
 import {
   accounts,
   categories,
@@ -130,6 +131,28 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+
+const manyCurrencies = ["eur", "usd", "gbp", "huf", "jpy", "pln", "idr"] as const;
+
+export const ManyCurrenciesHugeNets = meta.story({
+  args: {
+    rows: manyCurrencies.map((currency, index) => ({
+      ...defaultRows[index % defaultRows.length]!,
+      currency,
+      amount: (1234567890.12 * (index + 1)).toFixed(2),
+      selected: true,
+    })),
+  },
+  decorators: [withWidth("card")],
+  play: async ({ canvas }) => {
+    const nets = canvas.getByText("Net of selected").parentElement!;
+    const footer = canvas
+      .getByRole("button", { name: "Import 7 rows" })
+      .closest('[data-slot="form-actions"]');
+    await expect(footer).toContainElement(nets);
+    await expect(nets.querySelectorAll(".whitespace-nowrap")).toHaveLength(manyCurrencies.length);
+  },
+});
 
 export const WithSuggestedCategories = meta.story({
   args: { rows: recalledRows },

@@ -86,7 +86,7 @@ export function TransactionsList({
                   onToggle={groups.onToggle}
                 />
                 <p
-                  className="line-clamp-2 min-w-0 flex-1 font-medium wrap-break-word"
+                  className="line-clamp-2 min-w-0 flex-1 font-semibold wrap-break-word"
                   title={group.name}
                 >
                   {group.name}
@@ -139,7 +139,10 @@ export function TransactionsList({
               aria-busy={optimistic || undefined}
             >
               <div className="flex items-baseline gap-3">
-                <p className="line-clamp-2 min-w-0 flex-1 font-medium wrap-break-word" title={name}>
+                <p
+                  className="line-clamp-2 min-w-0 flex-1 font-semibold wrap-break-word"
+                  title={name}
+                >
                   {name}
                 </p>
                 <AttachmentCount count={row.attachmentCount} />
@@ -165,7 +168,7 @@ export function TransactionsList({
                 </p>
               ) : null}
               <ReceiptItemMatch transaction={row} />
-              <TagChips tagIds={row.tagIds} tagById={tagById} className="mt-1" />
+              <TagChips plain tagIds={row.tagIds} tagById={tagById} className="mt-1" />
               <RefundMark transaction={row} className="mt-1" />
               <SpreadMark transaction={row} className="mt-1" />
               <div className="flex items-center gap-2">

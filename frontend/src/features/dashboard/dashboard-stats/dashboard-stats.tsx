@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { ClockAlert, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   useDashboardSummarySuspense,
@@ -150,14 +151,16 @@ export function DashboardStats({ month, cards }: Readonly<Props>) {
         />
       ) : null}
       {overdue > 0 || over > 0 || (uncategorized?.count ?? 0) > 0 ? (
-        <div className="flex w-full flex-wrap gap-x-6 gap-y-2 border-t pt-3 text-sm">
+        <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 border-t pt-3 text-sm">
           {overdue > 0 ? (
-            <TextLink to="/recurring-bills">
+            <TextLink to="/recurring-bills" tone="warning">
+              <ClockAlert aria-hidden="true" className="size-4 shrink-0" />
               {t("dashboard.upcomingBills")} · {t("dashboard.overdue")} ({overdue})
             </TextLink>
           ) : null}
           {over > 0 ? (
-            <TextLink to="/budgets">
+            <TextLink to="/budgets" tone="warning">
+              <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
               {t("budgets.summary.over", { count: over, total: budgets.data?.length })}
             </TextLink>
           ) : null}

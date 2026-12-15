@@ -79,7 +79,7 @@ export function useTransactionColumns({
     columnHelper.accessor("date", {
       header: t("transactions.date"),
       cell: (info) => (
-        <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+        <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
           {formatDate(info.getValue())}
         </span>
       ),
@@ -99,7 +99,7 @@ export function useTransactionColumns({
             <span className="min-w-0 flex-1">
               {description ? (
                 <span
-                  className="line-clamp-2 font-medium wrap-break-word"
+                  className="line-clamp-2 font-semibold wrap-break-word"
                   title={bankText ?? description}
                 >
                   {description}
@@ -114,7 +114,7 @@ export function useTransactionColumns({
                       {meta}
                     </span>
                   ) : null}
-                  <TagChips tagIds={tagIds} tagById={tagById} />
+                  <TagChips plain tagIds={tagIds} tagById={tagById} />
                 </span>
               ) : null}
               {note ? (
@@ -195,7 +195,10 @@ export function useTransactionColumns({
             cell: (info) => {
               const name = accountNames.get(info.getValue()) ?? "";
               return (
-                <span className="line-clamp-2 wrap-break-word text-muted-foreground" title={name}>
+                <span
+                  className="line-clamp-2 text-xs wrap-break-word text-muted-foreground"
+                  title={name}
+                >
                   {name}
                 </span>
               );

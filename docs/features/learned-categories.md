@@ -9,7 +9,7 @@ Rules cover payees whose text is stable, and the recall covers exact repeats amo
 ```mermaid
 flowchart TD
     Import["Import preview row, not a duplicate"] --> Chain
-    Form["Transaction form: description loses focus,<br/>category empty, not split, not a refund"] --> UiSwitch{"LearnedCategories on?"}
+    Form["Transaction form: leave description or amount,<br/>or change account, description present,<br/>category empty, not split, not a refund"] --> UiSwitch{"LearnedCategories on?"}
     Ledger["Suggest categories: newest 200 uncategorized,<br/>unsplit rows matching the ledger filters"] --> UiSwitch
     UiSwitch -->|"yes"| Chain
     UiSwitch -->|"no, the form asks nothing<br/>and the button is hidden"| Nothing
@@ -58,9 +58,9 @@ The model is about 140 lines of C# with no package. It is trained inside the API
 
 ## In the transaction form
 
-When the description field loses focus while the category is empty, the row is not split, it is not a refund and the switch is on, the form posts `POST /api/transactions/suggest-category` with the account, the flow type, the amount (0 when it is not a valid amount yet) and the trimmed description. `CategorySuggestionService` asks the caller's rules first, through `ICategorizationRuleRunner.SuggestAsync`, and then the learned service. The answer is `categoryId`, `source` (`rule` or `learned`), `ruleName` and `confidence`, all null when neither has an opinion; an account the caller cannot see answers 400 `reference.notFound`.
+With learned categories enabled, an uncategorized income or expense can get a suggestion once it has a description. Splits and refunds are excluded. Leaving the description or amount field or changing the account sends `POST /api/transactions/suggest-category` with the account, the flow type, the amount (0 when it is not a valid amount yet) and the trimmed description. `CategorySuggestionService` asks the caller's rules first, through `ICategorizationRuleRunner.SuggestAsync`, and then the learned service. The answer is `categoryId`, `source` (`rule` or `learned`), `ruleName` and `confidence`, all null when neither has an opinion; an account the caller cannot see answers 400 `reference.notFound`.
 
-The form shows the answer under the category as a chip, "Suggested: Groceries", with "by rule "Maxima"" or "93% sure" beside it. Clicking it sets the category; nothing is set on its own. The chip is shown only while the category is still empty and the description and the type are the ones the suggestion was asked for, so it disappears when either changes; there is no effect, the call is the blur handler. The call is silent: a failure shows nothing.
+The form shows the answer under the category as a chip, "Suggested: Groceries", with "by rule "Maxima"" or "93% sure" beside it. Clicking it sets the category; nothing is set on its own. The chip is shown only while the category is still empty and the description, type, account and normalized amount match the request, so it disappears when any of them changes. The call is silent: a failure shows nothing.
 
 ## In the ledger
 
