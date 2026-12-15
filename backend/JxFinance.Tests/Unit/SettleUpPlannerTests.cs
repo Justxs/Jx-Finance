@@ -1,3 +1,4 @@
+using CsCheck;
 using JxFinance.Common.SettleUp;
 
 namespace JxFinance.Tests.Unit;
@@ -49,11 +50,10 @@ public sealed class SettleUpPlannerTests
     [Fact]
     public void Any_balances_that_add_up_to_zero_are_settled_in_fewer_payments_than_members()
     {
-        var random = new Random(20260929);
-        for (var run = 0; run < 1000; run++)
+        Gen.Int[-100_000, 99_999].Array[1, 7].Sample(cents =>
         {
-            var count = random.Next(2, 9);
-            var amounts = Enumerable.Range(0, count - 1).Select(_ => random.Next(-100_000, 100_000) / 100m).ToList();
+            var count = cents.Length + 1;
+            var amounts = cents.Select(value => value / 100m).ToList();
             amounts.Add(-amounts.Sum());
             var balances = amounts.Select(amount => new MemberBalance(Guid.NewGuid(), amount)).ToList();
 
@@ -62,7 +62,7 @@ public sealed class SettleUpPlannerTests
             Assert.True(payments.Count <= count - 1);
             Assert.All(payments, payment => Assert.True(payment.Amount > 0));
             AssertSettles(balances, payments);
-        }
+        }, iter: 1000);
     }
 
     private static void AssertSettles(IEnumerable<MemberBalance> balances, IEnumerable<SuggestedPayment> payments)

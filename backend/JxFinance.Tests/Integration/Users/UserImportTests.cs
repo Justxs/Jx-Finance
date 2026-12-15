@@ -219,8 +219,8 @@ public sealed partial class UserImportTests(PeopleFixture fixture) : Integration
         string journal;
         using (var archive = new ZipArchive(new MemoryStream(export), ZipArchiveMode.Read))
         {
-            csv = await new StreamReader(archive.GetEntry(UserExportService.TransactionsEntry)!.Open()).ReadToEndAsync(TestContext.Current.CancellationToken);
-            journal = await new StreamReader(archive.GetEntry(UserExportService.JournalEntry)!.Open()).ReadToEndAsync(TestContext.Current.CancellationToken);
+            csv = await ReadEntryAsync(archive, UserExportService.TransactionsEntry);
+            journal = await ReadEntryAsync(archive, UserExportService.JournalEntry);
         }
 
         using var target = await CreateUserClientAsync();

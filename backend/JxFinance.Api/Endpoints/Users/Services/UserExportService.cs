@@ -183,10 +183,10 @@ public sealed class UserExportService(
             async entry =>
             {
                 await using var writer = new StreamWriter(entry, new UTF8Encoding(false), leaveOpen: true);
-                await writer.WriteLineAsync(header);
-                await foreach (var row in rows)
+                await writer.WriteLineAsync(header.AsMemory(), cancellationToken);
+                await foreach (var row in rows.WithCancellation(cancellationToken))
                 {
-                    await writer.WriteLineAsync(row);
+                    await writer.WriteLineAsync(row.AsMemory(), cancellationToken);
                 }
             },
             cancellationToken);

@@ -22,12 +22,12 @@ function shardFiles(shard: number) {
     .map(storyFile);
 }
 
-export async function runStoryShard(shard: number) {
+export async function storyTests(shard: number) {
   const files = shardFiles(shard);
   if (files.length === 0) {
     it.skip("has no story file to run", () => {});
-    return;
+    return [];
   }
-  const { registerStoryTests } = await import("./story-session");
-  await registerStoryTests(files);
+  const { prepareStoryTests } = await import("./story-session");
+  return prepareStoryTests(files);
 }

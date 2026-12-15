@@ -12,7 +12,7 @@ const browsers: readonly (readonly [string, RegExp])[] = [
   ["Samsung Internet", /\bSamsungBrowser\/(\d+)/u],
   ["Firefox", /\b(?:Firefox|FxiOS)\/(\d+)/u],
   ["Chrome", /\b(?:Chrome|CriOS)\/(\d+)/u],
-  ["Safari", /\bVersion\/(\d+)[\d.]* (?:Mobile\/\S+ )?Safari\//u],
+  ["Safari", /\bVersion\/(\d+)(?:\.\d+)* (?:Mobile\/\S+ )?Safari\//u],
 ];
 
 const systems: readonly (readonly [string, RegExp])[] = [

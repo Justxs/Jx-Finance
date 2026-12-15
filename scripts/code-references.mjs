@@ -1,7 +1,6 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { root } from "./run.mjs";
+import { gitOutput, root } from "./run.mjs";
 
 const corpusFile = /\.(cs|csproj|props|ts|tsx|mjs|js|ps1|json|jsonc|ya?ml|css|html|example)$|(^|\/)(Caddyfile[\w.]*|Dockerfile|justfile)$/;
 const codeFile = /\.(cs|ts|tsx|mjs|ps1)$/;
@@ -31,7 +30,7 @@ const libraryNames = new Set([
 
 function git(args, input) {
   try {
-    return execFileSync("git", args, { cwd: root, input, maxBuffer: 1 << 28 }).toString().split("\n").filter(Boolean);
+    return gitOutput(args, input).toString().split("\n").filter(Boolean);
   } catch (error) {
     if (error.status === 1) return [];
     throw error;
@@ -82,7 +81,7 @@ function pathOf(span, { roots, packages }) {
 function namesOf(span) {
   if (!identifier.test(span)) return [];
   return span
-    .replace(/\(.*\)$/, "")
+    .split("(", 1)[0]
     .split(".")
     .filter((segment) => typeName.test(segment) && !segment.includes("__") && !libraryNames.has(segment));
 }

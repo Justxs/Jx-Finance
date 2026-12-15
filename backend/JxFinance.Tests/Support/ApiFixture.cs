@@ -9,7 +9,6 @@ using JxFinance.Infrastructure.Brokers.InteractiveBrokers;
 using JxFinance.Infrastructure.Configuration;
 using JxFinance.Infrastructure.MarketPrices;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -53,7 +52,6 @@ public abstract class ApiFixture : AppFixture<Program>
 
     protected override void ConfigureServices(IServiceCollection services)
     {
-        services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1);
         services.RemoveAll<IExchangeRateProvider>();
         services.AddSingleton<IExchangeRateProvider, FixedRateProvider>();
         services.RemoveAll<IFlexClient>();

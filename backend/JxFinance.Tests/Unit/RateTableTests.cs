@@ -1,3 +1,4 @@
+using CsCheck;
 using JxFinance.Domain.ExchangeRates;
 
 namespace JxFinance.Tests.Unit;
@@ -47,20 +48,17 @@ public class RateTableTests
     [Fact]
     public void Converting_there_and_back_returns_the_amount_within_a_cent()
     {
-        var random = new Random(20260919);
         Currency[] currencies = [Currency.Eur, Currency.Usd, Currency.Gbp];
-
-        for (var i = 0; i < 500; i++)
+        var currency = Gen.Int[0, currencies.Length - 1].Select(index => currencies[index]);
+        Gen.Select(Gen.Int[0, 10_000_000], currency, currency).Sample((cents, from, to) =>
         {
-            var amount = Math.Round((decimal)random.NextDouble() * 100_000m, 2);
-            var from = currencies[random.Next(currencies.Length)];
-            var to = currencies[random.Next(currencies.Length)];
+            var amount = cents / 100m;
 
             var there = Table.Convert(amount, from, to)!.Value;
             var back = Table.Convert(there, to, from)!.Value;
 
             Assert.InRange(back - amount, -0.01m, 0.01m);
-        }
+        }, iter: 500);
     }
 
     [Fact]

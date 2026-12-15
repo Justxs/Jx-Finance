@@ -36,7 +36,7 @@ public sealed class AuthorizationTests(NotificationsFixture fixture) : Integrati
                 if (AnonymousRoutes.Contains(route))
                     continue;
 
-                var url = System.Text.RegularExpressions.Regex.Replace(path.Name, "{[^}]+}", Guid.NewGuid().ToString());
+                var url = FillRouteParameters(path.Name);
                 using var request = new HttpRequestMessage(new HttpMethod(operation.Name), url) { Content = EmptyBodyFor(operation.Value) };
                 var response = await anonymous.SendAsync(request, TestContext.Current.CancellationToken);
                 checkedRoutes++;

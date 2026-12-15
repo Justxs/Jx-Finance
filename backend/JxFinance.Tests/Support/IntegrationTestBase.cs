@@ -1,8 +1,10 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using FastEndpoints.Testing;
 using JxFinance.Domain.Accounts;
 using JxFinance.Domain.Budgets;
@@ -19,6 +21,18 @@ namespace JxFinance.Tests.Support;
 public abstract class IntegrationTestBase(ApiFixture fixture)
 {
     private const string UserPassword = "Test-User-Password-123!";
+
+    protected static async Task<string> ReadEntryAsync(ZipArchive archive, string name)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var entry = Assert.IsType<ZipArchiveEntry>(archive.GetEntry(name));
+        await using var stream = await entry.OpenAsync(cancellationToken);
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return await reader.ReadToEndAsync(cancellationToken);
+    }
+
+    protected static string FillRouteParameters(string route) =>
+        Regex.Replace(route, "{[^}]+}", Guid.NewGuid().ToString(), RegexOptions.None, TimeSpan.FromSeconds(1));
 
     protected HttpClient Client => fixture.Api;
 

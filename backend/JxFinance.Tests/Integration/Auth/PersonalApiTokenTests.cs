@@ -200,7 +200,7 @@ public sealed class PersonalApiTokenTests(NotificationsFixture fixture) : Integr
                 }
 
                 var route = $"{operation.Name.ToUpperInvariant()} {path.Name}";
-                var url = System.Text.RegularExpressions.Regex.Replace(path.Name, "{[^}]+}", Guid.NewGuid().ToString());
+                var url = FillRouteParameters(path.Name);
                 using var request = new HttpRequestMessage(new HttpMethod(operation.Name), url)
                 {
                     Content = operation.Name == "get" ? null : JsonContent.Create(new { }),

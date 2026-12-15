@@ -53,10 +53,7 @@ public sealed class BackupRestorer(
         transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await BackupDatabase.ExecuteAsync(Connection, $"SET LOCAL lock_timeout = '{lockTimeoutSeconds}s'", cancellationToken);
         await BackupDatabase.SetForeignKeysAsync(Connection, shapes, "DEFERRABLE INITIALLY DEFERRED", cancellationToken);
-        await BackupDatabase.ExecuteAsync(
-            Connection,
-            $"TRUNCATE TABLE {string.Join(", ", shapes.Select(t => t.QuotedName))}",
-            cancellationToken);
+        await BackupDatabase.TruncateAsync(Connection, shapes, cancellationToken);
     }
 
     public Task BeginTableAsync(string name, IReadOnlyList<string> columns, CancellationToken cancellationToken)

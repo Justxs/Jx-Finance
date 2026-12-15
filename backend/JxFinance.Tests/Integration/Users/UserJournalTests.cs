@@ -403,8 +403,7 @@ public sealed class UserJournalTests(PeopleFixture fixture) : IntegrationTestBas
         var bytes = await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
         Assert.True(response.StatusCode == HttpStatusCode.OK, Encoding.UTF8.GetString(bytes));
         using var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read);
-        using var reader = new StreamReader(archive.GetEntry(UserExportService.JournalEntry)!.Open(), Encoding.UTF8);
-        return await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+        return await ReadEntryAsync(archive, UserExportService.JournalEntry);
     }
 
     private static async Task<Guid> CreateNamedAccountAsync(HttpClient client, string name, Guid? householdId = null) =>

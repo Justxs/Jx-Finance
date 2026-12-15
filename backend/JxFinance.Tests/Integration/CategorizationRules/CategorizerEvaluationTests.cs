@@ -25,7 +25,7 @@ public sealed class CategorizerEvaluationTests(ImportsFixture fixture) : Integra
         Assert.Contains("Gate 3", text, StringComparison.Ordinal);
         foreach (var name in await NamesAsync(user.Id))
         {
-            Assert.DoesNotMatch(new Regex($@"\b{Regex.Escape(name)}\b", RegexOptions.IgnoreCase), text);
+            Assert.DoesNotMatch(new Regex($@"\b{Regex.Escape(name)}\b", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)), text);
         }
     }
 

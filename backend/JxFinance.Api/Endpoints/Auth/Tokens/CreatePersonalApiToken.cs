@@ -10,7 +10,7 @@ public sealed record CreatePersonalApiTokenRequest(string Name, int ExpiresInDay
 {
     private bool PrintMembers(StringBuilder builder)
     {
-        builder.Append(CultureInfo.InvariantCulture, $"Name = {Name}, ExpiresInDays = {ExpiresInDays}, Password = {SecretText.Hidden}, Access = {Access}");
+        builder.Append(CultureInfo.InvariantCulture, $"Name = {Name}, ExpiresInDays = {ExpiresInDays}, {nameof(Password)} = {SecretText.Hidden}, Access = {Access}");
         return true;
     }
 }

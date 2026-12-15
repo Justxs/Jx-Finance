@@ -4,6 +4,7 @@ using JxFinance.Endpoints.Settings.Interfaces;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace JxFinance.Endpoints.Auth.Services;
 
@@ -56,13 +57,11 @@ public sealed class DemoDataService(
         }
 
         var emptied = BackupDatabase.ReadShapes(db)
-            .Where(table => !table.Name.StartsWith("AspNet", StringComparison.Ordinal) && !KeptTables.Contains(table.Name))
-            .Select(table => table.QuotedName);
-        var truncate = $"TRUNCATE TABLE {string.Join(", ", emptied)}";
+            .Where(table => !table.Name.StartsWith("AspNet", StringComparison.Ordinal) && !KeptTables.Contains(table.Name));
 
         await using (var transaction = await db.Database.BeginTransactionAsync(cancellationToken))
         {
-            await db.Database.ExecuteSqlRawAsync(truncate, cancellationToken);
+            await BackupDatabase.TruncateAsync((NpgsqlConnection)db.Database.GetDbConnection(), emptied, cancellationToken);
             await StarterCategories.SeedAsync(db, userId, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }

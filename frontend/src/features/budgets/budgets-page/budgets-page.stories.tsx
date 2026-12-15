@@ -157,7 +157,7 @@ export const NegativeCarry = meta.story({
   ),
   play: async ({ canvas }) => {
     const carry = await canvas.findByText(/carried|perkelta/i);
-    await expect(carry).toHaveTextContent(/−\D*18[.,]00/u);
+    await expect(carry).toHaveTextContent(/−\D{0,6}18[.,]00/u);
   },
 });
 

@@ -328,24 +328,6 @@
   transition-duration: var(--default-transition-duration);
 }
 
-@utility collapse-rows {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition-property: grid-template-rows;
-  transition-timing-function: var(--ease-out-expo);
-  transition-duration: var(--transition-duration-base);
-
-  [data-starting-style] > &,
-  [data-ending-style] > & {
-    grid-template-rows: 0fr;
-  }
-
-  & > * {
-    min-height: 0;
-    overflow: hidden;
-  }
-}
-
 @utility transition-reveal {
   transition-property: opacity, translate, visibility;
   transition-timing-function: var(--default-transition-timing-function);
@@ -357,13 +339,13 @@
 }
 
 @utility focus-ring {
-  &:focus-visible {
+  @variant focus-visible {
     @apply ring-3 ring-ring/60 outline-hidden;
   }
 }
 
 @utility focus-ring-inset {
-  &:focus-visible {
+  @variant focus-visible {
     @apply ring-3 ring-ring/60 outline-hidden ring-inset;
   }
 }
@@ -717,9 +699,7 @@
 }
 
 @utility meters-grow {
-  & [data-slot="meter-fill"] {
-    animation: meter-grow 900ms var(--ease-out-expo) var(--card-delay, 0ms) both;
-  }
+  animation: meter-grow 900ms var(--ease-out-expo) var(--card-delay, 0ms) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

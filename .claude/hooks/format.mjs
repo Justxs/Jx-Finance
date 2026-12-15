@@ -19,7 +19,11 @@ if (/^frontend\/.+\.(?:ts|tsx|js|cjs|mjs|json|jsonc|css|md)$/.test(relative) && 
     stdio: "ignore",
   });
 } else if (/^backend\/.+\.cs$/.test(relative) && !relative.includes("/Infrastructure/Data/Migrations/")) {
-  spawnSync("dotnet", ["format", "whitespace", ".", "--folder", "--include", relative.slice("backend/".length)], {
+  const windows = process.platform === "win32";
+  const folder = process.env.DOTNET_ROOT ?? (windows ? path.join(process.env.ProgramFiles, "dotnet") : "/usr/share/dotnet");
+  const dotnet = process.env.DOTNET_HOST_PATH ?? path.join(folder, windows ? "dotnet.exe" : "dotnet");
+  if (!path.isAbsolute(dotnet)) throw new Error("DOTNET_HOST_PATH must be absolute.");
+  spawnSync(dotnet, ["format", "whitespace", ".", "--folder", "--include", relative.slice("backend/".length)], {
     cwd: path.join(root, "backend"),
     stdio: "ignore",
   });
