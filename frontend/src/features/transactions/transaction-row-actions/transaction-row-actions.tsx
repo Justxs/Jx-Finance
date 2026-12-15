@@ -1,7 +1,8 @@
-import { Copy, Undo2 } from "lucide-react";
+import { Copy, Pencil, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TransactionResponse } from "@/api/generated/model";
 import { type RowAction, RowActions } from "@/components/row-actions/row-actions";
+import { Button } from "@/components/ui/button/button";
 import { useContactSplits } from "@/features/transactions/contact-split/contact-split";
 import { useDebtPaymentLinks } from "@/features/transactions/debt-payment/debt-payment";
 import { useGroupRowActions } from "@/features/transactions/group-dialog/group-dialog";
@@ -53,6 +54,7 @@ interface Props {
   onDuplicate: (transaction: TransactionResponse) => void;
   onRefund: (transaction: TransactionResponse) => void;
   onDelete: (id: string) => void;
+  quickEdit?: boolean;
   className?: string;
 }
 
@@ -65,6 +67,7 @@ export function TransactionRowActions({
   onDuplicate,
   onRefund,
   onDelete,
+  quickEdit,
   className,
 }: Readonly<Props>) {
   const { t } = useTranslation();
@@ -96,6 +99,21 @@ export function TransactionRowActions({
       onDelete={() => onDelete(transaction.id)}
       deletePending={deletingId === transaction.id}
       deleteDisabled={optimistic || deletingId !== null}
-    />
+    >
+      {quickEdit ? (
+        <span className="opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={[t("actions.edit"), label].join(": ")}
+            disabled={optimistic}
+            onClick={() => onEdit(transaction)}
+          >
+            <Pencil />
+          </Button>
+        </span>
+      ) : null}
+    </RowActions>
   );
 }

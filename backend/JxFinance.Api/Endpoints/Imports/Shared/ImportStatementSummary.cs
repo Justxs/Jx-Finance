@@ -8,6 +8,7 @@ public sealed record ImportStatementSummary(
     Guid? OtherAccountId,
     int NotBooked,
     int Unreadable,
+    IReadOnlyList<int> UnreadableEntries,
     DateOnly? ClosingDate,
     [property: Money] decimal? ClosingBalance,
     Currency? ClosingCurrency,

@@ -16,6 +16,7 @@ export interface ImportStatementSummary {
   otherAccountId: string | null;
   notBooked: number;
   unreadable: number;
+  unreadableEntries: number[];
   closingDate: null | NullableOfDateOnly;
   /** @nullable */
   closingBalance: string | null;

@@ -160,7 +160,9 @@ function matchingTripGroup(params: URLSearchParams): TransactionGroupSummary[] {
   if (matching.length === 0) {
     return [];
   }
-  const dates = matching.map((item) => item.date).toSorted();
+  const dates = matching
+    .map((item) => item.date)
+    .toSorted((left, right) => left.localeCompare(right));
   const net = matching.reduce(
     (sum, item) => sum + (item.type === "income" ? 1 : -1) * toCents(item.reportingAmount),
     0,

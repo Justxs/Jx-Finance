@@ -10,6 +10,7 @@ import {
 } from "@/api/generated/transactions/transactions.msw";
 import { getRestoreTransactionsMockHandler } from "@/api/generated/trash/trash.msw";
 import { savedFilters, transactionTemplates } from "@/features/transactions/transaction-views";
+import { readPreferences, savePreferences } from "@/stores/preferences";
 import { storyRouter, withPageFrame } from "@/storybook/decorators";
 import {
   ids,
@@ -43,6 +44,23 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+
+export const CompactWithShortNames = meta.story({
+  beforeEach() {
+    const { accountAliases, compactLedger } = readPreferences();
+    return () => savePreferences({ accountAliases, compactLedger });
+  },
+  play: async ({ canvas }) => {
+    const more = await canvas.findByRole("button", { name: "More" });
+    await chooseMenuItem(more, "Compact rows");
+    await waitFor(() => expect(readPreferences().compactLedger).toBe(true));
+    await chooseMenuItem(more, "Short account names");
+    const dialog = within(await openedDialog());
+    await userEvent.type(dialog.getByRole("textbox", { name: /^Bendra šeimos/ }), "Joint");
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await expect((await canvas.findAllByText("Joint")).length).toBeGreaterThan(0);
+  },
+});
 
 export const SecondPage = meta.story({
   parameters: { tanstack: { router: storyRouter("/transactions", { page: 2 }) } },
@@ -111,6 +129,7 @@ export const BulkSelection = meta.story({
     await userEvent.click(enabled[1]!);
     await expect(enabled[1]).toHaveFocus();
     await expect(await canvas.findByText("2 selected")).toBeVisible();
+    await expect(canvas.getByText(/Net of selection/)).toHaveTextContent("49.58");
     await expect(totals.closest("[data-slot=ledger-tools] > *")).toHaveClass(
       "md:invisible",
       "col-start-1",
@@ -268,7 +287,7 @@ export const SavingAndApplyingAFilter = meta.story({
     tanstack: { router: storyRouter("/transactions", { type: "expense", search: "lidl" }) },
   },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: /^Saved filters/ }));
+    await chooseMenuItem(await canvas.findByRole("button", { name: "More" }), "Saved filters");
     await userEvent.type(
       await screen.findByRole("textbox", { name: "Save filter" }),
       "Lidl expenses",
@@ -285,7 +304,7 @@ export const SavingAndApplyingAFilter = meta.story({
       expect(canvas.queryByRole("list", { name: "Active filters" })).not.toBeInTheDocument(),
     );
 
-    await userEvent.click(await canvas.findByRole("button", { name: /^Saved filters/ }));
+    await chooseMenuItem(await canvas.findByRole("button", { name: "More" }), "Saved filters");
     await userEvent.click(
       await screen.findByRole("button", {
         name: "Apply saved filter: Lidl expenses",
@@ -325,7 +344,7 @@ export const SavedFilterNamingADeletedCategory = meta.story({
     });
   },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: /^Saved filters/ }));
+    await chooseMenuItem(await canvas.findByRole("button", { name: "More" }), "Saved filters");
     await expect(await screen.findByText("Names something that no longer exists")).toBeVisible();
 
     await userEvent.click(screen.getByRole("button", { name: "Apply saved filter: Renovation" }));
@@ -399,7 +418,7 @@ export const CreatingFromATemplate = meta.story({
     });
   },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: /^Templates/ }));
+    await chooseMenuItem(await canvas.findByRole("button", { name: "More" }), "Templates");
     await userEvent.click(
       await screen.findByRole("button", {
         name: "New transaction from template: Weekly shop",
@@ -448,7 +467,7 @@ export const TemplateStillValidates = meta.story({
     });
   },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: /^Templates/ }));
+    await chooseMenuItem(await canvas.findByRole("button", { name: "More" }), "Templates");
     await userEvent.click(
       await screen.findByRole("button", {
         name: "New transaction from template: Empty shape",

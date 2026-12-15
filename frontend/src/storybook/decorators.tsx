@@ -1,6 +1,7 @@
 import type { Decorator } from "@storybook/tanstack-react";
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  type AnyRoute,
   RouterProvider,
   createMemoryHistory,
   createRootRoute,
@@ -108,7 +109,7 @@ export function withSampleAmount(...[Story]: Parameters<Decorator>) {
 
 export function withPageFrame(...[Story]: Parameters<Decorator>) {
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-8">
+    <div className="mx-auto max-w-7xl p-4 sm:p-8">
       <QueryBoundary fallback={<RoutePending />}>
         <Story />
       </QueryBoundary>
@@ -208,6 +209,10 @@ export function AppAt({
   const [router] = useState(() => {
     setSetupNeeded(queryClient, needsSetup);
     setAuthenticated(authenticated);
+    const children: AnyRoute[] = Object.values(routeTree.children ?? {});
+    for (const child of children) {
+      child.isRoot = false;
+    }
     return createRouter({
       routeTree,
       context: { queryClient },

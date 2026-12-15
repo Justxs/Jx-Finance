@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const WRITE_CMDLET = /(^|[;|&{(\n])\s*(Set-Content|Add-Content|Out-File)\b/im;
-const NUB_COMMAND = /(^|[;|&(\n])\s*(cd [^;&|]+(;|&&)\s*)?nub(\s|$)/m;
+const WRITE_CMDLET = /^(Set-Content|Add-Content|Out-File)\b/i;
 const GENERATED = [
   [/\/frontend\/openapi\.json$/, "just gen"],
   [/\/frontend\/src\/api\/(generated|schemas)\//, "just gen"],
@@ -29,7 +28,7 @@ const generator = GENERATED.find(([pattern]) => pattern.test(filePath));
 
 if (generator) {
   deny(`${input.tool_input.file_path} is generated and never edited by hand. Change its source and regenerate it with ${generator[1]}.`);
-} else if (WRITE_CMDLET.test(command)) {
+} else if (command.split(/[;|&{(\n]/).some((part) => WRITE_CMDLET.test(part.trimStart()))) {
   deny(
     "Set-Content, Add-Content and Out-File write a BOM or CRLF, and files here are UTF-8 with LF. Use the Write or Edit tool, or a node script, to write the file.",
   );

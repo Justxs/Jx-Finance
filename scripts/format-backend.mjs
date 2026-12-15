@@ -11,8 +11,11 @@ function lineOf(text, index) {
 
 function stringEnd(text, start) {
   const quotes = text.slice(start).match(/^"+/)[0].length;
-  if (quotes >= 3) return text.indexOf('"'.repeat(quotes), start + quotes) + quotes;
-  const verbatim = /[@$]*@[@$]*$/.test(text.slice(Math.max(0, start - 3), start));
+  if (quotes >= 3) {
+    const end = text.indexOf('"'.repeat(quotes), start + quotes);
+    return end < 0 ? text.length : end + quotes;
+  }
+  const verbatim = text[start - 1] === "@" || (text[start - 2] === "@" && text[start - 1] === "$");
   for (let i = start + 1; i < text.length; i++) {
     if (verbatim && text[i] === '"' && text[i + 1] === '"') i++;
     else if (!verbatim && text[i] === "\\") i++;
@@ -23,16 +26,21 @@ function stringEnd(text, start) {
 
 function commentLines(text) {
   const lines = [];
-  for (let i = 0; i < text.length; i++) {
+  let i = 0;
+  while (i < text.length) {
     const pair = text.slice(i, i + 2);
     if (pair === "//" || pair === "/*") {
       lines.push(lineOf(text, i));
-      const end = pair === "//" ? text.indexOf("\n", i) : text.indexOf("*/", i + 2) + 1;
-      i = end <= 0 ? text.length : end;
+      const delimiter = pair === "//" ? "\n" : "*/";
+      const end = text.indexOf(delimiter, i + 2);
+      i = end < 0 ? text.length : end + delimiter.length;
     } else if (text[i] === '"') {
-      i = stringEnd(text, i) - 1;
+      i = stringEnd(text, i);
     } else if (text[i] === "'") {
-      i = text.indexOf("'", text[i + 1] === "\\" ? i + 3 : i + 2);
+      const end = text.indexOf("'", text[i + 1] === "\\" ? i + 3 : i + 2);
+      i = end < 0 ? text.length : end + 1;
+    } else {
+      i++;
     }
   }
   return lines;

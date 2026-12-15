@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { linkOptions } from "@tanstack/react-router";
+import { Link, linkOptions } from "@tanstack/react-router";
 import { ChevronDown, CircleCheck, Circle } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import {
   useSaveDashboardLayout,
 } from "@/api/generated";
 import type { GettingStartedStep, GettingStartedStepResponse } from "@/api/generated/model";
-import { Button } from "@/components/ui/button/button";
+import { Button, buttonVariants } from "@/components/ui/button/button";
 import { Section, SectionTitle } from "@/components/ui/section/section";
 import { TextLink } from "@/components/ui/text-link/text-link";
 import { setCardShown } from "@/features/dashboard/dashboard-layout";
@@ -104,14 +104,19 @@ export function GettingStartedCard({ className }: Readonly<Props>) {
   const hideCard = useHideCard();
   const [expanded, setExpanded] = useState(false);
   const done = steps.filter((step) => step.done).length;
-  const compact = done * 2 >= steps.length;
+  const links = useStepLinks();
+  const needsAccount = steps.some((item) => item.step === "addAccount" && !item.done);
+  const compact = needsAccount || done * 2 >= steps.length;
 
   if (done === steps.length) {
     return null;
   }
 
   return (
-    <Section aria-labelledby={titleId} className={className}>
+    <Section
+      aria-labelledby={titleId}
+      className={cn(className, compact && !expanded && "py-3 sm:py-3")}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <SectionTitle id={titleId}>{t("dashboard.gettingStarted.title")}</SectionTitle>
@@ -120,6 +125,11 @@ export function GettingStartedCard({ className }: Readonly<Props>) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {needsAccount && !expanded ? (
+            <Link {...links.addAccount} className={buttonVariants({ size: "sm" })}>
+              {t("dashboard.gettingStarted.steps.addAccount.label")}
+            </Link>
+          ) : null}
           {compact ? (
             <Button
               type="button"

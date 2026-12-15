@@ -95,7 +95,7 @@ const meta = preview.meta({
     onSubmit: fn(),
     onCancel: fn(),
   },
-  decorators: [withWidth("w-[min(42rem,90vw)]")],
+  decorators: [withWidth("w-[min(42rem,calc(100vw-6rem))]")],
 });
 
 export const Default = meta.story();
@@ -220,6 +220,24 @@ export const SaveAndAddAnother = meta.story({
     await expect(description).toHaveValue("");
     await expect(amount).toHaveFocus();
     await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const ClearingTheLastDetail = meta.story({
+  play: async ({ canvas }) => {
+    const summary = await canvas.findByText("More details");
+    await userEvent.click(summary);
+    await userEvent.tab();
+    await expect(canvas.getByRole("combobox", { name: "Spread over" })).toHaveFocus();
+    await userEvent.tab();
+    const note = canvas.getByLabelText("Note");
+    await expect(note).toHaveFocus();
+    await userEvent.keyboard("x{Backspace}");
+    await expect(note).toHaveValue("");
+    await expect(summary.closest("details")).toHaveAttribute("open");
+    await expect(note).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(canvas.getByRole("combobox", { name: "Spread over" })).toHaveFocus();
   },
 });
 
@@ -360,6 +378,7 @@ export const SpreadOverTwelveMonths = meta.story({
     await fireEvent.change(await canvas.findByLabelText("Amount"), {
       target: { value: "360.00" },
     });
+    await userEvent.click(canvas.getByText("More details"));
     await chooseOption(canvas.getByRole("combobox", { name: "Spread over" }), "12 months");
     await submitForm(canvas);
 
@@ -410,6 +429,33 @@ export const SuggestsACategory = meta.story({
       description: "MAXIMA LT 0412",
       amount: "12.40",
     });
+  },
+});
+
+export const RefreshesCategorySuggestion = meta.story({
+  args: { prefill: { accountId: ids.accounts.checking, amount: "12.40" } },
+  parameters: learnedCategoriesOn,
+  beforeEach: () => suggestionRequested.mockClear(),
+  play: async ({ canvas }) => {
+    await leaveDescription(canvas, "MAXIMA LT 0412");
+    const suggested = { name: /^Suggested: / };
+    await canvas.findByRole("button", suggested);
+    const amount = canvas.getByLabelText("Amount");
+    await userEvent.click(amount);
+    await fireEvent.change(amount, { target: { value: "42.15" } });
+    await expect(canvas.queryByRole("button", suggested)).toBeNull();
+    await userEvent.tab();
+    await canvas.findByRole("button", suggested);
+    await expect(suggestionRequested).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amount: "42.15", accountId: ids.accounts.checking }),
+    );
+    await chooseOption(canvas.getByRole("combobox", { name: "Account" }), "Grynieji");
+    await waitFor(() =>
+      expect(suggestionRequested).toHaveBeenLastCalledWith(
+        expect.objectContaining({ amount: "42.15", accountId: ids.accounts.cash }),
+      ),
+    );
+    await canvas.findByRole("button", suggested);
   },
 });
 

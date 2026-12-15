@@ -97,6 +97,19 @@ public sealed class MailKitEmailTransportTests
             stop.Dispose();
         }
 
+        private static async Task ReadMessageAsync(StreamReader reader, CancellationToken cancellationToken)
+        {
+            for (var index = 0; index < 1000; index++)
+            {
+                if (await reader.ReadLineAsync(cancellationToken) is null or ".")
+                {
+                    return;
+                }
+            }
+
+            throw new InvalidDataException("Test message exceeds 1000 lines.");
+        }
+
         private async Task ServeAsync(CancellationToken cancellationToken)
         {
             using var client = await listener.AcceptTcpClientAsync(cancellationToken);
@@ -104,7 +117,7 @@ public sealed class MailKitEmailTransportTests
             using var reader = new StreamReader(stream, Encoding.ASCII);
             await using var writer = new StreamWriter(stream, Encoding.ASCII) { NewLine = "\r\n", AutoFlush = true };
 
-            await writer.WriteLineAsync("220 fake ESMTP");
+            await writer.WriteLineAsync("220 fake ESMTP".AsMemory(), cancellationToken);
             while (await reader.ReadLineAsync(cancellationToken) is { } line)
             {
                 commands.Enqueue(line);
@@ -112,24 +125,22 @@ public sealed class MailKitEmailTransportTests
                 switch (verb)
                 {
                     case "EHLO":
-                        await writer.WriteAsync("250-fake\r\n250-AUTH PLAIN LOGIN\r\n250 8BITMIME\r\n");
+                        await writer.WriteAsync("250-fake\r\n250-AUTH PLAIN LOGIN\r\n250 8BITMIME\r\n".AsMemory(), cancellationToken);
                         break;
                     case "AUTH":
-                        await writer.WriteLineAsync("235 2.7.0 Authentication successful");
+                        await writer.WriteLineAsync("235 2.7.0 Authentication successful".AsMemory(), cancellationToken);
                         break;
                     case "DATA":
-                        await writer.WriteLineAsync("354 End data with <CR><LF>.<CR><LF>");
-                        while (await reader.ReadLineAsync(cancellationToken) is { } data && data != ".")
-                        {
-                        }
+                        await writer.WriteLineAsync("354 End data with <CR><LF>.<CR><LF>".AsMemory(), cancellationToken);
+                        await ReadMessageAsync(reader, cancellationToken);
 
-                        await writer.WriteLineAsync("250 2.0.0 Queued");
+                        await writer.WriteLineAsync("250 2.0.0 Queued".AsMemory(), cancellationToken);
                         break;
                     case "QUIT":
-                        await writer.WriteLineAsync("221 2.0.0 Bye");
+                        await writer.WriteLineAsync("221 2.0.0 Bye".AsMemory(), cancellationToken);
                         return;
                     default:
-                        await writer.WriteLineAsync("250 2.0.0 OK");
+                        await writer.WriteLineAsync("250 2.0.0 OK".AsMemory(), cancellationToken);
                         break;
                 }
             }

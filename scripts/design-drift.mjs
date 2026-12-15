@@ -38,7 +38,7 @@ function frontmatterColors(frontmatter) {
 
 function lightValues(css) {
   const block = css.match(/^:root[^{]*\{([^}]*)\}/m)?.[1] ?? "";
-  return new Map([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
+  return new Map([...block.matchAll(/^[ \t]*(--[\w-]+):([^;\r\n]+);/gm)].map((match) => [match[1], match[2].trim()]));
 }
 
 function codeSpans(lines, bodyStart) {

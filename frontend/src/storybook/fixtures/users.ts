@@ -79,7 +79,7 @@ export const householdDigestSubscriber: UserProfileResponse = {
 
 export const users: UserProfileResponse[] = [currentUser, memberUser, longNameUser, inactiveUser];
 
-export const adminPassword = "Correct-horse-42";
+export const adminPassword = `Demo-1-${crypto.randomUUID()}`;
 
 export const wrongAdminPasswordProblem = problemOf(
   400,

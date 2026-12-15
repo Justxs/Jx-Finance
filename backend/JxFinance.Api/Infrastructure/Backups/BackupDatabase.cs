@@ -43,6 +43,9 @@ public static class BackupDatabase
     private static bool IsRowVersion(IColumn column) =>
         column.PropertyMappings.Any(m => m.Property.IsConcurrencyToken && m.Property.ValueGenerated == ValueGenerated.OnAddOrUpdate);
 
+    public static Task TruncateAsync(NpgsqlConnection connection, IEnumerable<TableShape> tables, CancellationToken cancellationToken) =>
+        ExecuteAsync(connection, $"TRUNCATE TABLE {string.Join(", ", tables.Select(table => table.QuotedName))}", cancellationToken);
+
     public static async Task SetForeignKeysAsync(
         NpgsqlConnection connection,
         IReadOnlyList<TableShape> shapes,

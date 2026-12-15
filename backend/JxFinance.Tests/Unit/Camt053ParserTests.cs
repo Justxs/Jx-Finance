@@ -106,6 +106,7 @@ public sealed class Camt053ParserTests
         var statement = await ParseAsync(Document(Statement(entries)));
 
         Assert.Equal((1, 2, 1), (statement.Rows.Count, statement.NotBooked, statement.Unreadable));
+        Assert.Equal([3], statement.UnreadableEntries);
     }
 
     [Theory]

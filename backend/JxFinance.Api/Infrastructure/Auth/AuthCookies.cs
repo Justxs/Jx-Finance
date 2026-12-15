@@ -11,13 +11,20 @@ public static class AuthCookies
     public const string PasskeyState = "jx_passkey";
     public const string PasskeyStatePath = ApiRoutes.AuthPath + "/passkeys";
 
-    public static CookieOptions Options(HttpContext http, IConfiguration configuration, string path, DateTimeOffset? expires) => new()
+    public static CookieOptions Options(HttpContext http, IConfiguration configuration, string path, DateTimeOffset? expires)
     {
-        HttpOnly = true,
-        SameSite = SameSiteMode.Strict,
-        Secure = configuration.GetValue<bool>(ConfigKeys.SecureCookies) || http.Request.IsHttps,
-        Path = path,
-        Expires = expires,
-        IsEssential = true,
-    };
+        var builder = new CookieBuilder
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.Strict,
+            SecurePolicy = configuration.GetValue<bool>(ConfigKeys.SecureCookies)
+                ? CookieSecurePolicy.Always
+                : CookieSecurePolicy.SameAsRequest,
+            Path = path,
+            IsEssential = true,
+        };
+        var options = builder.Build(http);
+        options.Expires = expires;
+        return options;
+    }
 }

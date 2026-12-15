@@ -58,7 +58,7 @@ export const backupInvalidFileProblem = problemOf(
   { instance: "/api/backups/upload" },
 );
 
-export const backupRestorePassword = "Correct-horse-42";
+export const backupRestorePassword = `Demo-1-${crypto.randomUUID()}`;
 
 export const backupWrongPasswordProblem = problemOf(
   400,

@@ -18,10 +18,16 @@ public sealed class DiscordWebhookUrlTests
         Assert.NotEmpty(target.Token);
     }
 
+    [Fact]
+    public void Rejects_a_valid_webhook_when_the_scheme_is_http()
+    {
+        var webhook = new UriBuilder("https://discord.com/api/webhooks/1/token") { Scheme = Uri.UriSchemeHttp, Port = -1 };
+        Assert.False(DiscordWebhookUrl.TryParse(webhook.Uri.AbsoluteUri, out _));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    [InlineData("http://discord.com/api/webhooks/1/token")]
     [InlineData("https://user:pass@discord.com/api/webhooks/1/token")]
     [InlineData("https://discord.com@evil.example/api/webhooks/1/token")]
     [InlineData("https://evil.example/api/webhooks/1/token")]

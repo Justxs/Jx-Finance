@@ -18,25 +18,18 @@ import { shownCards } from "@/features/dashboard/dashboard-layout";
 import { MonthCloseLineSkeleton } from "@/features/month-close/month-close-line/month-close-line";
 import { cn } from "@/lib/utils";
 
-export const dashboardGrid = "grid gap-4 lg:grid-cols-6 xl:grid-cols-12 xl:gap-5";
-
-const third = "lg:col-span-3 xl:col-span-4";
-const wide = "lg:col-span-6 xl:col-span-8";
-const narrow = "lg:col-span-6 xl:col-span-4";
-
-type CardSpan = "third" | "wide" | "narrow";
-
-const cardSpans: Record<DashboardCard, CardSpan> = {
-  gettingStarted: "wide",
-  summary: "narrow",
+export const dashboardGrid = "flex flex-wrap gap-4 xl:gap-5";
+export const cardWidth: Record<DashboardCard, "full" | "third" | "wide" | "narrow"> = {
+  gettingStarted: "full",
+  summary: "full",
   monthlyTrend: "wide",
   spendingByCategory: "third",
   spendingPace: "third",
-  budgets: "narrow",
+  budgets: "third",
   netWorth: "wide",
   accounts: "narrow",
   recentTransactions: "wide",
-  upcomingBills: "narrow",
+  upcomingBills: "third",
   cashFlow: "narrow",
   goals: "narrow",
 };
@@ -45,35 +38,23 @@ const defaultSkeletonCards: DashboardCard[] = [
   "summary",
   "monthlyTrend",
   "spendingByCategory",
-  "spendingPace",
+  "upcomingBills",
   "budgets",
+  "spendingPace",
 ];
-
-export function cardSpan(card: DashboardCard, cards: readonly DashboardCard[]): CardSpan {
-  const widened = card === "spendingByCategory" && !cards.includes("spendingPace");
-  return widened ? "wide" : cardSpans[card];
-}
 
 export function DashboardStatsSkeleton() {
   return (
-    <div aria-hidden="true" className="flex h-full flex-col gap-6">
-      <div>
-        <TextSkeleton size="sm" width="w-28" />
-        <TextSkeleton size="stat-lg" className="mt-1" width="w-52" />
-      </div>
-      <div className="flex flex-1 flex-wrap items-center justify-center gap-x-8 gap-y-5">
-        <svg viewBox="0 0 100 100" className="size-40 shrink-0 animate-pulse">
-          <circle cx="50" cy="50" r="44" fill="none" strokeWidth="8" className="stroke-border" />
-        </svg>
-        <div className="min-w-48 flex-1 space-y-2.5">
-          {["income", "expense", "net"].map((row) => (
-            <div key={row} className="flex items-center justify-between gap-4">
-              <TextSkeleton size="sm" width="w-20" />
-              <TextSkeleton size="xl" width="w-24" />
-            </div>
-          ))}
+    <div aria-hidden="true" className="flex flex-wrap items-center justify-between gap-5">
+      {["balance", "income", "expense", "net"].map((item) => (
+        <div key={item} className="space-y-1">
+          <TextSkeleton size="sm" width="w-20" />
+          <TextSkeleton
+            size={item === "balance" ? "stat-lg" : "xl"}
+            width={item === "balance" ? "w-52" : "w-28"}
+          />
         </div>
-      </div>
+      ))}
     </div>
   );
 }
@@ -113,16 +94,15 @@ export const cardSkeletons: Record<
 
 interface CardSkeletonProps {
   card: DashboardCard;
-  span: CardSpan;
 }
 
-function CardSkeleton({ card, span }: Readonly<CardSkeletonProps>) {
+function CardSkeleton({ card }: Readonly<CardSkeletonProps>) {
   if (card === "gettingStarted") {
     return null;
   }
   if (card === "summary") {
     return (
-      <Section className={narrow}>
+      <Section className="basis-full">
         <DashboardStatsSkeleton />
       </Section>
     );
@@ -130,9 +110,10 @@ function CardSkeleton({ card, span }: Readonly<CardSkeletonProps>) {
   return (
     <SectionSkeleton
       className={cn(
-        span === "third" && third,
-        span === "wide" && wide,
-        span === "narrow" && narrow,
+        cardWidth[card] === "third" &&
+          "grow basis-full lg:basis-[calc(50%-0.5rem)] xl:basis-[calc(33.333%-0.875rem)]",
+        cardWidth[card] === "wide" && "grow basis-full xl:basis-[calc(66.666%-0.5rem)]",
+        cardWidth[card] === "narrow" && "grow basis-full xl:basis-[calc(33.333%-0.875rem)]",
       )}
     >
       {card === "recentTransactions" ? <RowsSkeleton rows={6} lines={2} /> : cardSkeletons[card]}
@@ -149,7 +130,7 @@ export function DashboardSkeleton() {
   return (
     <div className={dashboardGrid} aria-hidden="true">
       {cards.map((card) => (
-        <CardSkeleton key={card} card={card} span={cardSpan(card, cards)} />
+        <CardSkeleton key={card} card={card} />
       ))}
     </div>
   );

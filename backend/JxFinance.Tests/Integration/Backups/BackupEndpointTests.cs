@@ -253,7 +253,7 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         var entry = archive.GetEntry($"attachments/{attachment.Id:N}");
 
         Assert.NotNull(entry);
-        await using var content = entry.Open();
+        await using var content = await entry.OpenAsync(TestContext.Current.CancellationToken);
         using var copy = new MemoryStream();
         await content.CopyToAsync(copy, TestContext.Current.CancellationToken);
         Assert.Equal(receipt, copy.ToArray());
@@ -296,11 +296,11 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
         var attachment = await UploadAttachmentAsync(transaction.Id, PdfBytes("original"), "original.pdf");
         var file = await DownloadAsync((await CreateBackupAsync()).Id);
         using var tampered = new MemoryStream();
-        tampered.Write(file);
+        await tampered.WriteAsync(file, TestContext.Current.CancellationToken);
         using (var archive = new ZipArchive(tampered, ZipArchiveMode.Update, leaveOpen: true))
         {
             archive.GetEntry($"attachments/{attachment.Id:N}")!.Delete();
-            await using var replaced = archive.CreateEntry($"attachments/{attachment.Id:N}").Open();
+            await using var replaced = await archive.CreateEntry($"attachments/{attachment.Id:N}").OpenAsync(TestContext.Current.CancellationToken);
             await replaced.WriteAsync(PdfBytes("forged"), TestContext.Current.CancellationToken);
         }
 
@@ -320,10 +320,10 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
     {
         var file = await DownloadAsync((await CreateBackupAsync()).Id);
         using var altered = new MemoryStream();
-        altered.Write(file);
+        await altered.WriteAsync(file, TestContext.Current.CancellationToken);
         using (var archive = new ZipArchive(altered, ZipArchiveMode.Update, leaveOpen: true))
         {
-            await using var extra = archive.CreateEntry("../outside.txt").Open();
+            await using var extra = await archive.CreateEntry("../outside.txt").OpenAsync(TestContext.Current.CancellationToken);
             await extra.WriteAsync(Encoding.UTF8.GetBytes("nope"), TestContext.Current.CancellationToken);
         }
 

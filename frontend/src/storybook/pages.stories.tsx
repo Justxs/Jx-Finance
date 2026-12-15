@@ -1,4 +1,5 @@
 import preview from "#.storybook/preview";
+import { expect } from "storybook/test";
 import { AppAt } from "./decorators";
 import { ids } from "./fixtures";
 import { emptyHandlers, errorHandlers, loadingHandlers } from "./handlers";
@@ -9,9 +10,19 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen", providers: "none" },
 });
 
-export const Dashboard = meta.story({ args: { path: "/dashboard" } });
+export const Dashboard = meta.story({
+  args: { path: "/dashboard" },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1 })).toBeVisible();
+  },
+});
 
-export const Transactions = meta.story({ args: { path: "/transactions" } });
+export const Transactions = meta.story({
+  args: { path: "/transactions" },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1 })).toBeVisible();
+  },
+});
 
 export const Accounts = meta.story({ args: { path: "/accounts" } });
 

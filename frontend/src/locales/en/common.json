@@ -702,7 +702,12 @@
       "apply_other": "Apply to {{count}} transactions",
       "applied_one": "{{count}} transaction categorized",
       "applied_other": "{{count}} transactions categorized"
-    }
+    },
+    "details": "More details",
+    "compactRows": "Compact rows",
+    "comfortableRows": "Comfortable rows",
+    "selectedNet": "Net of selection",
+    "shortNames": "Short account names"
   },
   "receipts": {
     "fill": "Fill from receipt",
@@ -1716,7 +1721,15 @@
         "monthly": "Left this month",
         "quarterly": "Left this quarter",
         "yearly": "Left this year"
-      }
+      },
+      "excess": {
+        "weekly": "Over this week",
+        "monthly": "Over this month",
+        "quarterly": "Over this quarter",
+        "yearly": "Over this year"
+      },
+      "unused": "{{amount}} unused in budgets within limit",
+      "overlap": "The same expense can count toward more than one budget."
     },
     "spentOf": "{{spent}} spent of {{limit}}",
     "historyHint": {
@@ -3002,6 +3015,7 @@
     "allDuplicates": "Every row in this file has already been imported into this account. There is nothing new to add.",
     "selectAll": "Select all rows",
     "selectAllHint": "Selects every row except those already imported",
+    "selectedActions": "Category and group",
     "selectedOf": "{{selected}} of {{total}} selected",
     "netSelected": "Net of selected",
     "bulkCategory": "Set category for selected",
@@ -3077,11 +3091,15 @@
       "notBooked_other": "{{count}} pending or informational entries skipped",
       "unreadable_one": "{{count}} entry could not be read and is not shown",
       "unreadable_other": "{{count}} entries could not be read and are not shown",
-      "closing": "Closing balance on {{date}}: {{amount}}",
-      "agrees": "Matches the ledger after the selected rows ({{ledger}})",
-      "differs": "Ledger after the selected rows: {{ledger}}, a difference of {{difference}}",
+      "closing": "Closing balance on {{date}}",
+      "agrees": "Matches the ledger after the selected rows",
       "skipped_one": "{{count}} row left out by the status filter or with a zero amount",
-      "skipped_other": "{{count}} rows left out by the status filter or with a zero amount"
+      "skipped_other": "{{count}} rows left out by the status filter or with a zero amount",
+      "csvEntries": "Check data records {{entries}} in the file. Count from the first record after any header.",
+      "xmlEntries": "Check entries {{entries}}, counting from the first entry for this account.",
+      "limited": "Showing the first 100 unreadable entries.",
+      "projected": "Projected balance",
+      "gap": "Difference from statement"
     },
     "discard": {
       "title": "Discard this review?",

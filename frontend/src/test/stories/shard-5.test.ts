@@ -1,3 +1,6 @@
-import { runStoryShard } from "./story-runner";
+import { it } from "vite-plus/test";
+import { storyTests } from "./story-runner";
 
-await runStoryShard(4);
+for (const { name, skip, run } of await storyTests(4)) {
+  it(name, { skip }, run);
+}

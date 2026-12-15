@@ -762,7 +762,12 @@
       "applied_few": "Kategorija priskirta: {{count}} operacijos",
       "applied_many": "Kategorija priskirta: {{count}} operacijos",
       "applied_other": "Kategorija priskirta: {{count}} operacijų"
-    }
+    },
+    "details": "Daugiau duomenų",
+    "compactRows": "Glaustos eilutės",
+    "comfortableRows": "Erdvesnės eilutės",
+    "selectedNet": "Pasirinktų operacijų suma",
+    "shortNames": "Trumpi sąskaitų pavadinimai"
   },
   "receipts": {
     "fill": "Užpildyti iš kvito",
@@ -1784,7 +1789,15 @@
         "monthly": "Liko šį mėnesį",
         "quarterly": "Liko šį ketvirtį",
         "yearly": "Liko šiais metais"
-      }
+      },
+      "excess": {
+        "weekly": "Viršyta šią savaitę",
+        "monthly": "Viršyta šį mėnesį",
+        "quarterly": "Viršyta šį ketvirtį",
+        "yearly": "Viršyta šiais metais"
+      },
+      "unused": "Neviršytuose biudžetuose liko {{amount}}",
+      "overlap": "Ta pati išlaida gali būti įtraukta į kelis biudžetus."
     },
     "spentOf": "Išleista {{spent}} iš {{limit}}",
     "historyHint": {
@@ -3106,6 +3119,7 @@
     "allDuplicates": "Visos šio failo eilutės jau importuotos į šią sąskaitą. Naujų įrašų nėra.",
     "selectAll": "Pasirinkti visas eilutes",
     "selectAllHint": "Pažymi visas eilutes, išskyrus jau importuotas",
+    "selectedActions": "Kategorija ir grupė",
     "selectedOf": "Pasirinkta {{selected}} iš {{total}}",
     "netSelected": "Pasirinktų eilučių balansas",
     "bulkCategory": "Priskirti kategoriją pasirinktoms eilutėms",
@@ -3197,13 +3211,17 @@
       "unreadable_few": "Nepavyko perskaityti {{count}} įrašų, jie nerodomi",
       "unreadable_many": "Nepavyko perskaityti {{count}} įrašo, jie nerodomi",
       "unreadable_other": "Nepavyko perskaityti {{count}} įrašų, jie nerodomi",
-      "closing": "Galutinis likutis {{date}}: {{amount}}",
-      "agrees": "Sutampa su apskaitos likučiu įtraukus pasirinktas eilutes ({{ledger}})",
-      "differs": "Apskaitos likutis įtraukus pasirinktas eilutes: {{ledger}}, skirtumas {{difference}}",
+      "closing": "Galutinis likutis {{date}}",
+      "agrees": "Sutampa su apskaitos likučiu įtraukus pasirinktas eilutes",
       "skipped_one": "Praleista {{count}} eilutė dėl būsenos filtro arba nulinės sumos",
       "skipped_few": "Praleistos {{count}} eilutės dėl būsenos filtro arba nulinės sumos",
       "skipped_many": "Praleista {{count}} eilutės dėl būsenos filtro arba nulinės sumos",
-      "skipped_other": "Praleista {{count}} eilučių dėl būsenos filtro arba nulinės sumos"
+      "skipped_other": "Praleista {{count}} eilučių dėl būsenos filtro arba nulinės sumos",
+      "csvEntries": "Patikrinkite duomenų įrašus {{entries}}. Skaičiuokite nuo pirmojo įrašo po antraštės.",
+      "xmlEntries": "Patikrinkite įrašus {{entries}}, skaičiuodami nuo pirmo pasirinktos sąskaitos įrašo.",
+      "limited": "Rodomi pirmi 100 neperskaitytų įrašų.",
+      "projected": "Likutis po importo",
+      "gap": "Skirtumas nuo išrašo"
     },
     "discard": {
       "title": "Atmesti šią peržiūrą?",

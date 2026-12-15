@@ -52,6 +52,7 @@ public sealed class GenericCsvParserTests
             ],
             statement.Rows.Select(r => (r.Description!, r.Amount, r.Type)));
         Assert.Equal(1, statement.Unreadable);
+        Assert.Equal([5], statement.UnreadableEntries);
         Assert.Equal((new DateOnly(2026, 9, 30), new Money(-50.00m, Currency.Eur)), (statement.ClosingDate, statement.ClosingBalance));
     }
 

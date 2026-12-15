@@ -39,7 +39,7 @@ try {
 
 if (checkDrift) {
   const after = snapshot();
-  const changed = [...new Set([...before.keys(), ...after.keys()])].filter((file) => before.get(file) !== after.get(file)).sort();
+  const changed = [...new Set([...before.keys(), ...after.keys()])].filter((file) => before.get(file) !== after.get(file)).sort((left, right) => left.localeCompare(right));
   if (changed.length > 0) {
     for (const file of changed) console.error(`  ${file}`);
     if (process.env.CI) run("git", ["--no-pager", "diff", "--", ...generated]);

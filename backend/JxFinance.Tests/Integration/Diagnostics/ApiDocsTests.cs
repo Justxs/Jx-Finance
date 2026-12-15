@@ -63,7 +63,9 @@ public sealed class ApiDocsTests(NotificationsFixture fixture) : IntegrationTest
 
     private static async Task<(int ExitCode, string Output)> RunHidiAsync(params string[] arguments)
     {
-        var start = new ProcessStartInfo("dotnet")
+        var runtime = new DirectoryInfo(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
+        var host = Path.Combine(runtime.Parent!.Parent!.Parent!.FullName, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+        var start = new ProcessStartInfo(host)
         {
             WorkingDirectory = Path.GetDirectoryName(RepoPath.Of("dotnet-tools.json"))!,
             RedirectStandardOutput = true,

@@ -1,8 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { SlidersHorizontal } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useDashboardLayoutSuspense } from "@/api/generated";
+import { useDashboardLayoutSuspense, getGettingStartedSuspenseQueryOptions } from "@/api/generated";
 import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { DocumentTitle } from "@/components/page-header/page-header";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
@@ -31,20 +32,24 @@ interface ContentProps {
 function DashboardContent({ month }: Readonly<ContentProps>) {
   const { t } = useTranslation();
   const layout = useDashboardLayoutSuspense().data;
-  const cards = shownCards(layout);
+  const current = month === currentMonthKey(useTodayDate());
+  const ordered = shownCards(layout);
+  const setup = useQuery({
+    ...getGettingStartedSuspenseQueryOptions(),
+    enabled: layout.isDefault && current && ordered.includes("gettingStarted"),
+  });
+  const firstAccount =
+    layout.isDefault &&
+    current &&
+    setup.data?.some((item) => item.step === "addAccount" && !item.done);
+  const cards = firstAccount
+    ? ordered.filter((card) => card === "gettingStarted" || card === "summary")
+    : ordered;
 
   if (cards.length === 0) {
     return (
       <Section as="div" className="flex flex-wrap items-center justify-between gap-3">
         <EmptyText>{t("dashboard.layout.allHidden")}</EmptyText>
-        <Link
-          to="/profile"
-          search={{ section: "dashboard" }}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          <SlidersHorizontal />
-          {t("dashboard.layout.chooseCards")}
-        </Link>
       </Section>
     );
   }
@@ -108,6 +113,14 @@ function MonthHeader({ month, current, onChange }: Readonly<MonthHeaderProps>) {
             onChange={onChange}
           />
         </div>
+        <Link
+          to="/profile"
+          search={{ section: "dashboard" }}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <SlidersHorizontal />
+          {t("dashboard.layout.chooseCards")}
+        </Link>
       </div>
     </div>
   );

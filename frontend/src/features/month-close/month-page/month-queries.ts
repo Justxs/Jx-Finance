@@ -40,7 +40,7 @@ export function defaultMonth(months: readonly MonthCloseMonthStatus[], latest: s
     .filter((entry) => entry.status === "open" || entry.status === "closedChanged")
     .map((entry) => monthKeyOfIso(entry.month))
     .filter((key) => key <= latest)
-    .toSorted();
+    .toSorted((left, right) => left.localeCompare(right));
   return waiting.at(-1) ?? latest;
 }
 

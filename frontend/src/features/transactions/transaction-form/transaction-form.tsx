@@ -10,6 +10,7 @@ import type {
 } from "@/api/generated/model";
 import { CategorySuggestion } from "@/components/category-suggestion/category-suggestion";
 import { ClosedMonthHint } from "@/components/closed-month-hint/closed-month-hint";
+import { Disclosure } from "@/components/disclosure/disclosure";
 import { MoneyPairField } from "@/components/form";
 import { FormError } from "@/components/form-error/form-error";
 import { FieldShell } from "@/components/form/field-shell/field-shell";
@@ -123,6 +124,22 @@ function CategoryField({ form, categories }: Readonly<CategoryFieldProps>) {
   );
 }
 
+function suggestionAmount(value: string) {
+  const amount = normalizeMoney(value);
+  return isMoney(amount) && Number(amount) >= 0 ? amount : "0";
+}
+
+function hasDetails(values: TransactionFormApi["state"]["values"]) {
+  return Boolean(
+    values.spread ||
+    values.note ||
+    values.place ||
+    values.latitude != null ||
+    values.isSplit ||
+    values.tagIds.length,
+  );
+}
+
 export function TransactionForm({
   accounts,
   categories,
@@ -157,6 +174,8 @@ export function TransactionForm({
     onAnotherSettled: () => setAnotherPending(false),
   });
 
+  const [detailsOpen, setDetailsOpen] = useState(() => hasDetails(form.state.values));
+
   function suggestCategory() {
     const type = form.getFieldValue("type");
     const accountId = form.getFieldValue("accountId");
@@ -171,13 +190,12 @@ export function TransactionForm({
     ) {
       return;
     }
-    const amount = normalizeMoney(form.getFieldValue("amount"));
     suggestion.mutate({
       data: {
         accountId,
         type,
         description,
-        amount: isMoney(amount) && Number(amount) >= 0 ? amount : "0",
+        amount: suggestionAmount(form.getFieldValue("amount")),
       },
     });
   }
@@ -201,6 +219,7 @@ export function TransactionForm({
           {(field) => (
             <field.SelectFieldControl
               id="tx-type"
+              className="col-span-full"
               kind="segments"
               label={t("transactions.type")}
               options={[
@@ -233,6 +252,48 @@ export function TransactionForm({
 
         <RefundOfLine form={form} />
 
+        <div className="[&_input]:text-xl! [&_input]:font-semibold">
+          <form.Subscribe selector={(state) => state.values.accountId}>
+            {(accountId) => (
+              <MoneyPairField
+                form={form}
+                fields={{ amount: "amount", currency: "currency" }}
+                id="tx-amount"
+                onAmountBlur={suggestCategory}
+                ref={amountInput}
+                label={t("transactions.amount")}
+                currencyLabel={t("transactions.currency")}
+                preferred={heldCurrencies(accounts.find((account) => account.id === accountId))}
+              />
+            )}
+          </form.Subscribe>
+        </div>
+        <form.Field name="date">
+          {(field) => (
+            <ClosedMonthHint date={field.value}>
+              {(hint) => (
+                <field.DateField id="tx-date" label={t("transactions.date")} hint={hint} />
+              )}
+            </ClosedMonthHint>
+          )}
+        </form.Field>
+
+        <form.Field name="description" listeners={[{ triggers: ["blur"], run: suggestCategory }]}>
+          {(field) => (
+            <field.TextField
+              id="tx-description"
+              label={t("transactions.description")}
+              placeholder={t("transactions.descriptionPlaceholder")}
+              hint={
+                initial?.payee
+                  ? t("transactions.statementPayee", { payee: initial.payee })
+                  : undefined
+              }
+              className="col-span-full"
+            />
+          )}
+        </form.Field>
+
         <form.Field name="accountId">
           {(field) => (
             <field.SelectFieldControl
@@ -248,6 +309,7 @@ export function TransactionForm({
                 ) {
                   form.setFieldValue("currency", next.currency);
                 }
+                suggestCategory();
               }}
             />
           )}
@@ -267,15 +329,23 @@ export function TransactionForm({
                 <CategoryField form={form} categories={categories} />
                 <form.Subscribe
                   selector={(state) =>
-                    [state.values.categoryId, state.values.description, state.values.type] as const
+                    [
+                      state.values.categoryId,
+                      state.values.description,
+                      state.values.type,
+                      state.values.accountId,
+                      state.values.amount,
+                    ] as const
                   }
                 >
-                  {([categoryId, description, type]) => (
+                  {([categoryId, description, type, accountId, amount]) => (
                     <CategorySuggestion
                       suggestion={
                         !categoryId &&
                         suggestion.variables?.data.description === description.trim() &&
-                        suggestion.variables.data.type === type
+                        suggestion.variables.data.type === type &&
+                        suggestion.variables.data.accountId === accountId &&
+                        suggestion.variables.data.amount === suggestionAmount(amount)
                           ? suggestion.data
                           : undefined
                       }
@@ -285,114 +355,6 @@ export function TransactionForm({
                   )}
                 </form.Subscribe>
               </div>
-            )
-          }
-        </form.Subscribe>
-
-        <form.Subscribe selector={(state) => state.values.accountId}>
-          {(accountId) => (
-            <MoneyPairField
-              form={form}
-              fields={{ amount: "amount", currency: "currency" }}
-              id="tx-amount"
-              ref={amountInput}
-              label={t("transactions.amount")}
-              currencyLabel={t("transactions.currency")}
-              preferred={heldCurrencies(accounts.find((account) => account.id === accountId))}
-            />
-          )}
-        </form.Subscribe>
-
-        <form.Field name="date">
-          {(field) => (
-            <ClosedMonthHint date={field.value}>
-              {(hint) => (
-                <field.DateField id="tx-date" label={t("transactions.date")} hint={hint} />
-              )}
-            </ClosedMonthHint>
-          )}
-        </form.Field>
-
-        <SpreadFields
-          form={form}
-          fields={{
-            spread: "spread",
-            spreadCustom: "spreadCustom",
-            spreadDirection: "spreadDirection",
-          }}
-          idPrefix="tx"
-        />
-
-        <form.Field name="description" listeners={[{ triggers: ["blur"], run: suggestCategory }]}>
-          {(field) => (
-            <field.TextField
-              id="tx-description"
-              label={t("transactions.description")}
-              placeholder={t("transactions.descriptionPlaceholder")}
-              hint={
-                initial?.payee
-                  ? t("transactions.statementPayee", { payee: initial.payee })
-                  : undefined
-              }
-              className="col-span-full"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="note">
-          {(field) => (
-            <field.TextField
-              id="tx-note"
-              label={t("transactions.note")}
-              hint={t("transactions.noteHint")}
-              className="col-span-full"
-            />
-          )}
-        </form.Field>
-
-        {locationsEnabled ? (
-          <PlaceField
-            form={form}
-            fields={{ place: "place", latitude: "latitude", longitude: "longitude" }}
-            idPrefix="tx"
-            className="col-span-full"
-          />
-        ) : null}
-
-        {tags.length > 0 ? (
-          <form.Field name="tagIds">
-            {(field) => (
-              <FieldShell id="tx-tags" label={t("tags.field")} className="col-span-full">
-                <TagPicker
-                  id="tx-tags"
-                  tags={tags}
-                  value={field.value}
-                  onChange={field.handleChange}
-                  aria-label={t("tags.field")}
-                />
-              </FieldShell>
-            )}
-          </form.Field>
-        ) : null}
-
-        <form.Subscribe selector={(state) => state.values.type === "refund"}>
-          {(refund) =>
-            refund ? null : (
-              <form.Field name="isSplit">
-                {(field) => (
-                  <field.CheckboxField
-                    id="tx-split"
-                    label={t("transactions.splitTransaction")}
-                    tone="muted"
-                    className="col-span-full"
-                    onCheckedChange={(next) => {
-                      if (next && form.getFieldValue("lines").length === 0) {
-                        form.setFieldValue("lines", [emptyLine()]);
-                      }
-                    }}
-                  />
-                )}
-              </form.Field>
             )
           }
         </form.Subscribe>
@@ -407,24 +369,105 @@ export function TransactionForm({
                   transactionId={initial?.id}
                   onReceiptFile={onReceiptFile}
                   onSplitCandidate={onSplitCandidate}
+                  onApplied={() => {
+                    if (hasDetails(form.state.values)) {
+                      setDetailsOpen(true);
+                    }
+                  }}
                 />
               ) : null
             }
           </form.Subscribe>
         ) : null}
 
-        <SplitLinesEditor
-          form={form}
-          fields={{
-            type: "type",
-            amount: "amount",
-            currency: "currency",
-            isSplit: "isSplit",
-            lines: "lines",
-          }}
-          categories={categories}
-        />
+        <Disclosure
+          className="col-span-full"
+          summary={t("transactions.details")}
+          defaultOpen={detailsOpen}
+          onToggle={setDetailsOpen}
+        >
+          <FormGrid>
+            <SpreadFields
+              form={form}
+              fields={{
+                spread: "spread",
+                spreadCustom: "spreadCustom",
+                spreadDirection: "spreadDirection",
+              }}
+              idPrefix="tx"
+            />
 
+            <form.Field name="note">
+              {(field) => (
+                <field.TextField
+                  id="tx-note"
+                  label={t("transactions.note")}
+                  hint={t("transactions.noteHint")}
+                  className="col-span-full"
+                />
+              )}
+            </form.Field>
+
+            {locationsEnabled ? (
+              <PlaceField
+                form={form}
+                fields={{ place: "place", latitude: "latitude", longitude: "longitude" }}
+                idPrefix="tx"
+                className="col-span-full"
+              />
+            ) : null}
+
+            {tags.length > 0 ? (
+              <form.Field name="tagIds">
+                {(field) => (
+                  <FieldShell id="tx-tags" label={t("tags.field")} className="col-span-full">
+                    <TagPicker
+                      id="tx-tags"
+                      tags={tags}
+                      value={field.value}
+                      onChange={field.handleChange}
+                      aria-label={t("tags.field")}
+                    />
+                  </FieldShell>
+                )}
+              </form.Field>
+            ) : null}
+
+            <form.Subscribe selector={(state) => state.values.type === "refund"}>
+              {(refund) =>
+                refund ? null : (
+                  <form.Field name="isSplit">
+                    {(field) => (
+                      <field.CheckboxField
+                        id="tx-split"
+                        label={t("transactions.splitTransaction")}
+                        tone="muted"
+                        className="col-span-full"
+                        onCheckedChange={(next) => {
+                          if (next && form.getFieldValue("lines").length === 0) {
+                            form.setFieldValue("lines", [emptyLine()]);
+                          }
+                        }}
+                      />
+                    )}
+                  </form.Field>
+                )
+              }
+            </form.Subscribe>
+
+            <SplitLinesEditor
+              form={form}
+              fields={{
+                type: "type",
+                amount: "amount",
+                currency: "currency",
+                isSplit: "isSplit",
+                lines: "lines",
+              }}
+              categories={categories}
+            />
+          </FormGrid>
+        </Disclosure>
         <FormError error={error} />
 
         {onSaveAsTemplate && !initial ? (

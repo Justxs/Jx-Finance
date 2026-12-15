@@ -1,5 +1,7 @@
+import { Ellipsis } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button/button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu/menu";
 import type { TransactionFormApi } from "./use-transaction-form";
 
 interface Props {
@@ -32,15 +34,39 @@ export function TransactionFormActions({
       {onAnother ? (
         <form.Subscribe selector={(state) => state.canSubmit}>
           {(canSubmit) => (
-            <Button
-              type="button"
-              variant="outline"
-              pending={pending && anotherPending}
-              disabled={!canSubmit || pending}
-              onClick={onAnother}
-            >
-              {t("transactions.saveAndAddAnother")}
-            </Button>
+            <>
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button
+                      type="button"
+                      className="sm:hidden"
+                      variant="outline"
+                      aria-label={t("transactions.moreActions")}
+                      disabled={pending}
+                      pending={pending && anotherPending}
+                    />
+                  }
+                >
+                  <Ellipsis />
+                </MenuTrigger>
+                <MenuContent>
+                  <MenuItem disabled={!canSubmit || pending} onClick={onAnother}>
+                    {t("transactions.saveAndAddAnother")}
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+              <Button
+                className="max-sm:hidden"
+                type="button"
+                variant="outline"
+                pending={pending && anotherPending}
+                disabled={!canSubmit || pending}
+                onClick={onAnother}
+              >
+                {t("transactions.saveAndAddAnother")}
+              </Button>
+            </>
           )}
         </form.Subscribe>
       ) : null}

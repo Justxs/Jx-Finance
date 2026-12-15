@@ -150,6 +150,7 @@ const csvStatement: ImportStatementSummary = {
   otherAccountId: null,
   notBooked: 0,
   unreadable: 0,
+  unreadableEntries: [],
   closingDate: null,
   closingBalance: null,
   closingCurrency: null,
@@ -248,6 +249,7 @@ export const camtStatement: ImportStatementSummary = {
   otherAccountId: null,
   notBooked: 2,
   unreadable: 0,
+  unreadableEntries: [],
   closingDate: "2026-09-30",
   closingBalance: "3273.25",
   closingCurrency: "eur",
@@ -439,5 +441,6 @@ export const mappedCsvPreview: ImportPreviewResponse = {
     ibanMatchesAccount: false,
     notBooked: 1,
     unreadable: 2,
+    unreadableEntries: [2, 5],
   },
 };

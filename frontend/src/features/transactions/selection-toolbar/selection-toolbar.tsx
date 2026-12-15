@@ -15,6 +15,8 @@ import { TagPicker } from "@/components/tag-picker/tag-picker";
 import { Button } from "@/components/ui/button/button";
 import { Hint } from "@/components/ui/field-error";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu/menu";
+import { useMoney } from "@/hooks/use-formatters";
+import { toCents } from "@/lib/money";
 import { namedOptions } from "@/lib/options";
 import { UNCATEGORIZED_OPTION } from "@/lib/transaction-row";
 import { cn } from "@/lib/utils";
@@ -64,6 +66,11 @@ export function SelectionToolbar({
     ? accountChoice
     : "";
 
+  const money = useMoney();
+  const net = selected.reduce(
+    (sum, item) => sum + (item.type === "expense" ? -1 : 1) * toCents(item.reportingAmount),
+    0,
+  );
   const idle = selected.length === 0;
   const types = new Set(selected.map((item) => item.type));
   const mixed = types.size > 1;
@@ -102,6 +109,11 @@ export function SelectionToolbar({
         <span className="font-medium whitespace-nowrap tabular-nums" aria-live="polite">
           {count}
         </span>
+        {idle ? null : (
+          <span className="whitespace-nowrap tabular-nums">
+            {t("transactions.selectedNet")} {money.formatSigned(net / 100)}
+          </span>
+        )}
         {mixed ? (
           <p className="line-clamp-2 max-w-88 text-xs text-muted-foreground">
             {t("transactions.mixedTypesHint")}

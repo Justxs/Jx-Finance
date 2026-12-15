@@ -1,6 +1,6 @@
 import preview from "#.storybook/preview";
 import { useSearch } from "@tanstack/react-router";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { getExportTransactionsPdfUrl, getExportTransactionsUrl } from "@/api/generated";
 import { getSettingsMockHandler } from "@/api/generated/settings/settings.msw";
 import { transactionFilterParams } from "@/features/transactions/transaction-queries";
@@ -8,7 +8,7 @@ import { useTransactionFilters } from "@/features/transactions/use-transaction-f
 import { storyRouter, withWidth } from "@/storybook/decorators";
 import { accounts, categories, settingsWith, tags } from "@/storybook/fixtures";
 import { withHandlers } from "@/storybook/handlers";
-import { openedDialog } from "@/storybook/interactions";
+import { chooseMenuItem, openedDialog } from "@/storybook/interactions";
 import { TransactionsToolbar } from "./transactions-toolbar";
 
 interface HarnessProps {
@@ -73,7 +73,7 @@ export const SuggestCategories = meta.story({
     ),
   },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Suggest categories" }));
+    await chooseMenuItem(await canvas.findByRole("button", { name: "More" }), "Suggest categories");
     const dialog = within(await openedDialog());
     await expect(await dialog.findByText('by rule "Bolt Food"')).toBeVisible();
   },

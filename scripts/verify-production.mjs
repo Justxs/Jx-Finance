@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import https from "node:https";
 import path from "node:path";
@@ -10,13 +11,13 @@ const compose = ["compose", "-p", "jx-verify", "-f", "docker-compose.yml", "-f",
 const environment = { SITE_ADDRESS: host, BIND_ADDRESS: "127.0.0.1", HTTPS_PORT: String(port) };
 const sitePolicy =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
-const admin = { email: "verify@example.com", password: "Verify-production-1!", displayName: "Verify" };
+const admin = { email: "verify@example.com", password: `V1!a${randomBytes(24).toString("base64url")}`, displayName: "Verify" };
 
 function docker(args, options = {}) {
   return run("docker", [...compose, ...args], { ...options, env: environment }).stdout;
 }
 
-function request(method, route, { body, cookies } = {}) {
+function request(ca, method, route, { body, cookies } = {}) {
   const payload = body === undefined ? undefined : JSON.stringify(body);
   const headers = { Host: port === 443 ? host : `${host}:${port}` };
   if (payload !== undefined) {
@@ -26,7 +27,7 @@ function request(method, route, { body, cookies } = {}) {
   if (cookies?.length) headers.Cookie = cookies.join("; ");
   return new Promise((resolve, reject) => {
     const call = https.request(
-      { host: "127.0.0.1", port, servername: host, path: route, method, headers, rejectUnauthorized: false },
+      { host: "127.0.0.1", port, servername: host, path: route, method, headers, ca },
       (response) => {
         const chunks = [];
         response.on("data", (chunk) => chunks.push(chunk));
@@ -68,7 +69,8 @@ async function main() {
   const user = docker(["exec", "-T", "api", "id", "-u"], { capture: true }).trim();
   check("the API container runs as a non-root user", user !== "" && user !== "0", `uid ${user}`);
 
-  const page = await request("GET", "/");
+  const ca = docker(["exec", "-T", "frontend", "cat", "/data/caddy/pki/authorities/local/root.crt"], { capture: true });
+  const page = await request(ca, "GET", "/");
   check("the site answers 200 over HTTPS", page.status === 200, `status ${page.status}`);
   check("HSTS is sent", /max-age=\d+/.test(page.headers["strict-transport-security"] ?? ""), page.headers["strict-transport-security"]);
   check("the site sends its Content-Security-Policy unchanged", page.headers["content-security-policy"] === sitePolicy, page.headers["content-security-policy"]);
@@ -76,19 +78,19 @@ async function main() {
   check("Permissions-Policy lets only the site itself ask for the position", /(^|[ ,])geolocation=\(self\)/.test(page.headers["permissions-policy"] ?? ""), page.headers["permissions-policy"]);
   check("Referrer-Policy is sent", Boolean(page.headers["referrer-policy"]));
 
-  const tiles = await request("HEAD", "/maps/lithuania.pmtiles");
+  const tiles = await request(ca, "HEAD", "/maps/lithuania.pmtiles");
   check("a missing map tile file answers 404, not the page", tiles.status === 404, `status ${tiles.status}`);
 
-  const status = await request("GET", "/api/setup/status");
+  const status = await request(ca, "GET", "/api/setup/status");
   check("the API answers through Caddy", status.status === 200, `status ${status.status}`);
   check("API responses carry nosniff", status.headers["x-content-type-options"] === "nosniff", String(status.headers["x-content-type-options"]));
   check("API responses carry the restrictive Content-Security-Policy", (status.headers["content-security-policy"] ?? "").startsWith("default-src 'none'"), status.headers["content-security-policy"]);
   check("API responses carry HSTS", Boolean(status.headers["strict-transport-security"]));
 
-  const setup = await request("POST", "/api/setup", { body: admin });
+  const setup = await request(ca, "POST", "/api/setup", { body: admin });
   check("first-run setup creates the administrator", setup.status === 200, `status ${setup.status} ${setup.body.slice(0, 200)}`);
 
-  const login = await request("POST", "/api/auth/login", { body: { email: admin.email, password: admin.password, rememberMe: false, twoFactorCode: null } });
+  const login = await request(ca, "POST", "/api/auth/login", { body: { email: admin.email, password: admin.password, rememberMe: false, twoFactorCode: null } });
   check("sign-in succeeds", login.status === 200, `status ${login.status} ${login.body.slice(0, 200)}`);
   const setCookies = login.headers["set-cookie"] ?? [];
   check("sign-in sets cookies", setCookies.length > 0);
@@ -100,12 +102,12 @@ async function main() {
   const cookies = setCookies.map((cookie) => cookie.split(";")[0]).filter((cookie) => cookie.startsWith("jx_access="));
   check("sign-in issues the jx_access cookie", cookies.length === 1);
 
-  const before = await request("GET", "/api/auth/me", { cookies });
+  const before = await request(ca, "GET", "/api/auth/me", { cookies });
   check("the session authenticates before the API is recreated", before.status === 200, `status ${before.status}`);
 
   docker(["up", "-d", "--force-recreate", "--no-deps", "--wait", "api"]);
 
-  const after = await request("GET", "/api/auth/me", { cookies });
+  const after = await request(ca, "GET", "/api/auth/me", { cookies });
   check("the same access token authenticates after the API container is recreated", after.status === 200, `status ${after.status}`);
 
   const wrongHost = docker(["exec", "-T", "api", "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Host: other.example", "http://localhost:8080/api/setup/status"], { capture: true, allowFailure: true }).trim();

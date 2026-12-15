@@ -10,13 +10,17 @@ const moneyPairFieldGroup = defineAppFieldGroup(({ strict }) => ({
 
 type Props = Omit<ComponentProps<typeof MoneyAmountField>, "field" | "currencyField"> & {
   fields: typeof moneyPairFieldGroup.fields;
+  onAmountBlur?: () => void;
 };
 
-function MoneyPairFieldGroup({ fields, ...props }: Readonly<Props>) {
+function MoneyPairFieldGroup({ fields, onAmountBlur, ...props }: Readonly<Props>) {
   return (
     <fields.Field name="currency">
       {(currencyField) => (
-        <fields.Field name="amount">
+        <fields.Field
+          name="amount"
+          listeners={onAmountBlur ? [{ triggers: ["blur"], run: onAmountBlur }] : undefined}
+        >
           {(field) => <field.MoneyAmountField currencyField={currencyField} {...props} />}
         </fields.Field>
       )}

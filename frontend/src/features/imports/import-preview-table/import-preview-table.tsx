@@ -8,9 +8,9 @@ import type {
   TransactionGroupResponse,
 } from "@/api/generated/model";
 import { FormError } from "@/components/form-error/form-error";
-import { FieldShell } from "@/components/form/field-shell/field-shell";
 import { FormActions } from "@/components/form/form-actions/form-actions";
 import { Pagination } from "@/components/pagination/pagination";
+import { SignedAmount } from "@/components/signed-amount/signed-amount";
 import { amountColumnWide } from "@/components/transaction-amount/transaction-amount";
 import { Button } from "@/components/ui/button/button";
 import { Checkbox } from "@/components/ui/checkbox/checkbox";
@@ -86,6 +86,7 @@ export function ImportPreviewTable({
   }
 
   const summary = summarizeSelection(rows);
+  const nets = summary.nets.length > 0 ? summary.nets : [{ currency: rows[0]?.currency, cents: 0 }];
   const visibleSummary = summarizeSelection(visible.flatMap((index) => rows[index] ?? []));
   const counts = viewCounts(rows);
   const offset = (page - 1) * PREVIEW_PAGE_SIZE;
@@ -153,14 +154,15 @@ export function ImportPreviewTable({
             ),
           }))}
         />
-        <FieldShell id={searchId} label={t("imports.views.search")} className="w-full sm:w-64">
-          <Input
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(event) => search(event.target.value)}
-          />
-        </FieldShell>
+        <Input
+          className="w-full sm:w-64"
+          aria-label={t("imports.views.search")}
+          placeholder={t("imports.views.search")}
+          id={searchId}
+          type="search"
+          value={query}
+          onChange={(event) => search(event.target.value)}
+        />
       </div>
 
       {visible.length === 0 ? (
@@ -225,6 +227,17 @@ export function ImportPreviewTable({
       <FormError error={confirmError} />
 
       <FormActions cancelDisabled={confirmPending} onCancel={onCancel}>
+        <p className="order-first mr-auto flex max-h-24 min-w-0 basis-full flex-wrap items-baseline gap-x-3 gap-y-1 self-center overflow-y-auto text-sm sm:basis-auto">
+          <span className="text-muted-foreground">{t("imports.netSelected")}</span>
+          {nets.map((net) => (
+            <SignedAmount
+              key={net.currency ?? ""}
+              value={net.cents / 100}
+              currency={net.currency}
+              className="border-b-3 border-double border-rule pb-0.5 text-base font-semibold whitespace-nowrap"
+            />
+          ))}
+        </p>
         <Button
           pending={confirmPending}
           disabled={summary.selected === 0 || !importGroupReady(group)}

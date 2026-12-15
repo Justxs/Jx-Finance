@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Bar, type BarShapeProps, Line, Rectangle, ReferenceLine } from "recharts";
+import { SignedAmount } from "@/components/signed-amount/signed-amount";
 import { EmptyText } from "@/components/ui/empty-text/empty-text";
 import { INCOME_TONE } from "@/lib/tone";
 import { BarChartFrame } from "./bar-chart-frame";
@@ -15,7 +16,7 @@ interface IncomeExpensePoint {
   partial?: boolean;
 }
 
-const PARTIAL_OPACITY = 0.4;
+const PARTIAL_OPACITY = 0.7;
 
 interface Props {
   data: readonly IncomeExpensePoint[];
@@ -94,81 +95,90 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
     return <EmptyText>{t("charts.empty")}</EmptyText>;
   }
 
+  const current = chartData.findLast((point) => point.partial) ?? chartData.at(-1);
   return (
-    <BarChartFrame
-      data={chartData}
-      series={series}
-      ariaLabel={t("charts.trendLabel")}
-      height={height}
-      barCategoryGap="28%"
-      barGap={2}
-      summaryKey="net"
-      formatLabel={partialLabels.size > 0 ? formatLabel : undefined}
-    >
-      <ReferenceLine y={0} stroke="var(--rule)" />
-      <Bar
-        isAnimationActive={false}
-        maxBarSize={14}
-        dataKey="income"
-        fill={CHART_COLOR_POSITIVE}
-        radius={[1, 1, 0, 0]}
-        shape={partialAwareBar}
-      />
-      <Bar
-        isAnimationActive={false}
-        maxBarSize={14}
-        dataKey="expense"
-        fill={CHART_COLOR_NEGATIVE}
-        radius={[1, 1, 0, 0]}
-        shape={partialAwareBar}
-      />
-      {compared ? (
+    <>
+      {current ? (
+        <p className="mb-1 flex flex-wrap items-baseline justify-end gap-x-2 text-sm text-muted-foreground">
+          {formatLabel(current.label)} · {t("charts.net")}
+          <SignedAmount className="font-semibold" value={current.net} />
+        </p>
+      ) : null}
+      <BarChartFrame
+        data={chartData}
+        series={series}
+        ariaLabel={t("charts.trendLabel")}
+        height={height}
+        barCategoryGap="28%"
+        barGap={2}
+        summaryKey="net"
+        formatLabel={partialLabels.size > 0 ? formatLabel : undefined}
+      >
+        <ReferenceLine y={0} stroke="var(--rule)" />
+        <Bar
+          isAnimationActive={false}
+          maxBarSize={14}
+          dataKey="income"
+          fill={CHART_COLOR_POSITIVE}
+          radius={[1, 1, 0, 0]}
+          shape={partialAwareBar}
+        />
+        <Bar
+          isAnimationActive={false}
+          maxBarSize={14}
+          dataKey="expense"
+          fill={CHART_COLOR_NEGATIVE}
+          radius={[1, 1, 0, 0]}
+          shape={partialAwareBar}
+        />
+        {compared ? (
+          <Line
+            isAnimationActive={false}
+            type="linear"
+            dataKey="comparisonIncome"
+            stroke={CHART_COLOR_POSITIVE}
+            strokeWidth={1.5}
+            strokeDasharray="4 3"
+            dot={false}
+            activeDot={{ r: 3, fill: CHART_COLOR_POSITIVE }}
+          />
+        ) : null}
+        {compared ? (
+          <Line
+            isAnimationActive={false}
+            type="linear"
+            dataKey="comparisonExpense"
+            stroke={CHART_COLOR_NEGATIVE}
+            strokeWidth={1.5}
+            strokeDasharray="4 3"
+            dot={false}
+            activeDot={{ r: 3, fill: CHART_COLOR_NEGATIVE }}
+          />
+        ) : null}
         <Line
           isAnimationActive={false}
           type="linear"
-          dataKey="comparisonIncome"
-          stroke={CHART_COLOR_POSITIVE}
+          dataKey="net"
+          stroke="var(--foreground)"
           strokeWidth={1.5}
-          strokeDasharray="4 3"
-          dot={false}
-          activeDot={{ r: 3, fill: CHART_COLOR_POSITIVE }}
+          dot={
+            showDots
+              ? {
+                  r: 2.5,
+                  fill: "var(--background)",
+                  stroke: "var(--foreground)",
+                  strokeWidth: 1.5,
+                }
+              : false
+          }
+          activeDot={{
+            r: 4,
+            fill: "var(--foreground)",
+            stroke: "var(--background)",
+            strokeWidth: 2,
+          }}
         />
-      ) : null}
-      {compared ? (
-        <Line
-          isAnimationActive={false}
-          type="linear"
-          dataKey="comparisonExpense"
-          stroke={CHART_COLOR_NEGATIVE}
-          strokeWidth={1.5}
-          strokeDasharray="4 3"
-          dot={false}
-          activeDot={{ r: 3, fill: CHART_COLOR_NEGATIVE }}
-        />
-      ) : null}
-      <Line
-        isAnimationActive={false}
-        type="linear"
-        dataKey="net"
-        stroke="var(--foreground)"
-        strokeWidth={1.5}
-        dot={
-          showDots
-            ? {
-                r: 2.5,
-                fill: "var(--background)",
-                stroke: "var(--foreground)",
-                strokeWidth: 1.5,
-              }
-            : false
-        }
-        activeDot={{
-          r: 4,
-          fill: "var(--foreground)",
-          stroke: "var(--background)",
-          strokeWidth: 2,
-        }}
-      />
-    </BarChartFrame>
+      </BarChartFrame>
+    </>
   );
 }

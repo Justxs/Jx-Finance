@@ -204,7 +204,7 @@ public sealed class SharedTransactionGroupTests(ReportsFixture fixture) : Integr
     {
         var zip = await client.GetByteArrayAsync("/api/users/me/export", TestContext.Current.CancellationToken);
         using var archive = new ZipArchive(new MemoryStream(zip), ZipArchiveMode.Read);
-        return await new StreamReader(archive.GetEntry(UserExportService.TransactionsEntry)!.Open()).ReadToEndAsync(TestContext.Current.CancellationToken);
+        return await ReadEntryAsync(archive, UserExportService.TransactionsEntry);
     }
 
     private sealed record SharedGroupDto(Guid Id, string Name, int MemberCount, string Scope, Guid? HouseholdId);

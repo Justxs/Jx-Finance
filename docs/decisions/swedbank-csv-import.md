@@ -14,6 +14,8 @@ Newest first. Each entry is a choice between real alternatives: what was chosen,
 
 Older entries are in the git history of this file (`git log -p -- docs/decisions/swedbank-csv-import.md`).
 
+- **2026-12-15.** Keep the statement comparison visible while reviewing rows. Report up to 100 unreadable record numbers alongside the full count.
+  - A count alone gave no way to locate a bad record. An unlimited list could make the preview response grow with the size of a malformed file. Returning positions also avoids copying bank text into diagnostics.
 - **2026-12-06.** The owner dropped the OFX and MT940 formats, with their parsers, provider entries, inbox extensions and texts. Three formats remain: Swedbank CSV, camt.053 and a mapped CSV.
   - Rejected: Keeping both for banks that offer neither camt.053 nor a CSV
   - Why: The owner's banks export Swedbank CSV and camt.053, and any other bank's CSV goes through a saved mapping. Two parsers that only ever read fixtures were code, tests and docs to keep for no one.
@@ -42,6 +44,3 @@ Older entries are in the git history of this file (`git log -p -- docs/decisions
 - **2026-10-01.** Decided while the owner was away, to be reviewed. A file whose SHA-256 the inbox received in the last 90 days is ignored; removing a file from the list deletes its bytes at once and keeps the row as the fingerprint; `RetentionJob` deletes every inbox row 90 days after it arrived, reviewed or not
   - Rejected: Keeping fingerprints for ever; keeping a waiting file until it is reviewed however long that takes
   - Why: A one-way sync client copies an export again after the inbox moved it, and without a fingerprint each copy would become a new review. Ninety days outlasts any statement period and bounds the table, and the original stays in `done/` to drop in again; the review's own duplicate check still protects the ledger after that
-- **2026-10-01.** Decided while the owner was away, to be reviewed. The inbox table is left out of backups and of the member download
-  - Rejected: Backing up the waiting files like attachments
-  - Why: They are copies of files the folder keeps, up to 20 MB each, and a restored waiting review would point at a ledger that has moved on

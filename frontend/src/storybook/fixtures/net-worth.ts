@@ -478,7 +478,7 @@ export const linkedPaymentTransaction: TransactionResponse = {
   debtPayment: { id: uid("dddddddd", 4), debtId: mortgage.id, debtName: mortgage.name },
 };
 
-const accountsCents = totalOf(accounts.map((item) => item.currentBalance));
+const accountsCents = totalOf(accounts.map((item) => item.reportingBalance));
 const assetsCents = totalOf(assets.map((item) => item.value));
 const debtsCents = totalOf(debts.map((item) => item.outstandingAmount));
 

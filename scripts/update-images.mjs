@@ -42,7 +42,7 @@ async function listTags(image, headers) {
     const response = await fetch(url, { headers });
     if (!response.ok) throw new Error(`Tag list for ${image.repository} answered ${response.status}`);
     tags.push(...((await response.json()).tags ?? []));
-    const next = /<([^>]+)>;\s*rel="next"/.exec(response.headers.get("link") ?? "");
+    const next = /<([^<>]+)>;\s*rel="next"/.exec(response.headers.get("link") ?? "");
     url = next ? new URL(next[1], `https://${image.registry}`).toString() : null;
   }
   return tags;

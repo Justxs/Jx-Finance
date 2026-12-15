@@ -168,7 +168,7 @@ export const createdPersonalApiToken: CreatedPersonalApiTokenResponse = {
   prefix: "Q8vN2mXa",
   createdAt: "2026-09-20T09:15:00Z",
   expiresAt: "2026-12-19T09:15:00Z",
-  token: "jxp_Q8vN2mXa_c3Rvcnlib29rLW5vdC1hLXJlYWwtdG9rZW4tc2VjcmV",
+  token: `jxp_Q8vN2mXa_${crypto.randomUUID()}`,
 };
 
 export const tokenLimitReachedProblem = problemOf(

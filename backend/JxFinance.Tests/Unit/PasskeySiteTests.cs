@@ -5,11 +5,16 @@ namespace JxFinance.Tests.Unit;
 
 public sealed class PasskeySiteTests
 {
+    private static readonly string InsecureOrigin = new UriBuilder(Uri.UriSchemeHttp, "finance.internal").Uri.GetLeftPart(UriPartial.Authority);
+
+    [Fact]
+    public void Passkeys_are_unavailable_over_plain_http() =>
+        Assert.False(PasskeySite.IsAvailable(InsecureOrigin));
+
     [Theory]
     [InlineData("", true)]
     [InlineData("https://finance.internal", true)]
     [InlineData("https://localhost:8443", true)]
-    [InlineData("http://finance.internal", false)]
     [InlineData("https://192.168.1.20", false)]
     [InlineData("https://[fd00::20]", false)]
     [InlineData("finance.internal", false)]
@@ -31,7 +36,7 @@ public sealed class PasskeySiteTests
         Assert.True(await options.ValidateOrigin!(Origin("https://finance.internal", crossOrigin: false)));
         Assert.False(await options.ValidateOrigin(Origin("https://finance.internal", crossOrigin: true)));
         Assert.False(await options.ValidateOrigin(Origin("https://finance.internal:8443", crossOrigin: false)));
-        Assert.False(await options.ValidateOrigin(Origin("http://finance.internal", crossOrigin: false)));
+        Assert.False(await options.ValidateOrigin(Origin(InsecureOrigin, crossOrigin: false)));
         Assert.False(await options.ValidateOrigin(Origin("https://evil.internal", crossOrigin: false)));
     }
 

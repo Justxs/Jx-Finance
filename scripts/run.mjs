@@ -1,9 +1,18 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+export function gitOutput(args, input) {
+  const candidates = process.platform === "win32"
+    ? [path.join(process.env.ProgramFiles, "Git/cmd/git.exe"), path.join(process.env.LOCALAPPDATA, "Programs/Git/cmd/git.exe")]
+    : ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
+  const executable = [process.env.GIT_EXECUTABLE, ...candidates].find((file) => file && path.isAbsolute(file) && existsSync(file));
+  if (!executable) throw new Error("Set GIT_EXECUTABLE to the absolute path of Git.");
+  return execFileSync(executable, args, { cwd: root, input, maxBuffer: 1 << 28 });
+}
 
 export function run(command, args, options = {}) {
   const windows = process.platform === "win32";

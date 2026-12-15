@@ -44,12 +44,11 @@ export const StepsShown = meta.story({
 export const Fresh = meta.story({
   parameters: withHandlers(getGettingStartedMockHandler(gettingStartedFresh)),
   play: async ({ canvas }) => {
-    await expect(await canvas.findAllByRole("link")).toHaveLength(gettingStartedFresh.length);
-    await expect(
-      canvas.queryByRole("button", {
-        name: /^(show steps|rodyti žingsnius)$/iu,
-      }),
-    ).toBeNull();
+    await expect(await canvas.findByRole("link")).toHaveAttribute("href", "/accounts?new=account");
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^(show steps|rodyti žingsnius)$/iu }),
+    );
+    await expect(canvas.getAllByRole("link")).toHaveLength(gettingStartedFresh.length);
   },
 });
 

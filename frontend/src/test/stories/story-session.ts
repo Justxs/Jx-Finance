@@ -2,7 +2,7 @@ import { composeStories, setProjectAnnotations } from "@storybook/tanstack-react
 import * as tanstackAnnotations from "@storybook/tanstack-react/preview";
 import { setupServer } from "msw/node";
 import { composeStory } from "storybook/preview-api";
-import { afterAll, afterEach, beforeAll, describe, it } from "vite-plus/test";
+import { afterAll, afterEach, beforeAll } from "vite-plus/test";
 import { resetPreferences } from "@/test/preferences";
 import {
   mockWorkerLoader,
@@ -70,7 +70,7 @@ async function composeFile({ path, load }: StoryFile) {
   return { path, stories: composed.map(composedStory) };
 }
 
-export async function registerStoryTests(storyFiles: readonly StoryFile[]) {
+export async function prepareStoryTests(storyFiles: readonly StoryFile[]) {
   const files = await Promise.all(storyFiles.map(composeFile));
 
   beforeAll(async () => {
@@ -89,14 +89,14 @@ export async function registerStoryTests(storyFiles: readonly StoryFile[]) {
     server.close();
   });
 
-  for (const { path, stories } of files) {
-    describe(path.replace(/^\/src\//u, ""), () => {
-      for (const story of stories) {
-        it.skipIf(story.tags.includes(BROWSER_ONLY_TAG))(story.storyName, async () => {
-          await story.run();
-          await expectNoAccessibilityViolations(story.parameters.a11y);
-        });
-      }
-    });
-  }
+  return files.flatMap(({ path, stories }) =>
+    stories.map((story) => ({
+      name: `${path.replace(/^\/src\//u, "")} > ${story.storyName}`,
+      skip: story.tags.includes(BROWSER_ONLY_TAG),
+      run: async () => {
+        await story.run();
+        await expectNoAccessibilityViolations(story.parameters.a11y);
+      },
+    })),
+  );
 }

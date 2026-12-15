@@ -1,3 +1,4 @@
+using CsCheck;
 using JxFinance.Common.SettleUp;
 using JxFinance.Domain.Households;
 
@@ -58,12 +59,10 @@ public sealed class ShareAllocatorTests
     [Fact]
     public void Shares_always_add_up_to_the_amount_and_differ_by_at_most_a_cent_from_the_exact_part()
     {
-        var random = new Random(20260929);
-        for (var run = 0; run < 2000; run++)
+        Gen.Select(Gen.Int[1, 9_999_999], Gen.Int[1, 100].List[1, 11], Gen.Bool).Sample((cents, weights, equal) =>
         {
-            var total = random.Next(1, 10_000_000) / 100m;
-            var weights = Enumerable.Range(0, random.Next(1, 12)).Select(_ => random.Next(1, 101)).ToList();
-            var method = random.Next(2) == 0 ? SplitMethod.Equal : SplitMethod.Shares;
+            var total = cents / 100m;
+            var method = equal ? SplitMethod.Equal : SplitMethod.Shares;
             List<int> effective = method == SplitMethod.Equal ? [.. weights.Select(_ => 1)] : weights;
 
             var shares = ShareAllocator.Allocate(total, method, [.. weights.Select(w => new SharePart(w, null))])!;
@@ -75,7 +74,7 @@ public sealed class ShareAllocatorTests
                 var exact = total * effective[index] / effective.Sum();
                 Assert.True(Math.Abs(shares[index] - exact) < 0.01m, $"{total} split {string.Join(":", effective)}");
             }
-        }
+        }, iter: 2000);
     }
 
 }

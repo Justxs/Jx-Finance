@@ -5,12 +5,13 @@ import { cn } from "@/lib/utils";
 interface Props {
   tagIds: readonly string[];
   tagById: ReadonlyMap<string, TagResponse>;
+  plain?: boolean;
   className?: string;
 }
 
 const LIMIT = 3;
 
-export function TagChips({ tagIds, tagById, className }: Readonly<Props>) {
+export function TagChips({ tagIds, tagById, plain, className }: Readonly<Props>) {
   const names = tagIds
     .map((id) => tagById.get(id)?.name)
     .filter((name) => name !== undefined)
@@ -25,9 +26,11 @@ export function TagChips({ tagIds, tagById, className }: Readonly<Props>) {
 
   return (
     <span className={cn("inline-flex flex-wrap items-center gap-1", className)}>
-      {shown.map((name) => (
-        <Tag key={name}>{name}</Tag>
-      ))}
+      {plain ? (
+        <span className="text-xs wrap-anywhere text-muted-foreground">{shown.join(" · ")}</span>
+      ) : (
+        shown.map((name) => <Tag key={name}>{name}</Tag>)
+      )}
       {hidden.length > 0 ? <HintTag hint={hidden.join(", ")}>{`+${hidden.length}`}</HintTag> : null}
     </span>
   );

@@ -10,6 +10,7 @@ import { TextColumnFilter } from "@/components/ui/column-filter/column-filter";
 import { ColumnHeader } from "@/components/ui/column-header/column-header";
 import { Skeleton } from "@/components/ui/skeleton/skeleton";
 import {
+  ScrollRegion,
   Table,
   TableBody,
   TableCell,
@@ -55,7 +56,7 @@ function TableExample() {
 
   return (
     <Card as="section" className="overflow-hidden">
-      <div className="overflow-x-auto" role="region" aria-label="Transactions" tabIndex={0}>
+      <ScrollRegion aria-label="Transactions">
         <Table className="min-w-[40rem]">
           <TableHeader>
             <TableRow>
@@ -95,7 +96,7 @@ function TableExample() {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </ScrollRegion>
       <Pagination page={page} pages={7} onPageChange={setPage} />
     </Card>
   );

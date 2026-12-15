@@ -176,6 +176,8 @@ export const MappedPreviewWithUnreadableRows = meta.story({
     await expect(
       await screen.findByText(/2 entries could not be read|nepavyko perskaityti 2/i),
     ).toBeVisible();
+    await userEvent.click(screen.getByText(/2 entries could not be read|nepavyko perskaityti 2/i));
+    await expect(screen.getByText(/2, 5/)).toBeVisible();
     await expect(screen.getByText(/left out by the status filter|būsenos filtro/i)).toBeVisible();
   },
 });

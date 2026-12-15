@@ -53,6 +53,7 @@ interface Props {
   categories: CategoryResponse[];
   transactionId?: string;
   onReceiptFile?: (file: File | null) => void;
+  onApplied?: () => void;
   onSplitCandidate?: (split: ReceiptCandidateSplit) => void;
 }
 
@@ -188,6 +189,7 @@ export function FillFromReceipt({
   categories,
   transactionId,
   onReceiptFile,
+  onApplied,
   onSplitCandidate,
 }: Readonly<Props>) {
   const { t } = useTranslation();
@@ -324,9 +326,10 @@ export function FillFromReceipt({
       fillPlace(current.result);
       if (current.result.isReturn) {
         fillRefund(current, choices);
-        return;
+      } else {
+        fillLines(linesFromReceipt(current.result, choices, form.getFieldValue("amount")));
       }
-      fillLines(linesFromReceipt(current.result, choices, form.getFieldValue("amount")));
+      onApplied?.();
     });
   }
 

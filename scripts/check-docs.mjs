@@ -1,10 +1,9 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { routesDoc, routesPage } from "./api-docs.mjs";
 import { codeReferenceProblems } from "./code-references.mjs";
 import { designProblems } from "./design-drift.mjs";
-import { fail, root, run } from "./run.mjs";
+import { fail, gitOutput, root } from "./run.mjs";
 
 const maxLine = 2000;
 const maxSection = 16000;
@@ -27,17 +26,13 @@ function slugify(heading) {
 }
 
 const staged = process.argv.includes("--staged")
-  ? run("git", ["ls-files"], { capture: true }).stdout.split(/\r?\n/).filter(Boolean)
+  ? gitOutput(["ls-files"]).toString().split(/\r?\n/).filter(Boolean)
   : null;
 const stagedSet = new Set(staged ?? []);
 const indexed = staged ? readIndex(staged.filter((file) => file.endsWith(".md"))) : new Map();
 
 function readIndex(paths) {
-  const output = execFileSync("git", ["cat-file", "--batch"], {
-    cwd: root,
-    input: paths.map((file) => `:${file}`).join("\n"),
-    maxBuffer: 1 << 28,
-  });
+  const output = gitOutput(["cat-file", "--batch"], paths.map((file) => `:${file}`).join("\n"));
   const contents = new Map();
   let offset = 0;
   for (const file of paths) {

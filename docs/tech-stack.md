@@ -32,7 +32,7 @@ A component that must take a caller's styling choice does so through a prop with
 
 The DESIGN.md rules that `@shadcn/lint` cannot express come from a local Oxlint JS plugin, `frontend/lint/design-rules.mjs`, listed as `./lint/design-rules.mjs` under `jsPlugins` with the rule prefix `jx` and switched on for `src/**` in an override, all as errors. Three of its rules read every string and template literal in a file, so `className`, `cn`, `cva` and class constants are all covered; each string is split into utilities and the variant prefixes and `!` are dropped before matching:
 - `jx/no-rounded-full`: no `rounded-full` or side `-full` radius. The circles DESIGN.md names are exempt by file in the next override: the splash ring, the `icon-handle` button size, the notification bell count, the dot swatch of `ChartTooltip`, the month page and dashboard month-line skeletons (they stand in for round status icons) and the circle story of `Skeleton`. A new circle is added to that list together with its line in DESIGN.md.
-- `jx/no-transition-all`: name the properties that change. Besides Tailwind's own, `global.css` has `transition-width` and `transition-reveal` (opacity, translate and visibility, for an element that fades and slides out of view), and `collapse-rows` animates a collapsible panel through `grid-template-rows`.
+- `jx/no-transition-all`: name the properties that change. Besides Tailwind's own, `global.css` has `transition-width` and `transition-reveal` (opacity, translate and visibility, for an element that fades and slides out of view).
 - `jx/no-destructive-text`: `text-destructive`, with or without an opacity; error and removal text is `text-expense`. `text-destructive-foreground` on a destructive fill is allowed.
 
 The other three read JSX:

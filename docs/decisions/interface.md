@@ -22,6 +22,8 @@ Newest first. Each entry is a choice between real alternatives: what was chosen,
 
 Older entries are in the git history of this file (`git log -p -- docs/decisions/interface.md`).
 
+- **2026-12-15.** Keep search visible on the ledger and group occasional actions under More. In the entry dialog, lead with amount and date and reveal optional fields when they carry values.
+  - A button for each action crowded out the ledger on laptops. Always showing every optional field pushed the ordinary save action beyond a phone screen.
 - **2026-10-04.** The dashboard moves to `/dashboard` and `/` becomes the landing page's own public route; a signed-in visit to `/`, `/login` or `/features` goes to `/dashboard`. This replaces the `/welcome` route reached through a route mask.
   - Rejected: Keeping the dashboard at `/` with the masked `/welcome`; rendering the dashboard or the landing page from `/` by session state
   - Why: The owner wants the signed-in home to have its own address. With the dashboard off `/`, every path still sits on one side of sign-in, which is what the root layout and the sign-in splash rely on, and the mask with its second address is no longer needed.
@@ -51,7 +53,3 @@ Older entries are in the git history of this file (`git log -p -- docs/decisions
 - **2026-10-01.** Ending a session removes the member's own fields from `jx-preferences` (active household, quick add account, command recents, net worth milestones, put-off month close prompt) and keeps the device's (theme, palette, font, text size, sidebar, language, rows per page, hidden amounts). Decided while the owner was away, to be reviewed
   - Rejected: One preferences row per user id; clearing the whole row on sign-out; leaving the row alone
   - Why: The member's fields name their own households, accounts and amounts, so on a shared computer they leaked into the next person's palette and quick add, and an active household they are not in silently fell back to Everything. The device fields describe the screen and the person at it, so clearing them would undo a choice made for the computer. A row per user would keep both apart but needs the user id before the first paint, which the theme script and the language do not have.
-
-- **2026-10-01.** Quick add from the palette opens the ordinary Add transaction dialog filled in, handed over in the router's history state, instead of saving at once with an undo toast. Decided while the owner was away, to be reviewed
-  - Rejected: Saving through `POST /api/transactions` straight away with an Undo toast that deletes the row; the draft as search parameters in the URL; a module-level store the transactions page reads
-  - Why: The dialog already validates, warns about a closed month, offers the suggested rule and shows the account and the category to correct before anything is written, so one more Enter buys every check the create path has without a second writer; an undo toast would write and then delete, leaving a trash row and an activity entry for a typo. A description in search parameters lands in the address bar and the browser history, which is why the suggestion call is a `POST`. A store outlives Back, so the `n` key would later reopen a stale draft, while history state leaves and returns with its entry
