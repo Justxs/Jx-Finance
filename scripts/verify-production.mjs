@@ -50,8 +50,10 @@ async function main() {
 
   docker(["config", "--quiet"]);
   const services = JSON.parse(docker(["config", "--format", "json"], { capture: true })).services;
-  const published = Object.entries(services).flatMap(([name, service]) => (service.ports ?? []).map((entry) => `${name}:${entry.target}`));
-  check("only the frontend HTTPS port is published", published.join(",") === "frontend:443", published.join(","));
+  const published = Object.entries(services).flatMap(([name, service]) =>
+    (service.ports ?? []).map((entry) => `${name}:${entry.published}:${entry.target}`),
+  );
+  check("only the frontend HTTPS port is published", published.join(",") === `frontend:${port}:8443`, published.join(","));
   for (const volume of ["auth_keys", "backups", "attachments", "import_inbox"]) {
     const users = Object.entries(services)
       .filter(([, service]) => (service.volumes ?? []).some((mount) => mount.source === volume))
@@ -66,8 +68,10 @@ async function main() {
   docker(["down", "--volumes", "--remove-orphans"]);
   docker(["up", "-d", "--build", "--wait"]);
 
-  const user = docker(["exec", "-T", "api", "id", "-u"], { capture: true }).trim();
-  check("the API container runs as a non-root user", user !== "" && user !== "0", `uid ${user}`);
+  for (const service of ["api", "frontend"]) {
+    const user = docker(["exec", "-T", service, "id", "-u"], { capture: true }).trim();
+    check(`the ${service} container runs as a non-root user`, Number(user) > 0, `uid ${user}`);
+  }
 
   const ca = docker(["exec", "-T", "frontend", "cat", "/data/caddy/pki/authorities/local/root.crt"], { capture: true });
   const page = await request(ca, "GET", "/");

@@ -9,7 +9,7 @@ services:
       AllowedHosts: "${SITE_ADDRESS:-finance.internal};localhost"
   frontend:
     ports: !override
-      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-443}:443"
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-443}:8443"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-finance.internal}
     command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.production", "--adapter", "caddyfile"]

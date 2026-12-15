@@ -9,10 +9,7 @@ public sealed record LoginRequest(string Email, string Password, bool RememberMe
 {
     private bool PrintMembers(StringBuilder builder)
     {
-        builder.Append(
-            CultureInfo.InvariantCulture,
-            $"Email = {Email}, {nameof(Password)} = {SecretText.Hidden}, RememberMe = {RememberMe}, "
-            + $"TwoFactorCode = {SecretText.Hidden}");
+        builder.Append(CultureInfo.InvariantCulture, $"Email = {Email}, RememberMe = {RememberMe}");
         return true;
     }
 }

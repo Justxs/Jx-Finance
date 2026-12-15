@@ -14,6 +14,11 @@ LABEL org.opencontainers.image.title="Jx Finance web" \
       org.opencontainers.image.source="https://github.com/Justxs/Jx-Finance" \
       org.opencontainers.image.url="https://github.com/Justxs/Jx-Finance" \
       org.opencontainers.image.licenses="MIT"
+RUN setcap -r /usr/bin/caddy \
+    && chown 10001:10001 /data/caddy /config/caddy \
+    && chmod 0700 /data/caddy /config/caddy
 COPY --from=build /app/dist /usr/share/caddy
 COPY frontend/Caddyfile /etc/caddy/Caddyfile
 COPY frontend/Caddyfile.production /etc/caddy/Caddyfile.production
+EXPOSE 8080 8443
+USER 10001:10001

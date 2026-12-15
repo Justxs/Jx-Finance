@@ -65,6 +65,7 @@ public sealed partial class SecretRedactionTests
             }
 
             var printed = instance.ToString()!;
+            Assert.DoesNotContain(" Password =", printed, StringComparison.Ordinal);
             guarded.Add(type.Name);
             offenders.AddRange(secrets
                 .Where(property => printed.Contains(Marker(property), StringComparison.Ordinal))

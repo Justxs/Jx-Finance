@@ -64,13 +64,15 @@ services:
 
   frontend:
     <<: *hardening
+    cap_drop:
+      - ALL
     restart: unless-stopped
     logging: *logging
     build:
       context: .
       dockerfile: frontend/Dockerfile
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:8081:80"
+      - "${BIND_ADDRESS:-127.0.0.1}:8081:8080"
     volumes:
       - maps:/srv/maps:ro
     depends_on:

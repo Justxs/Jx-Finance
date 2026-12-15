@@ -6,6 +6,8 @@ Related: architecture [Containers and the recovery command](../architecture/depl
 
 Gitea Actions configuration already exists, including client drift; no platform-selection question remains
 
+The API and Caddy run as non-root users with all Linux capabilities dropped. Compose maps the public ports to unprivileged ports in the containers.
+
 ## Left to the operator
 
 Deployment choices still belong to the operator: host/private address, hostname/certificate trust and production credentials. Email is now one of them: the application carries the machinery, but the SMTP server, the sender address and `App:SiteUrl` are the operator's to fill in, and nothing in the product stops working while they are empty. Advanced features still require a later scoped change, not an implied promise in this release.
@@ -14,6 +16,8 @@ Deployment choices still belong to the operator: host/private address, hostname/
 
 Newest first. Each entry is a choice between real alternatives: what was chosen, what was rejected, and why.
 
+- **2026-12-15.** Caddy runs as UID 10001 and listens on 8080 for HTTP or 8443 for HTTPS. Compose keeps the existing host ports.
+  - We considered keeping ports 80 and 443 inside the container with a capability to bind low ports. Port mapping already handles this, so the web server can run without capabilities. A fixed UID also lets operators preserve the existing certificate authority when updating [volume ownership](../architecture/deployment.md#containers).
 - **2026-11-29.** PostgreSQL 18 replaces 16 before the first release, with the data volume mounted at `/var/lib/postgresql`; the Testcontainers image is pinned by digest like the others and refreshed by `scripts/update-images.mjs`, and the frontend build image moves to Node 26
   - Rejected: Staying on PostgreSQL 16, which is supported until November 2028; waiting for a release and offering a dump-and-restore upgrade then; keeping the old mount point through `PGDATA`
   - Why: Once self-hosters run the application, every major upgrade is a dump and restore on each installation, while before the first release it costs one development database. 18 adds a native `uuidv7()`, asynchronous I/O and planner statistics that survive `pg_upgrade`. The 18 image keeps its cluster in a versioned folder so a later `pg_upgrade --link` can run inside one volume, which needs the volume one level up; overriding `PGDATA` would give that up. Node 26 is the current LTS line and matches `@types/node`.

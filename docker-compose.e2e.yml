@@ -15,7 +15,7 @@ services:
 
   frontend:
     ports: !override
-      - "127.0.0.1:8089:80"
+      - "127.0.0.1:8089:8080"
     volumes: !override
       - ./frontend/e2e/fixtures/maps:/srv/maps:ro
     environment:
