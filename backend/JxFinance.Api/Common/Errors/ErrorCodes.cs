@@ -87,6 +87,7 @@ public static class ErrorCodes
     public const string TransactionSplitNotAllowed = "transaction.splitNotAllowed";
     public const string TransactionRefundOriginalInvalid = "transaction.refundOriginalInvalid";
     public const string TransactionLocationInvalid = "transaction.locationInvalid";
+    public const string TransactionImportConflict = "transaction.importConflict";
     public const string TransactionConversionFee = "transaction.conversionFee";
     public const string TransactionGroupMemberTaken = "transactionGroup.memberTaken";
     public const string GoalNotManual = "goal.notManual";
@@ -109,6 +110,7 @@ public static class ErrorCodes
     public const string ImportMissingColumns = "import.missingColumns";
     public const string ImportMappingIncomplete = "import.mappingIncomplete";
     public const string ImportInvalidDateFormat = "import.invalidDateFormat";
+    public const string ImportReportingCurrency = "import.reportingCurrency";
     public const string ImportTargetNotEmpty = "import.targetNotEmpty";
     public const string ImportAlreadyPresent = "import.alreadyPresent";
     public const string ImportNewerVersion = "import.newerVersion";

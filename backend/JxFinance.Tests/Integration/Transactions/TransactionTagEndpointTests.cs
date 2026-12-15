@@ -155,6 +155,8 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
         var reimbursable = await CreateTagAsync(client: member);
 
         var plain = await TaggedAsync(member, account, "2026-08-01", [holiday]);
+        var url = $"/api/transactions/{plain.Id}";
+        var version = await VersionOfAsync(url);
         var split = await PostAsync<TransactionDto>(
             member,
             "/api/transactions",
@@ -173,7 +175,9 @@ public sealed class TransactionTagEndpointTests(LedgerFixture fixture) : Integra
         response.EnsureSuccessStatusCode();
         var updated = await response.Content.ReadFromJsonAsync<BulkDto>(TestContext.Current.CancellationToken);
 
-        var afterPlain = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{plain.Id}");
+        var stale = await PutVersionedAsync(member, url, new { accountId = account, type = "expense", amount = "10.00", date = "2026-08-01", tagIds = new[] { holiday } }, version);
+        await AssertProblemAsync(stale, HttpStatusCode.Conflict, "conflict.stale");
+        var afterPlain = await GetJsonAsync<TransactionDto>(member, url);
         var afterSplit = await GetJsonAsync<TransactionDto>(member, $"/api/transactions/{split.Id}");
 
         Assert.Equal(2, updated!.Updated);

@@ -67,6 +67,7 @@ public sealed class UserExportTests(PeopleFixture fixture) : IntegrationTestBase
 
         Assert.Equal(pair.Owner.Id, export.UserId);
         Assert.Equal(UserExportService.Format, export.Header.Format);
+        Assert.Equal("EUR", export.Header.ReportingCurrency);
         Assert.Equal(0, export.MissingAttachments);
         Assert.Equal(new[] { personal, shared, archived }.Order(), export.Ids("Accounts").Order());
         Assert.Contains(ownEntry.Id, export.Ids("Transactions"));

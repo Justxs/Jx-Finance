@@ -261,6 +261,34 @@ public sealed class BackupEndpointTests(DataFixture fixture) : IntegrationTestBa
     }
 
     [Fact]
+    public async Task A_file_conflict_during_publication_preserves_the_database_and_existing_bytes()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var account = await CreateAccountAsync(startingBalance: "10.00");
+        var transaction = await CreateTransactionAsync(Client, account, null, "expense", "2.10", "2026-06-11");
+        var receipt = PdfBytes("original");
+        var attachment = await UploadAttachmentAsync(transaction.Id, receipt, "original.pdf");
+        var backup = await CreateBackupAsync();
+        var afterwards = await CreateAccountAsync(startingBalance: "7.00");
+        var path = AttachmentPath(attachment.Id);
+        var existing = PdfBytes("different");
+
+        try
+        {
+            await File.WriteAllBytesAsync(path, existing, ct);
+            var response = await RestoreAsync(backup.Id);
+
+            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            Assert.Equal(existing, await File.ReadAllBytesAsync(path, ct));
+            Assert.Equal("7.00", await CurrentBalanceAsync(afterwards));
+        }
+        finally
+        {
+            await File.WriteAllBytesAsync(path, receipt, CancellationToken.None);
+        }
+    }
+
+    [Fact]
     public async Task An_archive_with_a_file_that_does_not_match_its_checksum_is_rolled_back()
     {
         var account = await CreateAccountAsync(startingBalance: "10.00");

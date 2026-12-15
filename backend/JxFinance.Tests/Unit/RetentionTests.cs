@@ -175,6 +175,28 @@ public sealed class RetentionTests
         Assert.Contains("\"FeeTransactionId\"", transactions, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Retrying_publication_reuses_matching_files_and_never_replaces_unrelated_bytes()
+    {
+        using var store = new AttachmentDirectory();
+        var ct = TestContext.Current.CancellationToken;
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        using var original = store.Files.BeginStaging();
+        await original.AddAsync(second, new MemoryStream([1]), 10, ct);
+        await original.PublishAsync(ct);
+
+        using var failed = store.Files.BeginStaging();
+        await failed.AddAsync(first, new MemoryStream([2]), 10, ct);
+        await failed.AddAsync(second, new MemoryStream([3]), 10, ct);
+        await Assert.ThrowsAsync<IOException>(() => failed.PublishAsync(ct));
+
+        using var retry = store.Files.BeginStaging();
+        await retry.AddAsync(first, new MemoryStream([2]), 10, ct);
+        await retry.AddAsync(second, new MemoryStream([1]), 10, ct);
+        Assert.Equal(2, await retry.PublishAsync(ct));
+    }
+
     private static string Table(string statement)
     {
         var from = statement.IndexOf("FROM \"", StringComparison.Ordinal) + "FROM \"".Length;

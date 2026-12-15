@@ -20,7 +20,7 @@ public static class AssetValue
     public static decimal MonthlyAmount(Depreciation terms) =>
         Math.Ceiling((terms.StartValue - terms.ResidualValue) * 100 / terms.LifeMonths) / 100;
 
-    public static DateOnly FullyDepreciatedOn(IEnumerable<AssetValuation> valuations, Depreciation terms)
+    public static DateOnly? FullyDepreciatedOn(IEnumerable<AssetValuation> valuations, Depreciation terms)
     {
         var (from, value) = Anchor(valuations.MaxBy(v => v.Date)!, terms);
         if (value <= terms.ResidualValue)
@@ -28,8 +28,9 @@ public static class AssetValue
             return from;
         }
 
-        var steps = (int)Math.Ceiling((value - terms.ResidualValue) / MonthlyAmount(terms));
-        return terms.StartDate.AddMonths(StepsBy(terms, from) + steps);
+        var months = StepsBy(terms, from) + Math.Ceiling((value - terms.ResidualValue) / MonthlyAmount(terms));
+        var lastMonth = (DateOnly.MaxValue.Year - terms.StartDate.Year) * 12 + 12 - terms.StartDate.Month;
+        return months > lastMonth ? null : terms.StartDate.AddMonths((int)months);
     }
 
     public static IEnumerable<(DateOnly Date, decimal Value, bool IsValuation)> Series(

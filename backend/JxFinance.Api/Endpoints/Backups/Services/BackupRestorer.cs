@@ -1,5 +1,6 @@
 using JxFinance.Endpoints.Backups.Interfaces;
 using JxFinance.Endpoints.Backups.Shared;
+using JxFinance.Infrastructure.Attachments;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -91,14 +92,16 @@ public sealed class BackupRestorer(
 
     public Task EndTableAsync(CancellationToken cancellationToken) => FlushAsync(cancellationToken);
 
-    public async Task CompleteAsync(CancellationToken cancellationToken)
+    public async Task<int> CompleteAsync(AttachmentStaging staging, CancellationToken cancellationToken)
     {
         if (transaction is null || restored.Count != exported.Count) throw Mismatch();
 
         await BackupDatabase.ExecuteAsync(Connection, "SET CONSTRAINTS ALL IMMEDIATE", cancellationToken);
         await BackupDatabase.SetForeignKeysAsync(Connection, shapes, "NOT DEFERRABLE", cancellationToken);
         await BackupDatabase.ResetSequencesAsync(Connection, shapes, cancellationToken);
+        var attachments = await staging.PublishAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        return attachments;
     }
 
     public async ValueTask DisposeAsync()

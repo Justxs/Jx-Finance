@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using JxFinance.Domain.Investments;
 using JxFinance.Endpoints.Backups.Interfaces;
 using JxFinance.Endpoints.Backups.Shared;
+using JxFinance.Infrastructure.Attachments;
 using JxFinance.Infrastructure.Backups;
 using JxFinance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +64,8 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
         NoPriceSource,
     }
 
+    public BackupHeader Header { get; private set; } = null!;
+
     public long Rows { get; private set; }
 
     public int Tables { get; private set; }
@@ -73,11 +76,12 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
 
     public async Task BeginAsync(BackupHeader header, CancellationToken cancellationToken)
     {
-        if (header is not { Format: UserExportService.Format, Version: UserExportService.Version })
+        if (header is not { Format: UserExportService.Format, Version: 1 or UserExportService.Version })
         {
             throw new BackupFileException(ErrorCodes.ImportInvalidFile, "The file is not a Jx Finance data export.");
         }
 
+        Header = header;
         EnsureKnownMigration(header.Migration ?? "");
         transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await BackupDatabase.ExecuteAsync(Connection, $"SET LOCAL lock_timeout = '{lockTimeoutSeconds}s'", cancellationToken);
@@ -202,11 +206,13 @@ public sealed class MemberImport(AppDbContext db, Guid userId, int lockTimeoutSe
         return removed;
     }
 
-    public async Task CompleteAsync(CancellationToken cancellationToken)
+    public async Task<int> CompleteAsync(AttachmentStaging staging, CancellationToken cancellationToken)
     {
         await BackupDatabase.ExecuteAsync(Connection, "SET CONSTRAINTS ALL IMMEDIATE", cancellationToken);
         await BackupDatabase.SetForeignKeysAsync(Connection, shapes, "NOT DEFERRABLE", cancellationToken);
+        var attachments = await staging.PublishAsync(cancellationToken);
         await transaction!.CommitAsync(cancellationToken);
+        return attachments;
     }
 
     public async ValueTask DisposeAsync()

@@ -1,10 +1,10 @@
+using System.Security.Cryptography;
+
 namespace JxFinance.Infrastructure.Attachments;
 
 public sealed class AttachmentStaging(AttachmentStore store, string directory) : IDisposable
 {
-    private readonly List<Guid> staged = [];
-
-    public IReadOnlyList<Guid> Staged => staged;
+    private readonly Dictionary<Guid, StoredAttachment> staged = [];
 
     public async Task<StoredAttachment> AddAsync(Guid id, Stream content, long maximumBytes, CancellationToken cancellationToken)
     {
@@ -15,15 +15,27 @@ public sealed class AttachmentStaging(AttachmentStore store, string directory) :
             stored = await HashingCopy.CopyAsync(content, output, path, maximumBytes, cancellationToken);
         }
 
-        staged.Add(id);
+        staged.Add(id, stored);
         return stored;
     }
 
-    public int Publish()
+    public async Task<int> PublishAsync(CancellationToken cancellationToken)
     {
-        foreach (var id in staged)
+        foreach (var (id, file) in staged)
         {
-            File.Move(Path.Combine(directory, id.ToString("N")), store.PathOf(id), overwrite: true);
+            cancellationToken.ThrowIfCancellationRequested();
+            await using var existing = store.TryOpenRead(id);
+            if (existing is null)
+            {
+                File.Move(file.Path, store.PathOf(id));
+                continue;
+            }
+
+            var hash = await SHA256.HashDataAsync(existing, cancellationToken);
+            if (Convert.ToHexStringLower(hash) != file.Sha256)
+            {
+                throw new IOException("An attachment with different contents already exists.");
+            }
         }
 
         return staged.Count;

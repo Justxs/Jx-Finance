@@ -16,7 +16,8 @@ public sealed class ImportMyDataSummary : Summary<ImportMyDataEndpoint, ImportMy
         Summary = "Import a download of your data";
         Description = "Loads the zip that GET /api/users/me/export wrote, from this or another installation, into the "
             + "signed-in member, in one database transaction: either everything is imported or nothing changes. The member "
-            + "must have no accounts or tags yet (import.targetNotEmpty); the starter categories nothing uses are moved to "
+            + "must have no accounts or tags yet (import.targetNotEmpty). The reporting currency must match this "
+            + "installation (import.reportingCurrency). The starter categories nothing uses are moved to "
             + "the trash. Every record becomes the member's own and personal: household sharing, households, notifications, "
             + "shared expenses, settlements, month closes, the trash, the broker connection and preferences are not imported. "
             + "A security that already exists with the same id is reused, records that point at something the file does not "

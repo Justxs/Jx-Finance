@@ -44,7 +44,7 @@ public sealed class UpdateTransactionSummary : Summary<UpdateTransactionEndpoint
             + "transaction. Tags are replaced the same way: send the full set, and an empty list or an "
             + "absent tagIds clears them. The note, spreadMonths and spreadDirection are replaced too, so leaving one out clears it. "
             + "So are place, latitude and longitude while the locations feature is on; while it is off they are ignored and the stored values kept. "
-            + "Moving it to another account adjusts both balances. "
+            + "Moving it to another account checks linked fees, split payers, shared debt payments and import references as a bulk move does. "
             + "A refund is an expense with a negative amount: it lowers that category's spending and raises the "
             + "balance. It takes an expense category, cannot be split, and may name the purchase it refunds in "
             + "refundOfTransactionId, which must be an expense you can see and not itself a refund.";
