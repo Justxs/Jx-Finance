@@ -6,6 +6,14 @@ A private household ledger you run yourself. Record income, expenses, transfers,
 
 React/TypeScript frontend, ASP.NET Core 11 API and PostgreSQL 18, shipped with Docker Compose. MIT licence.
 
+<img src="docs/screenshots/dashboard.png" alt="The dashboard: total balance, income, expenses and net for the month, the month-close and getting-started strips, and income and spending charts" width="800" />
+
+<img src="docs/screenshots/transactions.png" alt="The transactions ledger with categories, accounts, signed amounts and a grouped trip" width="800" />
+
+<img src="docs/screenshots/reports-dark.png" alt="Reports in the dark theme: net, income and expense totals, spending by category and a weekly trend chart" width="800" />
+
+The screenshots show the Storybook demo household, not real data.
+
 ## Local development (Windows)
 
 Install .NET 11 SDK (11.0.100 or newer), Node.js 26+, [Vite+](https://viteplus.dev/guide) (the `vp` CLI), Docker Desktop with Linux containers, and [just](https://just.systems).

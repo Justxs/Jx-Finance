@@ -301,9 +301,11 @@ Dialog scrims are flat (`bg-black/30`, no blur). Dialogs are a popover surface w
 - One muted line saying the ledger is unchanged.
 - A small outline "Try again" button, when a retry is possible.
 
+An empty list or table (`EmptyText` at its default size) leads with the bird, small and tinted, in a round accent tile, and says what the list is for when a first entry needs explaining. The small size, used inside rows and menus, stays text only.
+
 Icon-sized slots pass an icon fallback to `QueryBoundary` instead (the notification bell), and chrome slots that can fail quietly render nothing.
 
-`RouteError` handles a failed page. It offers "Try again" (primary, which also reloads the route's data) and "Reload the page" (outline). It keeps the page title when the route is one of the main navigation pages; other routes get the untitled message. When the whole app fails it shows "Jx Finance could not be loaded." in a left-aligned column, centered on the page under the bird at 30% opacity. Below the buttons a closed "Technical details" disclosure (`ErrorDetails`) holds the caught error in monospace: the HTTP status and error code for an API failure, then the error name, message and stack, selectable in one click for a bug report.
+`RouteError` handles a failed page. It offers "Try again" (primary, which also reloads the route's data) and "Reload the page" (outline). It keeps the page title when the route is one of the main navigation pages; other routes get the untitled message. When the whole app fails it shows "Jx Finance could not be loaded." in a left-aligned column, centered on the page under the bird in a large round accent tile. An address that matches no route gets `NotFound` in the same layout: the bird tile, a small indigo "404", "This page doesn't exist." and a primary "Go to the dashboard" link. Below the buttons a closed "Technical details" disclosure (`ErrorDetails`) holds the caught error in monospace: the HTTP status and error code for an API failure, then the error name, message and stack, selectable in one click for a bug report.
 
 A section keeps its title while its content loads or fails: the `QueryBoundary` sits inside the `section`, below the `h2`. Pass `errorSubject` (normally the section title) so the message names what failed ("Recent transactions could not be loaded.").
 

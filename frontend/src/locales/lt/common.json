@@ -82,6 +82,7 @@
     "monthNet": "Balansas",
     "budgets": "Einamojo laikotarpio biudžetai",
     "noBudgets": "Biudžetų nenustatyta.",
+    "noGoals": "Tikslų dar nėra.",
     "budgetPeriodPassed": "{{name}}, praėjo {{percent}} laikotarpio",
     "accounts": "Likutis pagal sąskaitą",
     "noAccounts": "Sąskaitų dar nėra.",
@@ -279,7 +280,7 @@
     "from": "Iš",
     "to": "Į",
     "add": "Pervesti",
-    "empty": "Pervedimų dar nėra.",
+    "empty": "Pervedimų dar nėra. Pervedimas perkelia pinigus tarp jūsų sąskaitų ir nelaikomas nei pajamomis, nei išlaidomis.",
     "sameAccountError": "Siuntimo ir gavimo sąskaitos turi būti skirtingos.",
     "heading": "Pervedimai",
     "received": "Gauta",
@@ -382,7 +383,8 @@
     "editTitle": "Redaguoti žymą",
     "name": "Pavadinimas",
     "namePlaceholder": "pvz., Atostogos 2026",
-    "empty": "Žymų dar nėra.",
+    "empty": "Žymų dar nėra. Žyma sujungia skirtingų kategorijų operacijas, pavyzdžiui, kelionės ar remonto.",
+    "pickerEmpty": "Žymų dar nėra.",
     "explainer": "Žyma parodo, kam buvo skirtas mokėjimas, nepriklausomai nuo kategorijos: atostogoms, remontui ar išlaidoms, kurios bus kompensuotos. Operacija gali turėti kelias žymas, o pati žyma neskirstoma į pajamas ir išlaidas.",
     "created": "Žyma pridėta",
     "updated": "Žyma atnaujinta",
@@ -413,7 +415,7 @@
     "add": "Pridėti taisyklę",
     "addTitle": "Pridėti taisyklę",
     "editTitle": "Redaguoti taisyklę",
-    "empty": "Taisyklių dar nėra.",
+    "empty": "Taisyklių dar nėra. Taisyklė importo peržiūroje užpildo atitinkančių eilučių kategoriją ar žymas.",
     "explainer": "Taisyklė tikrina operacijos aprašymą ir priskiria kategoriją, žymas arba abu. Taisykles matote tik jūs. Jos tikrinamos iš viršaus į apačią, ir eilutei pritaikoma pirmoji tinkanti taisyklė, todėl konkretesnes taisykles laikykite aukščiau už bendresnes.",
     "listTitle": "Taisyklių tikrinimo tvarka",
     "moved": "Eilės tvarka pakeista",
@@ -520,7 +522,7 @@
     "date": "Data",
     "description": "Aprašymas",
     "descriptionPlaceholder": "pvz., Lidl",
-    "empty": "Operacijų dar nėra.",
+    "empty": "Operacijų dar nėra. Pridėkite operaciją arba importuokite banko išrašą.",
     "needAccount": "Pirmiausia sukurkite sąskaitą, kad galėtumėte pridėti operacijas.",
     "searchPlaceholder": "Ieškoti aprašyme ar pastaboje...",
     "receiptItem": "Kvito prekė: {{name}}",
@@ -1773,7 +1775,7 @@
     "ofLimit": "iš {{amount}}",
     "left": "Liko {{amount}}",
     "over": "Viršyta {{amount}}",
-    "empty": "Biudžetų dar nėra.",
+    "empty": "Biudžetų dar nėra. Pridėkite biudžetą ir matysite, kiek dar galima išleisti kas mėnesį.",
     "needCategory": "Pirmiausia sukurkite išlaidų kategoriją, kad galėtumėte nustatyti biudžetą.",
     "summary": {
       "over_one": "Viršytas {{count}} biudžetas iš {{total}}",
@@ -1863,7 +1865,7 @@
     "targetDate": "Tikslinė data",
     "ofTarget": "iš {{amount}}",
     "reached": "Pasiekta",
-    "empty": "Tikslų dar nėra.",
+    "empty": "Tikslų dar nėra. Pridėkite tikslą tam, kam taupote.",
     "funding": "Pažanga skaičiuojama pagal",
     "fundingModes": {
       "manual": "Mano įvestą sumą",
@@ -1919,8 +1921,8 @@
     "asOf": "Datai",
     "addAsset": "Pridėti turtą",
     "addDebt": "Pridėti skolą",
-    "noAssets": "Turto dar nėra.",
-    "noDebts": "Skolų dar nėra.",
+    "noAssets": "Turto dar nėra. Pridėkite būstą, automobilį ar kitą vertingą daiktą, kuris nėra sąskaita.",
+    "noDebts": "Skolų dar nėra. Pridėkite paskolą ar būsto paskolą ir stebėkite, kaip ji grąžinama.",
     "assetTypes": {
       "property": "Nekilnojamasis turtas",
       "vehicle": "Transporto priemonė",
@@ -2569,7 +2571,7 @@
     "confirmAccountRequired": "Pasirinkite sąskaitą, iš kurios buvo sumokėta.",
     "receivedAmount": "Gauta suma",
     "receivedAmountHint": "Sąskaitų valiutos skiriasi, todėl įveskite gautą sumą.",
-    "empty": "Periodinių įrašų dar nėra.",
+    "empty": "Periodinių įrašų dar nėra. Pridėkite nuomą, prenumeratas ar atlyginimą ir gausite priminimus bei prognozę.",
     "needAccount": "Pirmiausia sukurkite sąskaitą, kad galėtumėte kurti periodinius įrašus.",
     "overdue": "Vėluoja",
     "record": {
@@ -2678,7 +2680,7 @@
   },
   "notifications": {
     "title": "Pranešimai",
-    "empty": "Naujų pranešimų nėra.",
+    "empty": "Visi pranešimai peržiūrėti.",
     "markAllRead": "Pažymėti visus kaip skaitytus",
     "kinds": {
       "billDue": "Artėja periodinio įrašo terminas",
@@ -3353,7 +3355,10 @@
     "pageFailedTitle": "Nepavyko įkelti „Jx Finance“.",
     "pageFailedBody": "Serveris neatsakė. Apskaitoje niekas nepakeista. Bandykite dar kartą arba, jei problema išlieka, perkraukite puslapį.",
     "reload": "Įkelti puslapį iš naujo",
-    "details": "Techninė informacija"
+    "details": "Techninė informacija",
+    "notFoundTitle": "Tokio puslapio nėra.",
+    "notFoundBody": "Nuoroda gali būti pasenusi arba su klaida.",
+    "notFoundHome": "Į suvestinę"
   },
   "validation": {
     "rate": "Įveskite teisingą palūkanų normą, iki 4 skaitmenų po kablelio, pvz., 4,5.",

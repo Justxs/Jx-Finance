@@ -60,7 +60,12 @@ export function RouteError({ title, error }: Readonly<Props>) {
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col items-start justify-center gap-6 px-4 py-10">
-      <BrandMark className="h-14 opacity-30" />
+      <span
+        aria-hidden="true"
+        className="flex size-24 items-center justify-center rounded-full bg-accent"
+      >
+        <BrandMark className="h-12" />
+      </span>
       {message}
     </div>
   );

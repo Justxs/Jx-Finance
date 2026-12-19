@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, type RouterEvents, createRouter } from "@tanstack/react-router";
 import { I18nextProvider } from "react-i18next";
 import { onSessionExpired } from "@/api/client";
+import { NotFound } from "@/components/not-found/not-found";
 import { RouteError } from "@/components/route-error/route-error";
 import { RoutePending } from "@/components/route-pending/route-pending";
 import { Toaster } from "@/components/ui/sonner/sonner";
@@ -25,6 +26,7 @@ const router = createRouter({
   defaultPreloadStaleTime: 0,
   defaultPendingComponent: RoutePending,
   defaultErrorComponent: RouteError,
+  defaultNotFoundComponent: NotFound,
   defaultPendingMs: 200,
   defaultPendingMinMs: 400,
   defaultViewTransition: pageViewTransition,

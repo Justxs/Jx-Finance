@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { usePublicSettings } from "@/hooks/use-settings";
+import { markPath, markViewBox, smallMarkPath, smallMarkViewBox } from "@/lib/brand-mark-paths";
 import { cn } from "@/lib/utils";
-import { markPath, markViewBox, smallMarkPath, smallMarkViewBox } from "./mark-paths";
 
 interface MarkProps {
   className?: string;

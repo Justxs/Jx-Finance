@@ -146,7 +146,7 @@ function viewBox({ x, y, width, height }) {
 }
 
 writeFileSync(
-  resolve(root, "src/components/brand/mark-paths.ts"),
+  resolve(root, "src/lib/brand-mark-paths.ts"),
   `export const markViewBox = "${viewBox(box)}";\n\nexport const markPath =\n  "${path}";\n\nexport const smallMarkViewBox = "${viewBox(smallBox)}";\n\nexport const smallMarkPath =\n  "${smallPath}";\n`,
 );
 writeFileSync(resolve(root, "public/favicon.svg"), favicon);
