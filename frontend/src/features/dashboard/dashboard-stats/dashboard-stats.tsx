@@ -127,7 +127,7 @@ export function DashboardStats({ month, cards }: Readonly<Props>) {
         <dt className="text-sm text-muted-foreground">
           {isCurrent ? t("dashboard.totalBalance") : t("dashboard.balanceAtMonthEnd")}
         </dt>
-        <dd className="mt-1 max-w-full font-serif text-stat font-semibold whitespace-nowrap lining-nums tabular-nums sm:text-stat-lg">
+        <dd className="mt-1 max-w-full font-serif text-stat font-display whitespace-nowrap lining-nums tabular-nums sm:text-stat-lg">
           {money.format(Number(summary.data.totalBalance))}
         </dd>
       </dl>

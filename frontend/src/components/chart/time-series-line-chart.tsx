@@ -123,7 +123,8 @@ export function TimeSeriesLineChart({
               type={curve}
               dataKey={item.key}
               stroke={item.markers ? "none" : item.color}
-              strokeWidth={item === series[0] ? 2 : 1.5}
+              strokeWidth={item === series[0] ? 3 : 2}
+              strokeLinecap="round"
               strokeDasharray={strokePattern(item)}
               dot={
                 item.markers

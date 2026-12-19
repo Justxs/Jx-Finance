@@ -65,7 +65,7 @@ export function SummaryStats({ items, currency, className }: Readonly<Props>) {
           <dt className="text-sm text-muted-foreground">{lead.label}</dt>
           <dd
             className={cn(
-              "mt-1 max-w-full font-serif text-page-title font-semibold lining-nums tabular-nums sm:text-stat",
+              "mt-1 max-w-full font-serif text-page-title font-display lining-nums tabular-nums sm:text-stat",
               lead.text === undefined ? "whitespace-nowrap" : "wrap-break-word",
               toneOf(lead),
             )}

@@ -117,18 +117,18 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
         <ReferenceLine y={0} stroke="var(--rule)" />
         <Bar
           isAnimationActive={false}
-          maxBarSize={14}
+          maxBarSize={18}
           dataKey="income"
           fill={CHART_COLOR_POSITIVE}
-          radius={[1, 1, 0, 0]}
+          radius={[6, 6, 0, 0]}
           shape={partialAwareBar}
         />
         <Bar
           isAnimationActive={false}
-          maxBarSize={14}
+          maxBarSize={18}
           dataKey="expense"
           fill={CHART_COLOR_NEGATIVE}
-          radius={[1, 1, 0, 0]}
+          radius={[6, 6, 0, 0]}
           shape={partialAwareBar}
         />
         {compared ? (
@@ -157,17 +157,18 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
         ) : null}
         <Line
           isAnimationActive={false}
-          type="linear"
+          type="monotone"
           dataKey="net"
           stroke="var(--foreground)"
-          strokeWidth={1.5}
+          strokeWidth={2.5}
+          strokeLinecap="round"
           dot={
             showDots
               ? {
-                  r: 2.5,
+                  r: 3.5,
                   fill: "var(--background)",
                   stroke: "var(--foreground)",
-                  strokeWidth: 1.5,
+                  strokeWidth: 2,
                 }
               : false
           }

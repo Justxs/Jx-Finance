@@ -904,7 +904,7 @@
       "hidden": "Paslėptos"
     },
     "palettes": {
-      "ledger": "Tamsiai mėlyna",
+      "ledger": "Indigo",
       "plum": "Slyvinė",
       "sepia": "Sepija",
       "graphite": "Grafitas"
@@ -916,7 +916,7 @@
     "typeface": "Šriftas",
     "textSize": "Teksto dydis",
     "fonts": {
-      "ledger": "Klasikinis",
+      "ledger": "Apvalus",
       "sans": "Tik beužraitis",
       "serif": "Tik užraitinis",
       "system": "Sistemos šriftas",

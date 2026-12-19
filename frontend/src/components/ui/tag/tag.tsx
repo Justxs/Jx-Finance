@@ -20,7 +20,7 @@ export function Tag({ tone = "neutral", className, children }: Readonly<Props>) 
     <span
       title={typeof children === "string" ? children : undefined}
       className={cn(
-        "inline-flex max-w-full min-w-0 shrink-0 items-center rounded-sm border px-1.5 text-xs leading-5 font-medium whitespace-nowrap",
+        "inline-flex max-w-full min-w-0 shrink-0 items-center rounded-full border px-2 text-xs leading-5 font-bold whitespace-nowrap",
         tones[tone],
         className,
       )}
@@ -39,7 +39,10 @@ interface HintTagProps {
 export function HintTag({ hint, tone, children }: Readonly<HintTagProps>) {
   return (
     <Tooltip content={hint}>
-      <button type="button" className="inline-flex max-w-full cursor-default rounded-sm focus-ring">
+      <button
+        type="button"
+        className="inline-flex max-w-full cursor-default rounded-full focus-ring"
+      >
         <Tag tone={tone}>
           {children}
           <span className="sr-only">. {hint}</span>

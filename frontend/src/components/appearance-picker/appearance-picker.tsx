@@ -243,10 +243,7 @@ export function AppearancePicker() {
           optionLabel={(option) => t(`typography.fonts.${option}`)}
           optionProps={(option) => ({ "data-font": option, className: "font-sans" })}
           renderSample={() => (
-            <span
-              aria-hidden="true"
-              className="shrink-0 font-serif text-xl leading-6 font-semibold"
-            >
+            <span aria-hidden="true" className="shrink-0 font-serif text-xl leading-6 font-display">
               Ag
             </span>
           )}

@@ -137,7 +137,7 @@ export function NetWorthCard({
   return (
     <ShowcaseCard aria-labelledby={titleId} className={className} delay={delay}>
       <CardTitle id={titleId}>{t("landing.showcase.netWorth")}</CardTitle>
-      <p className="mt-1 font-serif text-stat font-semibold tabular-nums">{money.whole(latest)}</p>
+      <p className="mt-1 font-serif text-stat font-display tabular-nums">{money.whole(latest)}</p>
       <p className="text-xs text-muted-foreground">
         <span className="font-semibold text-income tabular-nums">{money.signedWhole(change)}</span>{" "}
         {t("landing.showcase.thisMonth")}

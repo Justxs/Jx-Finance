@@ -39,7 +39,7 @@ function Statement() {
       aria-labelledby={titleId}
       className={cn(landingColumn, "pt-12 pb-12 sm:pb-16 lg:pt-56")}
     >
-      <h2 id={titleId} className="font-serif text-page-title font-semibold">
+      <h2 id={titleId} className="font-serif text-page-title font-display">
         {t("landing.statement.title")}
       </h2>
       <dl className="mt-5 divide-y divide-border border-y border-rule">
@@ -54,7 +54,7 @@ function Statement() {
             <dd className="col-span-2 col-start-1 row-start-2 max-w-prose text-sm text-muted-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1">
               {t(`landing.statement.${fact.key}.text`)}
             </dd>
-            <dd className="col-start-2 row-start-1 text-right font-serif text-stat font-semibold tabular-nums sm:col-start-3">
+            <dd className="col-start-2 row-start-1 text-right font-serif text-stat font-display tabular-nums sm:col-start-3">
               {"price" in fact ? euros.format(fact.figure) : number.format(fact.figure)}
             </dd>
           </div>
@@ -70,7 +70,7 @@ function FeatureOverview() {
 
   return (
     <section aria-labelledby={titleId} className={cn(landingColumn, "pb-12 sm:pb-16")}>
-      <h2 id={titleId} className="font-serif text-page-title font-semibold">
+      <h2 id={titleId} className="font-serif text-page-title font-display">
         {t("landing.overview")}
       </h2>
       <div className="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -121,7 +121,7 @@ export function LandingPage() {
       )}
     >
       <div className="on-hero lg:pt-4">
-        <h1 className="font-serif text-stat-lg font-semibold text-balance sm:text-display-sm">
+        <h1 className="font-serif text-stat-lg font-display text-balance sm:text-display-sm">
           {t("landing.title")}
         </h1>
         <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-muted-foreground">

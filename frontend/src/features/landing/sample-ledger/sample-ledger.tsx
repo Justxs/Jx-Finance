@@ -148,7 +148,7 @@ export function SampleLedger({
           {t("landing.sample.net")}
         </span>
         <span className="min-w-0">
-          <span className="block text-right font-serif text-stat font-semibold whitespace-nowrap text-income tabular-nums">
+          <span className="block text-right font-serif text-stat font-display whitespace-nowrap text-income tabular-nums">
             {format(net)}
           </span>
           <span

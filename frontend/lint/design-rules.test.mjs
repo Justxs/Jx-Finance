@@ -13,20 +13,6 @@ function rule(name) {
   return plugin.rules[name];
 }
 
-tester.run("no-rounded-full", rule("no-rounded-full"), {
-  valid: [
-    `<div className="rounded-lg" />`,
-    `const tag = "rounded-sm text-xs";`,
-    `const words = "a full rounded answer";`,
-  ],
-  invalid: [
-    { code: `<div className="size-2 rounded-full" />`, errors: 1 },
-    { code: `cn("flex", open && "hover:rounded-full")`, errors: 1 },
-    { code: `const c = \`rounded-t-full \${x}\`;`, errors: 1 },
-    { code: `cva("base", { variants: { size: { dot: "!rounded-full" } } })`, errors: 1 },
-  ],
-});
-
 tester.run("no-transition-all", rule("no-transition-all"), {
   valid: [`<div className="transition-colors duration-base" />`, `const c = "transition-reveal";`],
   invalid: [

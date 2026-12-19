@@ -83,7 +83,7 @@ function MonthHeader({ month, current, onChange }: Readonly<MonthHeaderProps>) {
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <h1
         aria-live="polite"
-        className="min-w-0 font-serif text-stat-lg font-semibold wrap-break-word lining-nums first-letter:uppercase"
+        className="min-w-0 font-serif text-stat-lg font-display wrap-break-word lining-nums first-letter:uppercase"
       >
         {monthName(month)}
       </h1>

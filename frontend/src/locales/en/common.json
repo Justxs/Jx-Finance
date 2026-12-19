@@ -844,7 +844,7 @@
       "hidden": "Hidden"
     },
     "palettes": {
-      "ledger": "Ledger navy",
+      "ledger": "Indigo",
       "plum": "Plum",
       "sepia": "Sepia",
       "graphite": "Graphite"
@@ -856,7 +856,7 @@
     "typeface": "Typeface",
     "textSize": "Text size",
     "fonts": {
-      "ledger": "Classic",
+      "ledger": "Rounded",
       "sans": "Sans only",
       "serif": "Serif only",
       "system": "System",
