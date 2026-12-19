@@ -33,7 +33,7 @@ export function ShowcaseCard({ className, delay = 0, style, ...props }: Readonly
       data-slot="showcase-card"
       style={{ "--card-delay": `${delay}ms`, ...style }}
       className={cn(
-        "@container min-w-0 rounded-lg bg-card p-5 text-card-foreground shadow-xl ring-1 ring-foreground/10 motion-safe:animate-card-in sm:p-6 dark:ring-foreground/20 motion-safe:[&_[data-slot=meter-fill]]:meters-grow",
+        "@container min-w-0 rounded-xl border-2 border-edge bg-card p-5 text-card-foreground shadow-pop-lg motion-safe:animate-card-in sm:p-6 motion-safe:[&_[data-slot=meter-fill]]:meters-grow",
         className,
       )}
       {...props}
@@ -137,7 +137,7 @@ export function NetWorthCard({
   return (
     <ShowcaseCard aria-labelledby={titleId} className={className} delay={delay}>
       <CardTitle id={titleId}>{t("landing.showcase.netWorth")}</CardTitle>
-      <p className="mt-1 font-serif text-stat font-semibold tabular-nums">{money.whole(latest)}</p>
+      <p className="mt-1 font-serif text-stat font-display tabular-nums">{money.whole(latest)}</p>
       <p className="text-xs text-muted-foreground">
         <span className="font-semibold text-income tabular-nums">{money.signedWhole(change)}</span>{" "}
         {t("landing.showcase.thisMonth")}

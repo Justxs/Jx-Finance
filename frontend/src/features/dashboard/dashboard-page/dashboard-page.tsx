@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { SlidersHorizontal } from "lucide-react";
-import { useRef } from "react";
+import { Fragment, type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDashboardLayoutSuspense, getGettingStartedSuspenseQueryOptions } from "@/api/generated";
+import type { DashboardCard as DashboardCardKey } from "@/api/generated/model";
 import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { DocumentTitle } from "@/components/page-header/page-header";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
@@ -27,9 +28,19 @@ const MONTH_STEP_WAIT = 300;
 
 interface ContentProps {
   month: string;
+  monthClose: ReactNode;
 }
 
-function DashboardContent({ month }: Readonly<ContentProps>) {
+function setupAfterSummary(cards: DashboardCardKey[]) {
+  if (!cards.includes("summary") || !cards.includes("gettingStarted")) {
+    return cards;
+  }
+  const rest = cards.filter((card) => card !== "gettingStarted");
+  const after = rest.indexOf("summary") + 1;
+  return [...rest.slice(0, after), "gettingStarted" as const, ...rest.slice(after)];
+}
+
+function DashboardContent({ month, monthClose }: Readonly<ContentProps>) {
   const { t } = useTranslation();
   const layout = useDashboardLayoutSuspense().data;
   const current = month === currentMonthKey(useTodayDate());
@@ -42,22 +53,36 @@ function DashboardContent({ month }: Readonly<ContentProps>) {
     layout.isDefault &&
     current &&
     setup.data?.some((item) => item.step === "addAccount" && !item.done);
-  const cards = firstAccount
-    ? ordered.filter((card) => card === "gettingStarted" || card === "summary")
-    : ordered;
+  let cards = ordered;
+  if (firstAccount) {
+    cards = ordered.filter((card) => card === "gettingStarted" || card === "summary");
+  } else if (layout.isDefault) {
+    cards = setupAfterSummary(ordered);
+  }
+
+  const closeStrip = firstAccount ? null : <div className="w-full empty:hidden">{monthClose}</div>;
 
   if (cards.length === 0) {
     return (
-      <Section as="div" className="flex flex-wrap items-center justify-between gap-3">
-        <EmptyText>{t("dashboard.layout.allHidden")}</EmptyText>
-      </Section>
+      <div className={dashboardGrid}>
+        {closeStrip}
+        <Section as="div" className="flex w-full flex-wrap items-center justify-between gap-3">
+          <EmptyText>{t("dashboard.layout.allHidden")}</EmptyText>
+        </Section>
+      </div>
     );
   }
 
+  const closeAfter = cards.includes("summary") ? "summary" : undefined;
+
   return (
     <div className={dashboardGrid}>
+      {closeAfter ? null : closeStrip}
       {cards.map((card) => (
-        <DashboardCard key={card} card={card} cards={cards} month={month} />
+        <Fragment key={card}>
+          <DashboardCard card={card} cards={cards} month={month} />
+          {card === closeAfter ? closeStrip : null}
+        </Fragment>
       ))}
     </div>
   );
@@ -83,7 +108,7 @@ function MonthHeader({ month, current, onChange }: Readonly<MonthHeaderProps>) {
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <h1
         aria-live="polite"
-        className="min-w-0 font-serif text-stat-lg font-semibold wrap-break-word lining-nums first-letter:uppercase"
+        className="min-w-0 font-serif text-stat-lg font-display wrap-break-word lining-nums first-letter:uppercase"
       >
         {monthName(month)}
       </h1>
@@ -146,13 +171,20 @@ export function DashboardPage() {
       <MonthHeader month={stepped.draft} current={current} onChange={stepped.change} />
 
       <StaleRegion stale={stale} className="space-y-6">
-        {shown.month === current ? <MonthClosePrompt /> : <MonthCloseLine month={shown.month} />}
-
         <QueryBoundary
           fallback={<DashboardSkeleton />}
           errorSubject={t("dashboard.layout.subject")}
         >
-          <DashboardContent month={shown.month} />
+          <DashboardContent
+            month={shown.month}
+            monthClose={
+              shown.month === current ? (
+                <MonthClosePrompt />
+              ) : (
+                <MonthCloseLine month={shown.month} />
+              )
+            }
+          />
         </QueryBoundary>
       </StaleRegion>
     </div>

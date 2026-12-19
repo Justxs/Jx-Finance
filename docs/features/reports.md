@@ -92,7 +92,7 @@ The trend keeps the bucket size the chosen range decides (daily up to 62 days, m
 
 The server answers amounts, not differences. The client subtracts and divides in one place, `changeOf` in `src/lib/comparison.ts`, which returns the amount, a percentage and a direction. When the earlier amount is zero there is no percentage to compute, and the page says "up from nothing" instead of inventing an infinity; a fall *to* zero is an ordinary −100%, because its base is real. Zero against zero is flat and also has no percentage.
 
-`ChangeBadge` renders that verdict. Better and worse never depend on colour alone: the badge carries an arrow that points up, down or sideways, the amount always carries its own `+` or `−`, and a screen reader hears "better than the earlier period", "worse than the earlier period" or "unchanged from the earlier period". Whether up is better is per figure — more income is better, more spending is worse — so income, expense, net and the two breakdowns each say which direction they want.
+`ChangeBadge` renders that verdict. Better and worse never depend on colour alone: the badge carries an arrow that points up, down or sideways and is the only part in the verdict's colour (green, red or muted), the amount always carries its own `+` or `−` and stays ink, so a rise in spending never reads as a red "+" next to green income figures, and a screen reader hears "better than the earlier period", "worse than the earlier period" or "unchanged from the earlier period". Whether up is better is per figure — more income is better, more spending is worse — so income, expense, net and the two breakdowns each say which direction they want.
 
 ### The cost
 

@@ -1,13 +1,13 @@
+import { Link } from "@tanstack/react-router";
 import { FileUp, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog/confirm-delete-dialog";
 import { PageHeader } from "@/components/page-header/page-header";
 import { Pagination } from "@/components/pagination/pagination";
-import { Button } from "@/components/ui/button/button";
+import { Button, buttonVariants } from "@/components/ui/button/button";
 import { EmptyText } from "@/components/ui/empty-text/empty-text";
 import { Input } from "@/components/ui/input/input";
 import { Section } from "@/components/ui/section/section";
-import { TextLink } from "@/components/ui/text-link/text-link";
 import { ImportDialog } from "@/features/imports/import-dialog/import-dialog";
 import { ActiveFilters } from "@/features/transactions/active-filters/active-filters";
 import { SelectionToolbar } from "@/features/transactions/selection-toolbar/selection-toolbar";
@@ -86,104 +86,105 @@ export function TransactionsPage() {
       </PageHeader>
 
       {accounts.length === 0 ? (
-        <EmptyText
-          size="sm"
-          action={
-            <TextLink to="/accounts" search={{ new: "account" }}>
-              {t("accounts.add")}
-            </TextLink>
-          }
-        >
-          {t("transactions.needAccount")}
-        </EmptyText>
-      ) : null}
-
-      <Section className="space-y-2">
-        <ActiveFilters filters={filters} tags={tags} />
-        <div data-slot="ledger-tools" className="grid items-start">
-          <div
-            className={cn(
-              "col-start-1 row-start-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1",
-              selecting && "md:invisible",
-            )}
+        <Section as="div">
+          <EmptyText
+            action={
+              <Link to="/accounts" search={{ new: "account" }} className={buttonVariants()}>
+                {t("accounts.add")}
+              </Link>
+            }
           >
-            <Input
-              type="search"
-              className="min-w-36 flex-1 md:max-w-80"
-              aria-label={search.placeholder}
-              placeholder={search.placeholder}
-              value={text.draft}
-              onChange={(event) => text.change(event.target.value)}
+            {t("transactions.needAccount")}
+          </EmptyText>
+        </Section>
+      ) : (
+        <Section className="space-y-2">
+          <ActiveFilters filters={filters} tags={tags} />
+          <div data-slot="ledger-tools" className="grid items-start">
+            <div
+              className={cn(
+                "col-start-1 row-start-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1",
+                selecting && "md:invisible",
+              )}
+            >
+              <Input
+                type="search"
+                className="min-w-36 flex-1 md:max-w-80"
+                aria-label={search.placeholder}
+                placeholder={search.placeholder}
+                value={text.draft}
+                onChange={(event) => text.change(event.target.value)}
+              />
+              <TransactionsTotals params={filterParams} stale={stale} />
+              <TransactionsFiltersDialog filters={filters} tags={tags} className="md:hidden" />
+            </div>
+            <SelectionToolbar
+              key={selecting ? "selecting" : "idle"}
+              className="col-start-1 row-start-1"
+              selected={selectedItems}
+              categories={categories}
+              tags={tags}
+              accounts={accounts}
+              pending={mutations.bulkCategory.isPending}
+              tagPending={mutations.bulkTag.isPending}
+              movePending={mutations.bulkMove.isPending}
+              deletePending={mutations.bulkDelete.isPending}
+              onApply={(categoryId) =>
+                mutations.bulkCategory.mutate({ data: { transactionIds: selectedIds, categoryId } })
+              }
+              onApplyTags={(tagIds) =>
+                mutations.bulkTag.mutate({ data: { transactionIds: selectedIds, tagIds } })
+              }
+              onMove={(accountId) =>
+                mutations.bulkMove.mutate({ data: { transactionIds: selectedIds, accountId } })
+              }
+              onDelete={() => bulkDelete.setIds(selectedIds)}
+              onGroup={() =>
+                groups.openGroupDialog({ kind: "selection", transactionIds: selectedIds })
+              }
+              onClear={selection.clear}
             />
-            <TransactionsTotals params={filterParams} stale={stale} />
-            <TransactionsFiltersDialog filters={filters} tags={tags} className="md:hidden" />
           </div>
-          <SelectionToolbar
-            key={selecting ? "selecting" : "idle"}
-            className="col-start-1 row-start-1"
-            selected={selectedItems}
-            categories={categories}
-            tags={tags}
-            accounts={accounts}
-            pending={mutations.bulkCategory.isPending}
-            tagPending={mutations.bulkTag.isPending}
-            movePending={mutations.bulkMove.isPending}
-            deletePending={mutations.bulkDelete.isPending}
-            onApply={(categoryId) =>
-              mutations.bulkCategory.mutate({ data: { transactionIds: selectedIds, categoryId } })
-            }
-            onApplyTags={(tagIds) =>
-              mutations.bulkTag.mutate({ data: { transactionIds: selectedIds, tagIds } })
-            }
-            onMove={(accountId) =>
-              mutations.bulkMove.mutate({ data: { transactionIds: selectedIds, accountId } })
-            }
-            onDelete={() => bulkDelete.setIds(selectedIds)}
-            onGroup={() =>
-              groups.openGroupDialog({ kind: "selection", transactionIds: selectedIds })
-            }
-            onClear={selection.clear}
-          />
-        </div>
 
-        <div className="hidden md:block">
-          <TransactionsTable
-            rows={groups.rows}
-            groups={groups.handlers}
-            columns={columns}
-            isPlaceholder={stale}
-            columnFilters={columnHeaders.byColumn}
-            columnAriaSort={columnHeaders.ariaSortByColumn}
-            filtered={columnHeaders.active}
-            onClearFilters={columnHeaders.clearAll}
-            selection={{
-              selectedIds: selection.selectedIds,
-              selectableIds,
-              rowLabel,
-              onToggle: (id, selected, extend) =>
-                selection.toggle(selectableIds, id, selected, extend),
-              onTogglePage: (selected) => selection.togglePage(selectableIds, selected),
-            }}
-          />
-        </div>
-        <div className="md:hidden">
-          <TransactionsList
-            rows={groups.rows}
-            groups={groups.handlers}
-            isPlaceholder={stale}
-            filtered={columnHeaders.active}
-            onClearFilters={columnHeaders.clearAll}
-            {...rowHandlers}
-          />
-        </div>
+          <div className="hidden md:block">
+            <TransactionsTable
+              rows={groups.rows}
+              groups={groups.handlers}
+              columns={columns}
+              isPlaceholder={stale}
+              columnFilters={columnHeaders.byColumn}
+              columnAriaSort={columnHeaders.ariaSortByColumn}
+              filtered={columnHeaders.active}
+              onClearFilters={columnHeaders.clearAll}
+              selection={{
+                selectedIds: selection.selectedIds,
+                selectableIds,
+                rowLabel,
+                onToggle: (id, selected, extend) =>
+                  selection.toggle(selectableIds, id, selected, extend),
+                onTogglePage: (selected) => selection.togglePage(selectableIds, selected),
+              }}
+            />
+          </div>
+          <div className="md:hidden">
+            <TransactionsList
+              rows={groups.rows}
+              groups={groups.handlers}
+              isPlaceholder={stale}
+              filtered={columnHeaders.active}
+              onClearFilters={columnHeaders.clearAll}
+              {...rowHandlers}
+            />
+          </div>
 
-        <Pagination
-          page={paging.page}
-          pages={paging.pages}
-          range={{ total: paging.total, pageSize: paging.pageSize }}
-          onPageChange={paging.goToPage}
-        />
-      </Section>
+          <Pagination
+            page={paging.page}
+            pages={paging.pages}
+            range={{ total: paging.total, pageSize: paging.pageSize, rows: true }}
+            onPageChange={paging.goToPage}
+          />
+        </Section>
+      )}
 
       {formSection.dialogs}
       {rowDialogs.dialogs}

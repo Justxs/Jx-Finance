@@ -56,7 +56,7 @@ export function HubTabs({ current, pages }: Readonly<Props>) {
             {active ? (
               <span
                 aria-hidden="true"
-                className="hub-tab-indicator absolute inset-x-0 bottom-0 h-0.5 bg-foreground"
+                className="hub-tab-indicator absolute inset-x-0 bottom-0 h-1 rounded-full bg-primary"
                 style={{ "--hub-tab-indicator": `hub-tab-indicator-${current.hub}` }}
               />
             ) : null}

@@ -42,8 +42,8 @@ export const Default = meta.story({
     await expect(canvas.getByRole("radio", { name: "Light" })).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "English" })).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "Shown" })).toBeChecked();
-    await expect(canvas.getByRole("radio", { name: "Ledger navy" })).toBeChecked();
-    await expect(canvas.getByRole("radio", { name: "Classic" })).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Indigo" })).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Rounded" })).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "Default" })).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "Full amount" })).toBeChecked();
   },
@@ -58,7 +58,7 @@ export const ChoosePalette = meta.story({
     await userEvent.click(canvas.getByRole("radio", { name: "Sepia" }));
     await expect(canvas.getByRole("radio", { name: "Sepia" })).toBeChecked();
     await expect(document.documentElement.dataset.palette).toBe("sepia");
-    await userEvent.click(canvas.getByRole("radio", { name: "Ledger navy" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Indigo" }));
     await expect(document.documentElement.dataset.palette).toBeUndefined();
   },
 });
@@ -70,7 +70,7 @@ export const ChooseFontAndSize = meta.story({
     await expect(canvas.getByRole("radio", { name: "System" })).toBeChecked();
     await expect(document.documentElement.dataset.font).toBe("system");
     await expect(document.documentElement.dataset.textSize).toBe("large");
-    await userEvent.click(canvas.getByRole("radio", { name: "Classic" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Rounded" }));
     await userEvent.click(canvas.getByRole("radio", { name: "Default" }));
     await expect(document.documentElement.dataset.font).toBeUndefined();
     await expect(document.documentElement.dataset.textSize).toBeUndefined();

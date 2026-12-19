@@ -1,4 +1,5 @@
 export const navLinkClass =
-  "nav-link rounded-md border border-transparent text-sm text-muted-foreground transition-colors duration-base ease-out-expo hover:bg-accent hover:text-foreground focus-ring";
+  "nav-link rounded-xl border-2 border-transparent text-sm font-semibold text-muted-foreground transition-colors duration-base ease-out-expo hover:bg-accent hover:text-accent-foreground focus-ring";
 
-export const navLinkActiveClass = "border-primary/30! bg-primary/10! font-semibold text-primary!";
+export const navLinkActiveClass =
+  "border-edge! bg-card! font-bold text-foreground! shadow-pop-sm hover:bg-card hover:text-foreground";

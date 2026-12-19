@@ -904,7 +904,7 @@
       "hidden": "Paslėptos"
     },
     "palettes": {
-      "ledger": "Tamsiai mėlyna",
+      "ledger": "Indigo",
       "plum": "Slyvinė",
       "sepia": "Sepija",
       "graphite": "Grafitas"
@@ -916,7 +916,7 @@
     "typeface": "Šriftas",
     "textSize": "Teksto dydis",
     "fonts": {
-      "ledger": "Klasikinis",
+      "ledger": "Apvalus",
       "sans": "Tik beužraitis",
       "serif": "Tik užraitinis",
       "system": "Sistemos šriftas",
@@ -2707,6 +2707,10 @@
     "budgetWarning": "{{period}} limitas: panaudota {{percent}} %",
     "budgetExceeded": "{{period}} limitas pasiektas",
     "titleWithCount": "Pranešimai, neskaitytų: {{count}}",
+    "unreadSuffix_one": "neskaitytas",
+    "unreadSuffix_few": "neskaityti",
+    "unreadSuffix_many": "neskaityto",
+    "unreadSuffix_other": "neskaitytų",
     "unavailable": "Nepavyko įkelti pranešimų",
     "monthReadyToClose": "{{month}} baigėsi: peržiūrėkite ir uždarykite mėnesį",
     "monthlyDigest": "Pajamos {{income}}, išlaidos {{expense}}, balansas {{net}}",
@@ -3365,6 +3369,7 @@
   "pagination": {
     "pageOf": "Puslapis {{page}} iš {{pages}}",
     "range": "{{from}}–{{to}} iš {{total}}",
+    "rowRange": "Eilutės {{from}}–{{to}} iš {{total}}",
     "page": "Puslapis",
     "ofPages": "iš {{pages}}"
   },
@@ -3812,6 +3817,8 @@
       "review": "Peržiūrėti mėnesį",
       "hide": "Ne dabar",
       "hideLabel": "Slėpti iki kito mėnesio",
+      "showMore": "Rodyti išsamiau",
+      "showLess": "Rodyti mažiau",
       "net": "Balansas · {{month}}",
       "kept": "Sutaupyta pajamų · {{month}}",
       "spent": "Išleista pajamų · {{month}}",

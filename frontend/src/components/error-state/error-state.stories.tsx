@@ -21,7 +21,7 @@ const meta = preview.meta({
   args: { onRetry: fn() },
   decorators: [
     (Story) => (
-      <Card as="section" className="w-[min(90vw,32rem)]">
+      <Card as="section" className="w-[min(90vw,32rem)] p-5">
         <Story />
       </Card>
     ),

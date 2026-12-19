@@ -26,7 +26,7 @@ function HeaderRow({ heading, actions }: Readonly<HeaderRowProps>) {
 type Hub = NonNullable<ReturnType<typeof useHubTabs>>;
 
 const titleClass =
-  "min-w-0 font-serif text-page-title font-semibold text-balance wrap-break-word lining-nums";
+  "min-w-0 font-serif text-page-title font-display text-balance wrap-break-word lining-nums";
 
 function HubHeader({ hub, children }: Readonly<{ hub: Hub; children?: ReactNode }>) {
   const { t } = useTranslation();

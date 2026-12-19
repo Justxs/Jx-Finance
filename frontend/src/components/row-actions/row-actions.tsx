@@ -104,7 +104,7 @@ export function RowActions({
         all.map(({ icon: Icon, ...action }) => (
           <Button
             key={action.label}
-            variant="ghost"
+            variant={action.destructive ? "ghost-destructive" : "ghost"}
             size={size}
             pending={action.pending}
             disabled={action.disabled}

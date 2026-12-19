@@ -151,7 +151,7 @@ export const LowBalanceForecast = meta.story({
 
     await expect(entry).toHaveTextContent("Swedbank einamoji");
     await expect(entry).toHaveTextContent(
-      /Forecast to go below zero on Oct 1, 2026, lowest -€361.19/u,
+      /Forecast to go below zero on Oct 1, 2026, lowest −€361.19/u,
     );
     await expect(entry).toHaveAttribute("href", expect.stringContaining("/accounts"));
   },

@@ -1,10 +1,9 @@
-import { type LinkOptions, linkOptions } from "@tanstack/react-router";
+import { Link, type LinkOptions, linkOptions } from "@tanstack/react-router";
 import { CircleCheck, CircleDashed } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { MonthChecklist } from "@/api/generated/model";
-import { Button } from "@/components/ui/button/button";
+import { Button, buttonVariants } from "@/components/ui/button/button";
 import { Rows } from "@/components/ui/rows/rows";
-import { TextLink } from "@/components/ui/text-link/text-link";
 import { useIsoDate, useMoney } from "@/hooks/use-formatters";
 import { monthBounds, monthDate } from "@/lib/calendar";
 import { needsReconciling } from "@/lib/month-close";
@@ -70,9 +69,13 @@ function ActionControl({ action, first }: Readonly<{ action: Action; first: bool
     );
   }
   return (
-    <TextLink {...action.link} {...control}>
+    <Link
+      {...action.link}
+      className={buttonVariants({ variant: "outline", size: "sm" })}
+      {...control}
+    >
       {action.label}
-    </TextLink>
+    </Link>
   );
 }
 

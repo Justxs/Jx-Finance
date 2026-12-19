@@ -64,7 +64,7 @@ export function Brand({
         aria-hidden="true"
         title={name ?? undefined}
         className={cn(
-          "max-w-full font-serif leading-tight font-semibold tracking-tight",
+          "max-w-full font-serif leading-tight font-display tracking-tight",
           stacked ? "line-clamp-2 wrap-break-word" : "truncate",
           sizes[size].text,
         )}

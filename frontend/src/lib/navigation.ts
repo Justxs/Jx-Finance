@@ -229,4 +229,12 @@ function isPathIn(pathname: string, to: string) {
 }
 
 export const sidebarRowClass =
-  "flex items-center gap-3 rounded-md border border-transparent px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-ring";
+  "flex items-center gap-3 rounded-xl border-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors duration-base ease-out-expo hover:bg-accent hover:text-accent-foreground focus-ring";
+
+export function centerInStrip(link: HTMLElement | null) {
+  const strip = link?.closest("nav");
+  if (!link || !strip || strip.scrollWidth <= strip.clientWidth) {
+    return;
+  }
+  strip.scrollLeft = link.offsetLeft - (strip.clientWidth - link.offsetWidth) / 2;
+}

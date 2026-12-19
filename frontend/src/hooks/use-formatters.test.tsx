@@ -231,7 +231,7 @@ describe("hidden amounts", () => {
     const money = hook(() => useMoney());
 
     expect(money.format(1234.5)).toBe(`€${AMOUNT_MASK}`);
-    expect(money.format(-1234.5)).toBe(`-€${AMOUNT_MASK}`);
+    expect(money.format(-1234.5)).toBe(`−€${AMOUNT_MASK}`);
     expect(money.format(10, "usd")).toBe(`$${AMOUNT_MASK}`);
     expect(money.formatSigned(12)).toBe(`+€${AMOUNT_MASK}`);
     expect(money.formatSigned(-12)).toBe(`−€${AMOUNT_MASK}`);
@@ -252,7 +252,7 @@ describe("hidden amounts", () => {
     const english = hook(() => useAxisMoney());
 
     expect(english.format(1500)).toBe(`€${AMOUNT_MASK}`);
-    expect(english.format(-2_000_000)).toBe(`-€${AMOUNT_MASK}`);
+    expect(english.format(-2_000_000)).toBe(`−€${AMOUNT_MASK}`);
 
     await i18n.changeLanguage("lt");
     const lithuanian = hook(() => useAxisMoney());
@@ -270,7 +270,7 @@ describe("hidden amounts", () => {
 
     expect(hook(() => usePriceFormat())(98.4, "eur")).toBe(`€${AMOUNT_MASK}`);
     expect(hook(() => useQuantityFormat()).format(1200)).toBe(AMOUNT_MASK);
-    expect(hook(() => useMaskedNumber()).format(-3.5)).toBe(`-${AMOUNT_MASK}`);
+    expect(hook(() => useMaskedNumber()).format(-3.5)).toBe(`−${AMOUNT_MASK}`);
   });
 
   test("ratios, percentages and plain numbers stay visible", () => {
@@ -285,7 +285,7 @@ describe("hidden amounts", () => {
     hideAmounts();
     hideAmounts(false);
 
-    expect(hook(() => useMoney()).format(-1234.5)).toBe("-€1,234.50");
+    expect(hook(() => useMoney()).format(-1234.5)).toBe("−€1,234.50");
     expect(hook(() => useAxisMoney()).format(1500)).toBe("€1.5K");
     expect(hook(() => usePriceFormat())(0.12345, "usd")).toBe("$0.1235");
     expect(hook(() => useQuantityFormat()).format(0.123456789)).toBe("0.12345679");

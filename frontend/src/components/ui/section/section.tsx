@@ -5,7 +5,7 @@ import { type PolymorphicProps, splitAs } from "@/lib/polymorphic";
 import { cn } from "@/lib/utils";
 
 const surface =
-  "min-w-0 rounded-lg bg-muted/50 p-5 sm:p-6 dark:bg-card [:is([data-surface],[role=dialog])_&]:rounded-none [:is([data-surface],[role=dialog])_&]:bg-transparent [:is([data-surface],[role=dialog])_&]:p-0 dark:[:is([data-surface],[role=dialog])_&]:bg-transparent";
+  "min-w-0 rounded-xl border-2 border-edge bg-card p-4 shadow-pop sm:p-6 [:is([data-surface],[role=dialog])_&]:rounded-none [:is([data-surface],[role=dialog])_&]:border-0 [:is([data-surface],[role=dialog])_&]:bg-transparent [:is([data-surface],[role=dialog])_&]:p-0 [:is([data-surface],[role=dialog])_&]:shadow-none";
 
 type SectionProps = PolymorphicProps<"section", "div" | "form" | typeof Rows | typeof SplitColumns>;
 
@@ -27,7 +27,7 @@ export function SectionTitle({
   return (
     <Heading
       data-slot="section-title"
-      className={cn("text-lg leading-6 font-semibold", className)}
+      className={cn("text-lg leading-6 font-extrabold", className)}
       {...props}
     >
       {children}

@@ -844,7 +844,7 @@
       "hidden": "Hidden"
     },
     "palettes": {
-      "ledger": "Ledger navy",
+      "ledger": "Indigo",
       "plum": "Plum",
       "sepia": "Sepia",
       "graphite": "Graphite"
@@ -856,7 +856,7 @@
     "typeface": "Typeface",
     "textSize": "Text size",
     "fonts": {
-      "ledger": "Classic",
+      "ledger": "Rounded",
       "sans": "Sans only",
       "serif": "Serif only",
       "system": "System",
@@ -2607,6 +2607,8 @@
     "budgetWarning": "{{period}} limit: {{percent}}% used",
     "budgetExceeded": "{{period}} limit reached",
     "titleWithCount": "Notifications, {{count}} unread",
+    "unreadSuffix_one": "unread",
+    "unreadSuffix_other": "unread",
     "unavailable": "Notifications could not be loaded",
     "monthReadyToClose": "{{month}} has ended and is ready to close",
     "monthlyDigest": "Income {{income}}, expenses {{expense}}, net {{net}}",
@@ -3241,6 +3243,7 @@
   "pagination": {
     "pageOf": "Page {{page}} of {{pages}}",
     "range": "{{from}}–{{to}} of {{total}}",
+    "rowRange": "Rows {{from}}–{{to}} of {{total}}",
     "page": "Page",
     "ofPages": "of {{pages}}"
   },
@@ -3659,8 +3662,8 @@
       },
       "notEnded": "Review it now; you can close it once it has ended.",
       "ready": "Everything is in order.",
-      "attention_one": "{{count}} thing needs attention before you close.",
-      "attention_other": "{{count}} things need attention before you close.",
+      "attention_one": "{{count}} checklist step needs attention before you close.",
+      "attention_other": "{{count}} checklist steps need attention before you close.",
       "closedOn": "Closed on {{date}}.",
       "changedSince": "Closed on {{date}}. Something dated in it has changed since: re-close to accept it, or reopen."
     },
@@ -3676,6 +3679,8 @@
       "review": "Review month",
       "hide": "Not now",
       "hideLabel": "Hide until next month",
+      "showMore": "Show details",
+      "showLess": "Show less",
       "net": "{{month}} net",
       "kept": "Income kept in {{month}}",
       "spent": "Income spent in {{month}}",

@@ -148,31 +148,37 @@ function MonthBody({ month }: Readonly<{ month: string }>) {
       />
 
       {closed ? null : (
-        <div ref={lines} className="space-y-5">
-          {checklist.accounts.length > 0 ? (
-            <TitledSection title={t("monthClose.page.statements")} bodyGap="sm">
+        <Section as="div">
+          <div ref={lines} className="divide-y *:py-5 *:first:pt-0 *:last:pb-0 sm:*:py-6">
+            {checklist.accounts.length > 0 ? (
+              <TitledSection title={t("monthClose.page.statements")} bodyGap="sm">
+                <CloseChecklist
+                  month={month}
+                  checklist={checklist}
+                  kinds={["accounts"]}
+                  onImport={(accountId) => setImporting({ accountId })}
+                  onReconcile={setReconcileId}
+                />
+              </TitledSection>
+            ) : null}
+            <UncategorizedLines month={month} count={checklist.uncategorized} />
+            {checklist.unconfirmedRecurring === null ? null : (
+              <BillsDueLines
+                month={month}
+                monthEnd={review.monthEnd}
+                accounts={accounts}
+                checklist={checklist}
+              />
+            )}
+            <TitledSection title={t("monthClose.page.review")} bodyGap="sm">
               <CloseChecklist
                 month={month}
                 checklist={checklist}
-                kinds={["accounts"]}
-                onImport={(accountId) => setImporting({ accountId })}
-                onReconcile={setReconcileId}
+                kinds={["unusual", "duplicates"]}
               />
             </TitledSection>
-          ) : null}
-          <UncategorizedLines month={month} count={checklist.uncategorized} />
-          {checklist.unconfirmedRecurring === null ? null : (
-            <BillsDueLines
-              month={month}
-              monthEnd={review.monthEnd}
-              accounts={accounts}
-              checklist={checklist}
-            />
-          )}
-          <TitledSection title={t("monthClose.page.review")} bodyGap="sm">
-            <CloseChecklist month={month} checklist={checklist} kinds={["unusual", "duplicates"]} />
-          </TitledSection>
-        </div>
+          </div>
+        </Section>
       )}
 
       <CloseForm key={`${month}-${review.closedAt ?? ""}`} month={month} review={review} />

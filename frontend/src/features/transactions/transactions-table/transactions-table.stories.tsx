@@ -323,7 +323,7 @@ export const TagsAndAccountUnderTheDescription = meta.story({
       "w-10",
       "w-27",
       "",
-      "w-1/4 xl:w-3/16",
+      "w-1/4",
       "w-30",
       "w-23 pointer-coarse:w-29",
     ]);

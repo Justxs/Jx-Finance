@@ -12,7 +12,7 @@ public sealed class DiscordWebhookClient(HttpClient http) : IDiscordWebhookClien
     public const string HostName = "discord.com";
 
     private const int MessageMaxLength = 300;
-    private const int LedgerNavy = 0x253E52;
+    private const int LedgerIndigo = 0x4F43D1;
     private static readonly TimeSpan DefaultRetryAfter = TimeSpan.FromSeconds(30);
 
     public async Task<DiscordSendResult> SendAsync(DiscordTarget target, DiscordPost post, CancellationToken cancellationToken)
@@ -20,7 +20,7 @@ public sealed class DiscordWebhookClient(HttpClient http) : IDiscordWebhookClien
         var path = $"api/webhooks/{target.Id}/{target.Token}";
         var body = new WebhookBody(
             post.Username,
-            [new Embed(post.Content, LedgerNavy, new EmbedFooter(EmailTexts.DefaultProduct))],
+            [new Embed(post.Content, LedgerIndigo, new EmbedFooter(EmailTexts.DefaultProduct))],
             new AllowedMentions([]));
         try
         {
