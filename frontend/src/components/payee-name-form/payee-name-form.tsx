@@ -24,27 +24,25 @@ export function PayeeNameForm({ payee, initialName, onClose }: Readonly<Props>) 
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="payee-name"
-              label={t("payees.name")}
-              hint={t("payees.bankText", { text: payee })}
-              autoFocus
-            />
-          )}
-        </form.Field>
+    <form.FormShell className="space-y-4">
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="payee-name"
+            label={t("payees.name")}
+            hint={t("payees.bankText", { text: payee })}
+            autoFocus
+          />
+        )}
+      </form.Field>
 
-        <FormError error={setName.error} />
+      <FormError error={setName.error} />
 
-        <form.FormActions
-          pending={setName.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={setName.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

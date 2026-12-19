@@ -1,4 +1,4 @@
-import { createFormHook, getFormHookHelpers } from "@tanstack/react-form";
+import { createErrorVisibility, createFormHook, getFormHookHelpers } from "@tanstack/react-form";
 import { CheckboxField } from "./checkbox-field/checkbox-field";
 import { CurrencyField } from "./currency-field/currency-field";
 import { DateField } from "./date-field/date-field";
@@ -11,16 +11,24 @@ import { SubmitButton } from "./submit-button/submit-button";
 import { TextField } from "./text-field/text-field";
 
 const { fieldComponent } = getFormHookHelpers();
+const loose = fieldComponent.loose();
 
 export const { useAppForm, appFormOptions, defineAppFieldGroup } = createFormHook({
   fieldComponents: {
-    TextField: fieldComponent.loose(TextField, "field"),
-    MoneyInputField: fieldComponent.loose(MoneyInputField, "field"),
-    SelectFieldControl: fieldComponent.loose(SelectFieldControl, "field"),
-    DateField: fieldComponent.loose(DateField, "field"),
-    CheckboxField: fieldComponent.loose(CheckboxField, "field"),
-    CurrencyField: fieldComponent.loose(CurrencyField, "field"),
-    MoneyAmountField: fieldComponent.loose(MoneyAmountField, "field"),
+    TextField: loose({ component: TextField, replaceProperty: "field" }),
+    MoneyInputField: loose({ component: MoneyInputField, replaceProperty: "field" }),
+    SelectFieldControl: loose({ component: SelectFieldControl, replaceProperty: "field" }),
+    DateField: loose({ component: DateField, replaceProperty: "field" }),
+    CheckboxField: loose({ component: CheckboxField, replaceProperty: "field" }),
+    CurrencyField: loose({ component: CurrencyField, replaceProperty: "field" }),
+    MoneyAmountField: loose({ component: MoneyAmountField, replaceProperty: "field" }),
   },
   formComponents: { SubmitButton, FormShell, FormActions },
+  defaultOptions: {
+    fields: {
+      errorVisibility: createErrorVisibility(
+        ({ state, fieldState }) => fieldState.meta.isTouched || state.submissionAttempts > 0,
+      ),
+    },
+  },
 });

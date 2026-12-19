@@ -1,16 +1,15 @@
+import { getFormHookHelpers, type ReactForm } from "@tanstack/react-form";
 import type { ComponentProps, ComponentType, SyntheticEvent } from "react";
-import { useFormContext } from "@/components/form/form-context";
 
 type FormProps = Omit<ComponentProps<"form">, "onSubmit" | "noValidate">;
 
 interface Props extends FormProps {
+  form: ReactForm;
   as?: ComponentType<ComponentProps<"form"> & { as: "form" }>;
   onBeforeSubmit?: () => void;
 }
 
-export function FormShell({ as: Container, onBeforeSubmit, ...props }: Readonly<Props>) {
-  const form = useFormContext();
-
+function FormElement({ form, as: Container, onBeforeSubmit, ...props }: Readonly<Props>) {
   function handleSubmit(event: SyntheticEvent) {
     event.preventDefault();
     event.stopPropagation();
@@ -24,3 +23,8 @@ export function FormShell({ as: Container, onBeforeSubmit, ...props }: Readonly<
 
   return <form onSubmit={handleSubmit} noValidate {...props} />;
 }
+
+export const FormShell = getFormHookHelpers().formComponent.create({
+  component: FormElement,
+  replaceProperty: "form",
+});

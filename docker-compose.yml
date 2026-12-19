@@ -11,7 +11,7 @@ x-hardening: &hardening
 services:
   db:
     <<: *hardening
-    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    image: postgres:18.7@sha256:ee424c089b6914364967a22e5a14775073126c4ac9e6b4b2e377d48dfea46f4f
     restart: unless-stopped
     logging: *logging
     environment:

@@ -62,53 +62,51 @@ export function DebtPaymentForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        {payment ? null : (
-          <form.Field name="debtId">
-            {(field) => (
-              <field.SelectFieldControl
-                id="debt-payment-debt"
-                label={t("netWorth.payments.debt")}
-                options={namedOptions(debts)}
-              />
-            )}
-          </form.Field>
-        )}
-
-        <form.Field name="kind">
+    <form.FormShell as={FormGrid}>
+      {payment ? null : (
+        <form.Field name="debtId">
           {(field) => (
             <field.SelectFieldControl
-              id="debt-payment-kind"
-              label={t("netWorth.payments.kind")}
-              options={
-                payment
-                  ? kindOptions
-                  : [{ value: "", label: t("netWorth.payments.kinds.auto") }, ...kindOptions]
-              }
+              id="debt-payment-debt"
+              label={t("netWorth.payments.debt")}
+              options={namedOptions(debts)}
             />
           )}
         </form.Field>
+      )}
 
-        <form.Field name="principal">
-          {(field) => (
-            <field.MoneyInputField
-              id="debt-payment-principal"
-              label={t("netWorth.payments.principal")}
-              hint={t("netWorth.payments.principalHint")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="kind">
+        {(field) => (
+          <field.SelectFieldControl
+            id="debt-payment-kind"
+            label={t("netWorth.payments.kind")}
+            options={
+              payment
+                ? kindOptions
+                : [{ value: "", label: t("netWorth.payments.kinds.auto") }, ...kindOptions]
+            }
+          />
+        )}
+      </form.Field>
 
-        <FormError error={payment ? update.error : link.error} />
+      <form.Field name="principal">
+        {(field) => (
+          <field.MoneyInputField
+            id="debt-payment-principal"
+            label={t("netWorth.payments.principal")}
+            hint={t("netWorth.payments.principalHint")}
+          />
+        )}
+      </form.Field>
 
-        <form.FormActions
-          span
-          pending={link.isPending || update.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <FormError error={payment ? update.error : link.error} />
+
+      <form.FormActions
+        span
+        pending={link.isPending || update.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

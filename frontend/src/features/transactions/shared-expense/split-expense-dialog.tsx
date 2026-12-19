@@ -102,48 +102,41 @@ export function SplitExpenseForm({ transaction, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="householdId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="split-household"
-              label={t("households.split.household")}
-              options={namedOptions(households)}
-              disabled={existing !== null}
-              onValueChange={(householdId) => form.setFieldValue("people", membersOf(householdId))}
-            />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="householdId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="split-household"
+            label={t("households.split.household")}
+            options={namedOptions(households)}
+            disabled={existing !== null}
+            onValueChange={(householdId) => form.setFieldValue("people", membersOf(householdId))}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="method">
-          {(field) => (
-            <field.SelectFieldControl
-              id="split-method"
-              kind="segments"
-              label={t("households.split.method")}
-              options={optionsOf(methods, (method) => t(`households.split.methods.${method}`))}
-            />
-          )}
-        </form.Field>
+      <form.Field name="method">
+        {(field) => (
+          <field.SelectFieldControl
+            id="split-method"
+            kind="segments"
+            label={t("households.split.method")}
+            options={optionsOf(methods, (method) => t(`households.split.methods.${method}`))}
+          />
+        )}
+      </form.Field>
 
-        <SplitPeopleFields
-          form={form}
-          fields={{ method: "method", people: "people" }}
-          total={transaction.amount}
-          currency={transaction.currency}
-          idPrefix="split-member"
-        />
+      <SplitPeopleFields
+        form={form}
+        fields={{ method: "method", people: "people" }}
+        total={transaction.amount}
+        currency={transaction.currency}
+        idPrefix="split-member"
+      />
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={t("actions.save")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions span pending={pending} submitLabel={t("actions.save")} onCancel={onClose} />
+    </form.FormShell>
   );
 }

@@ -129,155 +129,153 @@ export function SecurityForm({ initial, onClose, onSaved }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="symbol">
-          {(field) => (
-            <field.TextField
-              id="security-symbol"
-              label={t("investments.securities.symbol")}
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="VWCE"
-            />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="symbol">
+        {(field) => (
+          <field.TextField
+            id="security-symbol"
+            label={t("investments.securities.symbol")}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="VWCE"
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="type">
-          {(field) => (
-            <field.SelectFieldControl
-              id="security-type"
-              label={t("investments.securities.type")}
-              options={optionsOf(securityTypes, (type) => t(`investments.securityTypes.${type}`))}
-            />
-          )}
-        </form.Field>
+      <form.Field name="type">
+        {(field) => (
+          <field.SelectFieldControl
+            id="security-type"
+            label={t("investments.securities.type")}
+            options={optionsOf(securityTypes, (type) => t(`investments.securityTypes.${type}`))}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="security-name"
-              label={t("investments.securities.name")}
-              className="col-span-full"
-              autoComplete="off"
-            />
-          )}
-        </form.Field>
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="security-name"
+            label={t("investments.securities.name")}
+            className="col-span-full"
+            autoComplete="off"
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="currency">
-          {(field) => (
-            <field.CurrencyField
-              id="security-currency"
-              label={t("investments.securities.currency")}
-              hint={t("investments.securities.currencyHint")}
-              preferred={[reportingCurrency]}
-            />
-          )}
-        </form.Field>
+      <form.Field name="currency">
+        {(field) => (
+          <field.CurrencyField
+            id="security-currency"
+            label={t("investments.securities.currency")}
+            hint={t("investments.securities.currencyHint")}
+            preferred={[reportingCurrency]}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="exchange">
-          {(field) => (
-            <field.TextField
-              id="security-exchange"
-              label={t("investments.securities.exchange")}
-              autoComplete="off"
-              placeholder="XETRA"
-            />
-          )}
-        </form.Field>
+      <form.Field name="exchange">
+        {(field) => (
+          <field.TextField
+            id="security-exchange"
+            label={t("investments.securities.exchange")}
+            autoComplete="off"
+            placeholder="XETRA"
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="isin">
-          {(field) => (
-            <field.TextField
-              id="security-isin"
-              label={t("investments.securities.isin")}
-              className="col-span-full"
-              monospace
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="IE00BK5BQT80"
-            />
-          )}
-        </form.Field>
+      <form.Field name="isin">
+        {(field) => (
+          <field.TextField
+            id="security-isin"
+            label={t("investments.securities.isin")}
+            className="col-span-full"
+            monospace
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="IE00BK5BQT80"
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="lastPrice">
-          {(field) => (
-            <field.MoneyInputField
-              id="security-last-price"
-              label={t("investments.securities.lastPrice")}
-              hint={t("investments.securities.lastPriceHint")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="lastPrice">
+        {(field) => (
+          <field.MoneyInputField
+            id="security-last-price"
+            label={t("investments.securities.lastPrice")}
+            hint={t("investments.securities.lastPriceHint")}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="lastPriceDate">
-          {(field) => (
-            <field.DateField
-              id="security-last-price-date"
-              label={t("investments.securities.lastPriceDate")}
-              placeholder={t("investments.securities.lastPriceDatePlaceholder")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="lastPriceDate">
+        {(field) => (
+          <field.DateField
+            id="security-last-price-date"
+            label={t("investments.securities.lastPriceDate")}
+            placeholder={t("investments.securities.lastPriceDatePlaceholder")}
+          />
+        )}
+      </form.Field>
 
-        {isAdmin ? (
-          <form.Subscribe
-            selector={(state) =>
-              [state.values.type, state.values.currency, state.values.priceSource] as const
-            }
-          >
-            {([type, currency, source]) => (
-              <>
-                <form.Field name="priceSource">
+      {isAdmin ? (
+        <form.Subscribe
+          selector={(state) =>
+            [state.values.type, state.values.currency, state.values.priceSource] as const
+          }
+        >
+          {([type, currency, source]) => (
+            <>
+              <form.Field name="priceSource">
+                {(field) => (
+                  <field.SelectFieldControl
+                    id="security-price-source"
+                    label={t("investments.priceSource.label")}
+                    options={optionsOf(priceSources(type, currency), (item) =>
+                      t(`investments.priceSource.${item}`),
+                    )}
+                  />
+                )}
+              </form.Field>
+              {source === "none" ? null : (
+                <form.Field name="priceSymbol">
                   {(field) => (
-                    <field.SelectFieldControl
-                      id="security-price-source"
-                      label={t("investments.priceSource.label")}
-                      options={optionsOf(priceSources(type, currency), (item) =>
-                        t(`investments.priceSource.${item}`),
-                      )}
+                    <field.TextField
+                      id="security-price-symbol"
+                      label={t("investments.priceSource.symbol")}
+                      hint={t("investments.priceSource.symbolHint")}
+                      monospace
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder={source === "kraken" ? "XBTEUR" : "VWCE.XETRA"}
                     />
                   )}
                 </form.Field>
-                {source === "none" ? null : (
-                  <form.Field name="priceSymbol">
-                    {(field) => (
-                      <field.TextField
-                        id="security-price-symbol"
-                        label={t("investments.priceSource.symbol")}
-                        hint={t("investments.priceSource.symbolHint")}
-                        monospace
-                        autoCapitalize="characters"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder={source === "kraken" ? "XBTEUR" : "VWCE.XETRA"}
-                      />
-                    )}
-                  </form.Field>
-                )}
-                {source === "eodhd" && initial ? (
-                  <PriceSymbolFinder
-                    securityId={initial.id}
-                    disabled={!initial.isin || marketPrices.data?.hasKey !== true}
-                    onChoose={(symbol) => form.setFieldValue("priceSymbol", symbol)}
-                  />
-                ) : null}
-              </>
-            )}
-          </form.Subscribe>
-        ) : null}
+              )}
+              {source === "eodhd" && initial ? (
+                <PriceSymbolFinder
+                  securityId={initial.id}
+                  disabled={!initial.isin || marketPrices.data?.hasKey !== true}
+                  onChoose={(symbol) => form.setFieldValue("priceSymbol", symbol)}
+                />
+              ) : null}
+            </>
+          )}
+        </form.Subscribe>
+      ) : null}
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("investments.securities.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("investments.securities.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

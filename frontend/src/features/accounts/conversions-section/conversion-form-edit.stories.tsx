@@ -90,11 +90,13 @@ export const AddsFeeWithCategory = meta.story({
 });
 
 export const RejectsSameCurrency = meta.story({
-  play: async ({ canvas }) => {
+  play: async ({ canvas, args }) => {
     await chooseOption(canvas.getByRole("combobox", { name: "Bought currency" }), /^EUR/u);
 
     await expect(await canvas.findByText("Choose two different currencies.")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(canvas.getByText("Choose two different currencies.")).toBeVisible();
+    await expect(args.onClose).not.toHaveBeenCalled();
   },
 });
 

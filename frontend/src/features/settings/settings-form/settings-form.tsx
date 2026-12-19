@@ -108,133 +108,131 @@ export function SettingsForm({ section, settings, accounts, exchangeRates }: Rea
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-5">
-        <TitledSection title={t("settings.general.title")} hidden={section !== "general"}>
-          <FormGrid className="mt-4 max-w-3xl">
-            <form.Field name="instanceName">
-              {(field) => (
-                <field.TextField
-                  id="settings-instance-name"
-                  label={t("settings.general.instanceName")}
-                  hint={t("settings.general.instanceNameHint")}
-                  placeholder={t("brand.wordmark")}
-                />
-              )}
-            </form.Field>
-          </FormGrid>
-          <form.Field name="supportLinkEnabled">
+    <form.FormShell className="space-y-5">
+      <TitledSection title={t("settings.general.title")} hidden={section !== "general"}>
+        <FormGrid className="mt-4 max-w-3xl">
+          <form.Field name="instanceName">
             {(field) => (
-              <field.CheckboxField
-                id="settings-support-link"
-                className="mt-4 max-w-prose"
-                label={t("settings.general.supportLink")}
-                hint={t("settings.general.supportLinkHint")}
+              <field.TextField
+                id="settings-instance-name"
+                label={t("settings.general.instanceName")}
+                hint={t("settings.general.instanceNameHint")}
+                placeholder={t("brand.wordmark")}
               />
             )}
           </form.Field>
-        </TitledSection>
-
-        <TitledSection
-          title={t("settings.features.title")}
-          description={t("settings.features.description")}
-          hidden={section !== "features"}
-        >
-          <FeaturesFields form={form} fields={{ features: "features" }} />
-        </TitledSection>
-
-        <TitledSection title={t("settings.currencies.title")} hidden={section !== "currencies"}>
-          <CurrenciesFields
-            form={form}
-            fields={{
-              reportingCurrency: "reportingCurrency",
-              enabledCurrencies: "enabledCurrencies",
-            }}
-            savedReportingCurrency={settings.reportingCurrency}
-          />
-        </TitledSection>
-
-        <TitledSection title={t("settings.rates.title")} hidden={section !== "currencies"}>
-          <form.Field name="exchangeRateSyncEnabled">
-            {(field) => (
-              <field.CheckboxField
-                id="settings-auto-sync"
-                className="mt-4 max-w-prose"
-                label={t("settings.rates.autoSync")}
-                hint={t("settings.rates.autoSyncHint")}
-              />
-            )}
-          </form.Field>
-          {exchangeRates}
-        </TitledSection>
-
-        <TitledSection title={t("settings.regional.title")} hidden={section !== "regional"}>
-          <RegionalFields
-            form={form}
-            fields={{
-              defaultLanguage: "defaultLanguage",
-              firstDayOfWeek: "firstDayOfWeek",
-            }}
-          />
-        </TitledSection>
-
-        <TitledSection title={t("settings.defaults.title")} hidden={section !== "defaults"}>
-          <FormGrid className="mt-4 max-w-3xl">
-            <form.Field name="defaultAccountId">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="settings-default-account"
-                  label={t("settings.defaults.account")}
-                  hint={t("settings.defaults.accountHint")}
-                  options={namedOptions(accounts, t("settings.defaults.firstAccount"))}
-                />
-              )}
-            </form.Field>
-
-            <form.Field name="defaultPageSize">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="settings-page-size"
-                  label={t("settings.defaults.pageSize")}
-                  hint={t("settings.defaults.pageSizeHint")}
-                  options={pageSizes.map((size) => ({ value: size, label: size }))}
-                />
-              )}
-            </form.Field>
-          </FormGrid>
-        </TitledSection>
-
-        <form.Subscribe selector={(state) => [state.isDirty, state.canSubmit] as const}>
-          {([isDirty, canSubmit]) => (
-            <>
-              <p role="status" className="sr-only">
-                {isDirty ? t("settings.unsaved") : null}
-              </p>
-              {isDirty ? (
-                <>
-                  <FormError error={updateMutation.error} />
-                  <div className="sticky bottom-4 flex flex-wrap items-center justify-end gap-3 rounded-lg border bg-popover px-4 py-3 shadow-lg">
-                    <p className="mr-auto text-sm font-medium" aria-hidden="true">
-                      {t("settings.unsaved")}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={pending}
-                      onClick={() => form.reset()}
-                    >
-                      {t("settings.discard")}
-                    </Button>
-                    <Button type="submit" pending={pending} disabled={!canSubmit}>
-                      {t("actions.save")}
-                    </Button>
-                  </div>
-                </>
-              ) : null}
-            </>
+        </FormGrid>
+        <form.Field name="supportLinkEnabled">
+          {(field) => (
+            <field.CheckboxField
+              id="settings-support-link"
+              className="mt-4 max-w-prose"
+              label={t("settings.general.supportLink")}
+              hint={t("settings.general.supportLinkHint")}
+            />
           )}
-        </form.Subscribe>
-      </form.FormShell>
-    </form.AppForm>
+        </form.Field>
+      </TitledSection>
+
+      <TitledSection
+        title={t("settings.features.title")}
+        description={t("settings.features.description")}
+        hidden={section !== "features"}
+      >
+        <FeaturesFields form={form} fields={{ features: "features" }} />
+      </TitledSection>
+
+      <TitledSection title={t("settings.currencies.title")} hidden={section !== "currencies"}>
+        <CurrenciesFields
+          form={form}
+          fields={{
+            reportingCurrency: "reportingCurrency",
+            enabledCurrencies: "enabledCurrencies",
+          }}
+          savedReportingCurrency={settings.reportingCurrency}
+        />
+      </TitledSection>
+
+      <TitledSection title={t("settings.rates.title")} hidden={section !== "currencies"}>
+        <form.Field name="exchangeRateSyncEnabled">
+          {(field) => (
+            <field.CheckboxField
+              id="settings-auto-sync"
+              className="mt-4 max-w-prose"
+              label={t("settings.rates.autoSync")}
+              hint={t("settings.rates.autoSyncHint")}
+            />
+          )}
+        </form.Field>
+        {exchangeRates}
+      </TitledSection>
+
+      <TitledSection title={t("settings.regional.title")} hidden={section !== "regional"}>
+        <RegionalFields
+          form={form}
+          fields={{
+            defaultLanguage: "defaultLanguage",
+            firstDayOfWeek: "firstDayOfWeek",
+          }}
+        />
+      </TitledSection>
+
+      <TitledSection title={t("settings.defaults.title")} hidden={section !== "defaults"}>
+        <FormGrid className="mt-4 max-w-3xl">
+          <form.Field name="defaultAccountId">
+            {(field) => (
+              <field.SelectFieldControl
+                id="settings-default-account"
+                label={t("settings.defaults.account")}
+                hint={t("settings.defaults.accountHint")}
+                options={namedOptions(accounts, t("settings.defaults.firstAccount"))}
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="defaultPageSize">
+            {(field) => (
+              <field.SelectFieldControl
+                id="settings-page-size"
+                label={t("settings.defaults.pageSize")}
+                hint={t("settings.defaults.pageSizeHint")}
+                options={pageSizes.map((size) => ({ value: size, label: size }))}
+              />
+            )}
+          </form.Field>
+        </FormGrid>
+      </TitledSection>
+
+      <form.Subscribe selector={(state) => [state.isDirty, state.isSubmitting] as const}>
+        {([isDirty, isSubmitting]) => (
+          <>
+            <p role="status" className="sr-only">
+              {isDirty ? t("settings.unsaved") : null}
+            </p>
+            {isDirty ? (
+              <>
+                <FormError error={updateMutation.error} />
+                <div className="sticky bottom-4 flex flex-wrap items-center justify-end gap-3 rounded-lg border bg-popover px-4 py-3 shadow-lg">
+                  <p className="mr-auto text-sm font-medium" aria-hidden="true">
+                    {t("settings.unsaved")}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => form.reset()}
+                  >
+                    {t("settings.discard")}
+                  </Button>
+                  <Button type="submit" pending={pending} disabled={isSubmitting}>
+                    {t("actions.save")}
+                  </Button>
+                </div>
+              </>
+            ) : null}
+          </>
+        )}
+      </form.Subscribe>
+    </form.FormShell>
   );
 }

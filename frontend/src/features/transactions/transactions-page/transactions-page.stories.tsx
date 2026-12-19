@@ -479,10 +479,10 @@ export const TemplateStillValidates = meta.story({
     await expect(amount).toHaveValue("");
 
     await fireEvent.change(amount, { target: { value: "0" } });
-    await waitFor(() => expect(dialog.getByRole("button", { name: "Add" })).toBeDisabled());
+    await waitFor(() => expect(amount).toHaveAttribute("aria-invalid", "true"));
 
     await fireEvent.change(amount, { target: { value: "12,50" } });
-    await waitFor(() => expect(dialog.getByRole("button", { name: "Add" })).toBeEnabled());
+    await waitFor(() => expect(amount).toHaveAttribute("aria-invalid", "false"));
   },
 });
 

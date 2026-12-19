@@ -115,145 +115,140 @@ export function ConversionForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="accountId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="conversion-account"
-              label={t("transactions.account")}
-              hint={conversion ? t("conversions.accountFixedHint") : undefined}
-              disabled={conversion !== undefined}
-              options={accountOptions}
-              onValueChange={(value) => {
-                const next = accounts.find((account) => account.id === value);
-                const sold = next?.currency ?? form.getFieldValue("fromCurrency");
-                form.setFieldValue("fromCurrency", sold);
-                form.setFieldValue("toCurrency", otherCurrency(next, sold, usable));
-                form.setFieldValue("feeCurrency", sold);
-              }}
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="date">
-          {(field) => (
-            <ClosedMonthHint date={field.value}>
-              {(hint) => (
-                <field.DateField id="conversion-date" label={t("transactions.date")} hint={hint} />
-              )}
-            </ClosedMonthHint>
-          )}
-        </form.Field>
-
-        <form.Subscribe selector={(state) => state.values.accountId}>
-          {(selectedAccountId) => {
-            const held = heldCurrencies(
-              accounts.find((account) => account.id === selectedAccountId),
-            );
-
-            return (
-              <>
-                <MoneyPairField
-                  form={form}
-                  fields={{ amount: "fromAmount", currency: "fromCurrency" }}
-                  id="conversion-from-amount"
-                  label={t("conversions.sold")}
-                  currencyLabel={t("conversions.soldCurrency")}
-                  preferred={held}
-                  onCurrencyChange={(value) => {
-                    if (form.getFieldValue("feeCurrency") !== form.getFieldValue("toCurrency")) {
-                      form.setFieldValue("feeCurrency", value);
-                    }
-                  }}
-                />
-
-                <MoneyPairField
-                  form={form}
-                  fields={{ amount: "toAmount", currency: "toCurrency" }}
-                  id="conversion-to-amount"
-                  label={t("conversions.bought")}
-                  currencyLabel={t("conversions.boughtCurrency")}
-                  touchedOnly
-                  preferred={held}
-                  onCurrencyChange={(value) => {
-                    if (form.getFieldValue("feeCurrency") !== form.getFieldValue("fromCurrency")) {
-                      form.setFieldValue("feeCurrency", value);
-                    }
-                  }}
-                />
-              </>
-            );
-          }}
-        </form.Subscribe>
-
-        <form.Subscribe
-          selector={(state) => ({
-            fromAmount: state.values.fromAmount,
-            fromCurrency: state.values.fromCurrency,
-            toAmount: state.values.toAmount,
-            toCurrency: state.values.toCurrency,
-            date: state.values.date,
-          })}
-        >
-          {(values) => <ConversionRate {...values} />}
-        </form.Subscribe>
-
-        <form.Subscribe
-          selector={(state) => [state.values.fromCurrency, state.values.toCurrency] as const}
-        >
-          {(tradedCurrencies) => (
-            <MoneyPairField
-              form={form}
-              fields={{ amount: "feeAmount", currency: "feeCurrency" }}
-              id="conversion-fee"
-              label={t("conversions.fee")}
-              currencyLabel={t("conversions.feeCurrency")}
-              hint={conversion ? t("conversions.feeEditHint") : t("conversions.feeHint")}
-              only={tradedCurrencies}
-            />
-          )}
-        </form.Subscribe>
-
-        <form.Subscribe selector={(state) => state.values.feeAmount.trim() === ""}>
-          {(noFee) => (
-            <form.Field name="feeCategoryId">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="conversion-fee-category"
-                  kind="search"
-                  label={t("conversions.feeCategory")}
-                  disabled={noFee}
-                  options={feeCategoryOptions}
-                />
-              )}
-            </form.Field>
-          )}
-        </form.Subscribe>
-
-        <form.Field name="description">
-          {(field) => (
-            <field.TextField
-              id="conversion-description"
-              label={t("transactions.description")}
-              className="col-span-full"
-            />
-          )}
-        </form.Field>
-
-        {hasServerErrorCode(error, "transaction.splitNotAllowed") ? (
-          <FormError message={t("conversions.feeSplitError")} />
-        ) : (
-          <FormError error={error} />
+    <form.FormShell as={FormGrid}>
+      <form.Field name="accountId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="conversion-account"
+            label={t("transactions.account")}
+            hint={conversion ? t("conversions.accountFixedHint") : undefined}
+            disabled={conversion !== undefined}
+            options={accountOptions}
+            onValueChange={(value) => {
+              const next = accounts.find((account) => account.id === value);
+              const sold = next?.currency ?? form.getFieldValue("fromCurrency");
+              form.setFieldValue("fromCurrency", sold);
+              form.setFieldValue("toCurrency", otherCurrency(next, sold, usable));
+              form.setFieldValue("feeCurrency", sold);
+            }}
+          />
         )}
+      </form.Field>
 
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={conversion ? t("actions.save") : t("conversions.submit")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.Field name="date">
+        {(field) => (
+          <ClosedMonthHint date={field.value}>
+            {(hint) => (
+              <field.DateField id="conversion-date" label={t("transactions.date")} hint={hint} />
+            )}
+          </ClosedMonthHint>
+        )}
+      </form.Field>
+
+      <form.Subscribe selector={(state) => state.values.accountId}>
+        {(selectedAccountId) => {
+          const held = heldCurrencies(accounts.find((account) => account.id === selectedAccountId));
+
+          return (
+            <>
+              <MoneyPairField
+                form={form}
+                fields={{ amount: "fromAmount", currency: "fromCurrency" }}
+                id="conversion-from-amount"
+                label={t("conversions.sold")}
+                currencyLabel={t("conversions.soldCurrency")}
+                preferred={held}
+                onCurrencyChange={(value) => {
+                  if (form.getFieldValue("feeCurrency") !== form.getFieldValue("toCurrency")) {
+                    form.setFieldValue("feeCurrency", value);
+                  }
+                }}
+              />
+
+              <MoneyPairField
+                form={form}
+                fields={{ amount: "toAmount", currency: "toCurrency" }}
+                id="conversion-to-amount"
+                label={t("conversions.bought")}
+                currencyLabel={t("conversions.boughtCurrency")}
+                preferred={held}
+                onCurrencyChange={(value) => {
+                  if (form.getFieldValue("feeCurrency") !== form.getFieldValue("fromCurrency")) {
+                    form.setFieldValue("feeCurrency", value);
+                  }
+                }}
+              />
+            </>
+          );
+        }}
+      </form.Subscribe>
+
+      <form.Subscribe
+        selector={(state) => ({
+          fromAmount: state.values.fromAmount,
+          fromCurrency: state.values.fromCurrency,
+          toAmount: state.values.toAmount,
+          toCurrency: state.values.toCurrency,
+          date: state.values.date,
+        })}
+      >
+        {(values) => <ConversionRate {...values} />}
+      </form.Subscribe>
+
+      <form.Subscribe
+        selector={(state) => [state.values.fromCurrency, state.values.toCurrency] as const}
+      >
+        {(tradedCurrencies) => (
+          <MoneyPairField
+            form={form}
+            fields={{ amount: "feeAmount", currency: "feeCurrency" }}
+            id="conversion-fee"
+            label={t("conversions.fee")}
+            currencyLabel={t("conversions.feeCurrency")}
+            hint={conversion ? t("conversions.feeEditHint") : t("conversions.feeHint")}
+            only={tradedCurrencies}
+          />
+        )}
+      </form.Subscribe>
+
+      <form.Subscribe selector={(state) => state.values.feeAmount.trim() === ""}>
+        {(noFee) => (
+          <form.Field name="feeCategoryId">
+            {(field) => (
+              <field.SelectFieldControl
+                id="conversion-fee-category"
+                kind="search"
+                label={t("conversions.feeCategory")}
+                disabled={noFee}
+                options={feeCategoryOptions}
+              />
+            )}
+          </form.Field>
+        )}
+      </form.Subscribe>
+
+      <form.Field name="description">
+        {(field) => (
+          <field.TextField
+            id="conversion-description"
+            label={t("transactions.description")}
+            className="col-span-full"
+          />
+        )}
+      </form.Field>
+
+      {hasServerErrorCode(error, "transaction.splitNotAllowed") ? (
+        <FormError message={t("conversions.feeSplitError")} />
+      ) : (
+        <FormError error={error} />
+      )}
+
+      <form.FormActions
+        span
+        pending={pending}
+        submitLabel={conversion ? t("actions.save") : t("conversions.submit")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

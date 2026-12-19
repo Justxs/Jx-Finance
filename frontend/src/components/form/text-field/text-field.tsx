@@ -1,4 +1,4 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import type { ComponentProps, ReactNode } from "react";
 import { FieldShell, fieldAria } from "@/components/form/field-shell/field-shell";
 import { Input } from "@/components/ui/input/input";
@@ -9,13 +9,12 @@ type InputProps = Omit<
 >;
 
 export interface TextFieldProps extends InputProps {
-  field: FieldWithValue<string>;
+  field: ReactFormField<string>;
   id: string;
   label?: ReactNode;
   hint?: ReactNode;
   className?: string;
   monospace?: boolean;
-  touchedOnly?: boolean;
   parse?: (value: string) => string;
 }
 
@@ -26,11 +25,10 @@ export function TextField({
   hint,
   className,
   monospace,
-  touchedOnly,
   parse,
   ...inputProps
 }: Readonly<TextFieldProps>) {
-  const { error, ...aria } = fieldAria(field, { id, hint, touchedOnly });
+  const { error, ...aria } = fieldAria(field, { id, hint });
 
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} className={className}>

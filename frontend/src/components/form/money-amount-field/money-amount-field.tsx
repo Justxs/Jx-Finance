@@ -1,4 +1,4 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { Currency } from "@/api/generated/model";
@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input/input";
 import { useNumberFormat } from "@/hooks/use-formatters";
 
 interface Props {
-  field: FieldWithValue<string>;
-  currencyField: FieldWithValue<Currency>;
+  field: ReactFormField<string>;
+  currencyField: ReactFormField<Currency>;
   id: string;
   label: string;
   currencyLabel: string;
@@ -18,7 +18,6 @@ interface Props {
   placeholder?: string;
   disabled?: boolean;
   blankWhenDisabled?: boolean;
-  touchedOnly?: boolean;
   ref?: Ref<HTMLInputElement>;
   preferred?: readonly Currency[];
   only?: readonly Currency[];
@@ -35,7 +34,6 @@ export function MoneyAmountField({
   placeholder,
   disabled,
   blankWhenDisabled,
-  touchedOnly,
   ref,
   preferred,
   only,
@@ -43,7 +41,7 @@ export function MoneyAmountField({
 }: Readonly<Props>) {
   const { t } = useTranslation();
   const zero = useNumberFormat({ minimumFractionDigits: 2 }).format(0);
-  const { error, ...aria } = fieldAria(field, { id, hint, touchedOnly });
+  const { error, ...aria } = fieldAria(field, { id, hint });
   const currencyId = `${id}-currency`;
   const { error: currencyError, ...currencyAria } = fieldAria(currencyField, { id: currencyId });
 

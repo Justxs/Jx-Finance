@@ -126,75 +126,71 @@ export function GroupForm({ target, onClose, onGrouped }: Readonly<FormProps>) {
   }));
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        {fromRow && existing.length > 0 ? (
-          <form.Field name="choice">
-            {(field) => (
-              <field.SelectFieldControl
-                id="group-choice"
-                kind="segments"
-                aria-label={t("transactions.groups.dialogTitle")}
-                options={[
-                  { value: "new", label: t("transactions.groups.newGroup") },
-                  { value: "existing", label: t("transactions.groups.existingGroup") },
-                ]}
-              />
-            )}
-          </form.Field>
-        ) : null}
-        {fromRow && groups !== undefined && existing.length === 0 ? (
-          <EmptyText size="sm">{t("transactions.groups.noGroups")}</EmptyText>
-        ) : null}
+    <form.FormShell className="space-y-4">
+      {fromRow && existing.length > 0 ? (
+        <form.Field name="choice">
+          {(field) => (
+            <field.SelectFieldControl
+              id="group-choice"
+              kind="segments"
+              aria-label={t("transactions.groups.dialogTitle")}
+              options={[
+                { value: "new", label: t("transactions.groups.newGroup") },
+                { value: "existing", label: t("transactions.groups.existingGroup") },
+              ]}
+            />
+          )}
+        </form.Field>
+      ) : null}
+      {fromRow && groups !== undefined && existing.length === 0 ? (
+        <EmptyText size="sm">{t("transactions.groups.noGroups")}</EmptyText>
+      ) : null}
 
-        <form.Subscribe selector={(state) => state.values.choice}>
-          {(choice) =>
-            choice === "existing" ? (
-              <form.Field name="groupId">
+      <form.Subscribe selector={(state) => state.values.choice}>
+        {(choice) =>
+          choice === "existing" ? (
+            <form.Field name="groupId">
+              {(field) => (
+                <field.SelectFieldControl
+                  id="group-existing"
+                  kind="search"
+                  label={t("transactions.groups.existingGroup")}
+                  placeholder={t("transactions.groups.existingGroup")}
+                  options={groupOptions}
+                />
+              )}
+            </form.Field>
+          ) : (
+            <>
+              <form.Field name="name">
                 {(field) => (
-                  <field.SelectFieldControl
-                    id="group-existing"
-                    kind="search"
-                    label={t("transactions.groups.existingGroup")}
-                    placeholder={t("transactions.groups.existingGroup")}
-                    options={groupOptions}
+                  <field.TextField
+                    id="group-name"
+                    label={t("transactions.groups.name")}
+                    placeholder={t("transactions.groups.namePlaceholder")}
+                    autoFocus
                   />
                 )}
               </form.Field>
-            ) : (
-              <>
-                <form.Field name="name">
-                  {(field) => (
-                    <field.TextField
-                      id="group-name"
-                      label={t("transactions.groups.name")}
-                      placeholder={t("transactions.groups.namePlaceholder")}
-                      autoFocus
-                    />
-                  )}
-                </form.Field>
-                <SharingFields
-                  form={form}
-                  fields={{ scope: "scope", householdId: "householdId" }}
-                  idPrefix="group"
-                  record={editing}
-                />
-              </>
-            )
-          }
-        </form.Subscribe>
+              <SharingFields
+                form={form}
+                fields={{ scope: "scope", householdId: "householdId" }}
+                idPrefix="group"
+                record={editing}
+              />
+            </>
+          )
+        }
+      </form.Subscribe>
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          pending={pending}
-          submitLabel={
-            target.kind === "rename" ? t("actions.save") : t("transactions.groups.group")
-          }
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={pending}
+        submitLabel={target.kind === "rename" ? t("actions.save") : t("transactions.groups.group")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }
 

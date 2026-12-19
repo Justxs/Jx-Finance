@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview";
-import { expect, fireEvent, waitFor } from "storybook/test";
+import { expect, fireEvent } from "storybook/test";
 import { z } from "zod";
 import { useAppForm } from "@/components/form/app-form";
 
@@ -19,14 +19,12 @@ function Demo({ pending }: Readonly<DemoProps>) {
   });
 
   return (
-    <form.AppForm>
-      <div className="w-72 space-y-3">
-        <form.Field name="name">
-          {(field) => <field.TextField id="demo-submit-name" label="Name" />}
-        </form.Field>
-        <form.SubmitButton pending={pending}>Save</form.SubmitButton>
-      </div>
-    </form.AppForm>
+    <div className="w-72 space-y-3">
+      <form.Field name="name">
+        {(field) => <field.TextField id="demo-submit-name" label="Name" />}
+      </form.Field>
+      <form.SubmitButton pending={pending}>Save</form.SubmitButton>
+    </div>
   );
 }
 
@@ -39,11 +37,12 @@ export const Default = meta.story();
 
 export const Pending = meta.story({ args: { pending: true } });
 
-export const DisabledWhileInvalid = meta.story({
+export const EnabledWhileInvalid = meta.story({
   play: async ({ canvas }) => {
     await fireEvent.change(canvas.getByLabelText("Name"), {
       target: { value: "" },
     });
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled());
+    await expect(await canvas.findByText("This field is required.")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
   },
 });

@@ -31,25 +31,23 @@ export function BackupNoteForm({ backup, onSaved, onCancel }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="note">
-          {(field) => (
-            <field.TextField
-              id="backup-note-edit"
-              label={t("backup.note")}
-              placeholder={t("backup.notePlaceholder")}
-              autoFocus
-            />
-          )}
-        </form.Field>
-        <FormError error={updateMutation.error} />
-        <form.FormActions
-          pending={updateMutation.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={onCancel}
-        />
-      </form.FormShell>
-    </form.AppForm>
+    <form.FormShell className="space-y-4">
+      <form.Field name="note">
+        {(field) => (
+          <field.TextField
+            id="backup-note-edit"
+            label={t("backup.note")}
+            placeholder={t("backup.notePlaceholder")}
+            autoFocus
+          />
+        )}
+      </form.Field>
+      <FormError error={updateMutation.error} />
+      <form.FormActions
+        pending={updateMutation.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={onCancel}
+      />
+    </form.FormShell>
   );
 }

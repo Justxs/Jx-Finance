@@ -105,7 +105,6 @@ export function isModifierShortcut(shortcut: Shortcut) {
 }
 
 interface ShortcutContext {
-  defaultPrevented: boolean;
   repeat: boolean;
   editableTarget: boolean;
   dialogOpen: boolean;
@@ -115,7 +114,6 @@ interface ShortcutContext {
 
 export function shouldIgnoreShortcut(context: ShortcutContext) {
   return (
-    context.defaultPrevented ||
     context.repeat ||
     (context.editableTarget && context.modified !== true) ||
     context.dialogOpen ||
@@ -124,7 +122,7 @@ export function shouldIgnoreShortcut(context: ShortcutContext) {
 }
 
 export function toHotkeySteps(shortcut: Shortcut): RegisterableHotkeyChord[] {
-  return shortcut.keys.map((key) => (key === "?" ? { key, shift: true } : normalizeHotkey(key)));
+  return shortcut.keys.map((key) => normalizeHotkey(key));
 }
 
 export interface ShortcutRouter {
@@ -166,7 +164,11 @@ function alwaysTrue() {
   return true;
 }
 
-const HOTKEY_OPTIONS = { preventDefault: false, stopPropagation: false } as const;
+const HOTKEY_OPTIONS = {
+  preventDefault: false,
+  stopPropagation: false,
+  ignoreDefaultPrevented: true,
+} as const;
 
 export function registerShortcuts(target: ShortcutRouter, runtime: Partial<ShortcutRuntime> = {}) {
   const isHelpOpen = runtime.isHelpOpen ?? alwaysFalse;
@@ -182,7 +184,6 @@ export function registerShortcuts(target: ShortcutRouter, runtime: Partial<Short
 
   function runAction(event: KeyboardEvent, action: ShortcutAction, modified: boolean) {
     const ignored = shouldIgnoreShortcut({
-      defaultPrevented: event.defaultPrevented,
       repeat: event.repeat,
       editableTarget: isEditableTarget(event.target),
       dialogOpen: otherDialogOpen(),
@@ -229,14 +230,16 @@ export function registerShortcuts(target: ShortcutRouter, runtime: Partial<Short
     const modified = isModifierShortcut(shortcut);
 
     function callback(event: KeyboardEvent) {
-      if (shortcut.feature !== undefined && !isFeatureEnabled(shortcut.feature)) {
-        return;
-      }
       runAction(event, shortcut.action, modified);
+    }
+
+    function enabled() {
+      return shortcut.feature === undefined || isFeatureEnabled(shortcut.feature);
     }
 
     return getHotkeyManager().register(toHotkeySteps(shortcut), callback, {
       ...HOTKEY_OPTIONS,
+      enabled,
       timeout: PREFIX_TIMEOUT_MS,
     });
   });

@@ -72,35 +72,33 @@ export function ForecastWhatIf({
         </Button>
       ) : (
         <Disclosure summary={t("forecast.whatIfTitle")}>
-          <form.AppForm>
-            <form.FormShell className="flex flex-wrap items-end gap-3">
-              <form.Field name="amount">
-                {(field) => (
-                  <field.TextField
-                    id={`${id}-amount`}
-                    label={t("forecast.whatIfAmount")}
-                    className="w-36"
-                    inputMode="decimal"
-                  />
-                )}
-              </form.Field>
-              <form.Field name="date">
-                {(field) => (
-                  <field.DateField id={`${id}-date`} label={t("forecast.date")} className="w-44" />
-                )}
-              </form.Field>
-              <form.Subscribe selector={(state) => ready(state.values)}>
-                {(canTry) => (
-                  <Button type="submit" variant="outline" size="sm" disabled={!canTry}>
-                    {t("forecast.whatIfTry")}
-                  </Button>
-                )}
-              </form.Subscribe>
-              <p className="basis-full text-xs text-muted-foreground">
-                {t("forecast.whatIfHint", { account: accountName })}
-              </p>
-            </form.FormShell>
-          </form.AppForm>
+          <form.FormShell className="flex flex-wrap items-end gap-3">
+            <form.Field name="amount">
+              {(field) => (
+                <field.TextField
+                  id={`${id}-amount`}
+                  label={t("forecast.whatIfAmount")}
+                  className="w-36"
+                  inputMode="decimal"
+                />
+              )}
+            </form.Field>
+            <form.Field name="date">
+              {(field) => (
+                <field.DateField id={`${id}-date`} label={t("forecast.date")} className="w-44" />
+              )}
+            </form.Field>
+            <form.Subscribe selector={(state) => ready(state.values)}>
+              {(canTry) => (
+                <Button type="submit" variant="outline" size="sm" disabled={!canTry}>
+                  {t("forecast.whatIfTry")}
+                </Button>
+              )}
+            </form.Subscribe>
+            <p className="basis-full text-xs text-muted-foreground">
+              {t("forecast.whatIfHint", { account: accountName })}
+            </p>
+          </form.FormShell>
         </Disclosure>
       )}
     </div>

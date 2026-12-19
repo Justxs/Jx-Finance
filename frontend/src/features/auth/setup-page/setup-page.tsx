@@ -62,48 +62,46 @@ export function SetupPage() {
 
   return (
     <AuthCard title={t("auth.setupTitle")} subtitle={t("auth.setupSubtitle")}>
-      <form.AppForm>
-        <form.FormShell className="mt-6 space-y-4">
-          <form.Field name="displayName">
-            {(field) => (
-              <field.TextField
-                id="setup-display-name"
-                label={t("auth.displayName")}
-                autoComplete="name"
-                placeholder={t("auth.displayNamePlaceholder")}
-              />
-            )}
-          </form.Field>
+      <form.FormShell className="mt-6 space-y-4">
+        <form.Field name="displayName">
+          {(field) => (
+            <field.TextField
+              id="setup-display-name"
+              label={t("auth.displayName")}
+              autoComplete="name"
+              placeholder={t("auth.displayNamePlaceholder")}
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="email">
-            {(field) => (
-              <field.TextField
-                id="setup-email"
-                label={t("auth.email")}
-                autoComplete="email"
-                type="email"
-              />
-            )}
-          </form.Field>
+        <form.Field name="email">
+          {(field) => (
+            <field.TextField
+              id="setup-email"
+              label={t("auth.email")}
+              autoComplete="email"
+              type="email"
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="password">
-            {(field) => (
-              <field.TextField
-                id="setup-password"
-                label={t("auth.password")}
-                autoComplete="new-password"
-                type="password"
-              />
-            )}
-          </form.Field>
+        <form.Field name="password">
+          {(field) => (
+            <field.TextField
+              id="setup-password"
+              label={t("auth.password")}
+              autoComplete="new-password"
+              type="password"
+            />
+          )}
+        </form.Field>
 
-          <FormError error={setupMutation.error} />
+        <FormError error={setupMutation.error} />
 
-          <form.SubmitButton pending={setupMutation.isPending} className="w-full">
-            {t("auth.createAdmin")}
-          </form.SubmitButton>
-        </form.FormShell>
-      </form.AppForm>
+        <form.SubmitButton pending={setupMutation.isPending} className="w-full">
+          {t("auth.createAdmin")}
+        </form.SubmitButton>
+      </form.FormShell>
     </AuthCard>
   );
 }

@@ -81,77 +81,75 @@ function TelegramForm({ settings }: Readonly<{ settings: TelegramSettingsRespons
     (settings.disabledByTelegram && t("settings.telegram.removed"));
 
   return (
-    <form.AppForm>
-      <form.FormShell className="mt-4 space-y-5">
-        {problem ? (
-          <p role="alert" className="max-w-prose text-sm font-medium text-expense">
-            {problem}
-          </p>
-        ) : null}
+    <form.FormShell className="mt-4 space-y-5">
+      {problem ? (
+        <p role="alert" className="max-w-prose text-sm font-medium text-expense">
+          {problem}
+        </p>
+      ) : null}
 
-        <form.Field name="enabled">
-          {(field) => (
-            <field.CheckboxField
-              id="telegram-enabled"
-              className="max-w-prose"
-              label={t("settings.telegram.enabled")}
-              hint={t("settings.telegram.enabledHint")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="enabled">
+        {(field) => (
+          <field.CheckboxField
+            id="telegram-enabled"
+            className="max-w-prose"
+            label={t("settings.telegram.enabled")}
+            hint={t("settings.telegram.enabledHint")}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="botToken">
-          {(field) => (
-            <field.TextField
-              id="telegram-bot-token"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              className="max-w-md"
-              label={t("settings.telegram.botToken")}
-              hint={t("settings.telegram.botTokenHint")}
-              placeholder={settings.hasToken ? t("settings.telegram.tokenPlaceholder") : undefined}
-            />
-          )}
-        </form.Field>
+      <form.Field name="botToken">
+        {(field) => (
+          <field.TextField
+            id="telegram-bot-token"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            className="max-w-md"
+            label={t("settings.telegram.botToken")}
+            hint={t("settings.telegram.botTokenHint")}
+            placeholder={settings.hasToken ? t("settings.telegram.tokenPlaceholder") : undefined}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="chatId">
-          {(field) => (
-            <field.TextField
-              id="telegram-chat-id"
-              inputMode="numeric"
-              autoComplete="off"
-              spellCheck={false}
-              className="max-w-md"
-              label={t("settings.telegram.chatId")}
-              hint={t("settings.telegram.chatIdHint")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="chatId">
+        {(field) => (
+          <field.TextField
+            id="telegram-chat-id"
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
+            className="max-w-md"
+            label={t("settings.telegram.chatId")}
+            hint={t("settings.telegram.chatIdHint")}
+          />
+        )}
+      </form.Field>
 
-        <DeliveryStatus
-          configured={configured}
-          lastDeliveredAt={settings.lastDeliveredAt}
-          lastError={problem ? null : settings.lastError}
-        />
+      <DeliveryStatus
+        configured={configured}
+        lastDeliveredAt={settings.lastDeliveredAt}
+        lastError={problem ? null : settings.lastError}
+      />
 
-        <ChannelActions
-          error={testMutation.error ?? saveMutation.error}
-          testLabel={t("settings.telegram.test")}
-          testHint={t("settings.telegram.testHint")}
-          testPending={testMutation.isPending}
-          canTest={configured}
-          onTest={() => {
-            saveMutation.reset();
-            testMutation.mutate();
-          }}
-        >
-          <form.SubmitButton pending={saveMutation.isPending} className="ml-auto">
-            {t("actions.save")}
-          </form.SubmitButton>
-        </ChannelActions>
-      </form.FormShell>
-    </form.AppForm>
+      <ChannelActions
+        error={testMutation.error ?? saveMutation.error}
+        testLabel={t("settings.telegram.test")}
+        testHint={t("settings.telegram.testHint")}
+        testPending={testMutation.isPending}
+        canTest={configured}
+        onTest={() => {
+          saveMutation.reset();
+          testMutation.mutate();
+        }}
+      >
+        <form.SubmitButton pending={saveMutation.isPending} className="ml-auto">
+          {t("actions.save")}
+        </form.SubmitButton>
+      </ChannelActions>
+    </form.FormShell>
   );
 }
 

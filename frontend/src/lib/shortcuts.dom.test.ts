@@ -15,7 +15,6 @@ import {
 } from "./shortcuts";
 
 const base = {
-  defaultPrevented: false,
   repeat: false,
   editableTarget: false,
   dialogOpen: false,
@@ -34,7 +33,7 @@ describe("key map", () => {
       "command-palette": ["Mod+K"],
       "new-transaction": ["N"],
       search: ["/"],
-      help: [{ key: "?", shift: true }],
+      help: ["?"],
       privacy: ["P"],
     });
   });
@@ -103,7 +102,6 @@ describe("shouldIgnoreShortcut", () => {
   });
 
   test.each([
-    { defaultPrevented: true },
     { repeat: true },
     { editableTarget: true },
     { dialogOpen: true },

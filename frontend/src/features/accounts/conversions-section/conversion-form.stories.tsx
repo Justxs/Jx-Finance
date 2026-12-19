@@ -82,7 +82,7 @@ export const FilledWithFee = meta.story({
 export const ValidationErrors = meta.story({
   play: async ({ canvas, args }) => {
     await userEvent.type(canvas.getByLabelText("Sold"), "abc");
-    await expect(canvas.getByRole("button", { name: "Convert" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Convert" }));
     await expect(args.onClose).not.toHaveBeenCalled();
     await expect(canvas.getByLabelText("Sold")).toHaveAttribute("aria-invalid", "true");
   },

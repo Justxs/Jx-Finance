@@ -1,12 +1,12 @@
-import type { AnyFormApi, StandardSchemaV1 } from "@tanstack/react-form";
-import { type FieldAliases, submitToServer } from "@/lib/form-server-errors";
+import type { StandardSchemaV1 } from "@tanstack/react-form";
+import { type FieldAliases, type FormControls, submitToServer } from "@/lib/form-server-errors";
 import { useAppForm } from "./app-form";
 
 interface Options<TFormData> {
   defaultValues: TFormData;
   schema: StandardSchemaV1<TFormData, unknown>;
   aliases?: FieldAliases;
-  submit: (value: TFormData, formApi: AnyFormApi) => Promise<unknown> | void;
+  submit: (value: TFormData, formApi: FormControls) => Promise<unknown> | void;
 }
 
 export function useServerForm<TFormData>({

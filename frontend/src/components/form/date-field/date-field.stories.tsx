@@ -28,12 +28,10 @@ function Demo({ initial = "", hint }: Readonly<DemoProps>) {
         void form.handleSubmit();
       }}
     >
-      <form.AppForm>
-        <form.Field name="date">
-          {(field) => <field.DateField id="demo-date" label="Date" hint={hint} />}
-        </form.Field>
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form.AppForm>
+      <form.Field name="date">
+        {(field) => <field.DateField id="demo-date" label="Date" hint={hint} />}
+      </form.Field>
+      <form.SubmitButton>Save</form.SubmitButton>
     </form>
   );
 }

@@ -221,70 +221,68 @@ function CreateTokenForm({ onClose }: Readonly<{ onClose: () => void }>) {
   }
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="api-token-name"
-              label={t("profile.apiTokens.name")}
-              placeholder={t("profile.apiTokens.namePlaceholder")}
-              autoFocus
-            />
-          )}
-        </form.Field>
-        <form.Field name="access">
-          {(field) => (
-            <field.SelectFieldControl
-              id="api-token-access"
-              kind="segments"
-              label={t("profile.apiTokens.access.label")}
-              options={accessOptions.map((access) => ({
-                value: access,
-                label: t(`profile.apiTokens.access.${access}`),
-              }))}
-              onValueChange={(value) => {
-                if (value === "readWrite" && form.getFieldValue("expiresInDays") === "365") {
-                  form.setFieldValue("expiresInDays", "90");
-                }
-              }}
-            />
-          )}
-        </form.Field>
-        <form.Subscribe selector={(state) => state.values.access}>
-          {(access) => (
-            <form.Field name="expiresInDays">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="api-token-expiry"
-                  label={t("profile.apiTokens.expiry")}
-                  options={expiryChoices(access).map((days) => ({
-                    value: days,
-                    label: t(`profile.apiTokens.expiryOptions.${days}`),
-                  }))}
-                />
-              )}
-            </form.Field>
-          )}
-        </form.Subscribe>
-        <form.Field name="password">
-          {(field) => (
-            <field.TextField
-              id="api-token-password"
-              label={t("profile.currentPassword")}
-              type="password"
-              autoComplete="current-password"
-            />
-          )}
-        </form.Field>
-        <FormError error={create.error} />
-        <form.FormActions
-          pending={create.isPending}
-          submitLabel={t("profile.apiTokens.create")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+    <form.FormShell className="space-y-4">
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="api-token-name"
+            label={t("profile.apiTokens.name")}
+            placeholder={t("profile.apiTokens.namePlaceholder")}
+            autoFocus
+          />
+        )}
+      </form.Field>
+      <form.Field name="access">
+        {(field) => (
+          <field.SelectFieldControl
+            id="api-token-access"
+            kind="segments"
+            label={t("profile.apiTokens.access.label")}
+            options={accessOptions.map((access) => ({
+              value: access,
+              label: t(`profile.apiTokens.access.${access}`),
+            }))}
+            onValueChange={(value) => {
+              if (value === "readWrite" && form.getFieldValue("expiresInDays") === "365") {
+                form.setFieldValue("expiresInDays", "90");
+              }
+            }}
+          />
+        )}
+      </form.Field>
+      <form.Subscribe selector={(state) => state.values.access}>
+        {(access) => (
+          <form.Field name="expiresInDays">
+            {(field) => (
+              <field.SelectFieldControl
+                id="api-token-expiry"
+                label={t("profile.apiTokens.expiry")}
+                options={expiryChoices(access).map((days) => ({
+                  value: days,
+                  label: t(`profile.apiTokens.expiryOptions.${days}`),
+                }))}
+              />
+            )}
+          </form.Field>
+        )}
+      </form.Subscribe>
+      <form.Field name="password">
+        {(field) => (
+          <field.TextField
+            id="api-token-password"
+            label={t("profile.currentPassword")}
+            type="password"
+            autoComplete="current-password"
+          />
+        )}
+      </form.Field>
+      <FormError error={create.error} />
+      <form.FormActions
+        pending={create.isPending}
+        submitLabel={t("profile.apiTokens.create")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }
 

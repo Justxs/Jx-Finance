@@ -140,17 +140,15 @@ export function NetWorthPace() {
       )}
 
       {milestones.length < MAX_MILESTONES ? (
-        <form.AppForm>
-          <form.FormShell className="space-y-1.5">
-            <Label htmlFor="net-worth-milestone">{t("netWorth.pace.milestone")}</Label>
-            <div className="flex items-start gap-2">
-              <form.Field name="amount">
-                {(field) => <field.MoneyInputField id="net-worth-milestone" className="flex-1" />}
-              </form.Field>
-              <form.SubmitButton variant="outline">{t("netWorth.pace.add")}</form.SubmitButton>
-            </div>
-          </form.FormShell>
-        </form.AppForm>
+        <form.FormShell className="space-y-1.5">
+          <Label htmlFor="net-worth-milestone">{t("netWorth.pace.milestone")}</Label>
+          <div className="flex items-start gap-2">
+            <form.Field name="amount">
+              {(field) => <field.MoneyInputField id="net-worth-milestone" className="flex-1" />}
+            </form.Field>
+            <form.SubmitButton variant="outline">{t("netWorth.pace.add")}</form.SubmitButton>
+          </div>
+        </form.FormShell>
       ) : null}
     </div>
   );

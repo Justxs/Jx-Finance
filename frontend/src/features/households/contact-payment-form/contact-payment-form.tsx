@@ -74,61 +74,59 @@ export function ContactPaymentForm({ contact, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="direction">
-          {(field) => (
-            <field.SelectFieldControl
-              id="contact-payment-direction"
-              kind="segments"
-              label={t("households.people.payment.direction")}
-              hint={t("households.people.payment.hint")}
-              className="col-span-full"
-              options={optionsOf(Object.values(ContactPaymentDirection), (direction) =>
-                direction === ContactPaymentDirection.toContact
-                  ? t("households.people.youPaid", { name: contact.name })
-                  : t("households.people.theyPaid", { name: contact.name }),
-              )}
-            />
-          )}
-        </form.Field>
-        <form.Field name="amount">
-          {(field) => (
-            <field.MoneyInputField
-              id="contact-payment-amount"
-              label={t("households.settlement.amount")}
-            />
-          )}
-        </form.Field>
-        <form.Field name="currency">
-          {(field) => (
-            <field.CurrencyField
-              id="contact-payment-currency"
-              label={t("households.settlement.currency")}
-              preferred={[reportingCurrency]}
-            />
-          )}
-        </form.Field>
-        <form.Field name="date">
-          {(field) => (
-            <field.DateField id="contact-payment-date" label={t("households.settlement.date")} />
-          )}
-        </form.Field>
-        <form.Field name="note">
-          {(field) => (
-            <field.TextField id="contact-payment-note" label={t("households.settlement.note")} />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="direction">
+        {(field) => (
+          <field.SelectFieldControl
+            id="contact-payment-direction"
+            kind="segments"
+            label={t("households.people.payment.direction")}
+            hint={t("households.people.payment.hint")}
+            className="col-span-full"
+            options={optionsOf(Object.values(ContactPaymentDirection), (direction) =>
+              direction === ContactPaymentDirection.toContact
+                ? t("households.people.youPaid", { name: contact.name })
+                : t("households.people.theyPaid", { name: contact.name }),
+            )}
+          />
+        )}
+      </form.Field>
+      <form.Field name="amount">
+        {(field) => (
+          <field.MoneyInputField
+            id="contact-payment-amount"
+            label={t("households.settlement.amount")}
+          />
+        )}
+      </form.Field>
+      <form.Field name="currency">
+        {(field) => (
+          <field.CurrencyField
+            id="contact-payment-currency"
+            label={t("households.settlement.currency")}
+            preferred={[reportingCurrency]}
+          />
+        )}
+      </form.Field>
+      <form.Field name="date">
+        {(field) => (
+          <field.DateField id="contact-payment-date" label={t("households.settlement.date")} />
+        )}
+      </form.Field>
+      <form.Field name="note">
+        {(field) => (
+          <field.TextField id="contact-payment-note" label={t("households.settlement.note")} />
+        )}
+      </form.Field>
 
-        <FormError error={record.error} />
+      <FormError error={record.error} />
 
-        <form.FormActions
-          span
-          pending={record.isPending}
-          submitLabel={t("households.people.record")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={record.isPending}
+        submitLabel={t("households.people.record")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

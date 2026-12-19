@@ -108,118 +108,116 @@ export function SmtpForm({ settings }: Readonly<{ settings: SmtpSettingsResponse
   }
 
   return (
-    <form.AppForm>
-      <form.FormShell className="mt-4 space-y-5">
-        <form.Field name="enabled">
+    <form.FormShell className="mt-4 space-y-5">
+      <form.Field name="enabled">
+        {(field) => (
+          <field.CheckboxField
+            id="smtp-enabled"
+            className="max-w-prose"
+            label={t("settings.smtp.enabled")}
+            hint={t("settings.smtp.enabledHint")}
+          />
+        )}
+      </form.Field>
+
+      <FormGrid className="max-w-3xl">
+        <form.Field name="host">
           {(field) => (
-            <field.CheckboxField
-              id="smtp-enabled"
-              className="max-w-prose"
-              label={t("settings.smtp.enabled")}
-              hint={t("settings.smtp.enabledHint")}
+            <field.TextField
+              id="smtp-host"
+              label={t("settings.smtp.host")}
+              className="col-span-full"
+              placeholder="smtp.example.com"
             />
           )}
         </form.Field>
 
-        <FormGrid className="max-w-3xl">
-          <form.Field name="host">
-            {(field) => (
-              <field.TextField
-                id="smtp-host"
-                label={t("settings.smtp.host")}
-                className="col-span-full"
-                placeholder="smtp.example.com"
-              />
-            )}
-          </form.Field>
+        <form.Field name="port">
+          {(field) => (
+            <field.TextField id="smtp-port" label={t("settings.smtp.port")} inputMode="numeric" />
+          )}
+        </form.Field>
 
-          <form.Field name="port">
-            {(field) => (
-              <field.TextField id="smtp-port" label={t("settings.smtp.port")} inputMode="numeric" />
-            )}
-          </form.Field>
+        <form.Field name="encryption">
+          {(field) => (
+            <field.SelectFieldControl
+              id="smtp-encryption"
+              label={t("settings.smtp.encryption")}
+              options={optionsOf(encryptions, (value) => t(`settings.smtp.encryptions.${value}`))}
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="encryption">
-            {(field) => (
-              <field.SelectFieldControl
-                id="smtp-encryption"
-                label={t("settings.smtp.encryption")}
-                options={optionsOf(encryptions, (value) => t(`settings.smtp.encryptions.${value}`))}
-              />
-            )}
-          </form.Field>
+        <form.Field name="userName">
+          {(field) => (
+            <field.TextField
+              id="smtp-user-name"
+              label={t("settings.smtp.userName")}
+              hint={t("settings.smtp.userNameHint")}
+              autoComplete="off"
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="userName">
-            {(field) => (
-              <field.TextField
-                id="smtp-user-name"
-                label={t("settings.smtp.userName")}
-                hint={t("settings.smtp.userNameHint")}
-                autoComplete="off"
-              />
-            )}
-          </form.Field>
+        <form.Field name="password">
+          {(field) => (
+            <field.TextField
+              id="smtp-password"
+              type="password"
+              label={t("settings.smtp.password")}
+              hint={
+                settings.hasPassword
+                  ? `${t("settings.smtp.passwordStored")} ${t("settings.smtp.passwordHint")}`
+                  : t("settings.smtp.passwordHint")
+              }
+              autoComplete="new-password"
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="password">
-            {(field) => (
-              <field.TextField
-                id="smtp-password"
-                type="password"
-                label={t("settings.smtp.password")}
-                hint={
-                  settings.hasPassword
-                    ? `${t("settings.smtp.passwordStored")} ${t("settings.smtp.passwordHint")}`
-                    : t("settings.smtp.passwordHint")
-                }
-                autoComplete="new-password"
-              />
-            )}
-          </form.Field>
+        <form.Field name="fromAddress">
+          {(field) => (
+            <field.TextField
+              id="smtp-from-address"
+              label={t("settings.smtp.fromAddress")}
+              type="email"
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="fromAddress">
-            {(field) => (
-              <field.TextField
-                id="smtp-from-address"
-                label={t("settings.smtp.fromAddress")}
-                type="email"
-              />
-            )}
-          </form.Field>
+        <form.Field name="fromName">
+          {(field) => (
+            <field.TextField
+              id="smtp-from-name"
+              label={t("settings.smtp.fromName")}
+              hint={t("settings.smtp.fromNameHint")}
+            />
+          )}
+        </form.Field>
+      </FormGrid>
 
-          <form.Field name="fromName">
-            {(field) => (
-              <field.TextField
-                id="smtp-from-name"
-                label={t("settings.smtp.fromName")}
-                hint={t("settings.smtp.fromNameHint")}
-              />
-            )}
-          </form.Field>
-        </FormGrid>
+      <FormError error={testMutation.error ?? saveMutation.error} />
 
-        <FormError error={testMutation.error ?? saveMutation.error} />
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            pending={testMutation.isPending}
-            disabled={!settings.enabled}
-            focusableWhenDisabled={testMutation.isPending || !settings.enabled}
-            aria-describedby="smtp-test-hint"
-            onClick={sendTest}
-          >
-            <Send />
-            {t("settings.smtp.test")}
-          </Button>
-          <p id="smtp-test-hint" className="text-sm text-muted-foreground">
-            {t("settings.smtp.testHint")}
-          </p>
-          <form.SubmitButton pending={saveMutation.isPending} className="ml-auto">
-            {t("actions.save")}
-          </form.SubmitButton>
-        </div>
-      </form.FormShell>
-    </form.AppForm>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          pending={testMutation.isPending}
+          disabled={!settings.enabled}
+          focusableWhenDisabled={testMutation.isPending || !settings.enabled}
+          aria-describedby="smtp-test-hint"
+          onClick={sendTest}
+        >
+          <Send />
+          {t("settings.smtp.test")}
+        </Button>
+        <p id="smtp-test-hint" className="text-sm text-muted-foreground">
+          {t("settings.smtp.testHint")}
+        </p>
+        <form.SubmitButton pending={saveMutation.isPending} className="ml-auto">
+          {t("actions.save")}
+        </form.SubmitButton>
+      </div>
+    </form.FormShell>
   );
 }

@@ -37,31 +37,29 @@ export function PasswordPrompt({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4 *:max-w-md">
-        <form.Field name="password">
-          {(field) => (
-            <field.TextField
-              id={id}
-              label={t("profile.currentPassword")}
-              type="password"
-              autoComplete="current-password"
-            />
+    <form.FormShell className="space-y-4 *:max-w-md">
+      <form.Field name="password">
+        {(field) => (
+          <field.TextField
+            id={id}
+            label={t("profile.currentPassword")}
+            type="password"
+            autoComplete="current-password"
+          />
+        )}
+      </form.Field>
+
+      <FormError error={error} message={message} />
+
+      <form.FormActions>
+        <form.Subscribe selector={(state) => state.values.password !== ""}>
+          {(ready) => (
+            <form.SubmitButton variant={variant} pending={pending} disabled={!ready}>
+              {submitLabel}
+            </form.SubmitButton>
           )}
-        </form.Field>
-
-        <FormError error={error} message={message} />
-
-        <form.FormActions>
-          <form.Subscribe selector={(state) => state.values.password !== ""}>
-            {(ready) => (
-              <form.SubmitButton variant={variant} pending={pending} disabled={!ready}>
-                {submitLabel}
-              </form.SubmitButton>
-            )}
-          </form.Subscribe>
-        </form.FormActions>
-      </form.FormShell>
-    </form.AppForm>
+        </form.Subscribe>
+      </form.FormActions>
+    </form.FormShell>
   );
 }

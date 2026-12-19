@@ -34,31 +34,29 @@ export function PriceForm({ security, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="lastPrice">
-          {(field) => (
-            <field.MoneyInputField
-              id="price-form-price"
-              label={t("investments.price.label", { currency: security.currency.toUpperCase() })}
-              hint={t("investments.price.hint")}
-            />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="lastPrice">
+        {(field) => (
+          <field.MoneyInputField
+            id="price-form-price"
+            label={t("investments.price.label", { currency: security.currency.toUpperCase() })}
+            hint={t("investments.price.hint")}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="lastPriceDate">
-          {(field) => <field.DateField id="price-form-date" label={t("investments.price.date")} />}
-        </form.Field>
+      <form.Field name="lastPriceDate">
+        {(field) => <field.DateField id="price-form-date" label={t("investments.price.date")} />}
+      </form.Field>
 
-        <FormError error={mutation.error} />
+      <FormError error={mutation.error} />
 
-        <form.FormActions
-          span
-          pending={mutation.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={mutation.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

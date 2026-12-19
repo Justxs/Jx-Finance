@@ -120,7 +120,7 @@ export const RejectsSameAccount = meta.story({
     await expect(
       await canvas.findByText("Source and destination accounts must differ."),
     ).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onClose).not.toHaveBeenCalled();
   },
 });

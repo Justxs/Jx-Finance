@@ -91,43 +91,41 @@ function DatedValueForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="amount">
-          {(field) => <field.MoneyInputField id={`${idPrefix}-amount`} label={amountLabel} />}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="amount">
+        {(field) => <field.MoneyInputField id={`${idPrefix}-amount`} label={amountLabel} />}
+      </form.Field>
 
-        <form.Field name="date">
-          {(field) => (
-            <field.DateField
-              id={`${idPrefix}-date`}
-              label={t("netWorth.valuations.date")}
-              disabled={Boolean(editing)}
-            />
-          )}
-        </form.Field>
+      <form.Field name="date">
+        {(field) => (
+          <field.DateField
+            id={`${idPrefix}-date`}
+            label={t("netWorth.valuations.date")}
+            disabled={Boolean(editing)}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="note">
-          {(field) => (
-            <field.TextField
-              id={`${idPrefix}-note`}
-              label={t("netWorth.valuations.note")}
-              placeholder={t(`netWorth.${kind}.notePlaceholder`)}
-              className="col-span-full"
-            />
-          )}
-        </form.Field>
+      <form.Field name="note">
+        {(field) => (
+          <field.TextField
+            id={`${idPrefix}-note`}
+            label={t("netWorth.valuations.note")}
+            placeholder={t(`netWorth.${kind}.notePlaceholder`)}
+            className="col-span-full"
+          />
+        )}
+      </form.Field>
 
-        <FormError error={saving.error} />
+      <FormError error={saving.error} />
 
-        <form.FormActions
-          span
-          pending={saving.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={close}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={saving.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={close}
+      />
+    </form.FormShell>
   );
 }
 

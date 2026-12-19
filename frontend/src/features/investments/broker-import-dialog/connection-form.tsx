@@ -75,73 +75,66 @@ export function ConnectionForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid} autoComplete="off">
-        <form.Field name="queryId">
-          {(field) => (
-            <field.TextField
-              id="broker-query-id"
-              label={t("investments.connection.queryId")}
-              inputMode="numeric"
-              autoComplete="off"
-              parse={trimmed}
-            />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid} autoComplete="off">
+      <form.Field name="queryId">
+        {(field) => (
+          <field.TextField
+            id="broker-query-id"
+            label={t("investments.connection.queryId")}
+            inputMode="numeric"
+            autoComplete="off"
+            parse={trimmed}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="token">
-          {(field) => (
-            <field.TextField
-              id="broker-token"
-              label={t("investments.connection.token")}
-              hint={t("investments.connection.tokenHint")}
-              type="password"
-              autoComplete="new-password"
-              data-1p-ignore
-              data-lpignore="true"
-              data-bwignore
-              data-form-type="other"
-              placeholder={stored ? t("investments.connection.tokenStored") : undefined}
-              parse={trimmed}
-            />
-          )}
-        </form.Field>
+      <form.Field name="token">
+        {(field) => (
+          <field.TextField
+            id="broker-token"
+            label={t("investments.connection.token")}
+            hint={t("investments.connection.tokenHint")}
+            type="password"
+            autoComplete="new-password"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            data-form-type="other"
+            placeholder={stored ? t("investments.connection.tokenStored") : undefined}
+            parse={trimmed}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="fundingAccountId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="broker-funding"
-              label={t("investments.import.fundingAccount")}
-              hint={t("investments.import.fundingHint")}
-              className="col-span-full"
-              options={namedOptions(
-                accounts.filter((account) => account.id !== accountId),
-                t("investments.import.noFundingAccount"),
-              )}
-            />
-          )}
-        </form.Field>
+      <form.Field name="fundingAccountId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="broker-funding"
+            label={t("investments.import.fundingAccount")}
+            hint={t("investments.import.fundingHint")}
+            className="col-span-full"
+            options={namedOptions(
+              accounts.filter((account) => account.id !== accountId),
+              t("investments.import.noFundingAccount"),
+            )}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="isEnabled">
-          {(field) => (
-            <field.CheckboxField
-              id="broker-enabled"
-              label={t("investments.connection.syncDaily")}
-              hint={t("investments.connection.syncDailyHint")}
-              className="col-span-full"
-            />
-          )}
-        </form.Field>
+      <form.Field name="isEnabled">
+        {(field) => (
+          <field.CheckboxField
+            id="broker-enabled"
+            label={t("investments.connection.syncDaily")}
+            hint={t("investments.connection.syncDailyHint")}
+            className="col-span-full"
+          />
+        )}
+      </form.Field>
 
-        <form.FormActions
-          submitLabel={t("actions.save")}
-          pending={pending}
-          disabled={disabled}
-          span
-        >
-          {secondaryActions}
-        </form.FormActions>
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions submitLabel={t("actions.save")} pending={pending} disabled={disabled} span>
+        {secondaryActions}
+      </form.FormActions>
+    </form.FormShell>
   );
 }

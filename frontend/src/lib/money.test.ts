@@ -1,12 +1,12 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { isMoney } from "@/lib/validation";
 import { fromCents, largestRemainder, sumMoney, toCents } from "./money";
 
 const cents = fc.integer({ min: -100_000_000_000, max: 100_000_000_000 });
 
-test("an amount in cents is valid money text and parses back with either decimal separator", () => {
-  fc.assert(
+test("an amount in cents is valid money text and parses back with either decimal separator", async () => {
+  await fc.assert(
     fc.property(cents, (value) => {
       const text = fromCents(value);
       expect(isMoney(text)).toBe(true);
@@ -16,8 +16,8 @@ test("an amount in cents is valid money text and parses back with either decimal
   );
 });
 
-test("a sum of amounts is exact to the cent however many are added", () => {
-  fc.assert(
+test("a sum of amounts is exact to the cent however many are added", async () => {
+  await fc.assert(
     fc.property(fc.array(cents, { maxLength: 50 }), (values) => {
       const total = values.reduce((sum, value) => sum + value, 0);
       expect(sumMoney(values.map(fromCents))).toBe(total / 100);
@@ -43,8 +43,8 @@ const shares = fc
     })),
   );
 
-test("the largest remainders get the leftover units and the shares add up to the total", () => {
-  fc.assert(
+test("the largest remainders get the leftover units and the shares add up to the total", async () => {
+  await fc.assert(
     fc.property(shares, ({ parts, total }) => {
       const result = largestRemainder(total, parts);
       const bonus = result.map((share, index) => share - parts[index]!.floor);

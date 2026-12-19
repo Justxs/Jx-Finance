@@ -1,4 +1,4 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Currency } from "@/api/generated/model";
@@ -6,7 +6,7 @@ import { CurrencySelect } from "@/components/currency-select/currency-select";
 import { FieldShell, fieldAria } from "@/components/form/field-shell/field-shell";
 
 interface Props {
-  field: FieldWithValue<Currency>;
+  field: ReactFormField<Currency>;
   id: string;
   label?: ReactNode;
   hint?: ReactNode;

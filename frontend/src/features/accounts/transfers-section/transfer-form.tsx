@@ -128,119 +128,112 @@ export function TransferForm({ accounts, transfer, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        {anyLocked ? (
-          <p className="col-span-full text-sm text-muted-foreground">{lockedNote()}</p>
-        ) : null}
+    <form.FormShell as={FormGrid}>
+      {anyLocked ? (
+        <p className="col-span-full text-sm text-muted-foreground">{lockedNote()}</p>
+      ) : null}
 
-        <form.Field name="fromAccountId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="transfer-from"
-              label={t("transfers.from")}
-              hint={fromLocked ? lockedHint : undefined}
-              disabled={fromLocked}
-              options={accountOptions(transfer?.fromAccountId)}
-              onValueChange={(value) => form.setFieldValue("currency", currencyOf(value))}
-            />
-          )}
-        </form.Field>
+      <form.Field name="fromAccountId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="transfer-from"
+            label={t("transfers.from")}
+            hint={fromLocked ? lockedHint : undefined}
+            disabled={fromLocked}
+            options={accountOptions(transfer?.fromAccountId)}
+            onValueChange={(value) => form.setFieldValue("currency", currencyOf(value))}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="toAccountId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="transfer-to"
-              label={t("transfers.to")}
-              hint={toLocked ? lockedHint : undefined}
-              disabled={toLocked}
-              options={accountOptions(transfer?.toAccountId)}
-              onValueChange={(value) => form.setFieldValue("receivedCurrency", currencyOf(value))}
-            />
-          )}
-        </form.Field>
+      <form.Field name="toAccountId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="transfer-to"
+            label={t("transfers.to")}
+            hint={toLocked ? lockedHint : undefined}
+            disabled={toLocked}
+            options={accountOptions(transfer?.toAccountId)}
+            onValueChange={(value) => form.setFieldValue("receivedCurrency", currencyOf(value))}
+          />
+        )}
+      </form.Field>
 
-        <form.Subscribe
-          selector={(state) =>
-            [
-              state.values.fromAccountId,
-              state.values.currency === state.values.receivedCurrency,
-            ] as const
-          }
-        >
-          {([fromAccountId, sameCurrency]) => {
-            const amountLocked = fromLocked || (toLocked && sameCurrency);
-            return (
-              <MoneyPairField
-                form={form}
-                fields={{ amount: "amount", currency: "currency" }}
-                id="transfer-amount"
-                label={t("transactions.amount")}
-                currencyLabel={t("transfers.sentCurrency")}
-                hint={amountLocked ? lockedHint : undefined}
-                disabled={amountLocked}
-                preferred={heldBy(fromAccountId)}
-              />
-            );
-          }}
-        </form.Subscribe>
-
-        <form.Subscribe
-          selector={(state) =>
-            [
-              state.values.currency,
-              state.values.receivedCurrency,
-              state.values.toAccountId,
-            ] as const
-          }
-        >
-          {([currency, receivedCurrency, toAccountId]) => (
+      <form.Subscribe
+        selector={(state) =>
+          [
+            state.values.fromAccountId,
+            state.values.currency === state.values.receivedCurrency,
+          ] as const
+        }
+      >
+        {([fromAccountId, sameCurrency]) => {
+          const amountLocked = fromLocked || (toLocked && sameCurrency);
+          return (
             <MoneyPairField
               form={form}
-              fields={{ amount: "receivedAmount", currency: "receivedCurrency" }}
-              id="transfer-received"
-              label={t("transfers.received")}
-              currencyLabel={t("transfers.receivedCurrency")}
-              placeholder={currency === receivedCurrency ? t("transfers.sameAsSent") : undefined}
-              hint={toLocked && currency !== receivedCurrency ? lockedHint : undefined}
-              disabled={toLocked || currency === receivedCurrency}
-              blankWhenDisabled={currency === receivedCurrency}
-              touchedOnly
-              preferred={heldBy(toAccountId)}
+              fields={{ amount: "amount", currency: "currency" }}
+              id="transfer-amount"
+              label={t("transactions.amount")}
+              currencyLabel={t("transfers.sentCurrency")}
+              hint={amountLocked ? lockedHint : undefined}
+              disabled={amountLocked}
+              preferred={heldBy(fromAccountId)}
             />
-          )}
-        </form.Subscribe>
+          );
+        }}
+      </form.Subscribe>
 
-        <form.Field name="date">
-          {(field) => (
-            <field.DateField
-              id="transfer-date"
-              label={t("transactions.date")}
-              hint={anyLocked ? lockedHint : undefined}
-              disabled={anyLocked}
-            />
-          )}
-        </form.Field>
+      <form.Subscribe
+        selector={(state) =>
+          [state.values.currency, state.values.receivedCurrency, state.values.toAccountId] as const
+        }
+      >
+        {([currency, receivedCurrency, toAccountId]) => (
+          <MoneyPairField
+            form={form}
+            fields={{ amount: "receivedAmount", currency: "receivedCurrency" }}
+            id="transfer-received"
+            label={t("transfers.received")}
+            currencyLabel={t("transfers.receivedCurrency")}
+            placeholder={currency === receivedCurrency ? t("transfers.sameAsSent") : undefined}
+            hint={toLocked && currency !== receivedCurrency ? lockedHint : undefined}
+            disabled={toLocked || currency === receivedCurrency}
+            blankWhenDisabled={currency === receivedCurrency}
+            preferred={heldBy(toAccountId)}
+          />
+        )}
+      </form.Subscribe>
 
-        <form.Field name="description">
-          {(field) => (
-            <field.TextField
-              id="transfer-description"
-              label={t("transactions.description")}
-              className="col-span-full"
-            />
-          )}
-        </form.Field>
+      <form.Field name="date">
+        {(field) => (
+          <field.DateField
+            id="transfer-date"
+            label={t("transactions.date")}
+            hint={anyLocked ? lockedHint : undefined}
+            disabled={anyLocked}
+          />
+        )}
+      </form.Field>
 
-        <FormError error={error} />
+      <form.Field name="description">
+        {(field) => (
+          <field.TextField
+            id="transfer-description"
+            label={t("transactions.description")}
+            className="col-span-full"
+          />
+        )}
+      </form.Field>
 
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={transfer ? t("actions.save") : t("transfers.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <FormError error={error} />
+
+      <form.FormActions
+        span
+        pending={pending}
+        submitLabel={transfer ? t("actions.save") : t("transfers.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

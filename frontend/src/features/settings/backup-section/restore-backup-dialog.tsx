@@ -44,48 +44,45 @@ function RestoreBackupForm({ error, pending, onRestore }: Readonly<FormProps>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="confirmation">
-          {(field) => (
-            <field.TextField
-              id="backup-confirm"
-              label={t("backup.confirmLabel", { word: confirmWord })}
-              autoComplete="off"
-            />
-          )}
-        </form.Field>
-        <form.Field name="password">
-          {(field) => (
-            <field.TextField
-              id="backup-confirm-password"
-              label={t("profile.currentPassword")}
-              hint={t("backup.confirmPasswordHint")}
-              type="password"
-              autoComplete="current-password"
-              touchedOnly
-            />
-          )}
-        </form.Field>
+    <form.FormShell className="space-y-4">
+      <form.Field name="confirmation">
+        {(field) => (
+          <field.TextField
+            id="backup-confirm"
+            label={t("backup.confirmLabel", { word: confirmWord })}
+            autoComplete="off"
+          />
+        )}
+      </form.Field>
+      <form.Field name="password">
+        {(field) => (
+          <field.TextField
+            id="backup-confirm-password"
+            label={t("profile.currentPassword")}
+            hint={t("backup.confirmPasswordHint")}
+            type="password"
+            autoComplete="current-password"
+          />
+        )}
+      </form.Field>
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{t("actions.cancel")}</AlertDialogCancel>
-          <form.Subscribe
-            selector={(state) =>
-              state.values.confirmation.trim() === confirmWord && state.values.password !== ""
-            }
-          >
-            {(ready) => (
-              <Button type="submit" variant="destructive" pending={pending} disabled={!ready}>
-                {t("backup.confirmAction")}
-              </Button>
-            )}
-          </form.Subscribe>
-        </AlertDialogFooter>
-      </form.FormShell>
-    </form.AppForm>
+      <AlertDialogFooter>
+        <AlertDialogCancel disabled={pending}>{t("actions.cancel")}</AlertDialogCancel>
+        <form.Subscribe
+          selector={(state) =>
+            state.values.confirmation.trim() === confirmWord && state.values.password !== ""
+          }
+        >
+          {(ready) => (
+            <Button type="submit" variant="destructive" pending={pending} disabled={!ready}>
+              {t("backup.confirmAction")}
+            </Button>
+          )}
+        </form.Subscribe>
+      </AlertDialogFooter>
+    </form.FormShell>
   );
 }
 

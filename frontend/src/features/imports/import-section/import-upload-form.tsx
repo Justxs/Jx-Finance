@@ -64,69 +64,65 @@ export function ImportUploadForm({
   }
 
   return (
-    <form.AppForm>
-      <form.FormShell>
-        {collapsed ? null : (
-          <SectionTitle className="mb-4">{t("imports.fileSection")}</SectionTitle>
-        )}
-        {collapsed ? (
-          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-            <span className="min-w-0 font-medium wrap-break-word">{fileName}</span>
-            <span className="text-muted-foreground">{accountName}</span>
-            <Button type="button" variant="link" size="inline" disabled={locked} onClick={expand}>
-              {t("imports.changeFile")}
-            </Button>
-          </p>
-        ) : null}
-        <FormGrid className={collapsed ? "hidden" : undefined}>
-          <FieldShell id={ACCOUNT_SELECT_ID} label={t("transactions.account")}>
-            <SelectField
-              id={ACCOUNT_SELECT_ID}
-              value={accountId}
-              disabled={locked}
-              onChange={onAccountChange}
-              options={namedOptions(accounts)}
-            />
-          </FieldShell>
-          <FieldShell
-            id={IMPORT_FILE_INPUT_ID}
-            label={t("imports.file")}
-            hint={t(`imports.formats.${format}.hint`)}
-            error={fileError}
-            className="col-span-full"
-          >
-            {storedFileName ? (
-              <p id={IMPORT_FILE_INPUT_ID} className="text-sm font-medium wrap-break-word">
-                {storedFileName}
-              </p>
-            ) : (
-              <FileInput
-                id={IMPORT_FILE_INPUT_ID}
-                ref={fileInputRef}
-                accept={importFormats[format].accept}
-                disabled={locked}
-                onChange={(event) => {
-                  setFileName(event.target.files?.[0]?.name ?? "");
-                  onFileChange();
-                }}
-                placeholder={t("imports.chooseFile")}
-                {...shellAria({ id: IMPORT_FILE_INPUT_ID, hint: true, error: fileError })}
-              />
-            )}
-          </FieldShell>
-        </FormGrid>
-        <div className={collapsed ? "hidden" : "mt-4 flex justify-end"}>
-          <Button
-            type="submit"
-            variant={secondary ? "outline" : "default"}
-            pending={previewPending}
-            disabled={!accountId || disabled}
-          >
-            {t("imports.preview")}
+    <form.FormShell>
+      {collapsed ? null : <SectionTitle className="mb-4">{t("imports.fileSection")}</SectionTitle>}
+      {collapsed ? (
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+          <span className="min-w-0 font-medium wrap-break-word">{fileName}</span>
+          <span className="text-muted-foreground">{accountName}</span>
+          <Button type="button" variant="link" size="inline" disabled={locked} onClick={expand}>
+            {t("imports.changeFile")}
           </Button>
-        </div>
-      </form.FormShell>
-    </form.AppForm>
+        </p>
+      ) : null}
+      <FormGrid className={collapsed ? "hidden" : undefined}>
+        <FieldShell id={ACCOUNT_SELECT_ID} label={t("transactions.account")}>
+          <SelectField
+            id={ACCOUNT_SELECT_ID}
+            value={accountId}
+            disabled={locked}
+            onChange={onAccountChange}
+            options={namedOptions(accounts)}
+          />
+        </FieldShell>
+        <FieldShell
+          id={IMPORT_FILE_INPUT_ID}
+          label={t("imports.file")}
+          hint={t(`imports.formats.${format}.hint`)}
+          error={fileError}
+          className="col-span-full"
+        >
+          {storedFileName ? (
+            <p id={IMPORT_FILE_INPUT_ID} className="text-sm font-medium wrap-break-word">
+              {storedFileName}
+            </p>
+          ) : (
+            <FileInput
+              id={IMPORT_FILE_INPUT_ID}
+              ref={fileInputRef}
+              accept={importFormats[format].accept}
+              disabled={locked}
+              onChange={(event) => {
+                setFileName(event.target.files?.[0]?.name ?? "");
+                onFileChange();
+              }}
+              placeholder={t("imports.chooseFile")}
+              {...shellAria({ id: IMPORT_FILE_INPUT_ID, hint: true, error: fileError })}
+            />
+          )}
+        </FieldShell>
+      </FormGrid>
+      <div className={collapsed ? "hidden" : "mt-4 flex justify-end"}>
+        <Button
+          type="submit"
+          variant={secondary ? "outline" : "default"}
+          pending={previewPending}
+          disabled={!accountId || disabled}
+        >
+          {t("imports.preview")}
+        </Button>
+      </div>
+    </form.FormShell>
   );
 }
 

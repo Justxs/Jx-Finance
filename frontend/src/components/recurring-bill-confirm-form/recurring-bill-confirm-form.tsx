@@ -68,67 +68,62 @@ export function RecurringBillConfirmForm({ bill, accounts, onClose }: Readonly<P
   };
 
   return (
-    <form.AppForm>
-      <form.FormShell className="grid items-start gap-4 *:min-w-0">
-        <p className="text-sm text-muted-foreground">
-          {bill.amount
-            ? t(`recurringBills.confirmFixed.${bill.shape}`, sentence)
-            : t(`recurringBills.confirmVariable.${bill.shape}`, sentence)}
-        </p>
+    <form.FormShell className="grid items-start gap-4 *:min-w-0">
+      <p className="text-sm text-muted-foreground">
+        {bill.amount
+          ? t(`recurringBills.confirmFixed.${bill.shape}`, sentence)
+          : t(`recurringBills.confirmVariable.${bill.shape}`, sentence)}
+      </p>
 
-        {isVariable ? (
-          <form.Field name="amount">
-            {(field) => (
-              <field.MoneyInputField
-                id={`${fieldId}-amount`}
-                label={t("recurringBills.amount")}
-                touchedOnly
-                autoFocus
-              />
-            )}
-          </form.Field>
-        ) : null}
+      {isVariable ? (
+        <form.Field name="amount">
+          {(field) => (
+            <field.MoneyInputField
+              id={`${fieldId}-amount`}
+              label={t("recurringBills.amount")}
+              autoFocus
+            />
+          )}
+        </form.Field>
+      ) : null}
 
-        {crossCurrency ? (
-          <form.Field name="receivedAmount">
-            {(field) => (
-              <field.MoneyInputField
-                id={`${fieldId}-received`}
-                label={t("recurringBills.receivedAmount")}
-                hint={t("recurringBills.receivedAmountHint")}
-                touchedOnly
-              />
-            )}
-          </form.Field>
-        ) : null}
+      {crossCurrency ? (
+        <form.Field name="receivedAmount">
+          {(field) => (
+            <field.MoneyInputField
+              id={`${fieldId}-received`}
+              label={t("recurringBills.receivedAmount")}
+              hint={t("recurringBills.receivedAmountHint")}
+            />
+          )}
+        </form.Field>
+      ) : null}
 
-        {needsAccount ? (
-          <form.Field name="accountId">
-            {(field) => (
-              <field.SelectFieldControl
-                id={`${fieldId}-account`}
-                label={t("recurringBills.account")}
-                hint={t("recurringBills.confirmAccountRequired")}
-                placeholder={t("recurringBills.chooseAccount")}
-                touchedOnly
-                options={namedOptions(accounts)}
-              />
-            )}
-          </form.Field>
-        ) : null}
+      {needsAccount ? (
+        <form.Field name="accountId">
+          {(field) => (
+            <field.SelectFieldControl
+              id={`${fieldId}-account`}
+              label={t("recurringBills.account")}
+              hint={t("recurringBills.confirmAccountRequired")}
+              placeholder={t("recurringBills.chooseAccount")}
+              options={namedOptions(accounts)}
+            />
+          )}
+        </form.Field>
+      ) : null}
 
-        {stale ? (
-          <FormError message={t("recurringBills.confirmStale")} />
-        ) : (
-          <FormError error={confirmMutation.error} />
-        )}
+      {stale ? (
+        <FormError message={t("recurringBills.confirmStale")} />
+      ) : (
+        <FormError error={confirmMutation.error} />
+      )}
 
-        <form.FormActions
-          pending={confirmMutation.isPending}
-          submitLabel={t("recurringBills.confirm")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={confirmMutation.isPending}
+        submitLabel={t("recurringBills.confirm")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

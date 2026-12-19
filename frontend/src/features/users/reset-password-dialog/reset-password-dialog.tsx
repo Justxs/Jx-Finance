@@ -60,62 +60,58 @@ function ResetPasswordForm({ user, onClose }: Readonly<FormProps>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          {t("users.resetPassword.consequences", { name })}
-        </p>
+    <form.FormShell className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        {t("users.resetPassword.consequences", { name })}
+      </p>
 
-        <form.Field name="newPassword">
-          {(field) => (
-            <field.TextField
-              id="reset-new-password"
-              label={t("users.resetPassword.newPassword")}
-              hint={t("users.resetPassword.newPasswordHint", {
-                min: resetUserPasswordBodyNewPasswordMin,
-                max: resetUserPasswordBodyNewPasswordMax,
-              })}
-              type="password"
-              autoComplete="new-password"
-              touchedOnly
-              autoFocus
-            />
-          )}
-        </form.Field>
+      <form.Field name="newPassword">
+        {(field) => (
+          <field.TextField
+            id="reset-new-password"
+            label={t("users.resetPassword.newPassword")}
+            hint={t("users.resetPassword.newPasswordHint", {
+              min: resetUserPasswordBodyNewPasswordMin,
+              max: resetUserPasswordBodyNewPasswordMax,
+            })}
+            type="password"
+            autoComplete="new-password"
+            autoFocus
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="resetTwoFactor">
-          {(field) => (
-            <field.CheckboxField
-              id="reset-two-factor"
-              label={t("users.resetPassword.resetTwoFactor")}
-              hint={t("users.resetPassword.resetTwoFactorHint")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="resetTwoFactor">
+        {(field) => (
+          <field.CheckboxField
+            id="reset-two-factor"
+            label={t("users.resetPassword.resetTwoFactor")}
+            hint={t("users.resetPassword.resetTwoFactorHint")}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="currentPassword">
-          {(field) => (
-            <field.TextField
-              id="reset-current-password"
-              label={t("users.resetPassword.currentPassword")}
-              hint={t("users.resetPassword.currentPasswordHint")}
-              type="password"
-              autoComplete="current-password"
-              touchedOnly
-            />
-          )}
-        </form.Field>
+      <form.Field name="currentPassword">
+        {(field) => (
+          <field.TextField
+            id="reset-current-password"
+            label={t("users.resetPassword.currentPassword")}
+            hint={t("users.resetPassword.currentPasswordHint")}
+            type="password"
+            autoComplete="current-password"
+          />
+        )}
+      </form.Field>
 
-        <FormError error={resetMutation.error} />
+      <FormError error={resetMutation.error} />
 
-        <form.FormActions
-          pending={resetMutation.isPending}
-          cancelDisabled={resetMutation.isPending}
-          submitLabel={t("users.resetPassword.submit")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={resetMutation.isPending}
+        cancelDisabled={resetMutation.isPending}
+        submitLabel={t("users.resetPassword.submit")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }
 

@@ -15,17 +15,15 @@ function Demo({ grid, onSubmit }: Readonly<DemoProps>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={grid ? FormGrid : undefined} className={grid ? "w-xl" : "w-72 space-y-3"}>
-        <form.Field name="name">
-          {(field) => <field.TextField id="demo-shell-name" label="Name" />}
-        </form.Field>
-        <form.Field name="note">
-          {(field) => <field.TextField id="demo-shell-note" label="Note" />}
-        </form.Field>
-        <form.FormActions span={grid} submitLabel="Save" />
-      </form.FormShell>
-    </form.AppForm>
+    <form.FormShell as={grid ? FormGrid : undefined} className={grid ? "w-xl" : "w-72 space-y-3"}>
+      <form.Field name="name">
+        {(field) => <field.TextField id="demo-shell-name" label="Name" />}
+      </form.Field>
+      <form.Field name="note">
+        {(field) => <field.TextField id="demo-shell-note" label="Note" />}
+      </form.Field>
+      <form.FormActions span={grid} submitLabel="Save" />
+    </form.FormShell>
   );
 }
 

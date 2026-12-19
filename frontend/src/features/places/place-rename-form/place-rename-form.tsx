@@ -34,35 +34,33 @@ export function PlaceRenameForm({ places, onClose, onRenamed }: Readonly<Props>)
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        {merging ? (
-          <div className="space-y-1 text-sm">
-            <p className="text-muted-foreground">{t("places.merging")}</p>
-            <ul className="list-inside list-disc">
-              {places.map((place) => (
-                <li key={place.name} className="wrap-break-word">
-                  {place.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+    <form.FormShell className="space-y-4">
+      {merging ? (
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">{t("places.merging")}</p>
+          <ul className="list-inside list-disc">
+            {places.map((place) => (
+              <li key={place.name} className="wrap-break-word">
+                {place.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
-        <form.Field name="name">
-          {(field) => <field.TextField id="place-name" label={t("places.name")} autoFocus />}
-        </form.Field>
+      <form.Field name="name">
+        {(field) => <field.TextField id="place-name" label={t("places.name")} autoFocus />}
+      </form.Field>
 
-        <p className="text-sm text-muted-foreground">{t("places.preview", { count })}</p>
+      <p className="text-sm text-muted-foreground">{t("places.preview", { count })}</p>
 
-        <FormError error={rename.error} />
+      <FormError error={rename.error} />
 
-        <form.FormActions
-          pending={rename.isPending}
-          submitLabel={merging ? t("places.merge") : t("places.rename")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={rename.isPending}
+        submitLabel={merging ? t("places.merge") : t("places.rename")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

@@ -31,27 +31,25 @@ export function ContactForm({ initial, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="contact-name"
-              label={t("households.people.name")}
-              placeholder={t("households.people.namePlaceholder")}
-              autoFocus
-            />
-          )}
-        </form.Field>
+    <form.FormShell className="space-y-4">
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="contact-name"
+            label={t("households.people.name")}
+            placeholder={t("households.people.namePlaceholder")}
+            autoFocus
+          />
+        )}
+      </form.Field>
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("households.people.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("households.people.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

@@ -229,64 +229,62 @@ export function SetupWizard({ step }: Readonly<Props>) {
             </div>
           </>
         ) : (
-          <form.AppForm>
-            <form.FormShell>
-              {step === "basics" ? (
-                <>
-                  <FormGrid className="mt-6 max-w-3xl">
-                    <form.Field name="instanceName">
-                      {(field) => (
-                        <field.TextField
-                          id="setup-instance-name"
-                          label={t("settings.general.instanceName")}
-                          placeholder={t("brand.wordmark")}
-                        />
-                      )}
-                    </form.Field>
-                    <form.Field name="reportingCurrency">
-                      {(field) => (
-                        <field.CurrencyField
-                          id="setup-reporting-currency"
-                          all
-                          label={t("settings.currencies.reporting")}
-                        />
-                      )}
-                    </form.Field>
-                  </FormGrid>
-                  <RegionalFields
-                    form={form}
-                    fields={{
-                      defaultLanguage: "defaultLanguage",
-                      firstDayOfWeek: "firstDayOfWeek",
-                    }}
-                  />
-                </>
-              ) : (
-                <FeatureChips form={form} fields={{ features: "features" }} notes={notes} />
-              )}
+          <form.FormShell>
+            {step === "basics" ? (
+              <>
+                <FormGrid className="mt-6 max-w-3xl">
+                  <form.Field name="instanceName">
+                    {(field) => (
+                      <field.TextField
+                        id="setup-instance-name"
+                        label={t("settings.general.instanceName")}
+                        placeholder={t("brand.wordmark")}
+                      />
+                    )}
+                  </form.Field>
+                  <form.Field name="reportingCurrency">
+                    {(field) => (
+                      <field.CurrencyField
+                        id="setup-reporting-currency"
+                        all
+                        label={t("settings.currencies.reporting")}
+                      />
+                    )}
+                  </form.Field>
+                </FormGrid>
+                <RegionalFields
+                  form={form}
+                  fields={{
+                    defaultLanguage: "defaultLanguage",
+                    firstDayOfWeek: "firstDayOfWeek",
+                  }}
+                />
+              </>
+            ) : (
+              <FeatureChips form={form} fields={{ features: "features" }} notes={notes} />
+            )}
 
-              <FormError error={updateMutation.error ?? finishMutation.error} />
-              <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
-                <Button
-                  type="button"
-                  variant="link-muted"
-                  className="mr-auto"
-                  disabled={finishMutation.isPending}
-                  onClick={() => finishMutation.mutate()}
-                >
-                  {t("settings.setupWizard.skip")}
+            <FormError error={updateMutation.error ?? finishMutation.error} />
+            <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
+              <Button
+                type="button"
+                variant="link-muted"
+                className="mr-auto"
+                disabled={finishMutation.isPending}
+                onClick={() => finishMutation.mutate()}
+              >
+                {t("settings.setupWizard.skip")}
+              </Button>
+              {previous ? (
+                <Button type="button" variant="outline" onClick={() => goTo(previous)}>
+                  {t("settings.setupWizard.back")}
                 </Button>
-                {previous ? (
-                  <Button type="button" variant="outline" onClick={() => goTo(previous)}>
-                    {t("settings.setupWizard.back")}
-                  </Button>
-                ) : null}
-                <form.SubmitButton pending={updateMutation.isPending}>
-                  {t("settings.setupWizard.continue")}
-                </form.SubmitButton>
-              </div>
-            </form.FormShell>
-          </form.AppForm>
+              ) : null}
+              <form.SubmitButton pending={updateMutation.isPending}>
+                {t("settings.setupWizard.continue")}
+              </form.SubmitButton>
+            </div>
+          </form.FormShell>
         )}
       </Card>
     </div>

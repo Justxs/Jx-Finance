@@ -77,39 +77,37 @@ export function ProfileForm({ profile }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={Section} className="space-y-4 *:max-w-md">
-        <SectionTitle>{t("profile.detailsTitle")}</SectionTitle>
-        <form.Field name="displayName">
-          {(field) => <field.TextField id="profile-display-name" label={t("users.displayName")} />}
-        </form.Field>
+    <form.FormShell as={Section} className="space-y-4 *:max-w-md">
+      <SectionTitle>{t("profile.detailsTitle")}</SectionTitle>
+      <form.Field name="displayName">
+        {(field) => <field.TextField id="profile-display-name" label={t("users.displayName")} />}
+      </form.Field>
 
-        <form.Field name="currentPassword">
-          {(field) => (
-            <field.TextField
-              id="profile-current-password"
-              label={t("profile.currentPassword")}
-              type="password"
-              autoComplete="current-password"
-            />
-          )}
-        </form.Field>
+      <form.Field name="currentPassword">
+        {(field) => (
+          <field.TextField
+            id="profile-current-password"
+            label={t("profile.currentPassword")}
+            type="password"
+            autoComplete="current-password"
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="newPassword">
-          {(field) => (
-            <field.TextField
-              id="profile-new-password"
-              label={t("profile.newPassword")}
-              type="password"
-              autoComplete="new-password"
-            />
-          )}
-        </form.Field>
+      <form.Field name="newPassword">
+        {(field) => (
+          <field.TextField
+            id="profile-new-password"
+            label={t("profile.newPassword")}
+            type="password"
+            autoComplete="new-password"
+          />
+        )}
+      </form.Field>
 
-        <FormError error={updateMutation.error} />
+      <FormError error={updateMutation.error} />
 
-        <form.FormActions submitLabel={t("profile.save")} pending={updateMutation.isPending} />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions submitLabel={t("profile.save")} pending={updateMutation.isPending} />
+    </form.FormShell>
   );
 }

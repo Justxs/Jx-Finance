@@ -38,34 +38,32 @@ export function RecurringBillForm({
   }
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <BillBasicsFields form={form} fieldId={fieldId} editing={editing} />
-        <BillTargetFields
-          form={form}
-          fieldId={fieldId}
-          accounts={accounts}
-          categories={categories}
-          payableDebts={payableDebts}
-        />
-        <BillReminderFields form={form} fieldId={fieldId} editing={editing} />
+    <form.FormShell as={FormGrid}>
+      <BillBasicsFields form={form} fieldId={fieldId} editing={editing} />
+      <BillTargetFields
+        form={form}
+        fieldId={fieldId}
+        accounts={accounts}
+        categories={categories}
+        payableDebts={payableDebts}
+      />
+      <BillReminderFields form={form} fieldId={fieldId} editing={editing} />
 
-        <SharingFields
-          form={form}
-          fields={{ scope: "scope", householdId: "householdId" }}
-          idPrefix={fieldId}
-          record={initial}
-        />
+      <SharingFields
+        form={form}
+        fields={{ scope: "scope", householdId: "householdId" }}
+        idPrefix={fieldId}
+        record={initial}
+      />
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("recurringBills.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("recurringBills.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

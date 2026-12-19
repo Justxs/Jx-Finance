@@ -105,91 +105,89 @@ export function AccountForm({ initial, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="account-name"
-              label={t("accounts.name")}
-              placeholder={t("accounts.namePlaceholder")}
-            />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="account-name"
+            label={t("accounts.name")}
+            placeholder={t("accounts.namePlaceholder")}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="type">
-          {(field) => (
-            <field.SelectFieldControl
-              id="account-type"
-              label={t("accounts.type")}
-              options={optionsOf(accountTypes, (accountType) => t(`accounts.types.${accountType}`))}
-            />
-          )}
-        </form.Field>
+      <form.Field name="type">
+        {(field) => (
+          <field.SelectFieldControl
+            id="account-type"
+            label={t("accounts.type")}
+            options={optionsOf(accountTypes, (accountType) => t(`accounts.types.${accountType}`))}
+          />
+        )}
+      </form.Field>
 
-        <form.Subscribe selector={(state) => state.values.type}>
-          {(type) => (
-            <form.Field name="startingBalance">
-              {(field) => (
-                <field.MoneyInputField
-                  id="account-balance"
-                  label={t("accounts.startingBalance")}
-                  hint={type === "creditCard" ? t("accounts.creditCardHint") : undefined}
-                  placeholder=""
-                />
-              )}
-            </form.Field>
-          )}
-        </form.Subscribe>
+      <form.Subscribe selector={(state) => state.values.type}>
+        {(type) => (
+          <form.Field name="startingBalance">
+            {(field) => (
+              <field.MoneyInputField
+                id="account-balance"
+                label={t("accounts.startingBalance")}
+                hint={type === "creditCard" ? t("accounts.creditCardHint") : undefined}
+                placeholder=""
+              />
+            )}
+          </form.Field>
+        )}
+      </form.Subscribe>
 
-        <form.Field name="currency">
-          {(field) => (
-            <field.CurrencyField
-              id="account-currency"
-              label={t("accounts.currency")}
-              hint={t("accounts.currencyHint")}
-              preferred={[reportingCurrency]}
-            />
-          )}
-        </form.Field>
+      <form.Field name="currency">
+        {(field) => (
+          <field.CurrencyField
+            id="account-currency"
+            label={t("accounts.currency")}
+            hint={t("accounts.currencyHint")}
+            preferred={[reportingCurrency]}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="iban">
-          {(field) => (
-            <field.TextField
-              id="account-iban"
-              label={t("accounts.iban")}
-              placeholder={t("accounts.ibanPlaceholder")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="iban">
+        {(field) => (
+          <field.TextField
+            id="account-iban"
+            label={t("accounts.iban")}
+            placeholder={t("accounts.ibanPlaceholder")}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="description">
-          {(field) => (
-            <field.TextField
-              id="account-description"
-              label={t("accounts.description")}
-              placeholder={t("accounts.descriptionPlaceholder")}
-              className="col-span-full"
-            />
-          )}
-        </form.Field>
+      <form.Field name="description">
+        {(field) => (
+          <field.TextField
+            id="account-description"
+            label={t("accounts.description")}
+            placeholder={t("accounts.descriptionPlaceholder")}
+            className="col-span-full"
+          />
+        )}
+      </form.Field>
 
-        <SharingFields
-          form={form}
-          fields={{ scope: "scope", householdId: "householdId" }}
-          idPrefix="account"
-          record={initial}
-        />
+      <SharingFields
+        form={form}
+        fields={{ scope: "scope", householdId: "householdId" }}
+        idPrefix="account"
+        record={initial}
+      />
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("actions.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("actions.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

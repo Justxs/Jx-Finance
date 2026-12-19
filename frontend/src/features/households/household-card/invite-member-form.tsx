@@ -43,41 +43,39 @@ export function InviteMemberForm({ householdId, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <FormGrid>
-          <form.Field name="email">
-            {(field) => (
-              <field.TextField
-                id={`member-email-${householdId}`}
-                label={t("users.email")}
-                type="email"
-                placeholder={t("households.memberEmailPlaceholder")}
-              />
-            )}
-          </form.Field>
+    <form.FormShell className="space-y-4">
+      <FormGrid>
+        <form.Field name="email">
+          {(field) => (
+            <field.TextField
+              id={`member-email-${householdId}`}
+              label={t("users.email")}
+              type="email"
+              placeholder={t("households.memberEmailPlaceholder")}
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="role">
-            {(field) => (
-              <field.SelectFieldControl
-                id={`member-role-${householdId}`}
-                label={t("users.role")}
-                options={householdRoleOptions(t, ["member", "owner"])}
-              />
-            )}
-          </form.Field>
-        </FormGrid>
+        <form.Field name="role">
+          {(field) => (
+            <field.SelectFieldControl
+              id={`member-role-${householdId}`}
+              label={t("users.role")}
+              options={householdRoleOptions(t, ["member", "owner"])}
+            />
+          )}
+        </form.Field>
+      </FormGrid>
 
-        <p className="text-sm text-muted-foreground">{t("households.inviteHint")}</p>
+      <p className="text-sm text-muted-foreground">{t("households.inviteHint")}</p>
 
-        <FormError error={inviteMutation.error} />
+      <FormError error={inviteMutation.error} />
 
-        <form.FormActions
-          pending={inviteMutation.isPending}
-          submitLabel={t("households.invite")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={inviteMutation.isPending}
+        submitLabel={t("households.invite")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

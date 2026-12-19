@@ -30,21 +30,19 @@ function Demo({ hint, placeholder, type, disabled }: Readonly<DemoProps>) {
         void form.handleSubmit();
       }}
     >
-      <form.AppForm>
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="demo-name"
-              label="Name"
-              hint={hint}
-              placeholder={placeholder}
-              type={type}
-              disabled={disabled}
-            />
-          )}
-        </form.Field>
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form.AppForm>
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="demo-name"
+            label="Name"
+            hint={hint}
+            placeholder={placeholder}
+            type={type}
+            disabled={disabled}
+          />
+        )}
+      </form.Field>
+      <form.SubmitButton>Save</form.SubmitButton>
     </form>
   );
 }

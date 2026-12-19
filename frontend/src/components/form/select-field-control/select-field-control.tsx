@@ -1,4 +1,4 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { ComboboxField } from "@/components/combobox-field/combobox-field";
 import { FieldShell, fieldAria } from "@/components/form/field-shell/field-shell";
@@ -7,7 +7,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control/segmented-co
 import type { SelectOption } from "@/lib/options";
 
 interface Props {
-  field: FieldWithValue<string>;
+  field: ReactFormField<string>;
   id: string;
   label?: ReactNode;
   hint?: ReactNode;
@@ -18,7 +18,6 @@ interface Props {
   className?: string;
   fitContent?: boolean;
   "aria-label"?: string;
-  touchedOnly?: boolean;
   onValueChange?: (value: string, previous: string) => void;
 }
 
@@ -34,10 +33,9 @@ export function SelectFieldControl({
   className,
   fitContent,
   "aria-label": ariaLabel,
-  touchedOnly,
   onValueChange,
 }: Readonly<Props>) {
-  const { error, ...aria } = fieldAria(field, { id, hint, touchedOnly });
+  const { error, ...aria } = fieldAria(field, { id, hint });
 
   function handleChange(next: string) {
     const previous = field.value;

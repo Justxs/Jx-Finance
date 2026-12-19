@@ -34,29 +34,27 @@ export function ForgotPasswordPage() {
           <BackToSignIn />
         </div>
       ) : (
-        <form.AppForm>
-          <form.FormShell className="mt-6 space-y-4">
-            <form.Field name="email">
-              {(field) => (
-                <field.TextField
-                  id="forgot-email"
-                  label={t("auth.email")}
-                  autoComplete="username"
-                  type="email"
-                  autoFocus
-                />
-              )}
-            </form.Field>
+        <form.FormShell className="mt-6 space-y-4">
+          <form.Field name="email">
+            {(field) => (
+              <field.TextField
+                id="forgot-email"
+                label={t("auth.email")}
+                autoComplete="username"
+                type="email"
+                autoFocus
+              />
+            )}
+          </form.Field>
 
-            <FormError error={askMutation.error} />
+          <FormError error={askMutation.error} />
 
-            <form.SubmitButton pending={askMutation.isPending} className="w-full">
-              {t("auth.sendResetLink")}
-            </form.SubmitButton>
+          <form.SubmitButton pending={askMutation.isPending} className="w-full">
+            {t("auth.sendResetLink")}
+          </form.SubmitButton>
 
-            <BackToSignIn />
-          </form.FormShell>
-        </form.AppForm>
+          <BackToSignIn />
+        </form.FormShell>
       )}
     </AuthCard>
   );

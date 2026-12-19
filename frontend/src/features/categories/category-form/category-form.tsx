@@ -82,83 +82,81 @@ export function CategoryForm({ categories, initial, onClose }: Readonly<Props>) 
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <FormGrid>
-          <form.Field name="name">
-            {(field) => (
-              <field.TextField
-                id="category-name"
-                label={t("categories.name")}
-                placeholder={t("categories.namePlaceholder")}
-                autoFocus
-              />
-            )}
-          </form.Field>
-
-          {initial ? null : (
-            <form.Field name="type">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="category-type"
-                  kind="segments"
-                  label={t("transactions.type")}
-                  options={optionsOf(["expense", "income"] as const, (type) =>
-                    t(`categories.${type}`),
-                  )}
-                  onValueChange={() => form.setFieldValue("parentId", "")}
-                />
-              )}
-            </form.Field>
-          )}
-          {hasChildren ? null : (
-            <form.Subscribe selector={(state) => state.values.type}>
-              {(type) => (
-                <form.Field name="parentId">
-                  {(field) => (
-                    <field.SelectFieldControl
-                      id="category-parent"
-                      kind="search"
-                      label={t("categories.parent")}
-                      hint={t("categories.parentHint")}
-                      options={parentOptions(type)}
-                    />
-                  )}
-                </form.Field>
-              )}
-            </form.Subscribe>
-          )}
-        </FormGrid>
-
-        <SharingFields
-          form={form}
-          fields={{ scope: "scope", householdId: "householdId" }}
-          idPrefix="category"
-          record={initial}
-          grid
-        />
-
-        <form.Field name="icon">
+    <form.FormShell className="space-y-4">
+      <FormGrid>
+        <form.Field name="name">
           {(field) => (
-            <div className="space-y-1.5">
-              <Label id="category-icon-label">{t("categories.icon")}</Label>
-              <IconPicker
-                aria-labelledby="category-icon-label"
-                value={field.value}
-                onChange={field.handleChange}
-              />
-            </div>
+            <field.TextField
+              id="category-name"
+              label={t("categories.name")}
+              placeholder={t("categories.namePlaceholder")}
+              autoFocus
+            />
           )}
         </form.Field>
 
-        <FormError error={error} />
+        {initial ? null : (
+          <form.Field name="type">
+            {(field) => (
+              <field.SelectFieldControl
+                id="category-type"
+                kind="segments"
+                label={t("transactions.type")}
+                options={optionsOf(["expense", "income"] as const, (type) =>
+                  t(`categories.${type}`),
+                )}
+                onValueChange={() => form.setFieldValue("parentId", "")}
+              />
+            )}
+          </form.Field>
+        )}
+        {hasChildren ? null : (
+          <form.Subscribe selector={(state) => state.values.type}>
+            {(type) => (
+              <form.Field name="parentId">
+                {(field) => (
+                  <field.SelectFieldControl
+                    id="category-parent"
+                    kind="search"
+                    label={t("categories.parent")}
+                    hint={t("categories.parentHint")}
+                    options={parentOptions(type)}
+                  />
+                )}
+              </form.Field>
+            )}
+          </form.Subscribe>
+        )}
+      </FormGrid>
 
-        <form.FormActions
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("actions.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <SharingFields
+        form={form}
+        fields={{ scope: "scope", householdId: "householdId" }}
+        idPrefix="category"
+        record={initial}
+        grid
+      />
+
+      <form.Field name="icon">
+        {(field) => (
+          <div className="space-y-1.5">
+            <Label id="category-icon-label">{t("categories.icon")}</Label>
+            <IconPicker
+              aria-labelledby="category-icon-label"
+              value={field.value}
+              onChange={field.handleChange}
+            />
+          </div>
+        )}
+      </form.Field>
+
+      <FormError error={error} />
+
+      <form.FormActions
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("actions.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

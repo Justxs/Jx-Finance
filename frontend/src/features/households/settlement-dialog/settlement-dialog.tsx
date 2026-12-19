@@ -109,131 +109,126 @@ export function SettlementForm({ household, payment, onClose }: Readonly<Props>)
   }
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="fromUserId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="settlement-from"
-              label={t("households.settlement.from")}
-              options={namedOptions(people)}
-              onValueChange={clearAccounts}
-            />
-          )}
-        </form.Field>
-        <form.Field name="toUserId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="settlement-to"
-              label={t("households.settlement.to")}
-              options={namedOptions(people)}
-              onValueChange={clearAccounts}
-            />
-          )}
-        </form.Field>
-        <form.Field name="amount">
-          {(field) => (
-            <field.MoneyInputField
-              id="settlement-amount"
-              label={t("households.settlement.amount")}
-            />
-          )}
-        </form.Field>
-        <form.Field name="currency" listeners={[{ triggers: ["change"], run: clearAccounts }]}>
-          {(field) => (
-            <field.CurrencyField
-              id="settlement-currency"
-              label={t("households.settlement.currency")}
-              preferred={[reportingCurrency]}
-            />
-          )}
-        </form.Field>
-        <form.Field name="date">
-          {(field) => (
-            <field.DateField id="settlement-date" label={t("households.settlement.date")} />
-          )}
-        </form.Field>
-        <form.Field name="note">
-          {(field) => (
-            <field.TextField id="settlement-note" label={t("households.settlement.note")} />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="fromUserId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="settlement-from"
+            label={t("households.settlement.from")}
+            options={namedOptions(people)}
+            onValueChange={clearAccounts}
+          />
+        )}
+      </form.Field>
+      <form.Field name="toUserId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="settlement-to"
+            label={t("households.settlement.to")}
+            options={namedOptions(people)}
+            onValueChange={clearAccounts}
+          />
+        )}
+      </form.Field>
+      <form.Field name="amount">
+        {(field) => (
+          <field.MoneyInputField id="settlement-amount" label={t("households.settlement.amount")} />
+        )}
+      </form.Field>
+      <form.Field name="currency" listeners={[{ triggers: ["change"], run: clearAccounts }]}>
+        {(field) => (
+          <field.CurrencyField
+            id="settlement-currency"
+            label={t("households.settlement.currency")}
+            preferred={[reportingCurrency]}
+          />
+        )}
+      </form.Field>
+      <form.Field name="date">
+        {(field) => (
+          <field.DateField id="settlement-date" label={t("households.settlement.date")} />
+        )}
+      </form.Field>
+      <form.Field name="note">
+        {(field) => (
+          <field.TextField id="settlement-note" label={t("households.settlement.note")} />
+        )}
+      </form.Field>
 
-        <form.Subscribe
-          selector={(state) =>
-            [
-              state.values.fromUserId,
-              state.values.toUserId,
-              state.values.currency,
-              state.values.withTransfer,
-            ] as const
-          }
-        >
-          {([fromUserId, toUserId, currency, withTransfer]) => {
-            const sources = accountsOf(accounts, fromUserId, currency);
-            const targets = accountsOf(accounts, toUserId, currency);
-            const missing = [
-              { id: fromUserId, found: sources.length > 0 },
-              { id: toUserId, found: targets.length > 0 },
-            ].find((side) => side.id !== "" && !side.found);
+      <form.Subscribe
+        selector={(state) =>
+          [
+            state.values.fromUserId,
+            state.values.toUserId,
+            state.values.currency,
+            state.values.withTransfer,
+          ] as const
+        }
+      >
+        {([fromUserId, toUserId, currency, withTransfer]) => {
+          const sources = accountsOf(accounts, fromUserId, currency);
+          const targets = accountsOf(accounts, toUserId, currency);
+          const missing = [
+            { id: fromUserId, found: sources.length > 0 },
+            { id: toUserId, found: targets.length > 0 },
+          ].find((side) => side.id !== "" && !side.found);
 
-            return (
-              <div className="col-span-full space-y-3">
-                <form.Field name="withTransfer">
-                  {(field) => (
-                    <field.CheckboxField
-                      id="settlement-with-transfer"
-                      label={t("households.settlement.withTransfer")}
-                      hint={t("households.settlement.withTransferHint")}
-                    />
-                  )}
-                </form.Field>
-                {withTransfer && missing ? (
-                  <p className="text-sm text-muted-foreground" role="status">
-                    {t("households.settlement.noAccount", {
-                      name: nameOf(missing.id),
-                      currency: currency.toUpperCase(),
-                    })}
-                  </p>
-                ) : null}
-                {withTransfer && !missing ? (
-                  <FormGrid>
-                    <form.Field name="fromAccountId">
-                      {(field) => (
-                        <field.SelectFieldControl
-                          id="settlement-from-account"
-                          label={t("households.settlement.fromAccount")}
-                          options={namedOptions(sources)}
-                          placeholder={t("recurringBills.chooseAccount")}
-                        />
-                      )}
-                    </form.Field>
-                    <form.Field name="toAccountId">
-                      {(field) => (
-                        <field.SelectFieldControl
-                          id="settlement-to-account"
-                          label={t("households.settlement.toAccount")}
-                          options={namedOptions(targets)}
-                          placeholder={t("recurringBills.chooseAccount")}
-                        />
-                      )}
-                    </form.Field>
-                  </FormGrid>
-                ) : null}
-              </div>
-            );
-          }}
-        </form.Subscribe>
+          return (
+            <div className="col-span-full space-y-3">
+              <form.Field name="withTransfer">
+                {(field) => (
+                  <field.CheckboxField
+                    id="settlement-with-transfer"
+                    label={t("households.settlement.withTransfer")}
+                    hint={t("households.settlement.withTransferHint")}
+                  />
+                )}
+              </form.Field>
+              {withTransfer && missing ? (
+                <p className="text-sm text-muted-foreground" role="status">
+                  {t("households.settlement.noAccount", {
+                    name: nameOf(missing.id),
+                    currency: currency.toUpperCase(),
+                  })}
+                </p>
+              ) : null}
+              {withTransfer && !missing ? (
+                <FormGrid>
+                  <form.Field name="fromAccountId">
+                    {(field) => (
+                      <field.SelectFieldControl
+                        id="settlement-from-account"
+                        label={t("households.settlement.fromAccount")}
+                        options={namedOptions(sources)}
+                        placeholder={t("recurringBills.chooseAccount")}
+                      />
+                    )}
+                  </form.Field>
+                  <form.Field name="toAccountId">
+                    {(field) => (
+                      <field.SelectFieldControl
+                        id="settlement-to-account"
+                        label={t("households.settlement.toAccount")}
+                        options={namedOptions(targets)}
+                        placeholder={t("recurringBills.chooseAccount")}
+                      />
+                    )}
+                  </form.Field>
+                </FormGrid>
+              ) : null}
+            </div>
+          );
+        }}
+      </form.Subscribe>
 
-        <FormError error={record.error} />
+      <FormError error={record.error} />
 
-        <form.FormActions
-          span
-          pending={record.isPending}
-          submitLabel={t("households.settleUp.record")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={record.isPending}
+        submitLabel={t("households.settleUp.record")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

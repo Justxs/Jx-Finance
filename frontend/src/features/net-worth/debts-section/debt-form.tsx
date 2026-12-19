@@ -153,144 +153,142 @@ export function DebtForm({ editing, onClose }: Readonly<BalanceItemFormProps<Deb
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="name">
-          {(field) => <field.TextField id={`${idPrefix}-name`} label={t("netWorth.name")} />}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="name">
+        {(field) => <field.TextField id={`${idPrefix}-name`} label={t("netWorth.name")} />}
+      </form.Field>
 
-        <form.Field name="type">
-          {(field) => (
-            <field.SelectFieldControl
-              id={`${idPrefix}-type`}
-              label={t("netWorth.type")}
-              options={optionsOf(debtTypes, (type) => t(`netWorth.debtTypes.${type}`))}
-            />
-          )}
-        </form.Field>
+      <form.Field name="type">
+        {(field) => (
+          <field.SelectFieldControl
+            id={`${idPrefix}-type`}
+            label={t("netWorth.type")}
+            options={optionsOf(debtTypes, (type) => t(`netWorth.debtTypes.${type}`))}
+          />
+        )}
+      </form.Field>
 
-        <form.Subscribe selector={(state) => state.values.tracksPayments}>
-          {(tracks) => (
-            <form.Field name="amount">
+      <form.Subscribe selector={(state) => state.values.tracksPayments}>
+        {(tracks) => (
+          <form.Field name="amount">
+            {(field) => (
+              <field.MoneyInputField
+                id={`${idPrefix}-amount`}
+                label={tracks ? t("netWorth.tracking.balance") : t("netWorth.outstandingAmount")}
+              />
+            )}
+          </form.Field>
+        )}
+      </form.Subscribe>
+
+      <form.Field name="interestRate">
+        {(field) => (
+          <field.MoneyInputField id={`${idPrefix}-rate`} label={t("netWorth.interestRate")} />
+        )}
+      </form.Field>
+
+      <form.Field name="tracksPayments">
+        {(field) => (
+          <field.CheckboxField
+            id={`${idPrefix}-tracks`}
+            label={t("netWorth.tracking.enable")}
+            hint={t("netWorth.tracking.hint")}
+            className="col-span-full"
+          />
+        )}
+      </form.Field>
+
+      <form.Subscribe selector={(state) => state.values.tracksPayments}>
+        {(tracks) =>
+          tracks ? (
+            <form.Field name="asOf">
               {(field) => (
-                <field.MoneyInputField
-                  id={`${idPrefix}-amount`}
-                  label={tracks ? t("netWorth.tracking.balance") : t("netWorth.outstandingAmount")}
+                <field.DateField
+                  id={`${idPrefix}-as-of`}
+                  label={t("netWorth.tracking.balanceOn")}
                 />
               )}
             </form.Field>
-          )}
-        </form.Subscribe>
+          ) : null
+        }
+      </form.Subscribe>
 
-        <form.Field name="interestRate">
-          {(field) => (
-            <field.MoneyInputField id={`${idPrefix}-rate`} label={t("netWorth.interestRate")} />
-          )}
-        </form.Field>
+      <fieldset className="col-span-full grid gap-4 border-t pt-4 sm:grid-cols-2">
+        <legend className="float-left mb-1 w-full text-sm font-semibold">
+          {t("netWorth.repayment.title")}
+        </legend>
+        <p className="col-span-full text-xs text-muted-foreground">
+          {t("netWorth.repayment.hint")}
+        </p>
 
-        <form.Field name="tracksPayments">
+        <form.Field name="loanAmount">
           {(field) => (
-            <field.CheckboxField
-              id={`${idPrefix}-tracks`}
-              label={t("netWorth.tracking.enable")}
-              hint={t("netWorth.tracking.hint")}
-              className="col-span-full"
+            <field.MoneyInputField
+              id={`${idPrefix}-loan-amount`}
+              label={t("netWorth.repayment.loanAmount")}
             />
           )}
         </form.Field>
 
-        <form.Subscribe selector={(state) => state.values.tracksPayments}>
-          {(tracks) =>
-            tracks ? (
-              <form.Field name="asOf">
-                {(field) => (
-                  <field.DateField
-                    id={`${idPrefix}-as-of`}
-                    label={t("netWorth.tracking.balanceOn")}
-                  />
-                )}
-              </form.Field>
-            ) : null
-          }
-        </form.Subscribe>
+        <form.Field name="firstPaymentDate">
+          {(field) => (
+            <field.DateField
+              id={`${idPrefix}-first-payment`}
+              label={t("netWorth.repayment.firstPaymentDate")}
+            />
+          )}
+        </form.Field>
 
-        <fieldset className="col-span-full grid gap-4 border-t pt-4 sm:grid-cols-2">
-          <legend className="float-left mb-1 w-full text-sm font-semibold">
-            {t("netWorth.repayment.title")}
-          </legend>
-          <p className="col-span-full text-xs text-muted-foreground">
-            {t("netWorth.repayment.hint")}
-          </p>
+        <form.Field name="termMonths">
+          {(field) => (
+            <field.TextField
+              id={`${idPrefix}-term`}
+              label={t("netWorth.repayment.termMonths")}
+              type="number"
+              inputMode="numeric"
+              min={TERM_MIN}
+              max={createDebtBodyTermMonthsMax}
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="loanAmount">
-            {(field) => (
-              <field.MoneyInputField
-                id={`${idPrefix}-loan-amount`}
-                label={t("netWorth.repayment.loanAmount")}
-              />
-            )}
-          </form.Field>
+        <form.Field name="monthlyPayment">
+          {(field) => (
+            <field.MoneyInputField
+              id={`${idPrefix}-monthly-payment`}
+              label={t("netWorth.repayment.monthlyPayment")}
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="firstPaymentDate">
-            {(field) => (
-              <field.DateField
-                id={`${idPrefix}-first-payment`}
-                label={t("netWorth.repayment.firstPaymentDate")}
-              />
-            )}
-          </form.Field>
+        <form.Field name="amortizationType">
+          {(field) => (
+            <field.SelectFieldControl
+              id={`${idPrefix}-amortization`}
+              label={t("netWorth.repayment.amortizationType")}
+              options={optionsOf(amortizationTypes, (type) =>
+                t(`netWorth.repayment.amortizationTypes.${type}`),
+              )}
+            />
+          )}
+        </form.Field>
+      </fieldset>
 
-          <form.Field name="termMonths">
-            {(field) => (
-              <field.TextField
-                id={`${idPrefix}-term`}
-                label={t("netWorth.repayment.termMonths")}
-                type="number"
-                inputMode="numeric"
-                min={TERM_MIN}
-                max={createDebtBodyTermMonthsMax}
-              />
-            )}
-          </form.Field>
+      <SharingFields
+        form={form}
+        fields={{ scope: "scope", householdId: "householdId" }}
+        idPrefix={idPrefix}
+        record={editing}
+      />
 
-          <form.Field name="monthlyPayment">
-            {(field) => (
-              <field.MoneyInputField
-                id={`${idPrefix}-monthly-payment`}
-                label={t("netWorth.repayment.monthlyPayment")}
-              />
-            )}
-          </form.Field>
+      <FormError error={error} />
 
-          <form.Field name="amortizationType">
-            {(field) => (
-              <field.SelectFieldControl
-                id={`${idPrefix}-amortization`}
-                label={t("netWorth.repayment.amortizationType")}
-                options={optionsOf(amortizationTypes, (type) =>
-                  t(`netWorth.repayment.amortizationTypes.${type}`),
-                )}
-              />
-            )}
-          </form.Field>
-        </fieldset>
-
-        <SharingFields
-          form={form}
-          fields={{ scope: "scope", householdId: "householdId" }}
-          idPrefix={idPrefix}
-          record={editing}
-        />
-
-        <FormError error={error} />
-
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={editing ? t("actions.save") : t("actions.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={pending}
+        submitLabel={editing ? t("actions.save") : t("actions.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

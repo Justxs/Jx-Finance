@@ -102,7 +102,7 @@ export const InvalidValues = meta.story({
     await expect(await canvas.findByText(/Enter an amount greater than 0/u)).toBeVisible();
     await expect(canvas.getByText("Enter a whole number from 0 to 365.")).toBeVisible();
     await expect(canvas.getByText("This field is required.")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onClose).not.toHaveBeenCalled();
   },
 });

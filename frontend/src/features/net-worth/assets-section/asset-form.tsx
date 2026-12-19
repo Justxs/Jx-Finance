@@ -204,129 +204,127 @@ export function AssetForm({ editing, onClose }: Readonly<BalanceItemFormProps<As
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="name">
-          {(field) => <field.TextField id={`${idPrefix}-name`} label={t("netWorth.name")} />}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="name">
+        {(field) => <field.TextField id={`${idPrefix}-name`} label={t("netWorth.name")} />}
+      </form.Field>
 
-        <form.Field name="type">
+      <form.Field name="type">
+        {(field) => (
+          <field.SelectFieldControl
+            id={`${idPrefix}-type`}
+            label={t("netWorth.type")}
+            options={optionsOf(assetTypes, (type) => t(`netWorth.assetTypes.${type}`))}
+          />
+        )}
+      </form.Field>
+
+      <form.Field name="amount">
+        {(field) => (
+          <field.MoneyInputField id={`${idPrefix}-amount`} label={t("netWorth.currentValue")} />
+        )}
+      </form.Field>
+
+      <form.Field name="asOf">
+        {(field) => <field.DateField id={`${idPrefix}-as-of`} label={t("netWorth.asOf")} />}
+      </form.Field>
+
+      <fieldset className="col-span-full grid gap-4 border-t pt-4 sm:grid-cols-2">
+        <legend className="float-left mb-1 w-full text-sm font-semibold">
+          {t("netWorth.depreciation.title")}
+        </legend>
+        <form.Field name="depreciates">
           {(field) => (
-            <field.SelectFieldControl
-              id={`${idPrefix}-type`}
-              label={t("netWorth.type")}
-              options={optionsOf(assetTypes, (type) => t(`netWorth.assetTypes.${type}`))}
+            <field.CheckboxField
+              id={`${idPrefix}-depreciates`}
+              label={t("netWorth.depreciation.enable")}
+              hint={t("netWorth.depreciation.hint")}
+              className="col-span-full"
             />
           )}
         </form.Field>
 
-        <form.Field name="amount">
-          {(field) => (
-            <field.MoneyInputField id={`${idPrefix}-amount`} label={t("netWorth.currentValue")} />
-          )}
-        </form.Field>
+        <form.Subscribe selector={(state) => state.values}>
+          {(values) =>
+            values.depreciates ? (
+              <>
+                <form.Field name="startDate">
+                  {(field) => (
+                    <field.DateField
+                      id={`${idPrefix}-start-date`}
+                      label={t("netWorth.depreciation.startDate")}
+                    />
+                  )}
+                </form.Field>
 
-        <form.Field name="asOf">
-          {(field) => <field.DateField id={`${idPrefix}-as-of`} label={t("netWorth.asOf")} />}
-        </form.Field>
+                <form.Field name="startValue">
+                  {(field) => (
+                    <field.MoneyInputField
+                      id={`${idPrefix}-start-value`}
+                      label={t("netWorth.depreciation.startValue")}
+                      hint={t("netWorth.depreciation.startValueHint")}
+                    />
+                  )}
+                </form.Field>
 
-        <fieldset className="col-span-full grid gap-4 border-t pt-4 sm:grid-cols-2">
-          <legend className="float-left mb-1 w-full text-sm font-semibold">
-            {t("netWorth.depreciation.title")}
-          </legend>
-          <form.Field name="depreciates">
-            {(field) => (
-              <field.CheckboxField
-                id={`${idPrefix}-depreciates`}
-                label={t("netWorth.depreciation.enable")}
-                hint={t("netWorth.depreciation.hint")}
-                className="col-span-full"
-              />
-            )}
-          </form.Field>
+                <form.Field name="lifeYears">
+                  {(field) => (
+                    <field.TextField
+                      id={`${idPrefix}-life-years`}
+                      label={t("netWorth.depreciation.lifeYears")}
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={MAX_LIFE_MONTHS / 12}
+                    />
+                  )}
+                </form.Field>
 
-          <form.Subscribe selector={(state) => state.values}>
-            {(values) =>
-              values.depreciates ? (
-                <>
-                  <form.Field name="startDate">
-                    {(field) => (
-                      <field.DateField
-                        id={`${idPrefix}-start-date`}
-                        label={t("netWorth.depreciation.startDate")}
-                      />
-                    )}
-                  </form.Field>
+                <form.Field name="lifeMonths">
+                  {(field) => (
+                    <field.TextField
+                      id={`${idPrefix}-life-months`}
+                      label={t("netWorth.depreciation.lifeMonths")}
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={11}
+                    />
+                  )}
+                </form.Field>
 
-                  <form.Field name="startValue">
-                    {(field) => (
-                      <field.MoneyInputField
-                        id={`${idPrefix}-start-value`}
-                        label={t("netWorth.depreciation.startValue")}
-                        hint={t("netWorth.depreciation.startValueHint")}
-                      />
-                    )}
-                  </form.Field>
+                <form.Field name="residualValue">
+                  {(field) => (
+                    <field.MoneyInputField
+                      id={`${idPrefix}-residual`}
+                      label={t("netWorth.depreciation.residualValue")}
+                      hint={t("netWorth.depreciation.residualHint")}
+                    />
+                  )}
+                </form.Field>
 
-                  <form.Field name="lifeYears">
-                    {(field) => (
-                      <field.TextField
-                        id={`${idPrefix}-life-years`}
-                        label={t("netWorth.depreciation.lifeYears")}
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        max={MAX_LIFE_MONTHS / 12}
-                      />
-                    )}
-                  </form.Field>
+                <DepreciationPreview values={values} />
+              </>
+            ) : null
+          }
+        </form.Subscribe>
+      </fieldset>
 
-                  <form.Field name="lifeMonths">
-                    {(field) => (
-                      <field.TextField
-                        id={`${idPrefix}-life-months`}
-                        label={t("netWorth.depreciation.lifeMonths")}
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        max={11}
-                      />
-                    )}
-                  </form.Field>
+      <SharingFields
+        form={form}
+        fields={{ scope: "scope", householdId: "householdId" }}
+        idPrefix={idPrefix}
+        record={editing}
+      />
 
-                  <form.Field name="residualValue">
-                    {(field) => (
-                      <field.MoneyInputField
-                        id={`${idPrefix}-residual`}
-                        label={t("netWorth.depreciation.residualValue")}
-                        hint={t("netWorth.depreciation.residualHint")}
-                      />
-                    )}
-                  </form.Field>
+      <FormError error={error} />
 
-                  <DepreciationPreview values={values} />
-                </>
-              ) : null
-            }
-          </form.Subscribe>
-        </fieldset>
-
-        <SharingFields
-          form={form}
-          fields={{ scope: "scope", householdId: "householdId" }}
-          idPrefix={idPrefix}
-          record={editing}
-        />
-
-        <FormError error={error} />
-
-        <form.FormActions
-          span
-          pending={pending}
-          submitLabel={editing ? t("actions.save") : t("actions.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={pending}
+        submitLabel={editing ? t("actions.save") : t("actions.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

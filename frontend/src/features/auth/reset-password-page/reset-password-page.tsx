@@ -55,32 +55,30 @@ export function ResetPasswordPage() {
       subtitle={linkIsUsable ? t("auth.resetSubtitle") : t("auth.resetLinkBroken")}
     >
       {linkIsUsable ? (
-        <form.AppForm>
-          <form.FormShell className="mt-6 space-y-4">
-            <p className="text-sm">
-              <span className="text-muted-foreground">{t("auth.email")}</span>{" "}
-              <span className="font-medium">{email}</span>
-            </p>
+        <form.FormShell className="mt-6 space-y-4">
+          <p className="text-sm">
+            <span className="text-muted-foreground">{t("auth.email")}</span>{" "}
+            <span className="font-medium">{email}</span>
+          </p>
 
-            <form.Field name="newPassword">
-              {(field) => (
-                <field.TextField
-                  id="reset-new-password"
-                  label={t("auth.newPassword")}
-                  type="password"
-                  autoComplete="new-password"
-                  autoFocus
-                />
-              )}
-            </form.Field>
+          <form.Field name="newPassword">
+            {(field) => (
+              <field.TextField
+                id="reset-new-password"
+                label={t("auth.newPassword")}
+                type="password"
+                autoComplete="new-password"
+                autoFocus
+              />
+            )}
+          </form.Field>
 
-            <FormError error={resetMutation.error} />
+          <FormError error={resetMutation.error} />
 
-            <form.SubmitButton pending={resetMutation.isPending} className="w-full">
-              {t("auth.setNewPassword")}
-            </form.SubmitButton>
-          </form.FormShell>
-        </form.AppForm>
+          <form.SubmitButton pending={resetMutation.isPending} className="w-full">
+            {t("auth.setNewPassword")}
+          </form.SubmitButton>
+        </form.FormShell>
       ) : null}
 
       <BackToSignIn className="mt-4" />

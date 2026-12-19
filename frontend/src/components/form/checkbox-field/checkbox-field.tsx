@@ -1,4 +1,4 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { fieldAria } from "@/components/form/field-shell/field-shell";
 import { Checkbox } from "@/components/ui/checkbox/checkbox";
@@ -6,7 +6,7 @@ import { FieldError, Hint } from "@/components/ui/field-error";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  field: FieldWithValue<boolean>;
+  field: ReactFormField<boolean>;
   id: string;
   label: ReactNode;
   hint?: ReactNode;

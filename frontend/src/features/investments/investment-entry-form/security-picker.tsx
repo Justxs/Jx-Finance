@@ -1,4 +1,4 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { SecurityResponse } from "@/api/generated/model";
@@ -7,7 +7,7 @@ import { SelectField } from "@/components/select-field/select-field";
 import { Button } from "@/components/ui/button/button";
 
 interface Props {
-  field: FieldWithValue<string>;
+  field: ReactFormField<string>;
   securities: readonly SecurityResponse[];
   required: boolean;
   onAdd: () => void;

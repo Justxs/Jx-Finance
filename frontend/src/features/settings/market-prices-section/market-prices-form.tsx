@@ -81,44 +81,40 @@ export function MarketPricesForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="mt-4 space-y-5">
-        <form.Field name="enabled">
+    <form.FormShell className="mt-4 space-y-5">
+      <form.Field name="enabled">
+        {(field) => (
+          <field.CheckboxField
+            id="market-prices-enabled"
+            className="max-w-prose"
+            label={t("settings.marketPrices.enabled")}
+            hint={t("settings.marketPrices.enabledHint")}
+          />
+        )}
+      </form.Field>
+
+      {keyAction === "replace" ? (
+        <form.Field name="key">
           {(field) => (
-            <field.CheckboxField
-              id="market-prices-enabled"
-              className="max-w-prose"
-              label={t("settings.marketPrices.enabled")}
-              hint={t("settings.marketPrices.enabledHint")}
+            <field.TextField
+              id="market-prices-key"
+              type="password"
+              className="max-w-md"
+              label={t("settings.marketPrices.key")}
+              hint={t("settings.marketPrices.keyHint")}
+              autoComplete="off"
             />
           )}
         </form.Field>
+      ) : (
+        <SavedKey action={keyAction} onChange={setKeyAction} />
+      )}
 
-        {keyAction === "replace" ? (
-          <form.Field name="key">
-            {(field) => (
-              <field.TextField
-                id="market-prices-key"
-                type="password"
-                className="max-w-md"
-                label={t("settings.marketPrices.key")}
-                hint={t("settings.marketPrices.keyHint")}
-                autoComplete="off"
-              />
-            )}
-          </form.Field>
-        ) : (
-          <SavedKey action={keyAction} onChange={setKeyAction} />
-        )}
+      <FormError error={saveMutation.error} />
 
-        <FormError error={saveMutation.error} />
-
-        <div className="flex max-w-3xl justify-end">
-          <form.SubmitButton pending={saveMutation.isPending}>
-            {t("actions.save")}
-          </form.SubmitButton>
-        </div>
-      </form.FormShell>
-    </form.AppForm>
+      <div className="flex max-w-3xl justify-end">
+        <form.SubmitButton pending={saveMutation.isPending}>{t("actions.save")}</form.SubmitButton>
+      </div>
+    </form.FormShell>
   );
 }

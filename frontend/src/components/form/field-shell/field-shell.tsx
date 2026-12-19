@@ -1,4 +1,4 @@
-import type { AnyFieldApi } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { FieldError, Hint } from "@/components/ui/field-error";
 import { Label } from "@/components/ui/label/label";
@@ -19,12 +19,10 @@ interface Props {
 interface FieldAriaOptions {
   id: string;
   hint?: ReactNode;
-  touchedOnly?: boolean;
 }
 
-export function fieldAria(field: AnyFieldApi, { id, hint, touchedOnly }: FieldAriaOptions) {
-  const visible = !touchedOnly || field.meta.isTouched;
-  const error: string | undefined = visible ? field.errors[0]?.message : undefined;
+export function fieldAria(field: ReactFormField, { id, hint }: FieldAriaOptions) {
+  const error: string | undefined = field.errors[0]?.message;
 
   return { error, ...shellAria({ id, hint, error }) };
 }

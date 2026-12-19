@@ -82,7 +82,8 @@ public static class ApiPipelineExtensions
         app.MapScalarApiReference(options =>
         {
             options.WithTitle(OpenApiExtensions.Title)
-                .WithOpenApiRoutePattern("/openapi/{documentName}.json");
+                .WithOpenApiRoutePattern("/openapi/{documentName}.json")
+                .HideOpenInAiLinks();
         });
 
         app.MapGet("/", () => Results.Redirect(DocsPath)).ExcludeFromDescription();

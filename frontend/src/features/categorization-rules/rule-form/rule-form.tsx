@@ -110,136 +110,134 @@ export function RuleForm({ accounts, categories, tags, initial, draft, onClose }
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="name">
+    <form.FormShell className="space-y-4">
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="rule-name"
+            label={t("categorizationRules.name")}
+            placeholder={t("categorizationRules.namePlaceholder")}
+            autoFocus
+          />
+        )}
+      </form.Field>
+
+      <FormSection title={t("categorizationRules.condition")}>
+        <FormGrid>
+          <form.Field name="match">
+            {(field) => (
+              <field.SelectFieldControl
+                id="rule-match"
+                label={t("categorizationRules.match")}
+                options={optionsOf(Object.values(DescriptionMatch), (match) =>
+                  t(`categorizationRules.matches.${match}`),
+                )}
+              />
+            )}
+          </form.Field>
+          <form.Field name="pattern">
+            {(field) => (
+              <field.TextField
+                id="rule-pattern"
+                label={t("categorizationRules.pattern")}
+                placeholder={t("categorizationRules.patternPlaceholder")}
+                hint={t("categorizationRules.patternHint")}
+              />
+            )}
+          </form.Field>
+        </FormGrid>
+      </FormSection>
+
+      <FormSection title={t("categorizationRules.narrowing")}>
+        <FormGrid>
+          <form.Field name="accountId">
+            {(field) => (
+              <field.SelectFieldControl
+                id="rule-account"
+                label={t("categorizationRules.account")}
+                options={namedOptions(accounts, t("categorizationRules.anyAccount"))}
+                className="col-span-full"
+              />
+            )}
+          </form.Field>
+          <form.Field name="minAmount">
+            {(field) => (
+              <field.MoneyInputField
+                id="rule-min-amount"
+                label={t("categorizationRules.minAmount")}
+                placeholder=""
+              />
+            )}
+          </form.Field>
+          <form.Field name="maxAmount">
+            {(field) => (
+              <field.MoneyInputField
+                id="rule-max-amount"
+                label={t("categorizationRules.maxAmount")}
+                placeholder=""
+                hint={t("categorizationRules.amountHint")}
+              />
+            )}
+          </form.Field>
+        </FormGrid>
+      </FormSection>
+
+      <FormSection title={t("categorizationRules.action")}>
+        <form.Field name="categoryId">
           {(field) => (
-            <field.TextField
-              id="rule-name"
-              label={t("categorizationRules.name")}
-              placeholder={t("categorizationRules.namePlaceholder")}
-              autoFocus
+            <field.SelectFieldControl
+              id="rule-category"
+              kind="search"
+              label={t("categorizationRules.category")}
+              options={namedOptions(categories, t("categorizationRules.noCategory"))}
+              hint={t("categorizationRules.categoryTypeHint")}
             />
           )}
         </form.Field>
-
-        <FormSection title={t("categorizationRules.condition")}>
-          <FormGrid>
-            <form.Field name="match">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="rule-match"
-                  label={t("categorizationRules.match")}
-                  options={optionsOf(Object.values(DescriptionMatch), (match) =>
-                    t(`categorizationRules.matches.${match}`),
-                  )}
-                />
-              )}
-            </form.Field>
-            <form.Field name="pattern">
-              {(field) => (
-                <field.TextField
-                  id="rule-pattern"
-                  label={t("categorizationRules.pattern")}
-                  placeholder={t("categorizationRules.patternPlaceholder")}
-                  hint={t("categorizationRules.patternHint")}
-                />
-              )}
-            </form.Field>
-          </FormGrid>
-        </FormSection>
-
-        <FormSection title={t("categorizationRules.narrowing")}>
-          <FormGrid>
-            <form.Field name="accountId">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="rule-account"
-                  label={t("categorizationRules.account")}
-                  options={namedOptions(accounts, t("categorizationRules.anyAccount"))}
-                  className="col-span-full"
-                />
-              )}
-            </form.Field>
-            <form.Field name="minAmount">
-              {(field) => (
-                <field.MoneyInputField
-                  id="rule-min-amount"
-                  label={t("categorizationRules.minAmount")}
-                  placeholder=""
-                />
-              )}
-            </form.Field>
-            <form.Field name="maxAmount">
-              {(field) => (
-                <field.MoneyInputField
-                  id="rule-max-amount"
-                  label={t("categorizationRules.maxAmount")}
-                  placeholder=""
-                  hint={t("categorizationRules.amountHint")}
-                />
-              )}
-            </form.Field>
-          </FormGrid>
-        </FormSection>
-
-        <FormSection title={t("categorizationRules.action")}>
-          <form.Field name="categoryId">
-            {(field) => (
-              <field.SelectFieldControl
-                id="rule-category"
-                kind="search"
-                label={t("categorizationRules.category")}
-                options={namedOptions(categories, t("categorizationRules.noCategory"))}
-                hint={t("categorizationRules.categoryTypeHint")}
+        <form.Field name="tagIds">
+          {(field) => (
+            <FieldShell id="rule-tags" label={t("categorizationRules.tags")}>
+              <TagPicker
+                id="rule-tags"
+                tags={tags}
+                value={field.value}
+                onChange={(next) => field.handleChange(next)}
+                aria-label={t("categorizationRules.tags")}
               />
-            )}
-          </form.Field>
-          <form.Field name="tagIds">
-            {(field) => (
-              <FieldShell id="rule-tags" label={t("categorizationRules.tags")}>
-                <TagPicker
-                  id="rule-tags"
-                  tags={tags}
-                  value={field.value}
-                  onChange={(next) => field.handleChange(next)}
-                  aria-label={t("categorizationRules.tags")}
-                />
-              </FieldShell>
-            )}
-          </form.Field>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            {t("categorizationRules.actionHint")}
-          </p>
-        </FormSection>
+            </FieldShell>
+          )}
+        </form.Field>
+        <p className="max-w-prose text-sm text-muted-foreground">
+          {t("categorizationRules.actionHint")}
+        </p>
+      </FormSection>
 
-        <form.Subscribe selector={(state) => state.values}>
-          {(values) => {
-            const names = ruleActionNames(
-              { categoryId: values.categoryId || null, tagIds: values.tagIds },
-              categoryNames,
-              tagNames,
-            );
-            return (
-              <RuleTester
-                match={values.match}
-                pattern={values.pattern}
-                minAmount={values.minAmount}
-                maxAmount={values.maxAmount}
-                action={actionText(t, names.categoryName, names.tagNames)}
-              />
-            );
-          }}
-        </form.Subscribe>
+      <form.Subscribe selector={(state) => state.values}>
+        {(values) => {
+          const names = ruleActionNames(
+            { categoryId: values.categoryId || null, tagIds: values.tagIds },
+            categoryNames,
+            tagNames,
+          );
+          return (
+            <RuleTester
+              match={values.match}
+              pattern={values.pattern}
+              minAmount={values.minAmount}
+              maxAmount={values.maxAmount}
+              action={actionText(t, names.categoryName, names.tagNames)}
+            />
+          );
+        }}
+      </form.Subscribe>
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          pending={pending}
-          submitLabel={t(initial ? "actions.save" : "actions.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={pending}
+        submitLabel={t(initial ? "actions.save" : "actions.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

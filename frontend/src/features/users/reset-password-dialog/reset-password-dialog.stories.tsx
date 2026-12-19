@@ -59,14 +59,16 @@ export const Closed = meta.story({
 });
 
 export const RejectsShortPassword = meta.story({
-  play: async () => {
+  play: async ({ args }) => {
     const dialog = within(await openedDialog());
     const field = dialog.getByLabelText("Temporary password");
     await fireEvent.change(field, { target: { value: "short" } });
     await fireEvent.blur(field);
 
     await expect(await dialog.findByText(/at least 8/iu)).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Reset password" })).toBeDisabled();
+    await userEvent.click(dialog.getByRole("button", { name: "Reset password" }));
+    await expect(dialog.getByText(/at least 8/iu)).toBeVisible();
+    await expect(args.onClose).not.toHaveBeenCalled();
   },
 });
 

@@ -207,288 +207,281 @@ export function TransactionForm({
   }
 
   return (
-    <form.AppForm>
-      <form.FormShell
-        as={FormGrid}
-        onBeforeSubmit={() => {
-          intent.current = "save";
-          setAnotherPending(false);
-        }}
-      >
-        <form.Field name="type">
-          {(field) => (
-            <field.SelectFieldControl
-              id="tx-type"
-              className="col-span-full"
-              kind="segments"
-              label={t("transactions.type")}
-              options={[
-                { value: "expense", label: t("transactions.expense") },
-                { value: "income", label: t("transactions.income") },
-                { value: "refund", label: t("transactions.refund") },
-              ]}
-              onValueChange={(next) => {
-                const type = categoryTypeOf(next);
-                function clearOtherType(name: "categoryId" | `lines[${number}].categoryId`) {
-                  const categoryId = form.getFieldValue(name);
-                  if (
-                    categoryId &&
-                    !categories.some((c) => c.id === categoryId && c.type === type)
-                  ) {
-                    form.setFieldValue(name, "");
-                  }
+    <form.FormShell
+      as={FormGrid}
+      onBeforeSubmit={() => {
+        intent.current = "save";
+        setAnotherPending(false);
+      }}
+    >
+      <form.Field name="type">
+        {(field) => (
+          <field.SelectFieldControl
+            id="tx-type"
+            className="col-span-full"
+            kind="segments"
+            label={t("transactions.type")}
+            options={[
+              { value: "expense", label: t("transactions.expense") },
+              { value: "income", label: t("transactions.income") },
+              { value: "refund", label: t("transactions.refund") },
+            ]}
+            onValueChange={(next) => {
+              const type = categoryTypeOf(next);
+              function clearOtherType(name: "categoryId" | `lines[${number}].categoryId`) {
+                const categoryId = form.getFieldValue(name);
+                if (categoryId && !categories.some((c) => c.id === categoryId && c.type === type)) {
+                  form.setFieldValue(name, "");
                 }
-                clearOtherType("categoryId");
-                for (const index of form.getFieldValue("lines").keys()) {
-                  clearOtherType(`lines[${index}].categoryId`);
-                }
-                if (next === "refund") {
-                  form.setFieldValue("isSplit", false);
-                }
-              }}
-            />
-          )}
-        </form.Field>
-
-        <RefundOfLine form={form} />
-
-        <div className="[&_input]:text-xl! [&_input]:font-semibold">
-          <form.Subscribe selector={(state) => state.values.accountId}>
-            {(accountId) => (
-              <MoneyPairField
-                form={form}
-                fields={{ amount: "amount", currency: "currency" }}
-                id="tx-amount"
-                onAmountBlur={suggestCategory}
-                ref={amountInput}
-                label={t("transactions.amount")}
-                currencyLabel={t("transactions.currency")}
-                preferred={heldCurrencies(accounts.find((account) => account.id === accountId))}
-              />
-            )}
-          </form.Subscribe>
-        </div>
-        <form.Field name="date">
-          {(field) => (
-            <ClosedMonthHint date={field.value}>
-              {(hint) => (
-                <field.DateField id="tx-date" label={t("transactions.date")} hint={hint} />
-              )}
-            </ClosedMonthHint>
-          )}
-        </form.Field>
-
-        <form.Field name="description" listeners={[{ triggers: ["blur"], run: suggestCategory }]}>
-          {(field) => (
-            <field.TextField
-              id="tx-description"
-              label={t("transactions.description")}
-              placeholder={t("transactions.descriptionPlaceholder")}
-              hint={
-                initial?.payee
-                  ? t("transactions.statementPayee", { payee: initial.payee })
-                  : undefined
               }
-              className="col-span-full"
+              clearOtherType("categoryId");
+              for (const index of form.getFieldValue("lines").keys()) {
+                clearOtherType(`lines[${index}].categoryId`);
+              }
+              if (next === "refund") {
+                form.setFieldValue("isSplit", false);
+              }
+            }}
+          />
+        )}
+      </form.Field>
+
+      <RefundOfLine form={form} />
+
+      <div className="[&_input]:text-xl! [&_input]:font-semibold">
+        <form.Subscribe selector={(state) => state.values.accountId}>
+          {(accountId) => (
+            <MoneyPairField
+              form={form}
+              fields={{ amount: "amount", currency: "currency" }}
+              id="tx-amount"
+              onAmountBlur={suggestCategory}
+              ref={amountInput}
+              label={t("transactions.amount")}
+              currencyLabel={t("transactions.currency")}
+              preferred={heldCurrencies(accounts.find((account) => account.id === accountId))}
             />
           )}
-        </form.Field>
+        </form.Subscribe>
+      </div>
+      <form.Field name="date">
+        {(field) => (
+          <ClosedMonthHint date={field.value}>
+            {(hint) => <field.DateField id="tx-date" label={t("transactions.date")} hint={hint} />}
+          </ClosedMonthHint>
+        )}
+      </form.Field>
 
-        <form.Field name="accountId">
-          {(field) => (
-            <field.SelectFieldControl
-              id="tx-account"
-              label={t("transactions.account")}
-              options={namedOptions(accounts)}
-              onValueChange={(value, previousId) => {
-                const previous = accounts.find((account) => account.id === previousId);
-                const next = accounts.find((account) => account.id === value);
-                if (
-                  next &&
-                  form.getFieldValue("currency") === (previous?.currency ?? next.currency)
-                ) {
-                  form.setFieldValue("currency", next.currency);
+      <form.Field name="description" listeners={[{ triggers: ["blur"], run: suggestCategory }]}>
+        {(field) => (
+          <field.TextField
+            id="tx-description"
+            label={t("transactions.description")}
+            placeholder={t("transactions.descriptionPlaceholder")}
+            hint={
+              initial?.payee
+                ? t("transactions.statementPayee", { payee: initial.payee })
+                : undefined
+            }
+            className="col-span-full"
+          />
+        )}
+      </form.Field>
+
+      <form.Field name="accountId">
+        {(field) => (
+          <field.SelectFieldControl
+            id="tx-account"
+            label={t("transactions.account")}
+            options={namedOptions(accounts)}
+            onValueChange={(value, previousId) => {
+              const previous = accounts.find((account) => account.id === previousId);
+              const next = accounts.find((account) => account.id === value);
+              if (
+                next &&
+                form.getFieldValue("currency") === (previous?.currency ?? next.currency)
+              ) {
+                form.setFieldValue("currency", next.currency);
+              }
+              suggestCategory();
+            }}
+          />
+        )}
+      </form.Field>
+
+      <form.Subscribe selector={(state) => state.values.isSplit}>
+        {(isSplit) =>
+          isSplit ? (
+            <div className="space-y-1.5">
+              <p className="text-sm leading-5 font-medium">{t("transactions.category")}</p>
+              <p className="pt-2 text-xs text-muted-foreground">
+                {t("transactions.splitTransaction")}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <CategoryField form={form} categories={categories} />
+              <form.Subscribe
+                selector={(state) =>
+                  [
+                    state.values.categoryId,
+                    state.values.description,
+                    state.values.type,
+                    state.values.accountId,
+                    state.values.amount,
+                  ] as const
                 }
-                suggestCategory();
-              }}
-            />
-          )}
-        </form.Field>
+              >
+                {([categoryId, description, type, accountId, amount]) => (
+                  <CategorySuggestion
+                    suggestion={
+                      !categoryId &&
+                      suggestion.variables?.data.description === description.trim() &&
+                      suggestion.variables.data.type === type &&
+                      suggestion.variables.data.accountId === accountId &&
+                      suggestion.variables.data.amount === suggestionAmount(amount)
+                        ? suggestion.data
+                        : undefined
+                    }
+                    categories={categories}
+                    onApply={(chosen) => form.setFieldValue("categoryId", chosen)}
+                  />
+                )}
+              </form.Subscribe>
+            </div>
+          )
+        }
+      </form.Subscribe>
 
-        <form.Subscribe selector={(state) => state.values.isSplit}>
-          {(isSplit) =>
-            isSplit ? (
-              <div className="space-y-1.5">
-                <p className="text-sm leading-5 font-medium">{t("transactions.category")}</p>
-                <p className="pt-2 text-xs text-muted-foreground">
-                  {t("transactions.splitTransaction")}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <CategoryField form={form} categories={categories} />
-                <form.Subscribe
-                  selector={(state) =>
-                    [
-                      state.values.categoryId,
-                      state.values.description,
-                      state.values.type,
-                      state.values.accountId,
-                      state.values.amount,
-                    ] as const
+      {receiptReadingReady ? (
+        <form.Subscribe selector={(state) => state.values.type === "expense"}>
+          {(expense) =>
+            expense ? (
+              <FillFromReceipt
+                form={form}
+                categories={categories}
+                transactionId={initial?.id}
+                onReceiptFile={onReceiptFile}
+                onSplitCandidate={onSplitCandidate}
+                onApplied={() => {
+                  if (hasDetails(form.state.values)) {
+                    setDetailsOpen(true);
                   }
-                >
-                  {([categoryId, description, type, accountId, amount]) => (
-                    <CategorySuggestion
-                      suggestion={
-                        !categoryId &&
-                        suggestion.variables?.data.description === description.trim() &&
-                        suggestion.variables.data.type === type &&
-                        suggestion.variables.data.accountId === accountId &&
-                        suggestion.variables.data.amount === suggestionAmount(amount)
-                          ? suggestion.data
-                          : undefined
-                      }
-                      categories={categories}
-                      onApply={(chosen) => form.setFieldValue("categoryId", chosen)}
-                    />
-                  )}
-                </form.Subscribe>
-              </div>
-            )
+                }}
+              />
+            ) : null
           }
         </form.Subscribe>
+      ) : null}
 
-        {receiptReadingReady ? (
-          <form.Subscribe selector={(state) => state.values.type === "expense"}>
-            {(expense) =>
-              expense ? (
-                <FillFromReceipt
-                  form={form}
-                  categories={categories}
-                  transactionId={initial?.id}
-                  onReceiptFile={onReceiptFile}
-                  onSplitCandidate={onSplitCandidate}
-                  onApplied={() => {
-                    if (hasDetails(form.state.values)) {
-                      setDetailsOpen(true);
-                    }
-                  }}
-                />
-              ) : null
-            }
-          </form.Subscribe>
-        ) : null}
+      <Disclosure
+        className="col-span-full"
+        summary={t("transactions.details")}
+        defaultOpen={detailsOpen}
+        onToggle={setDetailsOpen}
+      >
+        <FormGrid>
+          <SpreadFields
+            form={form}
+            fields={{
+              spread: "spread",
+              spreadCustom: "spreadCustom",
+              spreadDirection: "spreadDirection",
+            }}
+            idPrefix="tx"
+          />
 
-        <Disclosure
-          className="col-span-full"
-          summary={t("transactions.details")}
-          defaultOpen={detailsOpen}
-          onToggle={setDetailsOpen}
-        >
-          <FormGrid>
-            <SpreadFields
-              form={form}
-              fields={{
-                spread: "spread",
-                spreadCustom: "spreadCustom",
-                spreadDirection: "spreadDirection",
-              }}
-              idPrefix="tx"
-            />
-
-            <form.Field name="note">
-              {(field) => (
-                <field.TextField
-                  id="tx-note"
-                  label={t("transactions.note")}
-                  hint={t("transactions.noteHint")}
-                  className="col-span-full"
-                />
-              )}
-            </form.Field>
-
-            {locationsEnabled ? (
-              <PlaceField
-                form={form}
-                fields={{ place: "place", latitude: "latitude", longitude: "longitude" }}
-                idPrefix="tx"
+          <form.Field name="note">
+            {(field) => (
+              <field.TextField
+                id="tx-note"
+                label={t("transactions.note")}
+                hint={t("transactions.noteHint")}
                 className="col-span-full"
               />
-            ) : null}
-
-            {tags.length > 0 ? (
-              <form.Field name="tagIds">
-                {(field) => (
-                  <FieldShell id="tx-tags" label={t("tags.field")} className="col-span-full">
-                    <TagPicker
-                      id="tx-tags"
-                      tags={tags}
-                      value={field.value}
-                      onChange={field.handleChange}
-                      aria-label={t("tags.field")}
-                    />
-                  </FieldShell>
-                )}
-              </form.Field>
-            ) : null}
-
-            <form.Subscribe selector={(state) => state.values.type === "refund"}>
-              {(refund) =>
-                refund ? null : (
-                  <form.Field name="isSplit">
-                    {(field) => (
-                      <field.CheckboxField
-                        id="tx-split"
-                        label={t("transactions.splitTransaction")}
-                        tone="muted"
-                        className="col-span-full"
-                        onCheckedChange={(next) => {
-                          if (next && form.getFieldValue("lines").length === 0) {
-                            form.setFieldValue("lines", [emptyLine()]);
-                          }
-                        }}
-                      />
-                    )}
-                  </form.Field>
-                )
-              }
-            </form.Subscribe>
-
-            <SplitLinesEditor
-              form={form}
-              fields={{
-                type: "type",
-                amount: "amount",
-                currency: "currency",
-                isSplit: "isSplit",
-                lines: "lines",
-              }}
-              categories={categories}
-            />
-          </FormGrid>
-        </Disclosure>
-        <FormError error={error} />
-
-        {onSaveAsTemplate && !initial ? (
-          <form.Subscribe selector={(state) => state.values}>
-            {(values) => (
-              <SaveTemplateControl
-                onSave={(name) => onSaveAsTemplate(name, toSubmittedValues(values))}
-              />
             )}
-          </form.Subscribe>
-        ) : null}
+          </form.Field>
 
-        <TransactionFormActions
-          form={form}
-          editing={Boolean(initial)}
-          pending={pending}
-          anotherPending={anotherPending}
-          onAnother={onSubmitAndAddAnother && !initial ? submitAndAddAnother : undefined}
-          onCancel={onCancel}
-        />
-      </form.FormShell>
-    </form.AppForm>
+          {locationsEnabled ? (
+            <PlaceField
+              form={form}
+              fields={{ place: "place", latitude: "latitude", longitude: "longitude" }}
+              idPrefix="tx"
+              className="col-span-full"
+            />
+          ) : null}
+
+          {tags.length > 0 ? (
+            <form.Field name="tagIds">
+              {(field) => (
+                <FieldShell id="tx-tags" label={t("tags.field")} className="col-span-full">
+                  <TagPicker
+                    id="tx-tags"
+                    tags={tags}
+                    value={field.value}
+                    onChange={field.handleChange}
+                    aria-label={t("tags.field")}
+                  />
+                </FieldShell>
+              )}
+            </form.Field>
+          ) : null}
+
+          <form.Subscribe selector={(state) => state.values.type === "refund"}>
+            {(refund) =>
+              refund ? null : (
+                <form.Field name="isSplit">
+                  {(field) => (
+                    <field.CheckboxField
+                      id="tx-split"
+                      label={t("transactions.splitTransaction")}
+                      tone="muted"
+                      className="col-span-full"
+                      onCheckedChange={(next) => {
+                        if (next && form.getFieldValue("lines").length === 0) {
+                          form.setFieldValue("lines", [emptyLine()]);
+                        }
+                      }}
+                    />
+                  )}
+                </form.Field>
+              )
+            }
+          </form.Subscribe>
+
+          <SplitLinesEditor
+            form={form}
+            fields={{
+              type: "type",
+              amount: "amount",
+              currency: "currency",
+              isSplit: "isSplit",
+              lines: "lines",
+            }}
+            categories={categories}
+          />
+        </FormGrid>
+      </Disclosure>
+      <FormError error={error} />
+
+      {onSaveAsTemplate && !initial ? (
+        <form.Subscribe selector={(state) => state.values}>
+          {(values) => (
+            <SaveTemplateControl
+              onSave={(name) => onSaveAsTemplate(name, toSubmittedValues(values))}
+            />
+          )}
+        </form.Subscribe>
+      ) : null}
+
+      <TransactionFormActions
+        form={form}
+        editing={Boolean(initial)}
+        pending={pending}
+        anotherPending={anotherPending}
+        onAnother={onSubmitAndAddAnother && !initial ? submitAndAddAnother : undefined}
+        onCancel={onCancel}
+      />
+    </form.FormShell>
   );
 }

@@ -40,27 +40,25 @@ export function CreateHouseholdForm({ initial, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="household-name"
-              label={t("households.name")}
-              placeholder={t("households.namePlaceholder")}
-              autoFocus
-            />
-          )}
-        </form.Field>
+    <form.FormShell className="space-y-4">
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="household-name"
+            label={t("households.name")}
+            placeholder={t("households.namePlaceholder")}
+            autoFocus
+          />
+        )}
+      </form.Field>
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("households.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("households.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

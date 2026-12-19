@@ -92,21 +92,19 @@ function RenameForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField id="passkey-name" label={t("profile.passkeys.name")} autoFocus />
-          )}
-        </form.Field>
-        <FormError error={rename.error} />
-        <form.FormActions
-          pending={rename.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+    <form.FormShell className="space-y-4">
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField id="passkey-name" label={t("profile.passkeys.name")} autoFocus />
+        )}
+      </form.Field>
+      <FormError error={rename.error} />
+      <form.FormActions
+        pending={rename.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }
 

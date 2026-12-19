@@ -32,8 +32,8 @@ export function TransactionFormActions({
       onCancel={onCancel}
     >
       {onAnother ? (
-        <form.Subscribe selector={(state) => state.canSubmit}>
-          {(canSubmit) => (
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
             <>
               <Menu>
                 <MenuTrigger
@@ -51,7 +51,7 @@ export function TransactionFormActions({
                   <Ellipsis />
                 </MenuTrigger>
                 <MenuContent>
-                  <MenuItem disabled={!canSubmit || pending} onClick={onAnother}>
+                  <MenuItem disabled={isSubmitting || pending} onClick={onAnother}>
                     {t("transactions.saveAndAddAnother")}
                   </MenuItem>
                 </MenuContent>
@@ -61,7 +61,7 @@ export function TransactionFormActions({
                 type="button"
                 variant="outline"
                 pending={pending && anotherPending}
-                disabled={!canSubmit || pending}
+                disabled={isSubmitting || pending}
                 onClick={onAnother}
               >
                 {t("transactions.saveAndAddAnother")}

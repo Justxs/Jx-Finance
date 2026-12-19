@@ -15,17 +15,15 @@ function Demo({ pending, span, extra, onCancel }: Readonly<DemoProps>) {
   const form = useAppForm({ defaultValues: { name: "Groceries" } });
 
   return (
-    <form.AppForm>
-      <div className="w-72">
-        <form.FormActions span={span} pending={pending} submitLabel="Save" onCancel={onCancel}>
-          {extra ? (
-            <Button type="button" variant="outline">
-              Save and add another
-            </Button>
-          ) : null}
-        </form.FormActions>
-      </div>
-    </form.AppForm>
+    <div className="w-72">
+      <form.FormActions span={span} pending={pending} submitLabel="Save" onCancel={onCancel}>
+        {extra ? (
+          <Button type="button" variant="outline">
+            Save and add another
+          </Button>
+        ) : null}
+      </form.FormActions>
+    </div>
   );
 }
 

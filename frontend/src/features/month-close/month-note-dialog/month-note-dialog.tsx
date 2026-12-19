@@ -31,23 +31,21 @@ export function NoteForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="note">
-          {(field) => (
-            <field.TextField
-              id="month-close-note"
-              label={t("monthClose.form.note")}
-              hint={t("monthClose.form.noteHint")}
-              maxLength={closeMonthBodyNoteMax}
-              autoComplete="off"
-            />
-          )}
-        </form.Field>
-        <FormError error={error} />
-        <form.FormActions pending={pending} submitLabel={submitLabel} onCancel={onClose} />
-      </form.FormShell>
-    </form.AppForm>
+    <form.FormShell className="space-y-4">
+      <form.Field name="note">
+        {(field) => (
+          <field.TextField
+            id="month-close-note"
+            label={t("monthClose.form.note")}
+            hint={t("monthClose.form.noteHint")}
+            maxLength={closeMonthBodyNoteMax}
+            autoComplete="off"
+          />
+        )}
+      </form.Field>
+      <FormError error={error} />
+      <form.FormActions pending={pending} submitLabel={submitLabel} onCancel={onClose} />
+    </form.FormShell>
   );
 }
 

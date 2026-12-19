@@ -59,51 +59,49 @@ export function CreateUserForm({ onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <FormGrid>
-          <form.Field name="displayName">
-            {(field) => (
-              <field.TextField id="user-display-name" label={t("users.displayName")} autoFocus />
-            )}
-          </form.Field>
+    <form.FormShell className="space-y-4">
+      <FormGrid>
+        <form.Field name="displayName">
+          {(field) => (
+            <field.TextField id="user-display-name" label={t("users.displayName")} autoFocus />
+          )}
+        </form.Field>
 
-          <form.Field name="email">
-            {(field) => <field.TextField id="user-email" label={t("users.email")} type="email" />}
-          </form.Field>
-        </FormGrid>
+        <form.Field name="email">
+          {(field) => <field.TextField id="user-email" label={t("users.email")} type="email" />}
+        </form.Field>
+      </FormGrid>
 
-        <FormGrid>
-          <form.Field name="role">
-            {(field) => (
-              <field.SelectFieldControl
-                id="user-role"
-                label={t("users.role")}
-                options={roleOptions(t)}
-              />
-            )}
-          </form.Field>
+      <FormGrid>
+        <form.Field name="role">
+          {(field) => (
+            <field.SelectFieldControl
+              id="user-role"
+              label={t("users.role")}
+              options={roleOptions(t)}
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="password">
-            {(field) => (
-              <field.TextField
-                id="user-password"
-                label={t("users.password")}
-                type="password"
-                autoComplete="new-password"
-              />
-            )}
-          </form.Field>
-        </FormGrid>
+        <form.Field name="password">
+          {(field) => (
+            <field.TextField
+              id="user-password"
+              label={t("users.password")}
+              type="password"
+              autoComplete="new-password"
+            />
+          )}
+        </form.Field>
+      </FormGrid>
 
-        <FormError error={createMutation.error} />
+      <FormError error={createMutation.error} />
 
-        <form.FormActions
-          pending={createMutation.isPending}
-          submitLabel={t("users.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={createMutation.isPending}
+        submitLabel={t("users.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

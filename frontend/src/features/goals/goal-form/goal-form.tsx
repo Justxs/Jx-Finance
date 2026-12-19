@@ -132,107 +132,105 @@ export function GoalForm({ initial, accounts, onClose }: Readonly<Props>) {
   );
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <FormGrid>
-          <form.Field name="name">
-            {(field) => (
-              <field.TextField
-                id="goal-name"
-                label={t("goals.name")}
-                placeholder={t("goals.namePlaceholder")}
-                className="col-span-full"
-              />
-            )}
-          </form.Field>
+    <form.FormShell className="space-y-4">
+      <FormGrid>
+        <form.Field name="name">
+          {(field) => (
+            <field.TextField
+              id="goal-name"
+              label={t("goals.name")}
+              placeholder={t("goals.namePlaceholder")}
+              className="col-span-full"
+            />
+          )}
+        </form.Field>
 
-          <form.Field name="targetAmount">
-            {(field) => <field.MoneyInputField id="goal-target" label={t("goals.targetAmount")} />}
-          </form.Field>
+        <form.Field name="targetAmount">
+          {(field) => <field.MoneyInputField id="goal-target" label={t("goals.targetAmount")} />}
+        </form.Field>
 
-          <form.Field name="targetDate">
-            {(field) => <field.DateField id="goal-date" label={t("goals.targetDate")} />}
-          </form.Field>
+        <form.Field name="targetDate">
+          {(field) => <field.DateField id="goal-date" label={t("goals.targetDate")} />}
+        </form.Field>
 
-          <form.Subscribe selector={(state) => [state.values.funding, state.values.scope] as const}>
-            {([funding, scope]) => (
-              <form.Field name="funding">
+        <form.Subscribe selector={(state) => [state.values.funding, state.values.scope] as const}>
+          {([funding, scope]) => (
+            <form.Field name="funding">
+              {(field) => (
+                <field.SelectFieldControl
+                  id="goal-funding"
+                  label={t("goals.funding")}
+                  options={optionsOf(["manual", "account"] as const, (mode) =>
+                    t(`goals.fundingModes.${mode}`),
+                  )}
+                  className={
+                    (3 +
+                      (funding === "manual" ? 1 : 2) +
+                      sharingFieldCount(households.length, initial, scope)) %
+                      2 ===
+                    1
+                      ? "col-span-full"
+                      : undefined
+                  }
+                />
+              )}
+            </form.Field>
+          )}
+        </form.Subscribe>
+
+        <form.Subscribe selector={(state) => state.values.funding}>
+          {(funding) =>
+            funding === "manual" ? (
+              <form.Field name="currentAmount">
                 {(field) => (
-                  <field.SelectFieldControl
-                    id="goal-funding"
-                    label={t("goals.funding")}
-                    options={optionsOf(["manual", "account"] as const, (mode) =>
-                      t(`goals.fundingModes.${mode}`),
-                    )}
-                    className={
-                      (3 +
-                        (funding === "manual" ? 1 : 2) +
-                        sharingFieldCount(households.length, initial, scope)) %
-                        2 ===
-                      1
-                        ? "col-span-full"
-                        : undefined
-                    }
-                  />
+                  <field.MoneyInputField id="goal-current" label={t("goals.currentAmount")} />
                 )}
               </form.Field>
-            )}
-          </form.Subscribe>
-
-          <form.Subscribe selector={(state) => state.values.funding}>
-            {(funding) =>
-              funding === "manual" ? (
-                <form.Field name="currentAmount">
+            ) : (
+              <>
+                <form.Field name="fundingAccountId">
                   {(field) => (
-                    <field.MoneyInputField id="goal-current" label={t("goals.currentAmount")} />
+                    <field.SelectFieldControl
+                      id="goal-funding-account"
+                      label={t("goals.fundingAccount")}
+                      hint={accounts.length === 0 ? t("goals.needAccount") : undefined}
+                      options={accountOptions}
+                    />
                   )}
                 </form.Field>
-              ) : (
-                <>
-                  <form.Field name="fundingAccountId">
-                    {(field) => (
-                      <field.SelectFieldControl
-                        id="goal-funding-account"
-                        label={t("goals.fundingAccount")}
-                        hint={accounts.length === 0 ? t("goals.needAccount") : undefined}
-                        options={accountOptions}
-                      />
-                    )}
-                  </form.Field>
 
-                  <form.Field name="fundingSharePercent">
-                    {(field) => (
-                      <field.TextField
-                        id="goal-funding-share"
-                        label={t("goals.fundingSharePercent")}
-                        type="number"
-                        inputMode="numeric"
-                        min={SHARE_MIN}
-                        max={createGoalBodyFundingSharePercentMax}
-                      />
-                    )}
-                  </form.Field>
-                </>
-              )
-            }
-          </form.Subscribe>
+                <form.Field name="fundingSharePercent">
+                  {(field) => (
+                    <field.TextField
+                      id="goal-funding-share"
+                      label={t("goals.fundingSharePercent")}
+                      type="number"
+                      inputMode="numeric"
+                      min={SHARE_MIN}
+                      max={createGoalBodyFundingSharePercentMax}
+                    />
+                  )}
+                </form.Field>
+              </>
+            )
+          }
+        </form.Subscribe>
 
-          <SharingFields
-            form={form}
-            fields={{ scope: "scope", householdId: "householdId" }}
-            idPrefix="goal"
-            record={initial}
-          />
-        </FormGrid>
-
-        <FormError error={error} />
-
-        <form.FormActions
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("goals.add")}
-          onCancel={onClose}
+        <SharingFields
+          form={form}
+          fields={{ scope: "scope", householdId: "householdId" }}
+          idPrefix="goal"
+          record={initial}
         />
-      </form.FormShell>
-    </form.AppForm>
+      </FormGrid>
+
+      <FormError error={error} />
+
+      <form.FormActions
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("goals.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

@@ -56,35 +56,33 @@ export function TagForm({ initial, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="name">
-          {(field) => (
-            <field.TextField
-              id="tag-name"
-              label={t("tags.name")}
-              placeholder={t("tags.namePlaceholder")}
-              autoFocus
-            />
-          )}
-        </form.Field>
+    <form.FormShell className="space-y-4">
+      <form.Field name="name">
+        {(field) => (
+          <field.TextField
+            id="tag-name"
+            label={t("tags.name")}
+            placeholder={t("tags.namePlaceholder")}
+            autoFocus
+          />
+        )}
+      </form.Field>
 
-        <SharingFields
-          form={form}
-          fields={{ scope: "scope", householdId: "householdId" }}
-          idPrefix="tag"
-          record={initial}
-          grid
-        />
+      <SharingFields
+        form={form}
+        fields={{ scope: "scope", householdId: "householdId" }}
+        idPrefix="tag"
+        record={initial}
+        grid
+      />
 
-        <FormError error={error} />
+      <FormError error={error} />
 
-        <form.FormActions
-          pending={pending}
-          submitLabel={initial ? t("actions.save") : t("actions.add")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={pending}
+        submitLabel={initial ? t("actions.save") : t("actions.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

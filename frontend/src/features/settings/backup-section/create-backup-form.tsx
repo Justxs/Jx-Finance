@@ -25,24 +25,22 @@ export function CreateBackupForm() {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="flex max-w-xl flex-wrap items-end gap-2">
-        <form.Field name="note">
-          {(field) => (
-            <field.TextField
-              id="backup-note"
-              label={t("backup.note")}
-              placeholder={t("backup.notePlaceholder")}
-              className="min-w-56 flex-1"
-            />
-          )}
-        </form.Field>
-        <form.SubmitButton pending={createMutation.isPending}>
-          <DatabaseBackup />
-          {t("backup.create")}
-        </form.SubmitButton>
-        <FormError error={createMutation.error} className="w-full" />
-      </form.FormShell>
-    </form.AppForm>
+    <form.FormShell className="flex max-w-xl flex-wrap items-end gap-2">
+      <form.Field name="note">
+        {(field) => (
+          <field.TextField
+            id="backup-note"
+            label={t("backup.note")}
+            placeholder={t("backup.notePlaceholder")}
+            className="min-w-56 flex-1"
+          />
+        )}
+      </form.Field>
+      <form.SubmitButton pending={createMutation.isPending}>
+        <DatabaseBackup />
+        {t("backup.create")}
+      </form.SubmitButton>
+      <FormError error={createMutation.error} className="w-full" />
+    </form.FormShell>
   );
 }

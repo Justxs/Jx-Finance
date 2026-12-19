@@ -1,4 +1,4 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LocateFixed } from "lucide-react";
@@ -36,9 +36,9 @@ interface Props {
 interface InputProps {
   id: string;
   className?: string;
-  field: FieldWithValue<string>;
-  latitude: FieldWithValue<number | null>;
-  longitude: FieldWithValue<number | null>;
+  field: ReactFormField<string>;
+  latitude: ReactFormField<number | null>;
+  longitude: ReactFormField<number | null>;
 }
 
 function roundCoordinate(value: number) {

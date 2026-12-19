@@ -152,74 +152,72 @@ export function LoginPage() {
 
   return (
     <AuthCard title={t("auth.signIn")} footer={<LandingLinks />}>
-      <form.AppForm>
-        <form.FormShell className="mt-6 space-y-4">
-          <form.Field name="email">
-            {(field) => (
-              <field.TextField
-                id="login-email"
-                label={t("auth.email")}
-                autoComplete="username"
-                type="email"
-                autoFocus={!twoFactorRequired}
-                disabled={twoFactorRequired}
-              />
-            )}
-          </form.Field>
-
-          <form.Field name="password">
-            {(field) => (
-              <field.TextField
-                id="login-password"
-                label={t("auth.password")}
-                autoComplete="current-password"
-                type="password"
-                disabled={twoFactorRequired}
-              />
-            )}
-          </form.Field>
-
-          {twoFactorRequired ? (
-            <form.Field name="twoFactorCode">
-              {(field) => (
-                <field.TextField
-                  id="login-two-factor-code"
-                  label={t("auth.twoFactorCode")}
-                  hint={t("auth.twoFactorCodeHint")}
-                  autoComplete="one-time-code"
-                  autoFocus
-                  inputMode="numeric"
-                />
-              )}
-            </form.Field>
-          ) : (
-            <form.Field name="rememberMe">
-              {(field) => (
-                <field.CheckboxField
-                  id="login-remember-me"
-                  label={t("auth.rememberMe")}
-                  tone="muted"
-                />
-              )}
-            </form.Field>
+      <form.FormShell className="mt-6 space-y-4">
+        <form.Field name="email">
+          {(field) => (
+            <field.TextField
+              id="login-email"
+              label={t("auth.email")}
+              autoComplete="username"
+              type="email"
+              autoFocus={!twoFactorRequired}
+              disabled={twoFactorRequired}
+            />
           )}
+        </form.Field>
 
-          <FormError error={loginMutation.error} />
+        <form.Field name="password">
+          {(field) => (
+            <field.TextField
+              id="login-password"
+              label={t("auth.password")}
+              autoComplete="current-password"
+              type="password"
+              disabled={twoFactorRequired}
+            />
+          )}
+        </form.Field>
 
-          <form.SubmitButton pending={loginMutation.isPending} className="w-full">
-            {twoFactorRequired ? t("auth.verifyCode") : t("auth.signIn")}
-          </form.SubmitButton>
+        {twoFactorRequired ? (
+          <form.Field name="twoFactorCode">
+            {(field) => (
+              <field.TextField
+                id="login-two-factor-code"
+                label={t("auth.twoFactorCode")}
+                hint={t("auth.twoFactorCodeHint")}
+                autoComplete="one-time-code"
+                autoFocus
+                inputMode="numeric"
+              />
+            )}
+          </form.Field>
+        ) : (
+          <form.Field name="rememberMe">
+            {(field) => (
+              <field.CheckboxField
+                id="login-remember-me"
+                label={t("auth.rememberMe")}
+                tone="muted"
+              />
+            )}
+          </form.Field>
+        )}
 
-          {emailEnabled && !twoFactorRequired ? (
-            <Link
-              to="/forgot-password"
-              className="inline-block text-sm font-medium text-muted-foreground underline"
-            >
-              {t("auth.forgotPassword")}
-            </Link>
-          ) : null}
-        </form.FormShell>
-      </form.AppForm>
+        <FormError error={loginMutation.error} />
+
+        <form.SubmitButton pending={loginMutation.isPending} className="w-full">
+          {twoFactorRequired ? t("auth.verifyCode") : t("auth.signIn")}
+        </form.SubmitButton>
+
+        {emailEnabled && !twoFactorRequired ? (
+          <Link
+            to="/forgot-password"
+            className="inline-block text-sm font-medium text-muted-foreground underline"
+          >
+            {t("auth.forgotPassword")}
+          </Link>
+        ) : null}
+      </form.FormShell>
       {passkeysOffered ? (
         <div className="mt-4">
           <PasskeySignIn

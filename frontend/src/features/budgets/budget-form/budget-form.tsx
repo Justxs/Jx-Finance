@@ -209,133 +209,131 @@ export function BudgetForm({ categories, tags, initial, onClose }: Readonly<Prop
   }
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <FormGrid>
-          {tags.length > 0 ? (
-            <form.Field name="target">
-              {(field) => (
-                <field.SelectFieldControl
-                  id="budget-target"
-                  kind="segments"
-                  label={t("budgets.target")}
-                  className="col-span-full"
-                  options={[
-                    { value: "category", label: t("budgets.category") },
-                    { value: "tag", label: t("budgets.tag") },
-                  ]}
-                />
-              )}
-            </form.Field>
-          ) : null}
-
-          <form.Subscribe selector={(state) => state.values.target}>
-            {(target) =>
-              target === "tag" ? (
-                <form.Field name="tagId">
-                  {(field) => (
-                    <field.SelectFieldControl
-                      id="budget-tag"
-                      kind="search"
-                      label={t("budgets.tag")}
-                      options={namedOptions(tags)}
-                    />
-                  )}
-                </form.Field>
-              ) : (
-                <form.Field name="categoryId">
-                  {(field) => (
-                    <field.SelectFieldControl
-                      id="budget-category"
-                      kind="search"
-                      label={t("budgets.category")}
-                      options={namedOptions(expenseCategories)}
-                    />
-                  )}
-                </form.Field>
-              )
-            }
-          </form.Subscribe>
-
-          <form.Subscribe
-            selector={(state) =>
-              [state.values.target, state.values.categoryId, state.values.period] as const
-            }
-          >
-            {([target, categoryId, period]) => (
-              <form.Field
-                name="limitAmount"
-                listeners={[
-                  {
-                    triggers: ["change"],
-                    watchFields: ["categoryId", "period", "target"],
-                    run: ({ fieldApi }) => void refillLimit(() => fieldApi.meta.isDirty),
-                  },
-                ]}
-              >
-                {(field) => (
-                  <field.MoneyInputField
-                    id="budget-limit"
-                    label={t("budgets.limit")}
-                    hint={
-                      target === "tag" ? (
-                        t("budgets.tagHint")
-                      ) : (
-                        <BudgetHistoryHint categoryId={categoryId} period={period} />
-                      )
-                    }
-                  />
-                )}
-              </form.Field>
-            )}
-          </form.Subscribe>
-
-          <form.Subscribe selector={(state) => state.values.scope}>
-            {(scope) => (
-              <form.Field name="period">
-                {(field) => (
-                  <field.SelectFieldControl
-                    id="budget-period"
-                    label={t("budgets.period")}
-                    options={budgetPeriodOptions(t)}
-                    className={
-                      sharingFieldCount(households.length, initial, scope) % 2 === 0
-                        ? "col-span-full"
-                        : undefined
-                    }
-                  />
-                )}
-              </form.Field>
-            )}
-          </form.Subscribe>
-
-          <SharingFields
-            form={form}
-            fields={{ scope: "scope", householdId: "householdId" }}
-            idPrefix="budget"
-            record={initial}
-          />
-
-          <form.Field name="rolloverEnabled">
+    <form.FormShell className="space-y-4">
+      <FormGrid>
+        {tags.length > 0 ? (
+          <form.Field name="target">
             {(field) => (
-              <field.CheckboxField
-                id="budget-rollover"
-                label={t("budgets.rollover")}
-                hint={t("budgets.rolloverHint")}
+              <field.SelectFieldControl
+                id="budget-target"
+                kind="segments"
+                label={t("budgets.target")}
                 className="col-span-full"
+                options={[
+                  { value: "category", label: t("budgets.category") },
+                  { value: "tag", label: t("budgets.tag") },
+                ]}
               />
             )}
           </form.Field>
-        </FormGrid>
+        ) : null}
 
-        <FormError error={error} />
+        <form.Subscribe selector={(state) => state.values.target}>
+          {(target) =>
+            target === "tag" ? (
+              <form.Field name="tagId">
+                {(field) => (
+                  <field.SelectFieldControl
+                    id="budget-tag"
+                    kind="search"
+                    label={t("budgets.tag")}
+                    options={namedOptions(tags)}
+                  />
+                )}
+              </form.Field>
+            ) : (
+              <form.Field name="categoryId">
+                {(field) => (
+                  <field.SelectFieldControl
+                    id="budget-category"
+                    kind="search"
+                    label={t("budgets.category")}
+                    options={namedOptions(expenseCategories)}
+                  />
+                )}
+              </form.Field>
+            )
+          }
+        </form.Subscribe>
 
-        <form.FormActions
-          pending={pending}
-          submitLabel={t(initial ? "actions.save" : "budgets.add")}
-          onCancel={onClose}
+        <form.Subscribe
+          selector={(state) =>
+            [state.values.target, state.values.categoryId, state.values.period] as const
+          }
+        >
+          {([target, categoryId, period]) => (
+            <form.Field
+              name="limitAmount"
+              listeners={[
+                {
+                  triggers: ["change"],
+                  watchFields: ["categoryId", "period", "target"],
+                  run: ({ fieldApi }) => void refillLimit(() => fieldApi.meta.isDirty),
+                },
+              ]}
+            >
+              {(field) => (
+                <field.MoneyInputField
+                  id="budget-limit"
+                  label={t("budgets.limit")}
+                  hint={
+                    target === "tag" ? (
+                      t("budgets.tagHint")
+                    ) : (
+                      <BudgetHistoryHint categoryId={categoryId} period={period} />
+                    )
+                  }
+                />
+              )}
+            </form.Field>
+          )}
+        </form.Subscribe>
+
+        <form.Subscribe selector={(state) => state.values.scope}>
+          {(scope) => (
+            <form.Field name="period">
+              {(field) => (
+                <field.SelectFieldControl
+                  id="budget-period"
+                  label={t("budgets.period")}
+                  options={budgetPeriodOptions(t)}
+                  className={
+                    sharingFieldCount(households.length, initial, scope) % 2 === 0
+                      ? "col-span-full"
+                      : undefined
+                  }
+                />
+              )}
+            </form.Field>
+          )}
+        </form.Subscribe>
+
+        <SharingFields
+          form={form}
+          fields={{ scope: "scope", householdId: "householdId" }}
+          idPrefix="budget"
+          record={initial}
         />
-      </form.FormShell>
-    </form.AppForm>
+
+        <form.Field name="rolloverEnabled">
+          {(field) => (
+            <field.CheckboxField
+              id="budget-rollover"
+              label={t("budgets.rollover")}
+              hint={t("budgets.rolloverHint")}
+              className="col-span-full"
+            />
+          )}
+        </form.Field>
+      </FormGrid>
+
+      <FormError error={error} />
+
+      <form.FormActions
+        pending={pending}
+        submitLabel={t(initial ? "actions.save" : "budgets.add")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

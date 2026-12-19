@@ -112,70 +112,66 @@ export function AllocationTargetsForm({
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <form.Field name="dimension">
-          {(field) => (
-            <field.SelectFieldControl
-              id="allocation-target-dimension"
-              kind="segments"
-              label={t("investments.allocationTargets.dimension")}
-              options={optionsOf(dimensions, (option) =>
-                t(`investments.allocationViews.${option}`),
-              )}
-              onValueChange={(chosen) =>
-                form.setFieldValue("shares", sharesOf(z.enum(AllocationDimension).parse(chosen)))
-              }
-            />
-          )}
-        </form.Field>
+    <form.FormShell className="space-y-4">
+      <form.Field name="dimension">
+        {(field) => (
+          <field.SelectFieldControl
+            id="allocation-target-dimension"
+            kind="segments"
+            label={t("investments.allocationTargets.dimension")}
+            options={optionsOf(dimensions, (option) => t(`investments.allocationViews.${option}`))}
+            onValueChange={(chosen) =>
+              form.setFieldValue("shares", sharesOf(z.enum(AllocationDimension).parse(chosen)))
+            }
+          />
+        )}
+      </form.Field>
 
-        <form.Subscribe selector={(state) => state.values.shares}>
-          {(shares) => (
-            <fieldset className="space-y-3">
-              <legend className="mb-2 text-sm font-medium">
-                {t("investments.allocationTargets.shares")}
-              </legend>
-              {shares.map((item, index) => (
-                <form.Field key={item.key} name={`shares[${index}].share`}>
-                  {(field) => (
-                    <div className="grid grid-cols-[minmax(0,1fr)_6rem] items-start gap-3">
-                      <span className="truncate pt-2 text-sm" title={item.name}>
-                        {item.name}
-                      </span>
-                      <field.TextField
-                        id={`allocation-target-${index}`}
-                        inputMode="decimal"
-                        placeholder="0"
-                        aria-label={t("investments.allocationTargets.shareLabel", {
-                          name: item.name,
-                        })}
-                      />
-                    </div>
-                  )}
-                </form.Field>
-              ))}
-              <Hint role="status">
-                {t("investments.allocationTargets.total", {
-                  total: number.format(totalOf(shares) / 100),
-                })}
-              </Hint>
-              <form.Field name="shares">
-                {(field) => <FieldError message={field.errors[0]?.message} />}
+      <form.Subscribe selector={(state) => state.values.shares}>
+        {(shares) => (
+          <fieldset className="space-y-3">
+            <legend className="mb-2 text-sm font-medium">
+              {t("investments.allocationTargets.shares")}
+            </legend>
+            {shares.map((item, index) => (
+              <form.Field key={item.key} name={`shares[${index}].share`}>
+                {(field) => (
+                  <div className="grid grid-cols-[minmax(0,1fr)_6rem] items-start gap-3">
+                    <span className="truncate pt-2 text-sm" title={item.name}>
+                      {item.name}
+                    </span>
+                    <field.TextField
+                      id={`allocation-target-${index}`}
+                      inputMode="decimal"
+                      placeholder="0"
+                      aria-label={t("investments.allocationTargets.shareLabel", {
+                        name: item.name,
+                      })}
+                    />
+                  </div>
+                )}
               </form.Field>
-              <Hint>{t("investments.allocationTargets.clearHint")}</Hint>
-            </fieldset>
-          )}
-        </form.Subscribe>
+            ))}
+            <Hint role="status">
+              {t("investments.allocationTargets.total", {
+                total: number.format(totalOf(shares) / 100),
+              })}
+            </Hint>
+            <form.Field name="shares">
+              {(field) => <FieldError message={field.errors[0]?.message} />}
+            </form.Field>
+            <Hint>{t("investments.allocationTargets.clearHint")}</Hint>
+          </fieldset>
+        )}
+      </form.Subscribe>
 
-        <FormError error={save.error} />
+      <FormError error={save.error} />
 
-        <form.FormActions
-          pending={save.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={onCancel}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        pending={save.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={onCancel}
+      />
+    </form.FormShell>
   );
 }

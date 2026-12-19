@@ -194,64 +194,60 @@ export function ReconcileForm({ account, onClose }: Readonly<Props>) {
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-4">
-        <FormGrid>
-          {held.length > 1 ? (
-            <form.Field name="currency">
+    <form.FormShell className="space-y-4">
+      <FormGrid>
+        {held.length > 1 ? (
+          <form.Field name="currency">
+            {(field) => (
+              <field.SelectFieldControl
+                id="reconcile-currency"
+                label={t("accounts.reconcile.currency")}
+                options={optionsOf(held, (currency) => currency.toUpperCase())}
+              />
+            )}
+          </form.Field>
+        ) : null}
+        <form.Field name="date">
+          {(field) => <field.DateField id="reconcile-date" label={t("accounts.reconcile.date")} />}
+        </form.Field>
+        <form.Subscribe selector={(state) => state.values.currency}>
+          {(currency) => (
+            <form.Field name="balance">
               {(field) => (
-                <field.SelectFieldControl
-                  id="reconcile-currency"
-                  label={t("accounts.reconcile.currency")}
-                  options={optionsOf(held, (currency) => currency.toUpperCase())}
+                <field.MoneyInputField
+                  id="reconcile-balance"
+                  className={held.length > 1 ? "col-span-full" : undefined}
+                  label={t("accounts.reconcile.balance", { currency: currency.toUpperCase() })}
                 />
               )}
             </form.Field>
-          ) : null}
-          <form.Field name="date">
-            {(field) => (
-              <field.DateField id="reconcile-date" label={t("accounts.reconcile.date")} />
-            )}
-          </form.Field>
-          <form.Subscribe selector={(state) => state.values.currency}>
-            {(currency) => (
-              <form.Field name="balance">
-                {(field) => (
-                  <field.MoneyInputField
-                    id="reconcile-balance"
-                    className={held.length > 1 ? "col-span-full" : undefined}
-                    label={t("accounts.reconcile.balance", { currency: currency.toUpperCase() })}
-                  />
-                )}
-              </form.Field>
-            )}
-          </form.Subscribe>
-        </FormGrid>
-
-        <form.Subscribe
-          selector={(state) =>
-            [state.values.currency, state.values.date, state.values.balance] as const
-          }
-        >
-          {([currency, date, balance]) => (
-            <ReconcilePreview
-              account={account}
-              currency={currency}
-              date={date}
-              balance={balance}
-              today={today}
-            />
           )}
         </form.Subscribe>
+      </FormGrid>
 
-        <FormError error={mutation.error} />
+      <form.Subscribe
+        selector={(state) =>
+          [state.values.currency, state.values.date, state.values.balance] as const
+        }
+      >
+        {([currency, date, balance]) => (
+          <ReconcilePreview
+            account={account}
+            currency={currency}
+            date={date}
+            balance={balance}
+            today={today}
+          />
+        )}
+      </form.Subscribe>
 
-        <form.FormActions
-          pending={mutation.isPending}
-          submitLabel={t("accounts.reconcile.save")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <FormError error={mutation.error} />
+
+      <form.FormActions
+        pending={mutation.isPending}
+        submitLabel={t("accounts.reconcile.save")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

@@ -57,65 +57,61 @@ function DiscordForm({ settings }: Readonly<{ settings: DiscordSettingsResponse 
     (settings.disabledByDiscord && t("settings.discord.gone"));
 
   return (
-    <form.AppForm>
-      <form.FormShell className="mt-4 space-y-5">
-        {problem ? (
-          <p role="alert" className="max-w-prose text-sm font-medium text-expense">
-            {problem}
-          </p>
-        ) : null}
+    <form.FormShell className="mt-4 space-y-5">
+      {problem ? (
+        <p role="alert" className="max-w-prose text-sm font-medium text-expense">
+          {problem}
+        </p>
+      ) : null}
 
-        <form.Field name="enabled">
-          {(field) => (
-            <field.CheckboxField
-              id="discord-enabled"
-              className="max-w-prose"
-              label={t("settings.discord.enabled")}
-              hint={t("settings.discord.enabledHint")}
-            />
-          )}
-        </form.Field>
+      <form.Field name="enabled">
+        {(field) => (
+          <field.CheckboxField
+            id="discord-enabled"
+            className="max-w-prose"
+            label={t("settings.discord.enabled")}
+            hint={t("settings.discord.enabledHint")}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="webhookUrl">
-          {(field) => (
-            <field.TextField
-              id="discord-webhook-url"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              className="max-w-md"
-              label={t("settings.discord.webhookUrl")}
-              hint={t("settings.discord.webhookUrlHint")}
-              placeholder={
-                settings.hasWebhook ? t("settings.discord.webhookPlaceholder") : undefined
-              }
-            />
-          )}
-        </form.Field>
+      <form.Field name="webhookUrl">
+        {(field) => (
+          <field.TextField
+            id="discord-webhook-url"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            className="max-w-md"
+            label={t("settings.discord.webhookUrl")}
+            hint={t("settings.discord.webhookUrlHint")}
+            placeholder={settings.hasWebhook ? t("settings.discord.webhookPlaceholder") : undefined}
+          />
+        )}
+      </form.Field>
 
-        <DeliveryStatus
-          configured={settings.hasWebhook}
-          lastDeliveredAt={settings.lastDeliveredAt}
-          lastError={problem ? null : settings.lastError}
-        />
+      <DeliveryStatus
+        configured={settings.hasWebhook}
+        lastDeliveredAt={settings.lastDeliveredAt}
+        lastError={problem ? null : settings.lastError}
+      />
 
-        <ChannelActions
-          error={testMutation.error ?? saveMutation.error}
-          testLabel={t("settings.discord.test")}
-          testHint={t("settings.discord.testHint")}
-          testPending={testMutation.isPending}
-          canTest={settings.hasWebhook}
-          onTest={() => {
-            saveMutation.reset();
-            testMutation.mutate();
-          }}
-        >
-          <form.SubmitButton pending={saveMutation.isPending} className="ml-auto">
-            {t("actions.save")}
-          </form.SubmitButton>
-        </ChannelActions>
-      </form.FormShell>
-    </form.AppForm>
+      <ChannelActions
+        error={testMutation.error ?? saveMutation.error}
+        testLabel={t("settings.discord.test")}
+        testHint={t("settings.discord.testHint")}
+        testPending={testMutation.isPending}
+        canTest={settings.hasWebhook}
+        onTest={() => {
+          saveMutation.reset();
+          testMutation.mutate();
+        }}
+      >
+        <form.SubmitButton pending={saveMutation.isPending} className="ml-auto">
+          {t("actions.save")}
+        </form.SubmitButton>
+      </ChannelActions>
+    </form.FormShell>
   );
 }
 

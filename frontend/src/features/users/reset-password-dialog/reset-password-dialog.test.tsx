@@ -64,6 +64,8 @@ test("a short temporary password blocks the reset", async () => {
   fireEvent.blur(dialog.getByLabelText("Temporary password"));
 
   expect(await dialog.findByText("Must be at least 8 characters.")).toBeInTheDocument();
-  expect(dialog.getByRole("button", { name: "Reset password" })).toBeDisabled();
+  fireEvent.click(dialog.getByRole("button", { name: "Reset password" }));
+
+  expect(await dialog.findByText("Must be at least 8 characters.")).toBeInTheDocument();
   expect(api.sent("POST", resetPath)).toHaveLength(0);
 });

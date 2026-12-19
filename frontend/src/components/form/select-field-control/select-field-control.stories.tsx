@@ -30,24 +30,22 @@ function Demo({ hint, disabled }: Readonly<DemoProps>) {
         void form.handleSubmit();
       }}
     >
-      <form.AppForm>
-        <form.Field name="household">
-          {(field) => (
-            <field.SelectFieldControl
-              id="demo-household"
-              label="Household"
-              hint={hint}
-              disabled={disabled}
-              options={[
-                { value: "", label: "Select a household" },
-                { value: "home", label: "Home" },
-                { value: "cabin", label: "Cabin" },
-              ]}
-            />
-          )}
-        </form.Field>
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form.AppForm>
+      <form.Field name="household">
+        {(field) => (
+          <field.SelectFieldControl
+            id="demo-household"
+            label="Household"
+            hint={hint}
+            disabled={disabled}
+            options={[
+              { value: "", label: "Select a household" },
+              { value: "home", label: "Home" },
+              { value: "cabin", label: "Cabin" },
+            ]}
+          />
+        )}
+      </form.Field>
+      <form.SubmitButton>Save</form.SubmitButton>
     </form>
   );
 }

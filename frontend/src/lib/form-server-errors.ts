@@ -1,4 +1,4 @@
-import type { AnyFormApi, CreateValidationErrorFn, ValidationErrorMap } from "@tanstack/react-form";
+import type { ReactForm, CreateValidationErrorFn, ValidationErrorMap } from "@tanstack/react-form";
 import { type ApiError, isApiError } from "@/api/client";
 import type { ErrorCode } from "@/api/generated/model";
 import { i18n } from "@/lib/i18n";
@@ -12,6 +12,8 @@ interface Submission<TFormData> {
 }
 
 export type FieldAliases = Readonly<Record<string, string>>;
+
+export type FormControls = Pick<ReactForm, "reset" | "setFieldValue">;
 
 const placedNames = new WeakMap<object, ReadonlySet<string>>();
 
@@ -86,7 +88,7 @@ function serverFieldErrors<TFormData>(
 
   placedNames.set(error, new Set(placed));
 
-  const errorMap: ValidationErrorMap<TFormData> = {
+  const errorMap: ValidationErrorMap<TFormData, string[], string[]> = {
     fields,
   };
 
@@ -124,7 +126,7 @@ export function hasServerErrorCode(error: unknown, code: ErrorCode): boolean {
 }
 
 export async function clearingWrongPassword(
-  formApi: AnyFormApi,
+  formApi: FormControls,
   field: string,
   send: () => Promise<unknown>,
 ) {

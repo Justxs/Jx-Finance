@@ -99,77 +99,75 @@ export function NotificationsForm({ profile, households }: Readonly<Props>) {
   );
 
   return (
-    <form.AppForm>
-      <form.FormShell className="space-y-5">
-        <Section aria-labelledby="notifications-title">
-          <div className="max-w-prose space-y-1">
-            <SectionTitle id="notifications-title">{t("profile.notifications.title")}</SectionTitle>
+    <form.FormShell className="space-y-5">
+      <Section aria-labelledby="notifications-title">
+        <div className="max-w-prose space-y-1">
+          <SectionTitle id="notifications-title">{t("profile.notifications.title")}</SectionTitle>
+          <p className="text-sm text-muted-foreground">
+            {t(
+              channels.length > 0
+                ? "profile.notifications.description"
+                : "profile.notifications.descriptionInAppOnly",
+            )}
+          </p>
+        </div>
+
+        <NotificationChannelsFields
+          form={form}
+          fields={{ email: "email", discord: "discord", telegram: "telegram" }}
+          channels={channels}
+          off={{ email: Boolean(emailNote), discord: false, telegram: false }}
+        />
+
+        {notes.length > 0 ? (
+          <ul className="mt-4 max-w-prose space-y-1.5 text-sm text-muted-foreground">
+            {notes.map((note) => (
+              <li key={String(note)} className="flex gap-2">
+                <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                {note}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {channels.length > 0 && households.length > 0 ? (
+          <fieldset className="mt-5 max-w-prose space-y-2.5">
+            <legend className="text-sm font-medium">
+              {t("profile.notifications.digestScopes")}
+            </legend>
             <p className="text-sm text-muted-foreground">
-              {t(
-                channels.length > 0
-                  ? "profile.notifications.description"
-                  : "profile.notifications.descriptionInAppOnly",
-              )}
+              {t("profile.notifications.digestScopesHint")}
             </p>
-          </div>
-
-          <NotificationChannelsFields
-            form={form}
-            fields={{ email: "email", discord: "discord", telegram: "telegram" }}
-            channels={channels}
-            off={{ email: Boolean(emailNote), discord: false, telegram: false }}
-          />
-
-          {notes.length > 0 ? (
-            <ul className="mt-4 max-w-prose space-y-1.5 text-sm text-muted-foreground">
-              {notes.map((note) => (
-                <li key={String(note)} className="flex gap-2">
-                  <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  {note}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {channels.length > 0 && households.length > 0 ? (
-            <fieldset className="mt-5 max-w-prose space-y-2.5">
-              <legend className="text-sm font-medium">
-                {t("profile.notifications.digestScopes")}
-              </legend>
-              <p className="text-sm text-muted-foreground">
-                {t("profile.notifications.digestScopesHint")}
-              </p>
-              <form.Field name="digestEverything">
+            <form.Field name="digestEverything">
+              {(field) => (
+                <field.CheckboxField
+                  id="digest-everything"
+                  label={t("households.scope.everything")}
+                />
+              )}
+            </form.Field>
+            {households.map((household, index) => (
+              <form.Field key={household.id} name={`digestHouseholds[${index}].chosen`}>
                 {(field) => (
                   <field.CheckboxField
-                    id="digest-everything"
-                    label={t("households.scope.everything")}
+                    id={`digest-household-${household.id}`}
+                    label={household.name}
                   />
                 )}
               </form.Field>
-              {households.map((household, index) => (
-                <form.Field key={household.id} name={`digestHouseholds[${index}].chosen`}>
-                  {(field) => (
-                    <field.CheckboxField
-                      id={`digest-household-${household.id}`}
-                      label={household.name}
-                    />
-                  )}
-                </form.Field>
-              ))}
-            </fieldset>
-          ) : null}
-        </Section>
-
-        <FormError error={channelMutation.error ?? digestMutation.error} />
-
-        {channels.length > 0 ? (
-          <form.FormActions
-            submitLabel={t("actions.save")}
-            pending={channelMutation.isPending || digestMutation.isPending}
-          />
+            ))}
+          </fieldset>
         ) : null}
-      </form.FormShell>
-    </form.AppForm>
+      </Section>
+
+      <FormError error={channelMutation.error ?? digestMutation.error} />
+
+      {channels.length > 0 ? (
+        <form.FormActions
+          submitLabel={t("actions.save")}
+          pending={channelMutation.isPending || digestMutation.isPending}
+        />
+      ) : null}
+    </form.FormShell>
   );
 }

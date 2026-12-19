@@ -27,23 +27,21 @@ function Harness({ send, error }: Readonly<HarnessProps>) {
   });
 
   return (
-    <form.AppForm>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
-        <form.Field name="amount">
-          {(field) => <field.MoneyInputField id="amount" label="Amount" />}
-        </form.Field>
-        <form.Field name="lines[1].amount">
-          {(field) => <field.MoneyInputField id="line-1" label="Second line" />}
-        </form.Field>
-        <FormError error={error} />
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form>
-    </form.AppForm>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      <form.Field name="amount">
+        {(field) => <field.MoneyInputField id="amount" label="Amount" />}
+      </form.Field>
+      <form.Field name="lines[1].amount">
+        {(field) => <field.MoneyInputField id="line-1" label="Second line" />}
+      </form.Field>
+      <FormError error={error} />
+      <form.SubmitButton>Save</form.SubmitButton>
+    </form>
   );
 }
 
@@ -123,7 +121,7 @@ test("a named field shows the server reason and clears it on edit", async () => 
   const alert = screen.getByRole("alert");
   expect(alert).toHaveTextContent("Unknown account.");
   expect(alert).not.toHaveTextContent("Line amount must be positive.");
-  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 
   fireEvent.change(line, { target: { value: "3" } });
 

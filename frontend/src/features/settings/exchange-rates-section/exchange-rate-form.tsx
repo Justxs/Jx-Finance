@@ -40,35 +40,33 @@ export function ExchangeRateForm({ currency, entry, onClose }: Readonly<Props>) 
   });
 
   return (
-    <form.AppForm>
-      <form.FormShell as={FormGrid}>
-        <form.Field name="rate">
-          {(field) => (
-            <field.TextField
-              id="exchange-rate-rate"
-              label={t("settings.rates.form.rate", { currency: code })}
-              hint={t("settings.rates.form.rateHint", { currency: code })}
-              inputMode="decimal"
-              placeholder={rateFormat.format(1)}
-            />
-          )}
-        </form.Field>
+    <form.FormShell as={FormGrid}>
+      <form.Field name="rate">
+        {(field) => (
+          <field.TextField
+            id="exchange-rate-rate"
+            label={t("settings.rates.form.rate", { currency: code })}
+            hint={t("settings.rates.form.rateHint", { currency: code })}
+            inputMode="decimal"
+            placeholder={rateFormat.format(1)}
+          />
+        )}
+      </form.Field>
 
-        <form.Field name="date">
-          {(field) => (
-            <field.DateField id="exchange-rate-date" label={t("settings.rates.form.date")} />
-          )}
-        </form.Field>
+      <form.Field name="date">
+        {(field) => (
+          <field.DateField id="exchange-rate-date" label={t("settings.rates.form.date")} />
+        )}
+      </form.Field>
 
-        <FormError error={mutation.error} />
+      <FormError error={mutation.error} />
 
-        <form.FormActions
-          span
-          pending={mutation.isPending}
-          submitLabel={t("actions.save")}
-          onCancel={onClose}
-        />
-      </form.FormShell>
-    </form.AppForm>
+      <form.FormActions
+        span
+        pending={mutation.isPending}
+        submitLabel={t("actions.save")}
+        onCancel={onClose}
+      />
+    </form.FormShell>
   );
 }

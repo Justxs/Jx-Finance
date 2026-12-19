@@ -1,17 +1,16 @@
-import type { FieldWithValue } from "@tanstack/react-form";
+import type { ReactFormField } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { DatePicker } from "@/components/date-picker/date-picker";
 import { FieldShell, fieldAria } from "@/components/form/field-shell/field-shell";
 
 interface Props {
-  field: FieldWithValue<string>;
+  field: ReactFormField<string>;
   id: string;
   label?: ReactNode;
   hint?: ReactNode;
   placeholder?: string;
   disabled?: boolean;
   className?: string;
-  touchedOnly?: boolean;
 }
 
 export function DateField({
@@ -22,9 +21,8 @@ export function DateField({
   placeholder,
   disabled,
   className,
-  touchedOnly,
 }: Readonly<Props>) {
-  const { error, ...aria } = fieldAria(field, { id, hint, touchedOnly });
+  const { error, ...aria } = fieldAria(field, { id, hint });
 
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} className={className}>
