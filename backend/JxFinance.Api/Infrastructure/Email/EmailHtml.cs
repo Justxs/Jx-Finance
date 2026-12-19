@@ -16,7 +16,7 @@ public static partial class EmailHtml
     private const string Paper = "#fdf8f1";
     private const string Page = "#f7efe4";
     private const string Ink = "#2a2438";
-    private const string Hairline = "#ebe2d5";
+    private const string Edge = "#ddd0bd";
     private const string Link = "#4f43d1";
 
     private static readonly Lazy<byte[]> Mark = new(LoadMark);
@@ -39,12 +39,12 @@ public static partial class EmailHtml
             <body style="margin:0;padding:0;background:{Page}">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{Page};padding:24px 12px">
             <tr><td align="center">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid {Hairline};border-radius:6px;border-collapse:separate">
-            <tr><td style="background:{Hero};padding:18px 28px;border-radius:6px 6px 0 0">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:2px solid {Edge};border-radius:20px;box-shadow:0 4px 0 0 {Edge};border-collapse:separate;overflow:hidden">
+            <tr><td style="background:{Hero};padding:18px 28px;border-radius:18px 18px 0 0">
             <img src="cid:{MarkContentId}" width="41" height="24" alt="" style="display:inline-block;vertical-align:middle;border:0">
             <span style="display:inline-block;vertical-align:middle;margin-left:10px;font:800 19px Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:{Paper}">{product}</span>
             </td></tr>
-            <tr><td style="padding:28px 28px 12px;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:{Ink}">{paragraphs}</td></tr>
+            <tr><td style="padding:28px 28px 12px;font:15px/1.55 Nunito,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:{Ink}">{paragraphs}</td></tr>
             </table>
             </td></tr>
             </table>

@@ -24,11 +24,11 @@ public sealed class TransactionsPdfDocument(
     private const double AmountColumnWidth = 80;
     private const double MarkColumnWidth = 30;
 
-    private static readonly Color InkColor = new(0x1C, 0x23, 0x29);
-    private static readonly Color IncomeColor = new(0x1F, 0x6A, 0x4B);
-    private static readonly Color ExpenseColor = new(0xAD, 0x39, 0x32);
-    private static readonly Color MutedColor = new(0x5D, 0x68, 0x72);
-    private static readonly Color RowBorderColor = new(0xDF, 0xE4, 0xE8);
+    private static readonly Color InkColor = new(0x2A, 0x24, 0x38);
+    private static readonly Color IncomeColor = new(0x1B, 0x75, 0x46);
+    private static readonly Color ExpenseColor = new(0xBF, 0x35, 0x2D);
+    private static readonly Color MutedColor = new(0x64, 0x5B, 0x70);
+    private static readonly Color RowBorderColor = new(0xEB, 0xE2, 0xD5);
 
     public byte[] GeneratePdf()
     {
@@ -70,7 +70,7 @@ public sealed class TransactionsPdfDocument(
         ComposeLockup(section, contentWidth);
 
         var title = section.AddParagraph("Transactions");
-        title.Format.Font.Name = PdfFontResolver.SerifFamilyName;
+        title.Format.Font.Name = PdfFontResolver.DisplayFamilyName;
         title.Format.Font.Size = 22;
         title.Format.Font.Bold = true;
         title.Format.Font.Color = InkColor;
@@ -99,7 +99,7 @@ public sealed class TransactionsPdfDocument(
         AddTotal(labels.Cells[0], amounts.Cells[0], "Income", FormatAmount(income, reportingCurrency), IncomeColor);
         AddTotal(labels.Cells[1], amounts.Cells[1], "Expense", FormatAmount(expense, reportingCurrency), InkColor);
         var netAmount = AddTotal(labels.Cells[2], amounts.Cells[2], "Net", FormatAmount(net, reportingCurrency), NetColor(net), ParagraphAlignment.Right);
-        netAmount.Format.Font.Name = PdfFontResolver.SerifFamilyName;
+        netAmount.Format.Font.Name = PdfFontResolver.DisplayFamilyName;
         netAmount.Format.Font.Size = 15;
         netAmount.Format.Borders.Bottom.Width = Unit.FromPoint(0.75);
         netAmount.Format.Borders.Bottom.Color = InkColor;
@@ -128,7 +128,7 @@ public sealed class TransactionsPdfDocument(
         mark.LockAspectRatio = true;
 
         var name = row.Cells[1].AddParagraph(brandName);
-        name.Format.Font.Name = PdfFontResolver.SerifFamilyName;
+        name.Format.Font.Name = PdfFontResolver.DisplayFamilyName;
         name.Format.Font.Size = 11;
         name.Format.Font.Bold = true;
         name.Format.Font.Color = InkColor;

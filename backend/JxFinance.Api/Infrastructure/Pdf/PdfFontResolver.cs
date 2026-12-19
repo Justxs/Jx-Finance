@@ -5,12 +5,12 @@ namespace JxFinance.Infrastructure.Pdf;
 public sealed class PdfFontResolver : IFontResolver
 {
     public const string FamilyName = "JxFinance Sans";
-    public const string SerifFamilyName = "JxFinance Serif";
+    public const string DisplayFamilyName = "JxFinance Display";
 
     private const string RegularFace = "JxFinanceSans#Regular";
     private const string BoldFace = "JxFinanceSans#Bold";
-    private const string SerifRegularFace = "JxFinanceSerif#Regular";
-    private const string SerifBoldFace = "JxFinanceSerif#Bold";
+    private const string DisplayRegularFace = "JxFinanceDisplay#Regular";
+    private const string DisplayBoldFace = "JxFinanceDisplay#Bold";
 
     private static readonly string WindowsFonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
 
@@ -36,8 +36,8 @@ public sealed class PdfFontResolver : IFontResolver
 
     private static readonly Dictionary<string, string> EmbeddedFaces = new()
     {
-        [SerifRegularFace] = "JxFinance.Pdf.SourceSerif4-Regular.ttf",
-        [SerifBoldFace] = "JxFinance.Pdf.SourceSerif4-Semibold.ttf",
+        [DisplayRegularFace] = "JxFinance.Pdf.Nunito-Bold.ttf",
+        [DisplayBoldFace] = "JxFinance.Pdf.Nunito-ExtraBold.ttf",
     };
 
     public static void Register()
@@ -46,8 +46,8 @@ public sealed class PdfFontResolver : IFontResolver
     }
 
     public FontResolverInfo? ResolveTypeface(string familyName, bool bold, bool italic) =>
-        familyName == SerifFamilyName
-            ? new(bold ? SerifBoldFace : SerifRegularFace)
+        familyName == DisplayFamilyName
+            ? new(bold ? DisplayBoldFace : DisplayRegularFace)
             : new(bold ? BoldFace : RegularFace);
 
     public byte[]? GetFont(string faceName)

@@ -50,8 +50,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Infrastructure/Pdf/brand-mark.png" LogicalName="JxFinance.Pdf.BrandMark.png" />
     <EmbeddedResource Include="Infrastructure/Email/email-mark.png" LogicalName="JxFinance.Email.Mark.png" />
-    <EmbeddedResource Include="Infrastructure/Pdf/Fonts/SourceSerif4-Regular.ttf" LogicalName="JxFinance.Pdf.SourceSerif4-Regular.ttf" />
-    <EmbeddedResource Include="Infrastructure/Pdf/Fonts/SourceSerif4-Semibold.ttf" LogicalName="JxFinance.Pdf.SourceSerif4-Semibold.ttf" />
+    <EmbeddedResource Include="Infrastructure/Pdf/Fonts/Nunito-Bold.ttf" LogicalName="JxFinance.Pdf.Nunito-Bold.ttf" />
+    <EmbeddedResource Include="Infrastructure/Pdf/Fonts/Nunito-ExtraBold.ttf" LogicalName="JxFinance.Pdf.Nunito-ExtraBold.ttf" />
   </ItemGroup>
 
   <PropertyGroup>

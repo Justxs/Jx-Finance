@@ -744,6 +744,10 @@
   --border: color-mix(in oklab, var(--hero-foreground) 32%, transparent);
   --input: color-mix(in oklab, var(--hero-foreground) 40%, transparent);
   --ring: var(--hero-foreground);
+  --card: transparent;
+  --edge: color-mix(in oklab, var(--hero-foreground) 55%, transparent);
+  --edge-shadow: color-mix(in oklab, black 35%, var(--hero));
+  --primary-edge: color-mix(in oklab, var(--hero-foreground) 55%, var(--hero));
   color: var(--hero-foreground);
 }
 

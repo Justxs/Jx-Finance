@@ -33,7 +33,7 @@ export function ShowcaseCard({ className, delay = 0, style, ...props }: Readonly
       data-slot="showcase-card"
       style={{ "--card-delay": `${delay}ms`, ...style }}
       className={cn(
-        "@container min-w-0 rounded-lg bg-card p-5 text-card-foreground shadow-xl ring-1 ring-foreground/10 motion-safe:animate-card-in sm:p-6 dark:ring-foreground/20 motion-safe:[&_[data-slot=meter-fill]]:meters-grow",
+        "@container min-w-0 rounded-xl border-2 border-edge bg-card p-5 text-card-foreground shadow-pop-lg motion-safe:animate-card-in sm:p-6 motion-safe:[&_[data-slot=meter-fill]]:meters-grow",
         className,
       )}
       {...props}
