@@ -39,6 +39,7 @@
   --hero: #3a2fae;
   --hero-foreground: #fdf8f1;
   --hero-muted: #cfcaf7;
+  --edge-shadow: #ddd0bd;
 }
 
 .dark,
@@ -65,7 +66,8 @@
   --income: #80dcaa;
   --expense: #ff958d;
   --border: #372f47;
-  --edge: #3b3350;
+  --edge: #4a4063;
+  --edge-shadow: #0c0a11;
   --rule: #d3cbe0;
   --input: #7c7292;
   --ring: #bdb8ff;
@@ -94,6 +96,9 @@
   --input: #918694;
   --ring: #48324d;
   --chart-1: #48324d;
+  --primary-edge: #2f1f33;
+  --edge: #ddd3de;
+  --edge-shadow: #ddd3de;
 }
 
 [data-palette="plum"].dark,
@@ -116,6 +121,8 @@
   --input: #796c7c;
   --ring: #d0b6d6;
   --chart-1: #d0b6d6;
+  --primary-edge: #9a7fa1;
+  --edge: #4d4150;
 }
 
 [data-palette="sepia"] {
@@ -134,6 +141,9 @@
   --input: #95887c;
   --ring: #4e351d;
   --chart-1: #4e351d;
+  --primary-edge: #33220f;
+  --edge: #e0d3c5;
+  --edge-shadow: #e0d3c5;
 }
 
 [data-palette="sepia"].dark,
@@ -156,6 +166,8 @@
   --input: #7d6e61;
   --ring: #d8ba9e;
   --chart-1: #d8ba9e;
+  --primary-edge: #a3866b;
+  --edge: #52463a;
 }
 
 [data-palette="graphite"] {
@@ -174,6 +186,9 @@
   --input: #8a8a8a;
   --ring: #3b3b3b;
   --chart-1: #3b3b3b;
+  --primary-edge: #1f1f1f;
+  --edge: #d4d4d4;
+  --edge-shadow: #d4d4d4;
 }
 
 [data-palette="graphite"].dark,
@@ -196,6 +211,8 @@
   --input: #717171;
   --ring: #c0c0c0;
   --chart-1: #c0c0c0;
+  --primary-edge: #8a8a8a;
+  --edge: #4a4a4a;
 }
 
 :root,
@@ -308,9 +325,9 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 8px);
 
-  --shadow-pop-sm: 0 2px 0 0 var(--edge);
-  --shadow-pop: 0 4px 0 0 var(--edge);
-  --shadow-pop-lg: 0 6px 0 0 var(--edge), 0 18px 40px -12px rgb(42 36 56 / 0.25);
+  --shadow-pop-sm: 0 2px 0 0 var(--edge-shadow);
+  --shadow-pop: 0 4px 0 0 var(--edge-shadow);
+  --shadow-pop-lg: 0 6px 0 0 var(--edge-shadow), 0 18px 40px -12px rgb(42 36 56 / 0.25);
   --shadow-press: 0 3px 0 0 var(--primary-edge);
   --shadow-press-destructive: 0 3px 0 0 var(--destructive-edge);
 
@@ -491,9 +508,9 @@
   @bottom-center {
     content: "Jx Finance · " counter(page) " / " counter(pages);
     font:
-      8pt "Source Sans 3 Variable",
+      8pt "Nunito Variable",
       sans-serif;
-    color: #5d6872;
+    color: #645b70;
   }
 }
 
@@ -710,7 +727,7 @@
 
 @keyframes meter-grow {
   from {
-    scale: 0 1;
+    translate: -100% 0;
   }
 }
 

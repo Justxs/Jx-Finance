@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMonthReviewSuspense } from "@/api/generated";
@@ -32,6 +33,8 @@ function PromptPanel({ month, review }: Readonly<PanelProps>) {
   const monthName = useMonthName()(month);
   const closer = useMonthCloser(month, review);
   const [confirming, setConfirming] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const bodyId = useId();
   const changed = review.status === "closedChanged";
   const attention = attentionCount(review.checklist);
   const openItems = openItemCount(review.checklist);
@@ -62,74 +65,88 @@ function PromptPanel({ month, review }: Readonly<PanelProps>) {
   );
 
   return (
-    <Section aria-labelledby={titleId}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 items-start gap-3">
-          <marker.icon aria-hidden="true" className={cn("mt-1 size-5 shrink-0", marker.tone)} />
-          <div className="min-w-0">
+    <Section aria-labelledby={titleId} className="py-4 sm:py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <marker.icon aria-hidden="true" className={cn("size-5 shrink-0", marker.tone)} />
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
             <SectionTitle id={titleId}>
               {t(`monthClose.panel.title.${monthTitleKey(review.status, attention)}`, {
                 month: monthName,
               })}
             </SectionTitle>
-            <p className="mt-0.5 text-sm text-muted-foreground">{summary}</p>
+            <p className="text-sm text-muted-foreground">{summary}</p>
           </div>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          tooltip={t("monthClose.prompt.hideLabel")}
-          onClick={() => hideMonthClosePrompt(month)}
-        >
-          {t("monthClose.prompt.hide")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-expanded={expanded}
+            aria-controls={expanded ? bodyId : undefined}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={cn("transition-transform duration-base", expanded && "rotate-180")}
+            />
+            {expanded ? t("monthClose.prompt.showLess") : t("monthClose.prompt.showMore")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            tooltip={t("monthClose.prompt.hideLabel")}
+            onClick={() => hideMonthClosePrompt(month)}
+          >
+            {t("monthClose.prompt.hide")}
+          </Button>
+        </div>
       </div>
 
-      <div className="mt-3 grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        {changed || attention === 0 ? (
-          <div />
-        ) : (
-          <CloseChecklist month={month} checklist={review.checklist} openOnly />
-        )}
+      {expanded ? (
+        <div id={bodyId} className="mt-4">
+          {changed || attention === 0 ? null : (
+            <CloseChecklist month={month} checklist={review.checklist} openOnly />
+          )}
 
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 lg:justify-end">
-          <dl className="flex gap-x-8">
-            <div>
-              <dt className="text-xs text-muted-foreground">
-                {t("monthClose.prompt.net", { month: monthName })}
-              </dt>
-              <dd className="text-xl font-semibold">
-                <SignedAmount value={Number(review.figures.net)} />
-              </dd>
-            </div>
-            {share === null ? null : (
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t pt-4">
+            <dl className="flex gap-x-8">
               <div>
                 <dt className="text-xs text-muted-foreground">
-                  {t(share.kept ? "monthClose.prompt.kept" : "monthClose.prompt.spent", {
-                    month: monthName,
-                  })}
+                  {t("monthClose.prompt.net", { month: monthName })}
                 </dt>
-                <dd className="text-xl font-semibold tabular-nums">
-                  {percent.format(share.share)}
+                <dd className="text-xl font-bold">
+                  <SignedAmount value={Number(review.figures.net)} />
                 </dd>
               </div>
-            )}
-          </dl>
-          <div className="flex flex-wrap gap-2">
-            {reviewLink}
-            {changed ? null : (
-              <Button
-                variant={reviewFirst ? "outline" : "default"}
-                pending={closer.isPending}
-                onClick={() => (openItems > 0 ? setConfirming(true) : close())}
-              >
-                {t("monthClose.form.closeMonth", { month: monthName })}
-              </Button>
-            )}
+              {share === null ? null : (
+                <div>
+                  <dt className="text-xs text-muted-foreground">
+                    {t(share.kept ? "monthClose.prompt.kept" : "monthClose.prompt.spent", {
+                      month: monthName,
+                    })}
+                  </dt>
+                  <dd className="text-xl font-bold tabular-nums">{percent.format(share.share)}</dd>
+                </div>
+              )}
+            </dl>
+            <div className="flex flex-wrap gap-2">
+              {reviewLink}
+              {changed ? null : (
+                <Button
+                  variant={reviewFirst ? "outline" : "default"}
+                  pending={closer.isPending}
+                  onClick={() => (openItems > 0 ? setConfirming(true) : close())}
+                >
+                  {t("monthClose.form.closeMonth", { month: monthName })}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
 
       <FormError error={closer.error} />
       <ConfirmDeleteDialog

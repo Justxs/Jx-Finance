@@ -10,7 +10,8 @@ const buttonStyles = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-press hover:bg-primary/90",
+        default:
+          "bg-primary text-primary-foreground shadow-press hover:bg-primary/90 active:not-aria-[haspopup]:translate-y-[3px]",
         outline:
           "border-edge bg-card shadow-pop-sm hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:aria-pressed:border-primary dark:aria-pressed:bg-accent",
         ghost:
@@ -18,7 +19,7 @@ const buttonStyles = cva(
         "outline-destructive":
           "border-edge bg-card text-expense shadow-pop-sm hover:bg-muted hover:text-expense aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-press-destructive hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/30",
+          "bg-destructive text-destructive-foreground shadow-press-destructive hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/30 active:not-aria-[haspopup]:translate-y-[3px]",
         link: "rounded-sm border-0 whitespace-normal text-primary underline-offset-4 hover:underline hover:not-aria-[haspopup]:translate-y-0 active:not-aria-[haspopup]:translate-y-0",
         "link-muted":
           "rounded-sm border-0 font-normal whitespace-normal text-muted-foreground underline-offset-4 hover:text-foreground hover:underline hover:not-aria-[haspopup]:translate-y-0 active:not-aria-[haspopup]:translate-y-0",

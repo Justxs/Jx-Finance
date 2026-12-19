@@ -157,11 +157,12 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
         ) : null}
         <Line
           isAnimationActive={false}
-          type="monotone"
+          type="linear"
           dataKey="net"
           stroke="var(--foreground)"
-          strokeWidth={2.5}
+          strokeWidth={2}
           strokeLinecap="round"
+          strokeLinejoin="round"
           dot={
             showDots
               ? {

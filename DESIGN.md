@@ -13,6 +13,7 @@ colors:
   accent: "#ecebff"
   hairline: "#ebe2d5"
   edge: "#ddd0bd"
+  edge-shadow: "#ddd0bd"
   rule: "#2a2438"
   input-stroke: "#877c94"
   income: "#1b7546"
@@ -129,7 +130,8 @@ The names below are the frontmatter names; the CSS variable each one maps to is 
 - **Accent** (`accent`, `--accent`): the accent tag, the focused select item, menu item and notification entry, sidebar-link hover, the pressed fill of an outline toggle and of the checked segment of a segmented control, file-drop hover.
 - **Ink** (`ink`, `--foreground`): text. The ink rule (`rule`, `--rule`) is the same color in light and marks the tab baseline, fieldset rules, an ink `RuledLine`, the net rule in chart tooltips, the chart zero line and the double rule under a net total.
 - **Muted Ink** (`muted-ink`, `--muted-foreground`): metadata, labels, table headers, inactive navigation and tabs. 4.5:1 or better on paper, sidebar, surface and muted in every palette.
-- **Edge** (`edge`, `--edge`): the 2px outline and the solid drop edge of cards, outline buttons, dialogs, popovers and menus (`shadow-pop-sm`, `shadow-pop`, `shadow-pop-lg`). In dark it is a lighter plum than the card, so the outline reads as a raised rim.
+- **Edge** (`edge`, `--edge`): the 2px outline and the solid drop edge of cards, outline buttons, dialogs, popovers and menus (`shadow-pop-sm`, `shadow-pop`, `shadow-pop-lg`). In dark it is a lighter plum than the card, so the outline reads as a raised rim. Each palette sets its own edge, so Plum, Sepia and Graphite cards are outlined in their own tint.
+- **Edge shadow** (`edge-shadow`, `--edge-shadow`): the colour of those drop edges. In light it matches the edge; in dark it is near-black, so a card sits on a dark drop rather than a second lighter band.
 - **Hairline** (`hairline`, `--border`): row and table dividers, the table header rule, the rules of a status line, tag and card outlines, the meter track, dialog footers, chart grid lines.
 - **Input stroke** (`input-stroke`, `--input`): the borders of inputs, selects and checkboxes, and budget limit bars.
 
@@ -150,7 +152,7 @@ A to-do is not a warning. An open line of the month-close checklist, on the Mont
 - **Page title** (display 800, 1.75rem/2.25rem): one per page, rendered by `PageHeader`. Tailwind `text-page-title`, which carries the size, line height and tightened tracking. The dashboard is the exception: its `h1` is the shown month in the lead-figure size `text-stat-lg`, with the month navigation fixed at the end of the row.
 - **Lead figure** (display 800, 2.5rem, lining tabular): the single most important number on a summary (`SummaryStats`). Tailwind `text-stat`, stepping down to `text-page-title` below `sm` so an amount fits a phone on one line, or `text-stat-lg` (2.75rem) where a card shows one figure alone (`DashboardStats`); both carry the 1.1 line height and tightened tracking. The other figures of a summary are sans 600 `text-xl`.
 - **Section title** (sans 800, 1.125rem/1.5rem): `SectionTitle`, an `h2` with `text-lg leading-6 font-extrabold` at the top of a section card.
-- **Dialog title** (sans 500, 1.0625rem): `DialogTitle` and `AlertDialogTitle`, Tailwind `text-base font-medium`.
+- **Dialog title** (sans 800, 1.125rem): `DialogTitle` and `AlertDialogTitle`, Tailwind `text-lg font-extrabold`. The sign-in, setup and password card titles use the same weight one step larger (`text-xl`).
 - **Body** (sans 400, 0.9375rem): rows, forms, table cells. Tailwind `text-sm`.
 - **Label / metadata** (sans 400–500, 0.8125rem): table headers, tags, secondary lines. Tailwind `text-xs`.
 - **Counter** (sans 600, 0.625rem): the unread count on a bell badge and nothing else. Tailwind `text-2xs`.
@@ -170,7 +172,7 @@ The sidebar holds eight entries at most, grouped by job with 16px of extra space
 
 ## Elevation & Depth
 
-Cartoon depth: things that sit on the page are lifted by a solid, unblurred drop edge in the edge colour rather than a soft shadow. Section cards and `Card` take `shadow-pop` (4px), outline buttons `shadow-pop-sm` (2px), primary and destructive buttons and the active sidebar link a 3px edge in a darker shade of their own fill (`shadow-press`, `shadow-press-destructive`). A button rises 1px on hover with a springy ease (`ease-spring`) and sinks 2px onto its edge when pressed, losing the edge. Floating layers (popovers, select menus, menus and dialogs) carry a 2px `edge` ring and `shadow-pop-lg`, a 6px drop edge plus one soft blur; toasts and chart tooltips keep `shadow-lg`.
+Cartoon depth: things that sit on the page are lifted by a solid, unblurred drop edge in the edge colour rather than a soft shadow. Section cards and `Card` take `shadow-pop` (4px), outline buttons `shadow-pop-sm` (2px), primary and destructive buttons a 3px edge in a darker shade of their own fill (`shadow-press`, `shadow-press-destructive`). A button rises 1px on hover with a springy ease (`ease-spring`) and, when pressed, sinks onto its edge and loses it: 2px for outline buttons, the full 3px for primary and destructive ones. The current navigation link is a lifted card chip, not a button, so it takes `shadow-pop-sm` and never presses. Floating layers (popovers, select menus, menus and dialogs) carry a 2px `edge` ring and `shadow-pop-lg`, a 6px drop edge plus one soft blur; toasts keep `shadow-lg`; chart tooltips take a 2px `edge` outline and `shadow-pop`.
 
 Motion is smooth and uses four named durations: `duration-quick` (140ms) for overlays opening and closing, `duration-base` (240ms) for hover, state changes and the sidebar width, `duration-view` (280ms) for a page or section entering, and `duration-slow` (450ms) for the tab underline and meter fill. Transitions without their own easing use a soft ease-out (`--default-transition-timing-function`). Content waiting for fresh data dims to 75% (`stale`), which keeps muted text above 3:1. The signed-out landing pages have the only entrances of their own, outside the four durations (see Landing page below); all are `motion-safe`.
 
@@ -197,7 +199,7 @@ A status line or a short summary that is not a list sits between two rules inste
 `Tag` (`components/ui/tag`) replaces every ad hoc pill: a bold `text-xs` pill with a 1px outline. Tones: `neutral` (outline), `accent` (tinted fill), `positive`, `negative`. A tag never grows past its container: it truncates with the full text in `title`, and a `HintTag` is focusable so keyboard users reach its tooltip. Use sparingly; plain text is preferred when the column header already names the attribute.
 
 ### Meters
-`Meter` (`components/ui/meter`) is a 10px (`h-2.5`) pill on a hairline-colored track; the rounded fill grows over 450ms (`duration-slow`), and a limit mark is a 4px rounded ink tick. `primary` for budgets, `positive` for goals and reached targets, `negative` for over-budget. Pass `label` to expose it as `role="meter"`.
+`Meter` (`components/ui/meter`) is a 10px (`h-2.5`) pill on a hairline-colored track; the rounded fill slides in from the left over 450ms (`duration-slow`), moved with a transform inside the clipped track so it never animates layout, and a limit mark is a 4px rounded ink tick. `primary` for budgets, `positive` for goals and reached targets, `negative` for over-budget. Pass `label` to expose it as `role="meter"`.
 
 ### Buttons and inputs
 Controls are 36px by default (`h-9`). `sm` and `icon-sm` are 32px, `lg` is 40px, `icon-handle` is a 24px circle used only for the sidebar collapse handle; every button is a pill with bold text and a 2px outline, and every size grows to 44px on touch devices. `sm` is the size for toolbar and inline actions: Export, Filters, the retry button in `ErrorState`.
@@ -211,12 +213,12 @@ Charts are built from `components/chart` and use only `--chart-1` (indigo), `--c
 
 Income and expense over time is one component, `IncomeExpenseChart`, used by the dashboard and reports:
 - Paired bars, income green and expense red, at most 18px wide, 2px apart, with a 6px top radius.
-- The net is a 1.5px ink line. It has open dots when there are 16 points or fewer, and a filled dot on hover.
+- The net is a 2px straight ink line with round caps and joins; it is never smoothed, so it never suggests values between months. It has open dots when there are 16 points or fewer, and a filled dot on hover.
 - An ink (`rule`) zero line.
 - When reports compare against an earlier period, two 1.5px dashed lines (4 3) in green and red show "Earlier income" and "Earlier expense". The dashboard never shows them.
 
 Line and bar charts share one hover style: a 1px dashed (3 3) muted-ink line at the bucket, and `ChartTooltip`.
-- The tooltip is a popover surface with a hairline border, 4px corners and `shadow-lg`.
+- The tooltip is a popover surface with a 2px `edge` outline, 12px corners and `shadow-pop`.
 - The period is a muted label. Below it is one row per series that has a value, with its swatch and tabular amounts.
 - Amounts are signed only where the series is signed (income and expense), and the net sits under an ink rule.
 
@@ -322,11 +324,11 @@ In the import review:
 A daily report trend longer than 14 days is shown in 7-day chunks from the start of the range, labelled with each chunk's date range.
 
 ### Navigation
-Above the sidebar foot sits a "Support me on Ko-fi" row (`SupportLink`), styled like a navigation link (muted `text-sm`, hover fill) so it belongs to the sidebar; the only colour is Ko-fi's mark, the white cup with a red heart, drawn as inline SVG (`kofi-cup`, `kofi-heart`, `kofi-ink` tokens). When the sidebar is collapsed it is the cup alone with a tooltip. Under it sits the Notifications row, built from the same row style (`sidebarRowClass` in `lib/navigation.ts`) with a bell and, while anything is unread, a small red count pill at its end; collapsed, it is the bell alone with the count as a corner badge. A lone icon button there looked stray beside the full-width rows. It is a plain external link, never Ko-fi's widget script, so nothing loads from Ko-fi until it is opened. An administrator hides it for everyone under Settings, Installation, General (`supportLinkEnabled`); otherwise each browser can hide it under Settings, Personal, Appearance (`supportLinkHidden` in `jx-preferences`). Sidebar links are muted text with a 16px icon and an `accent` fill on hover; the current page gets a paper fill, an `input-stroke` border and semibold ink. A hub entry is current on any of its pages. No colored stripe. The user's initials sit in a 32px indigo tile with 8px corners in the sidebar foot, followed by the name, the email and a muted up-down chevron that marks the tile as a menu.
+Above the sidebar foot sits a "Support me on Ko-fi" row (`SupportLink`), styled like a navigation link (muted `text-sm`, hover fill) so it belongs to the sidebar; the only colour is Ko-fi's mark, the white cup with a red heart, drawn as inline SVG (`kofi-cup`, `kofi-heart`, `kofi-ink` tokens). When the sidebar is collapsed it is the cup alone with a tooltip. Under it sits the Notifications row, built from the same row style (`sidebarRowClass` in `lib/navigation.ts`) with a bell and, while anything is unread, a small red count pill at its end; collapsed, it is the bell alone with the count as a corner badge. A lone icon button there looked stray beside the full-width rows. It is a plain external link, never Ko-fi's widget script, so nothing loads from Ko-fi until it is opened. An administrator hides it for everyone under Settings, Installation, General (`supportLinkEnabled`); otherwise each browser can hide it under Settings, Personal, Appearance (`supportLinkHidden` in `jx-preferences`). Sidebar links are 12px-rounded semibold muted rows with a 16px icon and an `accent` fill on hover; the current page is a lifted chip: `card` fill, a 2px `edge` outline, `shadow-pop-sm` and bold ink. On the phone strip the current link scrolls itself into the middle of the strip, so it is never off-screen. A hub entry is current on any of its pages. No colored stripe. The user's initials sit in a 32px indigo tile with 8px corners in the sidebar foot, followed by the name, the email and a muted up-down chevron that marks the tile as a menu.
 
 On a page of a hub with more than one visible page, `PageHeader` shows the hub's name as the `h1` and a strip of tab links (`HubTabs`) under the title row: muted `text-sm` medium labels, each after its page's 16px navigation icon, 20px apart in one row that scrolls sideways rather than wrapping, over a 1px ink rule, the current one in semibold ink with a 2px ink underline and `aria-current="page"`, the same look as `TabsList`. A hub page shows no description line: the tabs already say where you are. Sub-routes such as a single debt carry no tabs. Every tab carries an icon, the dialog tabs of `TabsList` included. Moving between tabs of one hub keeps the title still, slides the underline to the new tab and cross-fades the labels while only the page below changes. Sidebar and phone-strip links cross-fade between their active and inactive look over 220ms as part of the page transition, and section-nav links ease their fill and colour over 200ms. Every underline that marks the current item slides instead of jumping: `TabsList` draws one Base UI indicator bar (`TabsPrimitive.Indicator`) positioned from Base UI's `--active-tab-left` and `--active-tab-width`, easing over 300ms.
 
-The Settings section nav (`SectionNav`) lists its links in labelled groups: Personal, Shared and Installation. From `lg` it is a sticky column with a muted `text-xs` label over each group; below that it is one horizontally scrolling row without labels. The current section gets a `muted` fill, an `input-stroke` border and semibold ink.
+The Settings section nav (`SectionNav`) lists its links in labelled groups: Personal, Shared and Installation. From `lg` it is a sticky column with a muted `text-xs` label over each group; below that it is one horizontally scrolling row without labels. Its links are 12px-rounded semibold rows with an `accent` hover, and the current section is the same lifted chip as the sidebar's (`card` fill, `edge` outline, `shadow-pop-sm`, bold ink), scrolled into view on the phone row.
 
 ### Landing page
 The signed-out pages at `/` (`LandingPage`) and `/features` (`FeaturesPage`) are the one Persuade surface. They keep this system's palette, type pair and components, and take four exceptions that hold on these two pages only:

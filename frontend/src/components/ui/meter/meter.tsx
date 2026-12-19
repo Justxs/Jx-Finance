@@ -28,14 +28,16 @@ export function Meter({ value, max, tone = "primary", label, mark, className }: 
       aria-valuenow={label ? Math.min(value, max) : undefined}
       className={cn("relative h-2.5 rounded-full bg-border", className)}
     >
-      <div
-        data-slot="meter-fill"
-        className={cn(
-          "h-full w-(--meter-fill) origin-left rounded-full transition-[width] duration-slow ease-out-expo",
-          tones[tone],
-        )}
-        style={{ "--meter-fill": `${ratio * 100}%` }}
-      />
+      <div className="absolute inset-0 overflow-hidden rounded-full">
+        <div
+          data-slot="meter-fill"
+          className={cn(
+            "h-full w-full translate-x-[calc(var(--meter-fill)-100%)] rounded-full transition-transform duration-slow ease-out-expo",
+            tones[tone],
+          )}
+          style={{ "--meter-fill": `${ratio * 100}%` }}
+        />
+      </div>
       {mark === undefined ? null : (
         <div
           className="absolute -inset-y-1 left-(--meter-mark) w-1 -translate-x-1/2 rounded-full bg-foreground"

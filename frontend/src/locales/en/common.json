@@ -3676,6 +3676,8 @@
       "review": "Review month",
       "hide": "Not now",
       "hideLabel": "Hide until next month",
+      "showMore": "Show details",
+      "showLess": "Show less",
       "net": "{{month}} net",
       "kept": "Income kept in {{month}}",
       "spent": "Income spent in {{month}}",

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { SlidersHorizontal } from "lucide-react";
-import { useRef } from "react";
+import { Fragment, type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDashboardLayoutSuspense, getGettingStartedSuspenseQueryOptions } from "@/api/generated";
 import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
@@ -27,9 +27,10 @@ const MONTH_STEP_WAIT = 300;
 
 interface ContentProps {
   month: string;
+  monthClose: ReactNode;
 }
 
-function DashboardContent({ month }: Readonly<ContentProps>) {
+function DashboardContent({ month, monthClose }: Readonly<ContentProps>) {
   const { t } = useTranslation();
   const layout = useDashboardLayoutSuspense().data;
   const current = month === currentMonthKey(useTodayDate());
@@ -46,18 +47,29 @@ function DashboardContent({ month }: Readonly<ContentProps>) {
     ? ordered.filter((card) => card === "gettingStarted" || card === "summary")
     : ordered;
 
+  const closeStrip = firstAccount ? null : <div className="w-full empty:hidden">{monthClose}</div>;
+
   if (cards.length === 0) {
     return (
-      <Section as="div" className="flex flex-wrap items-center justify-between gap-3">
-        <EmptyText>{t("dashboard.layout.allHidden")}</EmptyText>
-      </Section>
+      <div className={dashboardGrid}>
+        {closeStrip}
+        <Section as="div" className="flex w-full flex-wrap items-center justify-between gap-3">
+          <EmptyText>{t("dashboard.layout.allHidden")}</EmptyText>
+        </Section>
+      </div>
     );
   }
 
+  const closeAfter = cards.includes("summary") ? "summary" : undefined;
+
   return (
     <div className={dashboardGrid}>
+      {closeAfter ? null : closeStrip}
       {cards.map((card) => (
-        <DashboardCard key={card} card={card} cards={cards} month={month} />
+        <Fragment key={card}>
+          <DashboardCard card={card} cards={cards} month={month} />
+          {card === closeAfter ? closeStrip : null}
+        </Fragment>
       ))}
     </div>
   );
@@ -146,13 +158,20 @@ export function DashboardPage() {
       <MonthHeader month={stepped.draft} current={current} onChange={stepped.change} />
 
       <StaleRegion stale={stale} className="space-y-6">
-        {shown.month === current ? <MonthClosePrompt /> : <MonthCloseLine month={shown.month} />}
-
         <QueryBoundary
           fallback={<DashboardSkeleton />}
           errorSubject={t("dashboard.layout.subject")}
         >
-          <DashboardContent month={shown.month} />
+          <DashboardContent
+            month={shown.month}
+            monthClose={
+              shown.month === current ? (
+                <MonthClosePrompt />
+              ) : (
+                <MonthCloseLine month={shown.month} />
+              )
+            }
+          />
         </QueryBoundary>
       </StaleRegion>
     </div>

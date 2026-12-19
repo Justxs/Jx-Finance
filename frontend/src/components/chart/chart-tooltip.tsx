@@ -78,7 +78,7 @@ export function ChartTooltip({
   const text = typeof label === "string" || typeof label === "number" ? String(label) : "";
 
   return (
-    <div className="min-w-44 rounded-md border bg-popover px-3 py-2.5 text-popover-foreground shadow-lg">
+    <div className="min-w-44 rounded-lg border-2 border-edge bg-popover px-3 py-2.5 text-popover-foreground shadow-pop">
       <p className="text-xs font-medium text-muted-foreground">
         {formatLabel ? formatLabel(text) : text}
       </p>

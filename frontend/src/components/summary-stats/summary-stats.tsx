@@ -84,7 +84,7 @@ export function SummaryStats({ items, currency, className }: Readonly<Props>) {
             <dt className="text-sm text-muted-foreground">{item.label}</dt>
             <dd
               className={cn(
-                "mt-0.5 text-xl font-semibold tabular-nums",
+                "mt-0.5 text-xl font-bold tabular-nums",
                 item.text === undefined ? "whitespace-nowrap" : "wrap-break-word",
                 toneOf(item),
               )}

@@ -3812,6 +3812,8 @@
       "review": "Peržiūrėti mėnesį",
       "hide": "Ne dabar",
       "hideLabel": "Slėpti iki kito mėnesio",
+      "showMore": "Rodyti išsamiau",
+      "showLess": "Rodyti mažiau",
       "net": "Balansas · {{month}}",
       "kept": "Sutaupyta pajamų · {{month}}",
       "spent": "Išleista pajamų · {{month}}",

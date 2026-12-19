@@ -45,7 +45,7 @@ export function TransactionAmount({
   return (
     <span
       className={cn(
-        "font-semibold tabular-nums",
+        "font-bold tabular-nums",
         isIncome ? INCOME_TONE : "text-foreground",
         className,
       )}

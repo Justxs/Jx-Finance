@@ -11,6 +11,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover/popover";
+import { cn } from "@/lib/utils";
 import { useUnusualSentence } from "./use-unusual-sentence";
 
 interface Props {
@@ -78,7 +79,7 @@ export function UnusualAmountBadge({
             size="inline"
             aria-label={label}
             tooltip={label}
-            className={className}
+            className={cn("relative after:absolute after:-inset-1.5", className)}
           />
         }
       >

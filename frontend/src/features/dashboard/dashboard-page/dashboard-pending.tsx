@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { getDashboardLayoutQueryKey } from "@/api/generated";
 import type { DashboardCard, DashboardLayoutResponse } from "@/api/generated/model";
 import { ChartSkeleton } from "@/components/chart/chart-skeleton";
@@ -18,7 +18,7 @@ import { shownCards } from "@/features/dashboard/dashboard-layout";
 import { MonthCloseLineSkeleton } from "@/features/month-close/month-close-line/month-close-line";
 import { cn } from "@/lib/utils";
 
-export const dashboardGrid = "flex flex-wrap gap-4 xl:gap-5";
+export const dashboardGrid = "flex flex-wrap items-start gap-4 xl:gap-5";
 export const cardWidth: Record<DashboardCard, "full" | "third" | "wide" | "narrow"> = {
   gettingStarted: "full",
   summary: "full",
@@ -121,16 +121,29 @@ function CardSkeleton({ card }: Readonly<CardSkeletonProps>) {
   );
 }
 
-export function DashboardSkeleton() {
+interface DashboardSkeletonProps {
+  closeLine?: boolean;
+}
+
+export function DashboardSkeleton({ closeLine = false }: Readonly<DashboardSkeletonProps>) {
   const layout = useQueryClient().getQueryData<DashboardLayoutResponse>(
     getDashboardLayoutQueryKey(),
   );
   const cards = layout ? shownCards(layout) : defaultSkeletonCards;
+  const line = closeLine ? (
+    <div className="w-full">
+      <MonthCloseLineSkeleton />
+    </div>
+  ) : null;
 
   return (
     <div className={dashboardGrid} aria-hidden="true">
+      {cards.includes("summary") ? null : line}
       {cards.map((card) => (
-        <CardSkeleton key={card} card={card} />
+        <Fragment key={card}>
+          <CardSkeleton card={card} />
+          {card === "summary" ? line : null}
+        </Fragment>
       ))}
     </div>
   );
@@ -155,8 +168,7 @@ export function DashboardPending() {
 
   return (
     <PagePending className="space-y-6" header={<MonthHeaderSkeleton />}>
-      {reviewing ? <MonthCloseLineSkeleton /> : null}
-      <DashboardSkeleton />
+      <DashboardSkeleton closeLine={reviewing} />
     </PagePending>
   );
 }

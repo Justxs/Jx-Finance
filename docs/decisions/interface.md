@@ -22,6 +22,9 @@ Newest first. Each entry is a choice between real alternatives: what was chosen,
 
 Older entries are in the git history of this file (`git log -p -- docs/decisions/interface.md`).
 
+- **2026-12-19.** Put the balance summary first on the dashboard and fold the month-close prompt into a one-line strip under it, opened with "Show details".
+  - Rejected: Keeping the full prompt above the cards; making the prompt a movable dashboard card.
+  - Why: A design review found the open checklist pushed the balance below the fold for days after each month ended. The owner chose balance first and chores below; the strip still shows the status and count, so nothing is hidden, and the prompt stays outside the customiser because it comes and goes by itself.
 - **2026-12-19.** Replace the editorial "Household Ledger" look with a cartoon-soft one: warm cream paper, outlined white cards with a solid drop edge, Nunito throughout, vivid indigo for action, pill buttons and tags, rounded meters and chart bars, springier motion.
   - Rejected: A comic style with thick ink outlines and hard black shadows; keeping the serif pairing and only rounding corners.
   - Why: The owner found the restrained design cold and asked for something more cartoonish and smooth. Ink outlines on every card fight the dense tables, and rounded corners alone did not change the feel. The semantic colour rules and contrast checks stay as they were.
@@ -49,7 +52,3 @@ Older entries are in the git history of this file (`git log -p -- docs/decisions
 - **2026-10-02.** Stale content dims to 75% instead of 55%, so ink text keeps at least 6.6:1 and muted text at least 3.1:1 on a section panel in every palette and theme. Decided while the owner was away, to be reviewed
   - Rejected: Keeping 55%, which left light-theme muted text at 2.2:1; 70%, which still left it at 2.9:1; desaturating or recolouring the text instead of fading it
   - Why: 75% is the lowest step of Tailwind's opacity scale that clears 3:1 for muted text everywhere, and ink text still falls from about 14.7:1 to 6.7:1, which reads clearly as faded next to fresh rows. A colour change would need its own value per palette and theme, and a grayscale filter does nothing to text that is already neutral
-- **2026-10-02.** The focus ring and the common motion durations are named once in `global.css`: the `focus-ring` and `focus-ring-inset` utilities, and the `duration-quick`, `duration-base`, `duration-view` and `duration-slow` theme tokens. Decided while the owner was away, to be reviewed
-  - Rejected: Writing `focus-visible:ring-3 focus-visible:ring-ring/60` at each of eighteen call sites; folding the border colour and the invalid and destructive rings into the utility; a token for every duration in use
-  - Why: The ring was identical everywhere it followed the element's own focus, so a change to it meant eighteen edits. The border, invalid and destructive variants differ between controls and must keep winning over the plain ring, which they do as variant classes sorting after a bare utility. Four tokens cover the durations that repeat; exits and single-use view-transition timings stay literal beside their rule
-
