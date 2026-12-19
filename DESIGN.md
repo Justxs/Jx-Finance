@@ -207,17 +207,18 @@ Every button with a text label is either primary (filled), destructive (filled r
 
 ### Charts
 Charts are built from `components/chart` and use only `--chart-1` (indigo), `--chart-2` (green), `--chart-3` (red), ink and muted ink. All of them share these rules:
-- Horizontal hairline grid only; no axis lines or tick marks.
+- Horizontal grid only, as soft dashed hairlines (4 6); no axis lines or tick marks.
+- The first solid series of a line chart (net worth, the debt balance, investment value, this month's pace, the forecast) sits on a soft fill of its own colour, fading from 22% to nothing at the baseline. Dashed, dotted and comparison lines and projections are never filled, so the fill marks what actually happened. Lines have round caps and joins.
 - Compact ticks at 12px in muted, tabular figures, in the reporting currency. The value axis is as wide as its longest tick (Recharts `width="auto"`), so "−1,1 mlrd. €" is never cut off.
-- The legend is plain HTML above the plot: 8px squares for bars, 8px circles for point markers, a 12px dash for lines, a dashed dash for comparison series, and a dotted dash for a reference average. A chart with several lines tells them apart by pattern as well as colour.
+- The legend is plain HTML above the plot: 10px squares with 3px corners for bars, 10px circles for point markers, a 14px rounded 4px-thick dash for lines, a dashed dash for comparison series, and a dotted dash for a reference average. A chart with several lines tells them apart by pattern as well as colour.
 
 Income and expense over time is one component, `IncomeExpenseChart`, used by the dashboard and reports:
 - Paired bars, income green and expense red, at most 18px wide, 2px apart, with a 6px top radius.
-- The net is a 2px straight ink line with round caps and joins; it is never smoothed, so it never suggests values between months. It has open dots when there are 16 points or fewer, and a filled dot on hover.
+- The net is a 2px straight ink line with round caps and joins; it is never smoothed, so it never suggests values between months. It has open dots (8px, card fill, 2.5px ink ring) when there are 16 points or fewer, and a filled dot on hover.
 - An ink (`rule`) zero line.
 - When reports compare against an earlier period, two 1.5px dashed lines (4 3) in green and red show "Earlier income" and "Earlier expense". The dashboard never shows them.
 
-Line and bar charts share one hover style: a 1px dashed (3 3) muted-ink line at the bucket, and `ChartTooltip`.
+Line and bar charts share one hover style: a 1px dashed (3 3) muted-ink line at the bucket, a 10px dot with a 3px card-coloured ring on each solid line, and `ChartTooltip`.
 - The tooltip is a popover surface with a 2px `edge` outline, 12px corners and `shadow-pop`.
 - The period is a muted label. Below it is one row per series that has a value, with its swatch and tabular amounts.
 - Amounts are signed only where the series is signed (income and expense), and the net sits under an ink rule.
@@ -235,8 +236,8 @@ The individual charts:
 - **Investment value:** market value solid indigo, cost basis dashed muted ink.
 - **Debt balance:** solid indigo, with extra payments as a dashed green line and, while payments are tracked, the tracked balance as a dotted red line.
 - **Asset value:** a indigo step line, with each recorded valuation as a indigo point marker.
-- **Debt payment split:** stacked yearly bars, principal indigo, interest red, extra green.
-- **Money flow (reports):** a Sankey from income categories through one "Money in" node to expense categories and Saved, hidden below `lg`. Nodes are 8px indigo bars, 28px apart; Other, Money back, From savings and Saved are muted ink. Links carry no rainbow: into the hub green, out of the hub red, and those of Money back, From savings and Saved muted ink, all at 25% opacity. Left-column labels sit left of their bar and right-column labels right of it, the name in ink (cut to 24 characters with an ellipsis) over the amount in muted tabular figures; the hub's label is centred above it. Hovering a node shows the popover tooltip with its name and amount, and for Money back one row per category; category nodes show a pointer and open the ledger.
+- **Debt payment split:** stacked yearly bars, principal indigo, interest red, extra green, each segment outlined by a 2px card-coloured gap and the top one rounded.
+- **Money flow (reports):** a Sankey from income categories through one "Money in" node to expense categories and Saved, hidden below `lg`. Nodes are 12px indigo bars with 4px rounded corners, 28px apart; Other, Money back, From savings and Saved are muted ink. Links carry no rainbow: into the hub green, out of the hub red, and those of Money back, From savings and Saved muted ink, all at 30% opacity. Left-column labels sit left of their bar and right-column labels right of it, the name in ink (cut to 24 characters with an ellipsis) over the amount in muted tabular figures; the hub's label is centred above it. Hovering a node shows the popover tooltip with its name and amount, and for Money back one row per category; category nodes show a pointer and open the ledger.
 
 - **Spending by place (reports):** a map of Lithuania behind a List and Map switch, offered only when the installation has its tile file. Land is paper, water `accent`, main roads hairline, the country border a dashed `input` line and city names muted ink in Source Sans 3. One indigo dot per place at 45% with a 1px indigo stroke, its area proportional to the amount, the largest drawn first; a dot shows a pointer and opens the ledger. The list stays the default view.
 

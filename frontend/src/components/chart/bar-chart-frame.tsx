@@ -3,7 +3,7 @@ import { CartesianGrid, ComposedChart, Tooltip, XAxis, YAxis } from "recharts";
 import { useAxisMoney } from "@/hooks/use-formatters";
 import { ChartDataTable } from "./chart-data-table";
 import { ChartLegend } from "./chart-legend";
-import { axisProps, chartCursor } from "./chart-theme";
+import { axisProps, chartCursor, chartGrid } from "./chart-theme";
 import { type ChartSeries, ChartTooltip } from "./chart-tooltip";
 
 interface Props {
@@ -46,7 +46,7 @@ export function BarChartFrame({
           barCategoryGap={barCategoryGap}
           barGap={barGap}
         >
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <CartesianGrid {...chartGrid} />
           <XAxis
             dataKey="label"
             {...axisProps}

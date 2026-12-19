@@ -26,11 +26,11 @@ interface Props {
 }
 
 const SWATCH_SHAPES = {
-  bar: "size-2 bg-(--swatch-color)",
-  dot: "size-2 rounded-full bg-(--swatch-color)",
-  line: "h-0.5 w-3 bg-(--swatch-color)",
-  dashed: "h-0.5 w-3 bg-dashed-swatch",
-  dotted: "h-0.5 w-3 bg-dotted-swatch",
+  bar: "size-2.5 rounded-[3px] bg-(--swatch-color)",
+  dot: "size-2.5 rounded-full bg-(--swatch-color)",
+  line: "h-1 w-3.5 rounded-full bg-(--swatch-color)",
+  dashed: "h-0.5 w-3.5 bg-dashed-swatch",
+  dotted: "h-0.5 w-3.5 bg-dotted-swatch",
 } as const;
 
 export function formatSeriesValue(

@@ -15,6 +15,18 @@ export const chartCursor = {
   strokeDasharray: "3 3",
 } as const;
 
+export const chartGrid = {
+  vertical: false,
+  stroke: "var(--border)",
+  strokeDasharray: "4 6",
+} as const;
+
+export const chartActiveDot = {
+  r: 5,
+  stroke: "var(--card)",
+  strokeWidth: 3,
+} as const;
+
 export const axisProps = {
   tick: axisTick,
   axisLine: false,

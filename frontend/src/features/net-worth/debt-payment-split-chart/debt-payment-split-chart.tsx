@@ -71,6 +71,8 @@ export function DebtPaymentSplitChart({ plan }: Readonly<Props>) {
           maxBarSize={24}
           dataKey={item.key}
           fill={item.color}
+          stroke="var(--card)"
+          strokeWidth={2}
           radius={item === series.at(-1) ? [6, 6, 0, 0] : undefined}
         />
       ))}

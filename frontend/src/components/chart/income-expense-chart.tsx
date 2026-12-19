@@ -4,7 +4,7 @@ import { SignedAmount } from "@/components/signed-amount/signed-amount";
 import { EmptyText } from "@/components/ui/empty-text/empty-text";
 import { INCOME_TONE } from "@/lib/tone";
 import { BarChartFrame } from "./bar-chart-frame";
-import { CHART_COLOR_NEGATIVE, CHART_COLOR_POSITIVE } from "./chart-theme";
+import { CHART_COLOR_NEGATIVE, CHART_COLOR_POSITIVE, chartActiveDot } from "./chart-theme";
 import type { ChartSeries } from "./chart-tooltip";
 
 interface IncomeExpensePoint {
@@ -137,7 +137,7 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
             type="linear"
             dataKey="comparisonIncome"
             stroke={CHART_COLOR_POSITIVE}
-            strokeWidth={1.5}
+            strokeWidth={2}
             strokeDasharray="4 3"
             dot={false}
             activeDot={{ r: 3, fill: CHART_COLOR_POSITIVE }}
@@ -149,7 +149,7 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
             type="linear"
             dataKey="comparisonExpense"
             stroke={CHART_COLOR_NEGATIVE}
-            strokeWidth={1.5}
+            strokeWidth={2}
             strokeDasharray="4 3"
             dot={false}
             activeDot={{ r: 3, fill: CHART_COLOR_NEGATIVE }}
@@ -166,19 +166,14 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
           dot={
             showDots
               ? {
-                  r: 3.5,
-                  fill: "var(--background)",
+                  r: 4,
+                  fill: "var(--card)",
                   stroke: "var(--foreground)",
-                  strokeWidth: 2,
+                  strokeWidth: 2.5,
                 }
               : false
           }
-          activeDot={{
-            r: 4,
-            fill: "var(--foreground)",
-            stroke: "var(--background)",
-            strokeWidth: 2,
-          }}
+          activeDot={{ ...chartActiveDot, fill: "var(--foreground)" }}
         />
       </BarChartFrame>
     </>
