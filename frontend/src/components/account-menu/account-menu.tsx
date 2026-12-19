@@ -77,12 +77,15 @@ export function AccountMenu({
         render={
           <button
             type="button"
-            aria-label={`${name}, ${t("nav.accountMenu")}`}
+            aria-label={compact ? `${name}, ${t("nav.accountMenu")}` : undefined}
             className={cn("flex min-w-0 items-center text-left", className)}
           />
         }
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground"
+        >
           {initials(me.data?.displayName)}
         </span>
         {compact ? null : (
@@ -94,7 +97,10 @@ export function AccountMenu({
           </span>
         )}
         {compact ? null : (
-          <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <>
+            <span className="sr-only">{t("nav.accountMenu")}</span>
+            <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          </>
         )}
       </MenuTrigger>
       <MenuContent side={side} align={align} className="w-60">

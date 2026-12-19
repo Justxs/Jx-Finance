@@ -16,6 +16,8 @@ const buttonStyles = cva(
           "border-edge bg-card shadow-pop-sm hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:aria-pressed:border-primary dark:aria-pressed:bg-accent",
         ghost:
           "hover:bg-muted hover:text-foreground hover:not-aria-[haspopup]:translate-y-0 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        "ghost-destructive":
+          "text-muted-foreground hover:translate-y-0 hover:bg-muted hover:text-expense focus-visible:text-expense dark:hover:bg-muted/50",
         "outline-destructive":
           "border-edge bg-card text-expense shadow-pop-sm hover:bg-muted hover:text-expense aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         destructive:

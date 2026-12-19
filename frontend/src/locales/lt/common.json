@@ -2707,6 +2707,10 @@
     "budgetWarning": "{{period}} limitas: panaudota {{percent}} %",
     "budgetExceeded": "{{period}} limitas pasiektas",
     "titleWithCount": "Pranešimai, neskaitytų: {{count}}",
+    "unreadSuffix_one": "neskaitytas",
+    "unreadSuffix_few": "neskaityti",
+    "unreadSuffix_many": "neskaityto",
+    "unreadSuffix_other": "neskaitytų",
     "unavailable": "Nepavyko įkelti pranešimų",
     "monthReadyToClose": "{{month}} baigėsi: peržiūrėkite ir uždarykite mėnesį",
     "monthlyDigest": "Pajamos {{income}}, išlaidos {{expense}}, balansas {{net}}",
@@ -3365,6 +3369,7 @@
   "pagination": {
     "pageOf": "Puslapis {{page}} iš {{pages}}",
     "range": "{{from}}–{{to}} iš {{total}}",
+    "rowRange": "Eilutės {{from}}–{{to}} iš {{total}}",
     "page": "Puslapis",
     "ofPages": "iš {{pages}}"
   },

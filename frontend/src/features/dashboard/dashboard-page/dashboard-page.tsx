@@ -4,6 +4,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { Fragment, type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDashboardLayoutSuspense, getGettingStartedSuspenseQueryOptions } from "@/api/generated";
+import type { DashboardCard as DashboardCardKey } from "@/api/generated/model";
 import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { DocumentTitle } from "@/components/page-header/page-header";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
@@ -30,6 +31,15 @@ interface ContentProps {
   monthClose: ReactNode;
 }
 
+function setupAfterSummary(cards: DashboardCardKey[]) {
+  if (!cards.includes("summary") || !cards.includes("gettingStarted")) {
+    return cards;
+  }
+  const rest = cards.filter((card) => card !== "gettingStarted");
+  const after = rest.indexOf("summary") + 1;
+  return [...rest.slice(0, after), "gettingStarted" as const, ...rest.slice(after)];
+}
+
 function DashboardContent({ month, monthClose }: Readonly<ContentProps>) {
   const { t } = useTranslation();
   const layout = useDashboardLayoutSuspense().data;
@@ -43,9 +53,12 @@ function DashboardContent({ month, monthClose }: Readonly<ContentProps>) {
     layout.isDefault &&
     current &&
     setup.data?.some((item) => item.step === "addAccount" && !item.done);
-  const cards = firstAccount
-    ? ordered.filter((card) => card === "gettingStarted" || card === "summary")
-    : ordered;
+  let cards = ordered;
+  if (firstAccount) {
+    cards = ordered.filter((card) => card === "gettingStarted" || card === "summary");
+  } else if (layout.isDefault) {
+    cards = setupAfterSummary(ordered);
+  }
 
   const closeStrip = firstAccount ? null : <div className="w-full empty:hidden">{monthClose}</div>;
 

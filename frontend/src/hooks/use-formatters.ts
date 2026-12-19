@@ -47,8 +47,13 @@ function currencyFormatter(language: string, currency: string, compact: boolean)
   });
 }
 
+function typographicMinus(part: Intl.NumberFormatPart): Intl.NumberFormatPart {
+  return part.type === "minusSign" ? { ...part, value: "−" } : part;
+}
+
 function formatAmount(formatter: Intl.NumberFormat, value: number, hidden: boolean) {
-  return hidden ? maskParts(formatter.formatToParts(value)) : formatter.format(value);
+  const parts = formatter.formatToParts(value).map(typographicMinus);
+  return hidden ? maskParts(parts) : parts.map((part) => part.value).join("");
 }
 
 export type MoneySign = "+" | "−" | "auto";

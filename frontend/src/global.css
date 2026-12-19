@@ -30,7 +30,7 @@
   --border: #ebe2d5;
   --edge: #ddd0bd;
   --rule: #2a2438;
-  --input: #877c94;
+  --input: #857560;
   --ring: #3a2fb3;
   --chart-1: #4f43d1;
   --chart-2: #23804f;
@@ -497,7 +497,10 @@
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-property:
+        color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+        opacity, box-shadow !important;
+      scroll-behavior: auto !important;
     }
   }
 }

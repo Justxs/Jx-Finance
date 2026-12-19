@@ -5,7 +5,7 @@ import { type PolymorphicProps, splitAs } from "@/lib/polymorphic";
 import { cn } from "@/lib/utils";
 
 const surface =
-  "min-w-0 rounded-xl border-2 border-edge bg-card p-5 shadow-pop sm:p-6 [:is([data-surface],[role=dialog])_&]:rounded-none [:is([data-surface],[role=dialog])_&]:border-0 [:is([data-surface],[role=dialog])_&]:bg-transparent [:is([data-surface],[role=dialog])_&]:p-0 [:is([data-surface],[role=dialog])_&]:shadow-none";
+  "min-w-0 rounded-xl border-2 border-edge bg-card p-4 shadow-pop sm:p-6 [:is([data-surface],[role=dialog])_&]:rounded-none [:is([data-surface],[role=dialog])_&]:border-0 [:is([data-surface],[role=dialog])_&]:bg-transparent [:is([data-surface],[role=dialog])_&]:p-0 [:is([data-surface],[role=dialog])_&]:shadow-none";
 
 type SectionProps = PolymorphicProps<"section", "div" | "form" | typeof Rows | typeof SplitColumns>;
 

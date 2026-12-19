@@ -37,16 +37,7 @@ export function MonthBodySkeleton() {
         <ButtonSkeleton className="ml-auto w-40" />
       </Section>
       <SectionSkeleton>
-        <RowsSkeleton rows={2} />
-      </SectionSkeleton>
-      <SectionSkeleton>
-        <RowsSkeleton rows={3} />
-      </SectionSkeleton>
-      <SectionSkeleton>
-        <RowsSkeleton rows={1} />
-      </SectionSkeleton>
-      <SectionSkeleton>
-        <RowsSkeleton rows={2} />
+        <RowsSkeleton rows={8} />
       </SectionSkeleton>
       <Section aria-hidden="true">
         <SplitColumns className="gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

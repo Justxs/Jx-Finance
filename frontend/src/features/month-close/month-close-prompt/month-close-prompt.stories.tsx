@@ -36,7 +36,7 @@ export const WithOpenItems = meta.story({
     await expect(
       await canvas.findByRole("heading", { name: "August 2026 has ended" }),
     ).toBeVisible();
-    await expect(canvas.getByText(/things need attention before you close/)).toBeVisible();
+    await expect(canvas.getByText(/checklist steps need attention before you close/)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Review month" })).toBeNull();
     await showDetails(canvas);
     await expect(canvas.getByText("August 2026 net")).toBeVisible();

@@ -172,7 +172,10 @@ export function TransactionsList({
               <RefundMark transaction={row} className="mt-1" />
               <SpreadMark transaction={row} className="mt-1" />
               <div className="flex items-center gap-2">
-                <p className="min-w-0 flex-1 text-xs wrap-break-word text-muted-foreground tabular-nums">
+                <p
+                  className="line-clamp-2 min-w-0 flex-1 text-xs wrap-break-word text-muted-foreground tabular-nums"
+                  title={meta}
+                >
                   {meta}
                 </p>
                 <TransactionRowActions
