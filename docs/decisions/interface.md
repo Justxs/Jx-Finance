@@ -22,6 +22,9 @@ Newest first. Each entry is a choice between real alternatives: what was chosen,
 
 Older entries are in the git history of this file (`git log -p -- docs/decisions/interface.md`).
 
+- **2026-12-19.** Give Plum, Sepia and Graphite their own paper and a clearly coloured accent (berry, burnt orange, charcoal on cool grey) instead of hue-rotating the default at the same lightness.
+  - Rejected: Keeping the rotated copies; adding more palettes.
+  - Why: The owner found the three alternatives too alike: near-white paper and near-black accents left only a faint tint between them. The contrast test still guards every pair in both themes.
 - **2026-12-19.** Put the balance summary first on the dashboard and fold the month-close prompt into a one-line strip under it, opened with "Show details".
   - Rejected: Keeping the full prompt above the cards; making the prompt a movable dashboard card.
   - Why: A design review found the open checklist pushed the balance below the fold for days after each month ended. The owner chose balance first and chores below; the strip still shows the status and count, so nothing is hidden, and the prompt stays outside the customiser because it comes and goes by itself.
@@ -49,6 +52,3 @@ Older entries are in the git history of this file (`git log -p -- docs/decisions
   - Rejected: Fetching matching transactions into the palette; putting the row first; offering it only when nothing else matches; a separate search page
   - Why: The ledger's `search` parameter already covers the description, the note, the payee, the place and the receipt items, with paging, sorting and the other filters beside it, so the palette still adds no endpoint and no request per keystroke, as decided on 2026-09-21. First place would make Enter run a transaction search for `tags` instead of opening Tags. Offering it only on no match would hide it whenever a payee also partly matches a category or a page name. A search page would be one more page, against the direction of fewer pages
 
-- **2026-10-02.** Stale content dims to 75% instead of 55%, so ink text keeps at least 6.6:1 and muted text at least 3.1:1 on a section panel in every palette and theme. Decided while the owner was away, to be reviewed
-  - Rejected: Keeping 55%, which left light-theme muted text at 2.2:1; 70%, which still left it at 2.9:1; desaturating or recolouring the text instead of fading it
-  - Why: 75% is the lowest step of Tailwind's opacity scale that clears 3:1 for muted text everywhere, and ink text still falls from about 14.7:1 to 6.7:1, which reads clearly as faded next to fresh rows. A colour change would need its own value per palette and theme, and a grayscale filter does nothing to text that is already neutral

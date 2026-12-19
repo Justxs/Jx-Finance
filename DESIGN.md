@@ -110,7 +110,7 @@ The product is used in sit-down bookkeeping sessions on a desktop, so the playfu
 
 ## Colors
 
-Warm cream neutrals with a vivid indigo accent and a deep plum ink. Tokens live in `frontend/src/global.css`; dark values are defined under `.dark`. Ledger Indigo is the default palette; Plum, Sepia and Graphite are per-browser alternatives under `[data-palette]` that re-tint the neutrals and the primary at the same lightness. Income green, expense red and the destructive fill are identical in every palette.
+Warm cream neutrals with a vivid indigo accent and a deep plum ink. Tokens live in `frontend/src/global.css`; dark values are defined under `.dark`. Ledger Indigo is the default palette; Plum (blush paper, berry accent), Sepia (parchment, burnt-orange accent) and Graphite (cool grey paper, charcoal accent) are per-browser alternatives under `[data-palette]` that re-tint the neutrals, the edges and the primary, each distinct enough to tell apart at a glance. Income green, expense red and the destructive fill are identical in every palette.
 
 The names below are the frontmatter names; the CSS variable each one maps to is given in brackets.
 
