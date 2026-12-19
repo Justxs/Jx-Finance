@@ -12,12 +12,12 @@ public static partial class EmailHtml
     public const string MarkFileName = "jx-finance.png";
 
     private const string MarkResource = "JxFinance.Email.Mark.png";
-    private const string Hero = "#1f3546";
-    private const string Paper = "#fbfbfc";
-    private const string Page = "#f1f3f5";
-    private const string Ink = "#1c2329";
-    private const string Hairline = "#dfe4e8";
-    private const string Link = "#253e52";
+    private const string Hero = "#3a2fae";
+    private const string Paper = "#fdf8f1";
+    private const string Page = "#f7efe4";
+    private const string Ink = "#2a2438";
+    private const string Hairline = "#ebe2d5";
+    private const string Link = "#4f43d1";
 
     private static readonly Lazy<byte[]> Mark = new(LoadMark);
 
@@ -42,7 +42,7 @@ public static partial class EmailHtml
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid {Hairline};border-radius:6px;border-collapse:separate">
             <tr><td style="background:{Hero};padding:18px 28px;border-radius:6px 6px 0 0">
             <img src="cid:{MarkContentId}" width="41" height="24" alt="" style="display:inline-block;vertical-align:middle;border:0">
-            <span style="display:inline-block;vertical-align:middle;margin-left:10px;font:600 19px Georgia,'Times New Roman',serif;color:{Paper}">{product}</span>
+            <span style="display:inline-block;vertical-align:middle;margin-left:10px;font:800 19px Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:{Paper}">{product}</span>
             </td></tr>
             <tr><td style="padding:28px 28px 12px;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:{Ink}">{paragraphs}</td></tr>
             </table>
