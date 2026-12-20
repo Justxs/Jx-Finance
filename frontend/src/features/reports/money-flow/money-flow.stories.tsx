@@ -49,7 +49,7 @@ export const Default = meta.story({
     await expect(
       canvas.getByRole("heading", { name: /^(money flow|pinigų srautas)$/i }),
     ).toBeVisible();
-    await expect(canvas.getByRole("img", { name: /saved|sutaupyta/i })).toBeInTheDocument();
+    await expect(canvas.getByRole("img", { name: /kept|sutaupyta/i })).toBeInTheDocument();
   },
 });
 
@@ -60,7 +60,7 @@ export const DeficitMonth = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("img", {
-        name: /^(€1,912\.33 in: €1,912\.33 spent in 2 categories, €0\.00 saved|Įplaukos 1\s912,33\s€.*)$/,
+        name: /^(€1,912\.33 in: €1,912\.33 spent in 2 categories, €0\.00 kept|Įplaukos 1\s912,33\s€.*)$/,
       }),
     ).toBeInTheDocument();
   },
@@ -82,7 +82,7 @@ export const MoneyBack = meta.story({
     ).toBeVisible();
     await expect(
       canvas.getByRole("img", {
-        name: /^(€3,240\.00 in: €1,912\.33 spent in 2 categories, €1,327\.67 saved|Įplaukos 3\s240,00\s€: išleista 1\s912,33\s€ \(2 kategorijos\), sutaupyta 1\s327,67\s€)$/,
+        name: /^(€3,240\.00 in: €1,912\.33 spent in 2 categories, €1,327\.67 kept|Įplaukos 3\s240,00\s€: išleista 1\s912,33\s€ \(2 kategorijos\), sutaupyta 1\s327,67\s€)$/,
       }),
     ).toBeInTheDocument();
   },

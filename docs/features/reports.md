@@ -144,11 +144,11 @@ The page ends with a "Money flow" section, full width under the breakdowns and t
 
 - **Left:** the income categories, then **Money back** and **From savings** when they apply.
 - **Middle:** one **Money in** node, the sum of the left side.
-- **Right:** the expense categories, then **Saved** when the period ended with money left.
+- **Right:** the expense categories, then **Kept** when the period ended with money left.
 
 The two extra left-hand nodes keep both sides of the hub equal, so the chart never invents money. Amounts are summed in cents with `toCents`, so the hub balances exactly.
 
-- **Saved** is `max(0, totalIncome − totalExpense)`: always the Net stat above and the year review's Kept column, even when there is money back.
+- **Kept** is `max(0, totalIncome − totalExpense)`: always the Net stat above and the year review's Kept column, even when there is money back.
 - **From savings** is `max(0, totalExpense − totalIncome)`, joining when the period spent more than it earned; a period with only expenses is paid from savings in full.
 - **Money back** gathers every expense category, after the roll-up to its group, whose [refunds](transactions.md#refunds) outweighed its spending, as a positive amount. Its tooltip names each category, and one line under the chart repeats them: "Money back: Electronics €40.00 (more refunded than spent)". A refund-heavy sub-category inside a group that still spent stays inside the group. Income categories below zero, which the report does not produce today, are left out rather than drawn as money back.
 

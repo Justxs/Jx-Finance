@@ -103,7 +103,7 @@ export const ShowsTheMoneyFlow = meta.story({
     });
     const section = within(heading.closest("section")!);
 
-    await expect(section.getByRole("img", { name: /saved|sutaupyta/i })).toBeInTheDocument();
+    await expect(section.getByRole("img", { name: /kept|sutaupyta/i })).toBeInTheDocument();
   },
 });
 

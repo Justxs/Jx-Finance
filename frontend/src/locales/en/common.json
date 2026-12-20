@@ -2944,11 +2944,11 @@
     "moneyFlow": {
       "title": "Money flow",
       "moneyIn": "Money in",
-      "saved": "Saved",
+      "saved": "Kept",
       "fromSavings": "From savings",
       "moneyBack": "Money back",
-      "ariaLabel_one": "{{moneyIn}} in: {{spent}} spent in {{count}} category, {{saved}} saved",
-      "ariaLabel_other": "{{moneyIn}} in: {{spent}} spent in {{count}} categories, {{saved}} saved",
+      "ariaLabel_one": "{{moneyIn}} in: {{spent}} spent in {{count}} category, {{saved}} kept",
+      "ariaLabel_other": "{{moneyIn}} in: {{spent}} spent in {{count}} categories, {{saved}} kept",
       "moneyBackLine": "Money back: {{items}} (more refunded than spent)"
     },
     "receiptItems": {
