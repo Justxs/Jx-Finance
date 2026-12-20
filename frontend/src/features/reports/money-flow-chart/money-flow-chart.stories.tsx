@@ -12,7 +12,7 @@ const flowLabels: Record<MoneyFlowKind, string> = {
   other: "Other",
   moneyBack: "Money back",
   fromSavings: "From savings",
-  saved: "Saved",
+  saved: "Kept",
 };
 
 const graph = moneyFlowGraph(reportSummaryMonth);
