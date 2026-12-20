@@ -4,12 +4,12 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const navy = "#253e52";
-const paper = "#fbfbfc";
-const paleBlue = "#a6c5dc";
-const hero = "#1f3546";
-const heroMuted = "#b9c7d2";
-const mutedInk = "#5d6872";
+const indigo = "#4f43d1";
+const paper = "#fdf8f1";
+const paleIndigo = "#aaa3ff";
+const hero = "#3a2fae";
+const heroMuted = "#cfcaf7";
+const mutedInk = "#645b70";
 
 function birdPath(file) {
   const source = readFileSync(resolve(root, "scripts/brand", file), "utf8");
@@ -33,7 +33,7 @@ function placed(path, box, size, share) {
 
 function tileSvg(path, box, { radius, share }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect fill="${navy}" width="64" height="64" rx="${radius}"/>
+  <rect fill="${indigo}" width="64" height="64" rx="${radius}"/>
   ${placed(path, box, 64, share)} fill="${paper}"/>
 </svg>
 `;
@@ -42,9 +42,9 @@ function tileSvg(path, box, { radius, share }) {
 function faviconSvg(path, box) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <style>
-    .bird { fill: ${navy}; }
+    .bird { fill: ${indigo}; }
     @media (prefers-color-scheme: dark) {
-      .bird { fill: ${paleBlue}; }
+      .bird { fill: ${paleIndigo}; }
     }
   </style>
   ${placed(path, box, 64, 1)} class="bird"/>
@@ -54,7 +54,7 @@ function faviconSvg(path, box) {
 
 function markSvg(path, box) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.width} ${box.height}">
-  <path fill="${navy}" d="${path}"/>
+  <path fill="${indigo}" d="${path}"/>
 </svg>
 `;
 }
@@ -66,17 +66,16 @@ function fontFace(family, file) {
 
 function socialPreviewHtml(path, box) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-${fontFace("LedgerSerif", "source-serif-4-latin-wght-normal.woff2")}
-${fontFace("LedgerSans", "source-sans-3-latin-wght-normal.woff2")}
+${fontFace("LedgerRounded", "nunito-latin-wght-normal.woff2")}
 body{margin:0}
 .card{position:relative;width:1200px;height:630px;background:${paper};overflow:hidden}
 .band{position:absolute;inset:0 0 96px 0;background:${hero};display:flex;flex-direction:column;justify-content:center;padding:0 96px}
 .lockup{display:flex;align-items:center;gap:36px}
 .lockup svg{height:150px;width:auto;fill:${paper}}
-.name{font:600 104px/1 LedgerSerif;color:${paper};letter-spacing:-0.015em}
-.tagline{margin-top:40px;font:400 40px/1.3 LedgerSans;color:${heroMuted}}
+.name{font:800 104px/1 LedgerRounded;color:${paper};letter-spacing:-0.015em}
+.tagline{margin-top:40px;font:500 40px/1.3 LedgerRounded;color:${heroMuted}}
 .edge{position:absolute;left:0;bottom:78px}
-.foot{position:absolute;left:96px;right:96px;bottom:0;height:78px;display:flex;align-items:center;justify-content:space-between;font:500 26px LedgerSans;color:${mutedInk}}
+.foot{position:absolute;left:96px;right:96px;bottom:0;height:78px;display:flex;align-items:center;justify-content:space-between;font:600 26px LedgerRounded;color:${mutedInk}}
 </style></head><body><div class="card">
 <div class="band">
 <div class="lockup"><svg viewBox="${box.x} ${box.y} ${box.width} ${box.height}"><path d="${path}"/></svg><div class="name">Jx Finance</div></div>
@@ -147,7 +146,7 @@ function viewBox({ x, y, width, height }) {
 }
 
 writeFileSync(
-  resolve(root, "src/components/brand/mark-paths.ts"),
+  resolve(root, "src/lib/brand-mark-paths.ts"),
   `export const markViewBox = "${viewBox(box)}";\n\nexport const markPath =\n  "${path}";\n\nexport const smallMarkViewBox = "${viewBox(smallBox)}";\n\nexport const smallMarkPath =\n  "${smallPath}";\n`,
 );
 writeFileSync(resolve(root, "public/favicon.svg"), favicon);
@@ -168,7 +167,7 @@ const pdfMarkHeight = 192;
 const pdfMarkWidth = Math.round((smallBox.width / smallBox.height) * pdfMarkHeight);
 await page.setViewportSize({ width: pdfMarkWidth, height: pdfMarkHeight });
 await page.setContent(
-  `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(smallBox)}" width="${pdfMarkWidth}" height="${pdfMarkHeight}" style="display:block"><path fill="${navy}" d="${smallPath}"/></svg></body>`,
+  `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(smallBox)}" width="${pdfMarkWidth}" height="${pdfMarkHeight}" style="display:block"><path fill="${indigo}" d="${smallPath}"/></svg></body>`,
 );
 writeFileSync(
   resolve(root, "../backend/JxFinance.Api/Infrastructure/Pdf/brand-mark.png"),

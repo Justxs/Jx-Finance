@@ -105,7 +105,7 @@ export function GroupRow({ group, expanded, selectable, nameSpan, handlers }: Re
   return (
     <TableRow data-kind="group">
       {selectable ? <TableCell className="pr-0" /> : null}
-      <TableCell className="whitespace-normal text-muted-foreground tabular-nums">
+      <TableCell className="text-xs whitespace-normal text-muted-foreground tabular-nums">
         <span className="flex flex-wrap gap-x-1">
           {groupDates.parts(group).map((part) => (
             <span key={part} className="whitespace-nowrap">

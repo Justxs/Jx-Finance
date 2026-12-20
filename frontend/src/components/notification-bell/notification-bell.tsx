@@ -173,18 +173,24 @@ export function NotificationBell({ sidebar }: Readonly<Props>) {
   const unreadCount = unreadList.length > 9 ? "9+" : unreadList.length;
 
   const trigger = sidebar ? (
-    <button type="button" aria-label={bellLabel} className={sidebarTriggerClass(sidebar)}>
-      <Bell className="size-4 shrink-0" />
+    <button
+      type="button"
+      aria-label={sidebar === "expanded" ? undefined : bellLabel}
+      className={sidebarTriggerClass(sidebar)}
+    >
+      <Bell aria-hidden="true" className="size-4 shrink-0" />
       {sidebar === "expanded" ? (
         <>
           <span className="flex-1 text-left">{t("notifications.title")}</span>
           {unreadList.length > 0 ? (
-            <span
-              aria-hidden="true"
-              className="flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-2xs font-semibold text-destructive-foreground"
-            >
-              {unreadCount}
-            </span>
+            <>
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-2xs font-semibold text-destructive-foreground">
+                {unreadCount}
+              </span>
+              <span className="sr-only">
+                {` ${t("notifications.unreadSuffix", { count: unreadList.length })}`}
+              </span>
+            </>
           ) : null}
         </>
       ) : null}

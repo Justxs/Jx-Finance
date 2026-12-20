@@ -3,12 +3,7 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { type Plugin, defineConfig, lazyPlugins } from "vite-plus";
 import { reactPlugins, srcAlias } from "./vite.shared.ts";
 
-const preloadedFonts = [
-  "source-sans-3-latin-wght-normal.woff2",
-  "source-sans-3-latin-ext-wght-normal.woff2",
-  "source-serif-4-latin-wght-normal.woff2",
-  "source-serif-4-latin-ext-wght-normal.woff2",
-];
+const preloadedFonts = ["nunito-latin-wght-normal.woff2", "nunito-latin-ext-wght-normal.woff2"];
 
 function preloadFonts(files: readonly string[]): Plugin {
   return {
@@ -332,7 +327,6 @@ export default defineConfig({
       {
         files: ["src/**"],
         rules: {
-          "jx/no-rounded-full": "error",
           "jx/no-text-ghost-button": "error",
           "jx/no-transition-all": "error",
           "jx/no-literal-number-placeholder": "error",
@@ -387,20 +381,6 @@ export default defineConfig({
         files: ["src/test/stories/story-session.ts"],
         rules: {
           "import/no-relative-parent-imports": "off",
-        },
-      },
-      {
-        files: [
-          "src/components/splash/splash.tsx",
-          "src/components/ui/button/button.tsx",
-          "src/components/notification-bell/notification-bell.tsx",
-          "src/components/chart/chart-tooltip.tsx",
-          "src/components/ui/skeleton/skeleton.stories.tsx",
-          "src/features/month-close/month-close-line/month-close-line.tsx",
-          "src/features/month-close/month-page/month-page-pending.tsx",
-        ],
-        rules: {
-          "jx/no-rounded-full": "off",
         },
       },
       {

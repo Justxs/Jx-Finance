@@ -16,7 +16,7 @@ export function AuthCard({ title, subtitle, footer, children }: Readonly<AuthCar
   return (
     <div className="w-full max-w-sm">
       <Card className="p-6 sm:p-8">
-        <h1 className="text-lg font-semibold">{title}</h1>
+        <h1 className="text-xl leading-7 font-extrabold">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
         {children}
       </Card>

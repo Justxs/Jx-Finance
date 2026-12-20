@@ -37,7 +37,6 @@ function ringOpacity() {
 }
 
 const opacity = {
-  panelLight: opacityOf("src/components/ui/section/section.tsx", "bg-muted"),
   inputFillLight: opacityOf("src/components/ui/input/input.tsx", "bg-muted"),
   inputFillDark: opacityOf("src/components/ui/input/input.tsx", "dark:bg-input"),
   primaryHover: opacityOf("src/components/ui/button/button.tsx", "hover:bg-primary"),
@@ -99,7 +98,7 @@ function casesFor(palette: string, theme: Theme): ContrastCase[] {
 
   const dark = theme === "dark";
   const background = color("background");
-  const panel = dark ? color("card") : composite(color("muted"), opacity.panelLight, background);
+  const panel = color("card");
   const inputFill = dark
     ? composite(color("input"), opacity.inputFillDark, panel)
     : composite(color("muted"), opacity.inputFillLight, panel);

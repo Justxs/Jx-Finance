@@ -39,7 +39,7 @@ export function TagPicker({
     : tags;
 
   if (tags.length === 0) {
-    return <EmptyText size="sm">{t("tags.empty")}</EmptyText>;
+    return <EmptyText size="sm">{t("tags.pickerEmpty")}</EmptyText>;
   }
 
   return (

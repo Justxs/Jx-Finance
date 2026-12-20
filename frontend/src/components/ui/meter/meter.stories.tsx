@@ -12,7 +12,7 @@ const meta = preview.meta({
 });
 
 function fill(canvas: Canvas) {
-  const element = canvas.getByRole("meter").firstElementChild;
+  const element = canvas.getByRole("meter").querySelector("[data-slot=meter-fill]");
   if (!(element instanceof HTMLElement)) {
     throw new TypeError("expected the meter fill");
   }

@@ -104,7 +104,7 @@ function renderLink(props: SankeyLinkProps) {
       fill="none"
       stroke={color}
       strokeWidth={props.linkWidth}
-      strokeOpacity={0.25}
+      strokeOpacity={0.3}
     />
   );
 }
@@ -133,6 +133,7 @@ export function MoneyFlowChart({ nodes, links, moneyBack, onSelect }: Readonly<P
           y={props.y}
           width={props.width}
           height={props.height}
+          rx={Math.min(4, props.height / 2)}
           fill={nodeColor(node)}
           className={node.categoryId ? "cursor-pointer" : undefined}
         />
@@ -158,7 +159,7 @@ export function MoneyFlowChart({ nodes, links, moneyBack, onSelect }: Readonly<P
         accessibilityLayer={false}
         data={{ nodes, links }}
         sort={false}
-        nodeWidth={8}
+        nodeWidth={12}
         nodePadding={28}
         margin={MARGIN}
         node={renderNode}

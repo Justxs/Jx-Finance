@@ -1,81 +1,100 @@
 !pragma layout smetana
-skinparam backgroundColor #FFFFFF
-skinparam defaultFontName Arial
+skinparam backgroundColor #FDF8F1
+skinparam defaultFontName Nunito
 skinparam defaultFontSize 12
-skinparam defaultFontColor #1c2329
+skinparam defaultFontColor #2a2438
 skinparam shadowing false
-skinparam roundCorner 4
+skinparam roundCorner 18
 skinparam nodesep 40
 skinparam ranksep 50
-skinparam ArrowColor #5d6872
-skinparam ArrowFontColor #5d6872
+skinparam ArrowColor #645b70
+skinparam ArrowThickness 1.5
+skinparam ArrowFontColor #645b70
 skinparam ArrowFontSize 11
-skinparam StereotypeFontColor #5d6872
+skinparam StereotypeFontColor #645b70
 skinparam StereotypeFontSize 10
 skinparam node {
-  BackgroundColor #f1f3f5
-  BorderColor #253e52
+  BackgroundColor #f7efe4
+  BorderColor #2a2438
+  BorderThickness 2
 }
 skinparam component {
   BackgroundColor #ffffff
-  BorderColor #253e52
+  BorderColor #2a2438
+  BorderThickness 2
 }
 skinparam artifact {
   BackgroundColor #ffffff
-  BorderColor #808c97
+  BorderColor #8a7b68
+  BorderThickness 2
 }
 skinparam database {
-  BackgroundColor #e6ebef
-  BorderColor #253e52
+  BackgroundColor #ecebff
+  BorderColor #4f43d1
+  BorderThickness 2
 }
 skinparam storage {
-  BackgroundColor #eef1f3
-  BorderColor #808c97
+  BackgroundColor #f5eee4
+  BorderColor #8a7b68
+  BorderThickness 2
 }
 skinparam cloud {
   BackgroundColor #ffffff
-  BorderColor #808c97
+  BorderColor #8a7b68
+  BorderThickness 2
 }
 skinparam rectangle {
   BackgroundColor #ffffff
-  BorderColor #253e52
+  BorderColor #2a2438
+  BorderThickness 2
 }
 skinparam package {
-  BackgroundColor #fbfbfc
-  BorderColor #253e52
+  BackgroundColor #fdf8f1
+  BorderColor #ddd0bd
+  BorderThickness 2
+  FontStyle bold
 }
 skinparam interface {
-  BackgroundColor #ffffff
-  BorderColor #253e52
+  BackgroundColor #ecebff
+  BorderColor #4f43d1
 }
 skinparam actor {
-  BackgroundColor #e6ebef
-  BorderColor #253e52
+  BackgroundColor #ecebff
+  BorderColor #4f43d1
 }
 skinparam class {
   BackgroundColor #ffffff
-  BorderColor #253e52
-  HeaderBackgroundColor #e6ebef
+  BorderColor #2a2438
+  BorderThickness 2
+  HeaderBackgroundColor #ecebff
+  FontStyle bold
 }
 skinparam sequence {
-  ParticipantBackgroundColor #e6ebef
-  ParticipantBorderColor #253e52
-  ActorBackgroundColor #e6ebef
-  ActorBorderColor #253e52
-  LifeLineBorderColor #808c97
-  GroupBorderColor #808c97
-  GroupBackgroundColor #f1f3f5
-  BoxBorderColor #dfe4e8
+  ParticipantBackgroundColor #ecebff
+  ParticipantBorderColor #4f43d1
+  ParticipantBorderThickness 2
+  ParticipantFontStyle bold
+  ActorBackgroundColor #ecebff
+  ActorBorderColor #4f43d1
+  LifeLineBorderColor #8a7b68
+  LifeLineBorderThickness 1.5
+  GroupBorderColor #ddd0bd
+  GroupBackgroundColor #f7efe4
+  BoxBorderColor #ebe2d5
 }
 skinparam activity {
   BackgroundColor #ffffff
-  BorderColor #253e52
-  StartColor #253e52
-  EndColor #253e52
-  BarColor #253e52
+  BorderColor #2a2438
+  BorderThickness 2
+  StartColor #4f43d1
+  EndColor #4f43d1
+  BarColor #4f43d1
+  DiamondBackgroundColor #ecebff
+  DiamondBorderColor #4f43d1
 }
 skinparam note {
-  BackgroundColor #f1f3f5
-  BorderColor #808c97
+  BackgroundColor #fff6d9
+  BorderColor #ddd0bd
+  BorderThickness 2
 }
 hide circle

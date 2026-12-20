@@ -29,7 +29,7 @@ interface RingProps {
 
 function IncomeRing({ share, overspent, value, caption, label }: Readonly<RingProps>) {
   return (
-    <div className="relative size-20 shrink-0">
+    <div className="relative size-24 shrink-0">
       <svg viewBox="0 0 100 100" role="img" aria-label={label} className="size-full -rotate-90">
         <circle
           cx="50"
@@ -47,6 +47,7 @@ function IncomeRing({ share, overspent, value, caption, label }: Readonly<RingPr
             fill="none"
             strokeWidth="8"
             strokeDasharray={`${RING_LENGTH * share} ${RING_LENGTH}`}
+            strokeLinecap="round"
             className={overspent ? "stroke-(--chart-3)" : "stroke-(--chart-2)"}
           />
         ) : null}
@@ -55,8 +56,8 @@ function IncomeRing({ share, overspent, value, caption, label }: Readonly<RingPr
         aria-hidden="true"
         className="absolute inset-0 flex flex-col items-center justify-center"
       >
-        <span className="text-base font-semibold tabular-nums">{value}</span>
-        <span className="max-w-14 text-center text-xs leading-tight text-muted-foreground">
+        <span className="text-base font-bold tabular-nums">{value}</span>
+        <span className="max-w-18 text-center text-xs leading-tight text-muted-foreground">
           {caption}
         </span>
       </div>
@@ -127,7 +128,7 @@ export function DashboardStats({ month, cards }: Readonly<Props>) {
         <dt className="text-sm text-muted-foreground">
           {isCurrent ? t("dashboard.totalBalance") : t("dashboard.balanceAtMonthEnd")}
         </dt>
-        <dd className="mt-1 max-w-full font-serif text-stat font-semibold whitespace-nowrap lining-nums tabular-nums sm:text-stat-lg">
+        <dd className="mt-1 max-w-full font-serif text-stat font-display whitespace-nowrap lining-nums tabular-nums sm:text-stat-lg">
           {money.format(Number(summary.data.totalBalance))}
         </dd>
       </dl>

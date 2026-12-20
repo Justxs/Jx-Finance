@@ -96,6 +96,8 @@ A row may also name a `tabKey`, the label of its tab when that differs from the 
 
 Routes, URLs and shortcuts did not change with the hubs: `/budgets` is still `/budgets`, and `g b` still opens it. The shortcuts and the command palette read the page tables, not the entries, so the palette still lists every page, including `/profile`, whether or not the page has its own sidebar entry.
 
+A signed-in member who opens an address that matches no route sees a "page doesn't exist" screen with a link to the dashboard; a signed-out visitor is sent to sign in first, as on any other non-public path. The router renders it as its default not-found component.
+
 ## Keyboard shortcuts
 
 ```mermaid

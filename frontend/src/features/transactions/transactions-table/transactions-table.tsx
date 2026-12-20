@@ -40,8 +40,8 @@ const SELECT_WIDTH = "w-10";
 
 const columnWidth: Record<string, `w-${string}`> = {
   date: "w-27",
-  categoryId: "w-1/4 xl:w-3/16",
-  accountId: "w-1/6",
+  categoryId: "w-1/4",
+  accountId: "w-1/8",
   amount: "w-30",
   actions: "w-23 pointer-coarse:w-29",
 };

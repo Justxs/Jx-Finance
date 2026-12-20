@@ -10,6 +10,7 @@ const GO_TO_PAGE_FROM = 5;
 export interface PageRange {
   total: number;
   pageSize: number;
+  rows?: boolean;
 }
 
 interface Props {
@@ -74,7 +75,7 @@ export function Pagination({ page, pages, range, onPageChange }: Readonly<Props>
   const goTo = pages >= GO_TO_PAGE_FROM;
   let summary = goTo ? null : t("pagination.pageOf", { page, pages });
   if (range) {
-    summary = t("pagination.range", {
+    summary = t(range.rows ? "pagination.rowRange" : "pagination.range", {
       from: number.format((page - 1) * range.pageSize + 1),
       to: number.format(Math.min(page * range.pageSize, range.total)),
       total: number.format(range.total),

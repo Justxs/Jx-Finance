@@ -26,7 +26,7 @@ export function GoalsSnapshot() {
   if (goals.length === 0) {
     return (
       <EmptyText>
-        {t("goals.empty")} <TextLink to="/goals">{t("goals.add")}</TextLink>
+        {t("dashboard.noGoals")} <TextLink to="/goals">{t("goals.add")}</TextLink>
       </EmptyText>
     );
   }

@@ -5,6 +5,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: ["2xs", "page-title", "stat", "stat-lg"],
+      "font-weight": ["display"],
     },
     classGroups: {
       duration: [{ duration: ["quick", "base", "view", "slow"] }],

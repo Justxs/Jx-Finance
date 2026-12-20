@@ -6,7 +6,7 @@ import { HouseholdSwitcher } from "@/components/household-switcher/household-swi
 import { NotificationBellSlot } from "@/components/notification-bell/notification-bell";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
 import { Skeleton } from "@/components/ui/skeleton/skeleton";
-import { type NavItem, isEntryActive, navEntries } from "@/lib/navigation";
+import { type NavItem, centerInStrip, isEntryActive, navEntries } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { navLinkActiveClass, navLinkClass } from "./nav-link-class";
 
@@ -42,13 +42,14 @@ export function MobileNav({ pages }: Readonly<Props>) {
 
       <nav
         aria-label={t("nav.main")}
-        className="flex gap-1 overflow-x-auto border-b bg-sidebar px-2 py-1.5 md:hidden print:hidden"
+        className="relative flex gap-1 overflow-x-auto border-b bg-sidebar px-2 py-1.5 md:hidden print:hidden"
       >
         {navEntries(pages).map((entry, index) => {
           const active = isEntryActive(entry, pathname);
           return (
             <Link
               key={entry.to}
+              ref={active ? centerInStrip : undefined}
               to={entry.to}
               aria-current={active ? "page" : undefined}
               className={cn(

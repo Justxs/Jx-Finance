@@ -80,6 +80,7 @@
     "monthNet": "Net",
     "budgets": "Budgets in their window",
     "noBudgets": "No budgets set.",
+    "noGoals": "No goals yet.",
     "budgetPeriodPassed": "{{name}}, {{percent}} of the period passed",
     "accounts": "Balance by account",
     "noAccounts": "No accounts yet.",
@@ -271,7 +272,7 @@
     "from": "From",
     "to": "To",
     "add": "Transfer",
-    "empty": "No transfers yet.",
+    "empty": "No transfers yet. A transfer moves money between your own accounts without counting as income or spending.",
     "sameAccountError": "Source and destination accounts must differ.",
     "heading": "Transfers",
     "received": "Received",
@@ -374,7 +375,8 @@
     "editTitle": "Edit tag",
     "name": "Name",
     "namePlaceholder": "e.g. Holiday 2026",
-    "empty": "No tags yet.",
+    "empty": "No tags yet. A tag groups transactions across categories, such as a trip or a renovation.",
+    "pickerEmpty": "No tags yet.",
     "explainer": "A tag says what a payment was for across categories: a holiday, a renovation, something to be reimbursed. A transaction can carry several, and a tag has no income or expense side.",
     "created": "Tag added",
     "updated": "Tag updated",
@@ -401,7 +403,7 @@
     "add": "Add rule",
     "addTitle": "Add a rule",
     "editTitle": "Edit rule",
-    "empty": "No rules yet.",
+    "empty": "No rules yet. A rule fills in the category or tags of matching lines in the import preview.",
     "explainer": "A rule reads the description of a transaction and fills in a category, tags, or both. Rules are yours alone and nobody else sees them. They are tried from the top and the first one that matches decides the row, so keep the specific ones above the general ones.",
     "listTitle": "Rules in evaluation order",
     "moved": "Order changed",
@@ -498,7 +500,7 @@
     "date": "Date",
     "description": "Description",
     "descriptionPlaceholder": "e.g. Lidl",
-    "empty": "No transactions yet.",
+    "empty": "No transactions yet. Add one, or import a bank statement.",
     "needAccount": "Create an account first to add transactions.",
     "searchPlaceholder": "Search description or note...",
     "receiptItem": "Receipt item: {{name}}",
@@ -844,7 +846,7 @@
       "hidden": "Hidden"
     },
     "palettes": {
-      "ledger": "Ledger navy",
+      "ledger": "Indigo",
       "plum": "Plum",
       "sepia": "Sepia",
       "graphite": "Graphite"
@@ -856,7 +858,7 @@
     "typeface": "Typeface",
     "textSize": "Text size",
     "fonts": {
-      "ledger": "Classic",
+      "ledger": "Rounded",
       "sans": "Sans only",
       "serif": "Serif only",
       "system": "System",
@@ -1709,7 +1711,7 @@
     "ofLimit": "of {{amount}}",
     "left": "{{amount}} left",
     "over": "{{amount}} over",
-    "empty": "No budgets yet.",
+    "empty": "No budgets yet. Add one to see how much is left to spend each month.",
     "needCategory": "Create an expense category first to set a budget.",
     "summary": {
       "over_one": "{{count}} of {{total}} budgets over",
@@ -1795,7 +1797,7 @@
     "targetDate": "Target date",
     "ofTarget": "of {{amount}}",
     "reached": "Reached",
-    "empty": "No goals yet.",
+    "empty": "No goals yet. Add one for something you're saving towards.",
     "funding": "Progress comes from",
     "fundingModes": {
       "manual": "An amount I type",
@@ -1851,8 +1853,8 @@
     "asOf": "As of",
     "addAsset": "Add asset",
     "addDebt": "Add debt",
-    "noAssets": "No assets yet.",
-    "noDebts": "No debts yet.",
+    "noAssets": "No assets yet. Add a home, a car or anything else of value that isn't an account.",
+    "noDebts": "No debts yet. Add a loan or a mortgage to follow how it's paid down.",
     "assetTypes": {
       "property": "Property",
       "vehicle": "Vehicle",
@@ -2475,7 +2477,7 @@
     "confirmAccountRequired": "Choose the account this was paid from.",
     "receivedAmount": "Amount received",
     "receivedAmountHint": "The two accounts hold different currencies, so enter what arrived.",
-    "empty": "No recurring entries yet.",
+    "empty": "No recurring entries yet. Add rent, subscriptions or salary to get reminders and a forecast.",
     "needAccount": "Create an account first to set up recurring entries.",
     "overdue": "Overdue",
     "record": {
@@ -2580,7 +2582,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "empty": "No new notifications.",
+    "empty": "You're all caught up.",
     "markAllRead": "Mark all as read",
     "kinds": {
       "billDue": "A recurring entry is due",
@@ -2607,6 +2609,8 @@
     "budgetWarning": "{{period}} limit: {{percent}}% used",
     "budgetExceeded": "{{period}} limit reached",
     "titleWithCount": "Notifications, {{count}} unread",
+    "unreadSuffix_one": "unread",
+    "unreadSuffix_other": "unread",
     "unavailable": "Notifications could not be loaded",
     "monthReadyToClose": "{{month}} has ended and is ready to close",
     "monthlyDigest": "Income {{income}}, expenses {{expense}}, net {{net}}",
@@ -3225,7 +3229,10 @@
     "pageFailedTitle": "Jx Finance could not be loaded.",
     "pageFailedBody": "The server did not answer. Nothing in the ledger was changed. Try again, or reload the page if the problem stays.",
     "reload": "Reload the page",
-    "details": "Technical details"
+    "details": "Technical details",
+    "notFoundTitle": "This page doesn't exist.",
+    "notFoundBody": "The link may be out of date or mistyped.",
+    "notFoundHome": "Go to the dashboard"
   },
   "validation": {
     "rate": "Enter a valid rate with up to 4 decimals, e.g. 4.5.",
@@ -3241,6 +3248,7 @@
   "pagination": {
     "pageOf": "Page {{page}} of {{pages}}",
     "range": "{{from}}–{{to}} of {{total}}",
+    "rowRange": "Rows {{from}}–{{to}} of {{total}}",
     "page": "Page",
     "ofPages": "of {{pages}}"
   },
@@ -3659,8 +3667,8 @@
       },
       "notEnded": "Review it now; you can close it once it has ended.",
       "ready": "Everything is in order.",
-      "attention_one": "{{count}} thing needs attention before you close.",
-      "attention_other": "{{count}} things need attention before you close.",
+      "attention_one": "{{count}} checklist step needs attention before you close.",
+      "attention_other": "{{count}} checklist steps need attention before you close.",
       "closedOn": "Closed on {{date}}.",
       "changedSince": "Closed on {{date}}. Something dated in it has changed since: re-close to accept it, or reopen."
     },
@@ -3676,6 +3684,8 @@
       "review": "Review month",
       "hide": "Not now",
       "hideLabel": "Hide until next month",
+      "showMore": "Show details",
+      "showLess": "Show less",
       "net": "{{month}} net",
       "kept": "Income kept in {{month}}",
       "spent": "Income spent in {{month}}",

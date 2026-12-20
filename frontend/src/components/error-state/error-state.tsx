@@ -22,11 +22,16 @@ export function ErrorState({ onRetry, subject, className }: Readonly<Props>) {
   return (
     <div
       role="alert"
-      className={cn("flex flex-wrap items-start gap-x-3 gap-y-3 py-2 text-sm", className)}
+      className={cn("flex flex-wrap items-center gap-x-3 gap-y-3 py-2 text-sm", className)}
     >
-      <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-expense" />
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-expense"
+      >
+        <CircleAlert className="size-5" />
+      </span>
       <div className="min-w-48 flex-1">
-        <p className="font-medium text-foreground">
+        <p className="font-bold text-foreground">
           {subject ? t("errors.loadFailedNamed", { subject }) : t("errors.loadFailed")}
         </p>
         <p className="mt-0.5 text-muted-foreground">{t("errors.loadHint")}</p>

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { usePublicSettings } from "@/hooks/use-settings";
+import { markPath, markViewBox, smallMarkPath, smallMarkViewBox } from "@/lib/brand-mark-paths";
 import { cn } from "@/lib/utils";
-import { markPath, markViewBox, smallMarkPath, smallMarkViewBox } from "./mark-paths";
 
 interface MarkProps {
   className?: string;
@@ -64,7 +64,7 @@ export function Brand({
         aria-hidden="true"
         title={name ?? undefined}
         className={cn(
-          "max-w-full font-serif leading-tight font-semibold tracking-tight",
+          "max-w-full font-serif leading-tight font-display tracking-tight",
           stacked ? "line-clamp-2 wrap-break-word" : "truncate",
           sizes[size].text,
         )}

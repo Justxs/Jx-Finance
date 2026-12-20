@@ -8,7 +8,7 @@ function Skeleton({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn("animate-pulse rounded-md bg-border", className)}
+      className={cn("animate-pulse rounded-lg bg-border", className)}
       {...props}
     />
   );
@@ -39,7 +39,7 @@ function TextSkeleton({ size = "base", width = "w-24", className }: Readonly<Tex
       aria-hidden="true"
       className={cn("flex h-lh items-center", textSizes[size], className)}
     >
-      <Skeleton className={cn("h-[0.7em] max-w-full rounded-sm", width)} />
+      <Skeleton className={cn("h-[0.7em] max-w-full rounded-full", width)} />
     </div>
   );
 }

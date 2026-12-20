@@ -60,7 +60,7 @@ function GroupSection({ group }: Readonly<{ group: FeatureGroup }>) {
       className="grid gap-x-16 gap-y-6 py-12 lg:grid-cols-[5fr_8fr] lg:py-16"
     >
       <div className="lg:sticky lg:top-8 lg:self-start">
-        <h2 id={titleId} className="font-serif text-page-title font-semibold">
+        <h2 id={titleId} className="font-serif text-page-title font-display">
           {t(`landing.featuresPage.groups.${group.key}`)}
         </h2>
         <Visual className="mt-5 max-w-sm" />
@@ -90,7 +90,7 @@ export function FeaturesPage() {
 
   const hero = (
     <div className={cn(landingColumn, "pt-12 pb-14 on-hero sm:pt-16 lg:pt-24 lg:pb-20")}>
-      <h1 className="max-w-[18ch] font-serif text-stat-lg font-semibold text-balance sm:text-display-sm lg:text-display">
+      <h1 className="max-w-[18ch] font-serif text-stat-lg font-display text-balance sm:text-display-sm lg:text-display">
         {t("landing.featuresPage.title")}
       </h1>
       <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-muted-foreground">

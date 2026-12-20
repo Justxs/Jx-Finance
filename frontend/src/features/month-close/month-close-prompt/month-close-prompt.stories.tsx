@@ -9,7 +9,7 @@ import {
   closedMonthReview,
 } from "@/storybook/fixtures";
 import { withHandlers } from "@/storybook/handlers";
-import { openedDialog } from "@/storybook/interactions";
+import { type Canvas, openedDialog } from "@/storybook/interactions";
 import { MonthClosePrompt } from "./month-close-prompt";
 
 const meta = preview.meta({
@@ -21,12 +21,24 @@ const meta = preview.meta({
   },
 });
 
+async function showDetails(canvas: Canvas) {
+  const toggle = await canvas.findByRole("button", { name: "Show details" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(toggle);
+  await expect(canvas.getByRole("button", { name: "Show less" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+}
+
 export const WithOpenItems = meta.story({
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("heading", { name: "August 2026 has ended" }),
     ).toBeVisible();
-    await expect(canvas.getByText(/things need attention before you close/)).toBeVisible();
+    await expect(canvas.getByText(/checklist steps need attention before you close/)).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Review month" })).toBeNull();
+    await showDetails(canvas);
     await expect(canvas.getByText("August 2026 net")).toBeVisible();
     await expect(canvas.getByText("Income kept in August 2026")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Categorize" })).toBeVisible();
@@ -44,7 +56,8 @@ export const WithOpenItems = meta.story({
 
 export const ClosingWithOpenItemsAsksFirst = meta.story({
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Close August 2026" }));
+    await showDetails(canvas);
+    await userEvent.click(canvas.getByRole("button", { name: "Close August 2026" }));
     const dialog = await openedDialog("alertdialog");
     await expect(within(dialog).getByText(/still need attention/)).toHaveTextContent(
       /show as changed after closing/,
@@ -61,6 +74,7 @@ export const EverythingInOrder = meta.story({
       }),
     ).toBeVisible();
     await expect(canvas.getByText(/Everything is in order/)).toBeVisible();
+    await showDetails(canvas);
     await expect(canvas.queryByRole("list")).toBeNull();
     await expect(canvas.getByRole("button", { name: "Close August 2026" })).toHaveClass(
       "bg-primary",

@@ -48,12 +48,15 @@ export function ChangeBadge({ change, good = "neither", currency, className }: R
   return (
     <span
       className={cn(
-        "inline-flex items-baseline gap-1 text-xs font-medium tabular-nums",
-        tones[verdict],
+        "inline-flex items-baseline gap-1 text-xs font-semibold text-foreground tabular-nums",
         className,
       )}
     >
-      <Icon aria-hidden="true" className="size-3 shrink-0 translate-y-0.5 self-start" />
+      <Icon
+        aria-hidden="true"
+        strokeWidth={2.75}
+        className={cn("size-3.5 shrink-0 self-center", tones[verdict])}
+      />
       <span>{money.formatSigned(change.amount, "auto", currency)}</span>
       <span className="font-normal text-muted-foreground">
         {change.percent === null
