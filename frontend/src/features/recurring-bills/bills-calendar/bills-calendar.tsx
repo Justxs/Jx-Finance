@@ -4,12 +4,11 @@ import { useBillsCalendarSuspense } from "@/api/generated";
 import type { BillOccurrence, RecurringBillResponse } from "@/api/generated/model";
 import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
-import { SummaryStats, SummaryStatsSkeleton } from "@/components/summary-stats/summary-stats";
+import { SummaryStats } from "@/components/summary-stats/summary-stats";
 import { Button } from "@/components/ui/button/button";
 import { EmptyText } from "@/components/ui/empty-text/empty-text";
 import { Rows } from "@/components/ui/rows/rows";
 import { Section, SectionTitle } from "@/components/ui/section/section";
-import { Skeleton } from "@/components/ui/skeleton/skeleton";
 import { StaleRegion } from "@/components/ui/stale-region/stale-region";
 import { BillChip } from "@/features/recurring-bills/bill-chip/bill-chip";
 import { estimateNote } from "@/features/recurring-bills/recurring-totals/recurring-totals";
@@ -19,6 +18,7 @@ import { useToday, useWeekStartsOn } from "@/hooks/use-settings";
 import { monthKeyOfIso, monthWeeks, parseIso, shiftMonth } from "@/lib/calendar";
 import { INCOME_TONE } from "@/lib/tone";
 import { cn } from "@/lib/utils";
+import { BillsCalendarSkeleton } from "./bills-calendar-skeleton";
 
 const MONTHS_AWAY = 12;
 
@@ -167,17 +167,6 @@ function CalendarBody({ month, ...actions }: Readonly<ChipActions & { month: str
         <Agenda byDate={byDate} actions={actions} />
       </Section>
     </>
-  );
-}
-
-export function BillsCalendarSkeleton() {
-  return (
-    <div className="space-y-5" aria-hidden="true">
-      <SummaryStatsSkeleton />
-      <Section>
-        <Skeleton className="h-120 w-full" />
-      </Section>
-    </div>
   );
 }
 

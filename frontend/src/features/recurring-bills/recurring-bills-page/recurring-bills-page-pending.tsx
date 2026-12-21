@@ -11,7 +11,7 @@ import {
   TextSkeleton,
 } from "@/components/ui/skeleton/skeleton";
 import { BillRowsSkeleton } from "@/features/recurring-bills/bill-row-layout";
-import { BillsCalendarSkeleton } from "@/features/recurring-bills/bills-calendar/bills-calendar";
+import { BillsCalendarSkeleton } from "@/features/recurring-bills/bills-calendar/bills-calendar-skeleton";
 
 function CalendarSkeleton() {
   return (
