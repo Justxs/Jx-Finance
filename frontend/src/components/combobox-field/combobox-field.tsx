@@ -57,7 +57,7 @@ export function ComboboxField<T extends string>({
           onBlur={onBlur}
           className={cn(
             selectTriggerClass,
-            "w-full min-w-0 text-left",
+            "group/trigger w-full min-w-0 text-left",
             variant === "ghost" &&
               "py-1 whitespace-normal data-[size=sm]:h-auto data-[size=sm]:min-h-8 pointer-coarse:data-[size=sm]:h-auto pointer-coarse:data-[size=sm]:min-h-11",
             className,
@@ -73,7 +73,15 @@ export function ComboboxField<T extends string>({
             <Combobox.Value placeholder={placeholder} />
           </span>
           <Combobox.Icon
-            render={<ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />}
+            render={
+              <ChevronDownIcon
+                className={cn(
+                  "size-4 shrink-0 text-muted-foreground",
+                  variant === "ghost" &&
+                    "opacity-0 transition-opacity duration-base group-hover/trigger:opacity-100 group-focus-visible/trigger:opacity-100 group-data-popup-open/trigger:opacity-100 in-[tr:hover]:opacity-100 pointer-coarse:opacity-100",
+                )}
+              />
+            }
           />
         </Combobox.Trigger>
         <Combobox.Portal>

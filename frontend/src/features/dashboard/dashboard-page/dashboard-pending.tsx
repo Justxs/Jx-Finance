@@ -18,7 +18,7 @@ import { shownCards } from "@/features/dashboard/dashboard-layout";
 import { MonthCloseLineSkeleton } from "@/features/month-close/month-close-line/month-close-line";
 import { cn } from "@/lib/utils";
 
-export const dashboardGrid = "flex flex-wrap items-start gap-4 xl:gap-5";
+export const dashboardGrid = "flex flex-wrap items-stretch gap-4 xl:gap-5";
 export const cardWidth: Record<DashboardCard, "full" | "third" | "wide" | "narrow"> = {
   gettingStarted: "full",
   summary: "full",

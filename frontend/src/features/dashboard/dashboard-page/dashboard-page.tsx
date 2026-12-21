@@ -3,8 +3,14 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { SlidersHorizontal } from "lucide-react";
 import { Fragment, type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useDashboardLayoutSuspense, getGettingStartedSuspenseQueryOptions } from "@/api/generated";
-import type { DashboardCard as DashboardCardKey } from "@/api/generated/model";
+import {
+  getDashboardLayoutSuspenseQueryOptions,
+  getGettingStartedSuspenseQueryOptions,
+} from "@/api/generated";
+import {
+  DashboardCard as DashboardCardKey,
+  type DashboardLayoutResponse,
+} from "@/api/generated/model";
 import { MonthStepButtons } from "@/components/month-step-buttons/month-step-buttons";
 import { DocumentTitle } from "@/components/page-header/page-header";
 import { QueryBoundary } from "@/components/query-boundary/query-boundary";
@@ -21,6 +27,7 @@ import { useDeferredParams } from "@/hooks/use-deferred-params";
 import { useMonthName } from "@/hooks/use-formatters";
 import { useTodayDate } from "@/hooks/use-settings";
 import { currentMonthKey } from "@/lib/calendar";
+import { silentQuery } from "@/lib/query-client";
 import { cn } from "@/lib/utils";
 import { DashboardSkeleton, dashboardGrid } from "./dashboard-pending";
 
@@ -29,6 +36,28 @@ const MONTH_STEP_WAIT = 300;
 interface ContentProps {
   month: string;
   monthClose: ReactNode;
+}
+
+const defaultLayout: DashboardLayoutResponse = {
+  order: Object.values(DashboardCardKey),
+  hidden: [],
+  isDefault: true,
+};
+
+function LayoutFallbackNotice({ onRetry }: Readonly<{ onRetry: () => void }>) {
+  const { t } = useTranslation();
+
+  return (
+    <p
+      role="status"
+      className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground"
+    >
+      {t("dashboard.layout.fallback")}
+      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+        {t("errors.retry")}
+      </Button>
+    </p>
+  );
 }
 
 function setupAfterSummary(cards: DashboardCardKey[]) {
@@ -42,12 +71,14 @@ function setupAfterSummary(cards: DashboardCardKey[]) {
 
 function DashboardContent({ month, monthClose }: Readonly<ContentProps>) {
   const { t } = useTranslation();
-  const layout = useDashboardLayoutSuspense().data;
+  const layoutQuery = useQuery({ ...getDashboardLayoutSuspenseQueryOptions(), ...silentQuery });
+  const layout = layoutQuery.data ?? defaultLayout;
   const current = month === currentMonthKey(useTodayDate());
   const ordered = shownCards(layout);
   const setup = useQuery({
     ...getGettingStartedSuspenseQueryOptions(),
-    enabled: layout.isDefault && current && ordered.includes("gettingStarted"),
+    enabled:
+      !layoutQuery.isPending && layout.isDefault && current && ordered.includes("gettingStarted"),
   });
   const firstAccount =
     layout.isDefault &&
@@ -60,11 +91,19 @@ function DashboardContent({ month, monthClose }: Readonly<ContentProps>) {
     cards = setupAfterSummary(ordered);
   }
 
+  if (layoutQuery.isPending) {
+    return <DashboardSkeleton />;
+  }
+
+  const fallback = layoutQuery.isError ? (
+    <LayoutFallbackNotice onRetry={() => void layoutQuery.refetch()} />
+  ) : null;
   const closeStrip = firstAccount ? null : <div className="w-full empty:hidden">{monthClose}</div>;
 
   if (cards.length === 0) {
     return (
       <div className={dashboardGrid}>
+        {fallback}
         {closeStrip}
         <Section as="div" className="flex w-full flex-wrap items-center justify-between gap-3">
           <EmptyText>{t("dashboard.layout.allHidden")}</EmptyText>
@@ -77,6 +116,7 @@ function DashboardContent({ month, monthClose }: Readonly<ContentProps>) {
 
   return (
     <div className={dashboardGrid}>
+      {fallback}
       {closeAfter ? null : closeStrip}
       {cards.map((card) => (
         <Fragment key={card}>

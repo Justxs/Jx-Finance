@@ -47,7 +47,7 @@ function ItemsTable({ dateFrom, dateTo, search }: Readonly<RangeProps & { search
   }
 
   return (
-    <Table label={t("reports.receiptItems.table")} className="min-w-100">
+    <Table label={t("reports.receiptItems.table")} className="sm:min-w-100">
       <TableHeader>
         <TableRow>
           <TableHead>{t("reports.receiptItems.item")}</TableHead>
@@ -81,24 +81,30 @@ export function ReceiptItems({ dateFrom, dateTo }: Readonly<RangeProps>) {
   const shownSearch = useDeferredValue(search);
 
   return (
-    <TitledSection title={t("reports.receiptItems.title")} bodyGap="md">
-      <p className="text-sm text-muted-foreground">{t("reports.receiptItems.hint")}</p>
-      <FieldShell id={searchId} label={t("reports.receiptItems.search")} className="max-w-xs">
-        <Input
-          id={searchId}
-          type="search"
-          value={text.draft}
-          onChange={(event) => text.change(event.target.value)}
-        />
-      </FieldShell>
-      <QueryBoundary
-        fallback={<TableSkeleton rows={5} columns={3} lines={2} />}
-        errorSubject={t("reports.receiptItems.title")}
-      >
-        <StaleRegion stale={shownSearch !== search}>
-          <ItemsTable dateFrom={dateFrom} dateTo={dateTo} search={shownSearch} />
-        </StaleRegion>
-      </QueryBoundary>
+    <TitledSection
+      title={t("reports.receiptItems.title")}
+      description={t("reports.receiptItems.hint")}
+      bodyGap="md"
+    >
+      <div className="space-y-4">
+        <FieldShell id={searchId} label={t("reports.receiptItems.search")} className="max-w-xs">
+          <Input
+            id={searchId}
+            type="search"
+            placeholder={t("reports.receiptItems.searchPlaceholder")}
+            value={text.draft}
+            onChange={(event) => text.change(event.target.value)}
+          />
+        </FieldShell>
+        <QueryBoundary
+          fallback={<TableSkeleton rows={5} columns={3} lines={2} />}
+          errorSubject={t("reports.receiptItems.title")}
+        >
+          <StaleRegion stale={shownSearch !== search}>
+            <ItemsTable dateFrom={dateFrom} dateTo={dateTo} search={shownSearch} />
+          </StaleRegion>
+        </QueryBoundary>
+      </div>
     </TitledSection>
   );
 }

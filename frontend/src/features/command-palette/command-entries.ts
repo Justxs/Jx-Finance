@@ -274,9 +274,17 @@ function actionEntries(sources: CommandSources): CommandEntry[] {
     }
   }
 
-  entries.push(action("sign-out", t("auth.logout"), "", { kind: "signOut" }));
-
   return entries;
+}
+
+function signOutEntry(t: Translate): CommandEntry {
+  return {
+    id: "action-sign-out",
+    label: t("auth.logout"),
+    hint: t("commandPalette.run"),
+    keywords: "",
+    target: { kind: "signOut" },
+  };
 }
 
 type RecordGroup = "accounts" | "categories" | "tags";
@@ -312,7 +320,12 @@ function recordEntries({ t, accounts, categories, tags }: CommandSources): Comma
 }
 
 export function buildCommandEntries(sources: CommandSources): CommandEntry[] {
-  return [...actionEntries(sources), ...pageEntries(sources), ...recordEntries(sources)];
+  return [
+    ...actionEntries(sources),
+    ...pageEntries(sources),
+    signOutEntry(sources.t),
+    ...recordEntries(sources),
+  ];
 }
 
 export function searchTransactionsEntry(query: string, t: Translate): CommandEntry | null {

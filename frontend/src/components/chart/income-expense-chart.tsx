@@ -17,6 +17,7 @@ interface IncomeExpensePoint {
 }
 
 const PARTIAL_OPACITY = 0.7;
+const MIN_NET_LINE_POINTS = 6;
 
 interface Props {
   data: readonly IncomeExpensePoint[];
@@ -27,6 +28,7 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
   const { t } = useTranslation();
 
   const compared = data.some((point) => point.comparisonIncome !== undefined);
+  const netLine = data.length >= MIN_NET_LINE_POINTS;
 
   const series: ChartSeries[] = [
     {
@@ -55,13 +57,17 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
           },
         ] satisfies ChartSeries[])
       : []),
-    {
-      key: "net",
-      label: t("charts.net"),
-      color: "var(--foreground)",
-      sign: "auto",
-      shape: "line",
-    },
+    ...(netLine
+      ? ([
+          {
+            key: "net",
+            label: t("charts.net"),
+            color: "var(--foreground)",
+            sign: "auto",
+            shape: "line",
+          },
+        ] satisfies ChartSeries[])
+      : []),
   ];
 
   const chartData = data.map((point) => ({ ...point, net: point.income - point.expense }));
@@ -155,26 +161,28 @@ export function IncomeExpenseChart({ data, height = 280 }: Readonly<Props>) {
             activeDot={{ r: 3, fill: CHART_COLOR_NEGATIVE }}
           />
         ) : null}
-        <Line
-          isAnimationActive={false}
-          type="linear"
-          dataKey="net"
-          stroke="var(--foreground)"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          dot={
-            showDots
-              ? {
-                  r: 4,
-                  fill: "var(--card)",
-                  stroke: "var(--foreground)",
-                  strokeWidth: 2.5,
-                }
-              : false
-          }
-          activeDot={{ ...chartActiveDot, fill: "var(--foreground)" }}
-        />
+        {netLine ? (
+          <Line
+            isAnimationActive={false}
+            type="linear"
+            dataKey="net"
+            stroke="var(--foreground)"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            dot={
+              showDots
+                ? {
+                    r: 4,
+                    fill: "var(--card)",
+                    stroke: "var(--foreground)",
+                    strokeWidth: 2.5,
+                  }
+                : false
+            }
+            activeDot={{ ...chartActiveDot, fill: "var(--foreground)" }}
+          />
+        ) : null}
       </BarChartFrame>
     </>
   );

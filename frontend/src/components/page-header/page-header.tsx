@@ -32,19 +32,21 @@ function HubHeader({ hub, children }: Readonly<{ hub: Hub; children?: ReactNode 
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-4">
-      <HeaderRow
-        heading={
-          <h1
-            className={cn(titleClass, "hub-title")}
-            style={{ "--hub-title": `hub-title-${hub.current.hub}` }}
-          >
-            {t(hub.titleKey)}
-          </h1>
-        }
-        actions={children}
-      />
-      <HubTabs current={hub.current} pages={hub.pages} />
+    <div className="grid grid-cols-1 items-end gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <h1
+        className={cn(titleClass, "hub-title")}
+        style={{ "--hub-title": `hub-title-${hub.current.hub}` }}
+      >
+        {t(hub.titleKey)}
+      </h1>
+      {children ? (
+        <div className="order-last flex max-w-full flex-wrap items-center gap-2 sm:order-none sm:justify-end">
+          {children}
+        </div>
+      ) : null}
+      <div className="min-w-0 sm:col-span-2 sm:mt-1">
+        <HubTabs current={hub.current} pages={hub.pages} />
+      </div>
     </div>
   );
 }

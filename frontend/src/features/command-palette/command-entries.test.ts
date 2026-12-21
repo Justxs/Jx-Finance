@@ -79,6 +79,14 @@ describe("buildCommandEntries", () => {
     );
   });
 
+  test("signing out follows the pages and comes before the records", () => {
+    const entries = ids(buildCommandEntries(sources()));
+    const signOut = entries.indexOf("action-sign-out");
+
+    expect(signOut).toBeGreaterThan(entries.indexOf("page-dashboard"));
+    expect(signOut).toBeLessThan(entries.indexOf(accountEntry));
+  });
+
   test("a member is offered neither the administrator pages nor a backup", () => {
     const entries = ids(buildCommandEntries(sources()));
 

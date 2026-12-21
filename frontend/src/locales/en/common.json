@@ -78,10 +78,11 @@
     "monthIncome": "Income",
     "monthExpense": "Expenses",
     "monthNet": "Net",
-    "budgets": "Budgets in their window",
+    "budgets": "Budgets this period",
     "noBudgets": "No budgets set.",
     "noGoals": "No goals yet.",
     "budgetPeriodPassed": "{{name}}, {{percent}} of the period passed",
+    "budgetPaceHint": "The tick on each bar marks how much of its period has passed.",
     "accounts": "Balance by account",
     "noAccounts": "No accounts yet.",
     "otherAccounts_one": "{{count}} other account",
@@ -129,6 +130,7 @@
       "resetDone": "Dashboard layout reset to the default.",
       "allHidden": "Every card is hidden.",
       "chooseCards": "Choose cards",
+      "fallback": "Your choice of cards could not be loaded, so the default cards are shown.",
       "subject": "Dashboard layout"
     },
     "ring": {
@@ -2546,7 +2548,8 @@
     "entry": "Entry",
     "amount": "Amount",
     "balanceAfter": "Balance after",
-    "ledgerEntry": "Already in the ledger",
+    "balanceShort": "balance {{amount}}",
+    "ledgerEntry": "Rows dated ahead in the ledger",
     "ledgerRows": "rows already in the ledger",
     "estimated": "Estimated",
     "overdue": "Overdue",
@@ -2911,7 +2914,7 @@
     },
     "netWorthChange": "Net worth change",
     "notEnoughNetWorthHistory": "Not enough net worth history in this period yet.",
-    "customRange": "Custom range",
+    "customRange": "Dates",
     "comparison": {
       "label": "Compare with",
       "modes": {
@@ -2955,6 +2958,7 @@
       "title": "Receipt items",
       "hint": "What the items on your read receipts cost, for the attachments of transactions in this range.",
       "search": "Find an item",
+      "searchPlaceholder": "For example, milk",
       "item": "Item",
       "bought": "Bought",
       "amount": "Amount",

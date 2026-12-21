@@ -51,7 +51,12 @@ export function GoalsSnapshot() {
                 {note}
               </span>
             }
-            amount={current === null ? EMPTY_VALUE : money.format(current)}
+            amount={
+              current === null
+                ? EMPTY_VALUE
+                : `${money.format(current)} ${t("goals.ofTarget", { amount: money.format(target) })}`
+            }
+            wideAmount
             value={current ?? 0}
             max={target}
             tone="positive"

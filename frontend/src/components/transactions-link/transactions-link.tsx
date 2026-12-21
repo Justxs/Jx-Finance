@@ -33,7 +33,10 @@ export function TransactionsLink({ name, filter, className }: Readonly<Props>) {
           ...filter,
           spreadOverlap: filter.dateFrom && filter.dateTo ? true : undefined,
         }}
-        className={cn("rounded-sm underline-offset-4 focus-ring hover:underline", className)}
+        className={cn(
+          "rounded-sm underline decoration-muted-foreground/50 decoration-dotted underline-offset-4 focus-ring hover:decoration-current hover:decoration-solid",
+          className,
+        )}
       >
         {name}
       </Link>

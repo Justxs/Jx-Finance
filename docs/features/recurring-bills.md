@@ -79,7 +79,7 @@ The route is not on the [API token](personal-api-tokens.md#writing-with-a-token)
 
 ## What the entries cost
 
-The List view opens, above the forecast, with four figures in the reporting currency: **Costs per month** and **Costs per year** of the active expense entries, and **Income per month** and **Income per year** of the active income entries. Transfers move money between your own accounts and count in none of them. The figures are shown while at least one active expense or income entry exists, through the shared `SummaryStats`, so hiding amounts masks them like every other figure.
+The List view opens with four figures in the reporting currency: **Costs per month** and **Costs per year** of the active expense entries, and **Income per month** and **Income per year** of the active income entries. Transfers move money between your own accounts and count in none of them. The figures are shown while at least one active expense or income entry exists, through the shared `SummaryStats`, so hiding amounts masks them like every other figure. The entry groups and the inactive disclosure follow, and the [cash-flow forecast](cash-flow-forecast.md) comes after them, above the subscription suggestions, so the entries themselves stay the first thing on the page.
 
 `GET /api/recurring-bills/totals` (`GetRecurringTotals`, `RecurringBillScheduleService.GetTotalsAsync`) computes them on the server, because the paid matching and the variable estimates need bank rows the client does not hold. It reads the entries the caller can see through the ordinary query filters, so the active household narrows it as it narrows the list, and it is readable with a personal API token like the rest of the prefix. Nothing is stored.
 

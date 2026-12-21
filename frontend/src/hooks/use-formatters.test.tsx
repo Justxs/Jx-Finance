@@ -200,7 +200,7 @@ describe("short formats", () => {
 
   test("useAxisDateTick shows days over a short span and months otherwise", () => {
     expect(hook(() => useAxisDateTick(true))("2026-06-09")).toBe("Jun 9");
-    expect(hook(() => useAxisDateTick(false))("2026-06-09")).toBe("Jun 26");
+    expect(hook(() => useAxisDateTick(false))("2026-06-09")).toBe("Jun 2026");
   });
 
   test("useAxisDateTick leaves unreadable values alone", () => {

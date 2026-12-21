@@ -12,6 +12,9 @@ Newest first. Each entry is a choice between real alternatives: what was chosen,
 
 Older entries are in the git history of this file (`git log -p -- docs/decisions/dashboard.md`).
 
+- **2026-12-21.** When the saved layout cannot be loaded, the dashboard shows the default cards with a one-line notice and a Retry button instead of a page-wide error.
+  - Rejected: Failing the whole page, as before; showing the default cards with no notice.
+  - Why: The layout only orders and hides cards, so losing it should not hide every figure. Saying so keeps a member from thinking their arrangement was lost.
 - **2026-12-15.** Setup and the monthly summary occupy full rows. The default order puts bills and budgets directly after the trend and category breakdown. Saved orders stay in place.
   - Pairing the short setup strip with a tall chart left most of the first row empty. Reordering saved cards would undo a member's choices.
 - **2026-10-01.** A `goals` card lists every goal on the current month, appended as the last card id behind the `Goals` switch; the budgets card drops its five-row cut-off and lists every budget in its window
@@ -42,6 +45,3 @@ Older entries are in the git history of this file (`git log -p -- docs/decisions
 - **2026-09-21.** The dashboard layout is a nullable `jsonb` column `DashboardLayout` on `AspNetUsers`, holding the order and the hidden set as card id strings
   - Rejected: A `DashboardLayouts` table keyed by user; two `text[]` columns; storing it per browser in a TanStack DB collection like saved filters
   - Why: The only existing per-user preference, `BillReminderEmails`, is a column on the user row, and a layout has exactly one owner and no identity of its own, so a table would add a key, a foreign key and a join for one value. One `jsonb` value is written and read whole, as it is used, and a second list later (a width per card, say) is a field rather than a migration. Per-browser storage was what the backlog asked to avoid: the layout is meant to follow the person to a phone. Strings rather than the enum's numbers keep a stored layout readable when a card is added or removed
-- **2026-09-21.** Unknown card ids in a stored layout are dropped on read, and a known card the layout does not mention is appended after the saved ones in default order; a request with an unknown or repeated id is refused with `dashboard.cardUnknown` or `dashboard.cardDuplicate`
-  - Rejected: Failing the read of a layout with an unknown id; inserting a new card at its default position between the saved ones; accepting and dropping unknown ids on save
-  - Why: A layout written by another version must never break the dashboard, and the read cannot ask the user anything. Inserting a new card between cards the user arranged would quietly change an order they chose, while the end of the list is predictable and makes the new card noticeable. On save the client is the one that picked the ids, so an unknown one is a bug worth a field-level answer rather than silence; the request takes strings instead of the enum for exactly that reason, since an unknown enum value fails deserialisation with a whole-body `request.malformed`

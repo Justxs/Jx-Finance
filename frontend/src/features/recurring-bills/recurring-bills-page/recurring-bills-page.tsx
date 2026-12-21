@@ -166,7 +166,6 @@ export function RecurringBillsPage() {
         />
       ) : null}
       {view === "list" && hasTotals ? <RecurringTotals totals={totals} /> : null}
-      {view === "list" && billList.length > 0 ? <CashFlowForecast totals /> : null}
       {view === "list" && billList.length === 0 ? (
         <TitledSection title={t("recurringBills.activeTitle")}>
           <EmptyText action={addDialog(true)}>{t("recurringBills.empty")}</EmptyText>
@@ -198,6 +197,7 @@ export function RecurringBillsPage() {
           </Disclosure>
         </Section>
       ) : null}
+      {view === "list" && billList.length > 0 ? <CashFlowForecast totals /> : null}
       <SubscriptionSuggestions
         candidates={candidateList}
         accounts={accountList}

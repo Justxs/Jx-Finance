@@ -10,7 +10,14 @@ import type {
 import { fromCents, toCents } from "@/lib/money";
 import { FIXTURE_MONTH_END, FIXTURE_MONTH_START, FIXTURE_YEAR_START, ids, totalOf } from "./base";
 import { categories } from "./categories";
-import { buildCategoryBreakdownItems, monthlyTrendItems } from "./dashboard";
+import {
+  INVESTMENT_INCOME_CENTS,
+  INVESTMENT_TAXES_AND_FEES_CENTS,
+  buildCategoryBreakdownItems,
+  investmentIncomeGroup,
+  investmentTaxesAndFeesGroup,
+  monthlyTrendItems,
+} from "./dashboard";
 import { tags } from "./tags";
 import {
   buildPayeeBreakdownItems,
@@ -28,29 +35,6 @@ function addDays(date: string, days: number): string {
 
 function daysBetween(from: string, to: string): number {
   return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
-}
-
-const INVESTMENT_INCOME_CENTS = 3816;
-const INVESTMENT_TAXES_AND_FEES_CENTS = 572;
-
-function investmentIncomeGroup(cents: number): CategoryBreakdownItem {
-  return {
-    categoryId: null,
-    categoryName: "Investment income",
-    categoryIcon: "coins",
-    amount: fromCents(cents),
-    syntheticGroup: "investmentIncome",
-  };
-}
-
-function investmentTaxesAndFeesGroup(cents: number): CategoryBreakdownItem {
-  return {
-    categoryId: null,
-    categoryName: "Investment taxes and fees",
-    categoryIcon: "banknote",
-    amount: fromCents(cents),
-    syntheticGroup: "investmentTaxesAndFees",
-  };
 }
 
 function buildDailyTrend(dateFrom: string, dateTo: string): ReportTrendPoint[] {
