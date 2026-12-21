@@ -72,7 +72,8 @@ export function BudgetRows({ budgets, ended }: Readonly<Props>) {
                   className="shrink-0 text-right"
                 />
               }
-              amount={money.format(spent)}
+              amount={`${money.format(spent)} ${t("budgets.ofLimit", { amount: money.format(limit) })}`}
+              wideAmount
               value={spent}
               max={limit}
               tone={over ? "negative" : "primary"}
@@ -89,6 +90,9 @@ export function BudgetRows({ budgets, ended }: Readonly<Props>) {
           );
         })}
       </ul>
+      {ended ? null : (
+        <p className="mt-3 text-xs text-muted-foreground">{t("dashboard.budgetPaceHint")}</p>
+      )}
     </>
   );
 }

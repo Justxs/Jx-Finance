@@ -59,7 +59,14 @@ export function SummaryStats({ items, currency, className }: Readonly<Props>) {
   }
 
   return (
-    <Section as={SplitColumns} className={cn("@container gap-y-6 lg:items-end", className)}>
+    <Section
+      as={SplitColumns}
+      className={cn(
+        "@container gap-y-6",
+        rest.length === 4 ? "lg:items-start" : "lg:items-end",
+        className,
+      )}
+    >
       {lead ? (
         <dl className="min-w-0">
           <dt className="text-sm text-muted-foreground">{lead.label}</dt>

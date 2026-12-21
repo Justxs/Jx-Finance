@@ -125,9 +125,8 @@ export const AllHidden = meta.story({
 export const LayoutUnavailable = meta.story({
   parameters: withHandlers(getDashboardLayoutMockHandler(failWith(serverErrorProblem))),
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      /dashboard layout|suvestinės išdėstymas/i,
-    );
+    await expect(await canvas.findByText(/default cards|numatytosios kortelės/i)).toBeVisible();
+    await expect(await cardHeadings(canvas)).toContainEqual(expect.stringMatching(trendTitle));
   },
 });
 

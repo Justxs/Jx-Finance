@@ -96,18 +96,22 @@ function EntriesTable({
   const label = t("forecast.entriesLabel", { account: account.accountName, days });
 
   return (
-    <Table label={label} columns={["w-20", undefined, "w-28", "w-28"]} className="min-w-120">
+    <Table label={label} columns={["w-16 sm:w-20", undefined, "w-36 sm:w-28", "w-0 sm:w-28"]}>
       <TableHeader>
         <TableRow>
           <TableHead>{t("forecast.date")}</TableHead>
           <TableHead>{t("forecast.entry")}</TableHead>
           <TableHead numeric>{t("forecast.amount")}</TableHead>
-          <TableHead numeric>{t("forecast.balanceAfter")}</TableHead>
+          <TableHead numeric className="hidden sm:table-cell">
+            {t("forecast.balanceAfter")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {account.entries.map((entry) => {
           const amount = Number(entry.amount);
+          const negative = toCents(entry.balanceAfter) < 0;
+          const balance = money.format(Number(entry.balanceAfter), account.currency);
           return (
             <TableRow key={`${entry.date}-${entry.billId ?? "ledger"}-${entry.balanceAfter}`}>
               <TableCell className="tabular-nums">{formatDay(entry.date)}</TableCell>
@@ -125,9 +129,17 @@ function EntriesTable({
                   </>
                 ) : null}
                 {money.formatSigned(amount, "auto", account.currency)}
+                <span
+                  className={cn(
+                    "block text-xs text-muted-foreground sm:hidden",
+                    negative && "text-expense",
+                  )}
+                >
+                  {t("forecast.balanceShort", { amount: balance })}
+                </span>
               </TableCell>
-              <TableCell numeric className={cn(toCents(entry.balanceAfter) < 0 && "text-expense")}>
-                {money.format(Number(entry.balanceAfter), account.currency)}
+              <TableCell numeric className={cn("hidden sm:table-cell", negative && "text-expense")}>
+                {balance}
               </TableCell>
             </TableRow>
           );

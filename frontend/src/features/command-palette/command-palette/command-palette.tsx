@@ -174,7 +174,7 @@ function CommandPaletteContent({ onClose }: Readonly<ContentProps>) {
   return (
     <DialogContent
       showCloseButton={false}
-      className="top-[8vh] max-h-[min(34rem,84vh)] translate-y-0 gap-0 p-0 sm:max-w-xl"
+      className="top-[8vh] flex max-h-[min(34rem,84vh)] translate-y-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
     >
       <DialogTitle className="sr-only">{t("commandPalette.title")}</DialogTitle>
       <DialogDescription className="sr-only">{t("commandPalette.description")}</DialogDescription>

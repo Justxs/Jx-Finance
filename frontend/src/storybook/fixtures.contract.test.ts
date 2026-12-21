@@ -445,6 +445,8 @@ const notApiResponses = [
   "resetLink",
   "monthIncomeCents",
   "monthExpenseCents",
+  "INVESTMENT_INCOME_CENTS",
+  "INVESTMENT_TAXES_AND_FEES_CENTS",
 ];
 
 function describeIssues(name: string, schema: ZodType, value: unknown): string[] {

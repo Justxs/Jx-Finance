@@ -243,7 +243,7 @@ export function useShortMonth() {
 
 export function useAxisDateTick(shortSpan: boolean) {
   const formatIso = isoFormatter(
-    useDateFormat(shortSpan ? shortDay : { month: "short", year: "2-digit" }),
+    useDateFormat(shortSpan ? shortDay : { month: "short", year: "numeric" }),
   );
 
   return function formatTick(value: string) {

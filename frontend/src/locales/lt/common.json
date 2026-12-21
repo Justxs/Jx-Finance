@@ -80,10 +80,11 @@
     "monthIncome": "Pajamos",
     "monthExpense": "Išlaidos",
     "monthNet": "Balansas",
-    "budgets": "Einamojo laikotarpio biudžetai",
+    "budgets": "Šio laikotarpio biudžetai",
     "noBudgets": "Biudžetų nenustatyta.",
     "noGoals": "Tikslų dar nėra.",
     "budgetPeriodPassed": "{{name}}, praėjo {{percent}} laikotarpio",
+    "budgetPaceHint": "Brūkšnelis ant juostos rodo, kiek laikotarpio jau praėjo.",
     "accounts": "Likutis pagal sąskaitą",
     "noAccounts": "Sąskaitų dar nėra.",
     "otherAccounts_one": "Dar {{count}} sąskaita",
@@ -133,6 +134,7 @@
       "resetDone": "Atkurtas numatytasis suvestinės išdėstymas.",
       "allHidden": "Visos kortelės paslėptos.",
       "chooseCards": "Pasirinkti korteles",
+      "fallback": "Jūsų pasirinktų kortelių nepavyko įkelti, todėl rodomos numatytosios kortelės.",
       "subject": "Suvestinės išdėstymas"
     },
     "ring": {
@@ -2642,7 +2644,8 @@
     "entry": "Įrašas",
     "amount": "Suma",
     "balanceAfter": "Likutis po",
-    "ledgerEntry": "Jau įrašyta",
+    "balanceShort": "likutis {{amount}}",
+    "ledgerEntry": "Į priekį įrašytos eilutės",
     "ledgerRows": "jau įrašytos eilutės",
     "estimated": "Apytiksliai",
     "overdue": "Vėluoja",
@@ -3013,7 +3016,7 @@
     },
     "netWorthChange": "Grynojo turto pokytis",
     "notEnoughNetWorthHistory": "Šiam laikotarpiui grynojo turto istorijos kol kas nepakanka.",
-    "customRange": "Pasirinktas laikotarpis",
+    "customRange": "Datos",
     "comparison": {
       "label": "Palyginti su",
       "modes": {
@@ -3059,6 +3062,7 @@
       "title": "Kvitų prekės",
       "hint": "Kiek kainavo nuskaitytų kvitų prekės šio laikotarpio operacijų prieduose.",
       "search": "Rasti prekę",
+      "searchPlaceholder": "Pavyzdžiui, pienas",
       "item": "Prekė",
       "bought": "Pirkta",
       "amount": "Suma",

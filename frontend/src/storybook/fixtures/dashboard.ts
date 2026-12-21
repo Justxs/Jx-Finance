@@ -20,6 +20,29 @@ import {
   monthIncomeCents,
 } from "./transactions";
 
+export const INVESTMENT_INCOME_CENTS = 3816;
+export const INVESTMENT_TAXES_AND_FEES_CENTS = 572;
+
+export function investmentIncomeGroup(cents: number): CategoryBreakdownItem {
+  return {
+    categoryId: null,
+    categoryName: "Investment income",
+    categoryIcon: "coins",
+    amount: fromCents(cents),
+    syntheticGroup: "investmentIncome",
+  };
+}
+
+export function investmentTaxesAndFeesGroup(cents: number): CategoryBreakdownItem {
+  return {
+    categoryId: null,
+    categoryName: "Investment taxes and fees",
+    categoryIcon: "banknote",
+    amount: fromCents(cents),
+    syntheticGroup: "investmentTaxesAndFees",
+  };
+}
+
 export function buildCategoryBreakdownItems(
   items: TransactionResponse[],
   type: TransactionResponse["type"] = "expense",
@@ -43,8 +66,8 @@ export function buildCategoryBreakdownItems(
 
 export const dashboardSummary: DashboardSummaryResponse = {
   totalBalance: netWorth.accounts,
-  monthIncome: fromCents(monthIncomeCents),
-  monthExpense: fromCents(monthExpenseCents),
+  monthIncome: fromCents(monthIncomeCents + INVESTMENT_INCOME_CENTS),
+  monthExpense: fromCents(monthExpenseCents + INVESTMENT_TAXES_AND_FEES_CENTS),
   monthStart: FIXTURE_MONTH_START,
   monthEnd: FIXTURE_MONTH_END,
   isComplete: true,
@@ -68,16 +91,17 @@ export const monthlyTrendItems: MonthlyTrendItem[] = [
   {
     year: 2026,
     month: 9,
-    income: fromCents(monthIncomeCents),
-    expense: fromCents(monthExpenseCents),
+    income: fromCents(monthIncomeCents + INVESTMENT_INCOME_CENTS),
+    expense: fromCents(monthExpenseCents + INVESTMENT_TAXES_AND_FEES_CENTS),
   },
 ];
 
 export const monthlyTrend: MonthlyTrendResponse = { items: monthlyTrendItems };
 
-export const categoryBreakdownItems: CategoryBreakdownItem[] = buildCategoryBreakdownItems(
-  countedBetween(FIXTURE_MONTH_START, FIXTURE_MONTH_END),
-);
+export const categoryBreakdownItems: CategoryBreakdownItem[] = [
+  ...buildCategoryBreakdownItems(countedBetween(FIXTURE_MONTH_START, FIXTURE_MONTH_END)),
+  investmentTaxesAndFeesGroup(INVESTMENT_TAXES_AND_FEES_CENTS),
+];
 
 export const categoryBreakdown: CategoryBreakdownResponse = {
   items: categoryBreakdownItems,

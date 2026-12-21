@@ -29,6 +29,10 @@ flowchart LR
 
 `dateTo` defaults to today and `dateFrom` to the first day of `dateTo`'s month. `GetReportSummaryValidator` answers 400 `range.invalid` for a date outside 2000-01-01 to 2999-12-31, the years `MonthKey` supports, and for a `dateFrom` after the end, which is today when `dateTo` is left out. Before it, a start after the end returned an empty report without saying why, and a date at the edge of what `DateOnly` holds failed with a server error when the range or the earlier comparison period was worked out. `ReportEndpointTests` cover each refusal.
 
+Above the summary figures, the range select (This month, Last month, This year, Last year, and Custom, which is chosen by picking dates) sits beside a "Dates" picker that always shows the exact days the report covers and sets a custom range when changed, and the comparison select.
+
+The trend draws income and expense bars per bucket, and a net line through them only from six buckets on; with fewer, a line between two or three points suggests a trend that is not there, and the net of the last bucket stays in the line above the chart. Breakdown rows clamp a long name, such as a bank text, to two lines; a row that opens the ledger shows its name with a dotted underline that turns solid on hover.
+
 Under the summary figures the page is two columns (`SplitColumns`) from `lg`. The narrow one holds the short lists: expense by category, income by category and expense by tag. The wide one holds the trend chart, then expense by payee, whose bank texts are long, then expense by place with its map and the receipt items table, each while its switch is on. `ReportsPending` mirrors the same two columns, and the `ListsBesideTheTrendAndTables` story checks which column each section is in.
 
 ## Comparing with an earlier period

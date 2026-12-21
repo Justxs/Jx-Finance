@@ -54,12 +54,13 @@ export function BreakdownList({ rows, type = "expense", dateFrom, dateTo }: Read
               <TransactionsLink
                 name={row.name}
                 filter={{ ...row.filter, type, dateFrom, dateTo }}
-                className="min-w-0 flex-1 wrap-break-word"
+                className="line-clamp-2 min-w-0 flex-1 wrap-break-word"
               />
             ) : (
               <span
+                title={row.name}
                 className={cn(
-                  "min-w-0 flex-1 wrap-break-word",
+                  "line-clamp-2 min-w-0 flex-1 wrap-break-word",
                   row.muted && "text-muted-foreground",
                 )}
               >
