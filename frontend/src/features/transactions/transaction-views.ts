@@ -1,14 +1,8 @@
-import {
-  type Collection,
-  type NonSingleResult,
-  type UtilsRecord,
-  useLiveQuery,
-} from "@tanstack/react-db";
 import { z } from "zod";
 import { Currency, FlowType, SpreadDirection } from "@/api/generated/model";
 import { DEFAULT_CURRENCY } from "@/lib/currency";
 import { transactionFilterSchema } from "@/lib/transaction-filter";
-import { localCollection } from "@/stores/local-collection";
+import { type LocalCollection, localCollection, useLocalRows } from "@/stores/local-collection";
 
 export const SAVED_FILTERS_STORAGE_KEY = "jx-saved-filters";
 export const TEMPLATES_STORAGE_KEY = "jx-transaction-templates";
@@ -53,23 +47,20 @@ function trimmedName(name: string) {
   return name.trim().slice(0, SAVED_NAME_MAX_LENGTH);
 }
 
-function namedRows<TRow extends { id: string; name: string }, TUtils extends UtilsRecord>(
-  collection: Collection<TRow, string, TUtils> & NonSingleResult,
+function namedRows<TRow extends { id: string; name: string }>(
+  collection: LocalCollection<TRow>,
   schema: z.ZodType<TRow>,
 ) {
-  function byName(rows: readonly TRow[]): TRow[] {
-    return rows
-      .toSorted((left, right) => left.name.localeCompare(right.name))
-      .map((row) => schema.parse(row));
+  function byName(rows: Iterable<TRow>): TRow[] {
+    return [...rows].toSorted((left, right) => left.name.localeCompare(right.name));
   }
 
   function read() {
-    return byName(collection.toArray);
+    return byName(collection.toArray());
   }
 
   function useRows() {
-    const { data } = useLiveQuery(collection);
-    return byName(data);
+    return byName(useLocalRows(collection).values());
   }
 
   function save(name: string, fields: Omit<TRow, "id" | "name">): TRow {
@@ -89,7 +80,7 @@ function namedRows<TRow extends { id: string; name: string }, TUtils extends Uti
   }
 
   function clear() {
-    for (const row of collection.toArray) {
+    for (const row of collection.toArray()) {
       collection.delete(row.id);
     }
   }
@@ -98,12 +89,12 @@ function namedRows<TRow extends { id: string; name: string }, TUtils extends Uti
 }
 
 export const savedFilters = namedRows(
-  localCollection("saved-filters", SAVED_FILTERS_STORAGE_KEY, savedFilterSchema),
+  localCollection(SAVED_FILTERS_STORAGE_KEY, savedFilterSchema),
   savedFilterSchema,
 );
 
 export const transactionTemplates = namedRows(
-  localCollection("transaction-templates", TEMPLATES_STORAGE_KEY, templateSchema),
+  localCollection(TEMPLATES_STORAGE_KEY, templateSchema),
   templateSchema,
 );
 

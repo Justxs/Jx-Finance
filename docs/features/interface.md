@@ -4,7 +4,7 @@ Back to the [feature walkthrough](README.md). See also [decisions](../decisions/
 
 ```mermaid
 flowchart TD
-    Pref[("preferencesCollection<br/>TanStack DB local storage, key jx-preferences, row browser")] --> Theme["theme: light, dark or system"]
+    Pref[("preferencesCollection<br/>local storage, key jx-preferences, row browser")] --> Theme["theme: light, dark or system"]
     Pref --> Palette["palette: ledger, plum, sepia, graphite"]
     Pref --> Font["font and textSize"]
     Pref --> Side["sidebarCollapsed"]

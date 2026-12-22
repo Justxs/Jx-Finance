@@ -91,7 +91,7 @@ Frontend:
 - No `useMemo`, `useCallback` or `useEffect`: the React Compiler memoizes. Move side effects into event handlers or store actions.
 - Style with Tailwind utilities only; hand-written CSS only where Tailwind cannot express it (keyframes, view-transition pseudo-elements).
 - Keyboard shortcuts use TanStack Hotkeys, with global ones in `src/lib/shortcuts.ts`. Debouncing uses TanStack Pacer. No raw `keydown` listeners or `setTimeout` debounce.
-- Persist per-browser state in TanStack DB local-storage collections, never raw `localStorage`.
+- Persist per-browser state in a `localCollection` (`src/stores/local-collection.ts`), never raw `localStorage`.
 - Forms, tables, dialogs, text, stories and cache invalidation follow step 4 of [docs/adding-a-feature.md](docs/adding-a-feature.md), and tests enforce most of it.
 - Show an instant with `useDateTime`, which converts it to the browser's time zone; never cut its date out of the ISO string or show it in UTC. Calendar days go through `parseIso` and `useIsoDate` unconverted, and today is `useToday` or `todayIso`.
 
