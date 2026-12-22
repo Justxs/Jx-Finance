@@ -1,3 +1,5 @@
+using JxFinance.Common.Mcp;
+
 namespace JxFinance.Endpoints.Ping.GetPing;
 
 public sealed record GetPingResponse(string Message, DateTimeOffset UtcNow);
@@ -21,6 +23,7 @@ public sealed class GetPingEndpoint(IClock clock)
     {
         Get(ApiRoutes.Ping);
         Group<DiagnosticsGroup>();
+        Metadata(NotAnMcpTool.Instance);
         AllowAnonymous();
     }
 

@@ -23,9 +23,15 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
     {
         get
         {
-            var items = httpContextAccessor.HttpContext?.Items;
-            return items is not null && items.TryGetValue(ActiveHousehold.ItemKey, out var value)
-                ? value as HouseholdId?
+            var context = httpContextAccessor.HttpContext;
+            if (context is null)
+                return null;
+
+            if (context.Items.TryGetValue(ActiveHousehold.ItemKey, out var value))
+                return value as HouseholdId?;
+
+            return Guid.TryParse(context.User.FindFirstValue(AuthClaims.ActiveHousehold), out var carried)
+                ? new HouseholdId(carried)
                 : null;
         }
     }

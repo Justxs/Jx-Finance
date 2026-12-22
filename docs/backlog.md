@@ -81,7 +81,6 @@ Ordered by how much they would help daily use for the effort. Following the prod
 | End-to-end receipt reading | The only flow of the 2026-10-01 coverage list without a spec: Fill from receipt needs a committed receipt image or text PDF in `frontend/e2e/fixtures`, and the backend tests build theirs in code with PdfSharp | S |
 | Large-ledger timing | Seed about ten years and 100,000 rows across two members and time the ledger, a report with a comparison, the year review, the forecast, the calendar and both exports. Watch the newest reads: spread slices, the recurring history, place suggestions, the member download with its journal, the learned model's training (under 150 ms for a 500-row import preview with 10,000 training rows), and the ledger's union of rows and [groups](features/transaction-groups.md) against 300 ms at the 95th percentile under every sort with 200 groups | S |
 
-| MCP for tokens | `/api/mcp` answers a token 403 `token.notAllowed` until `PersonalApiTokenGateMiddleware.Refusal` lets a route marked `McpRoute` through. Then add integration tests through the SDK client: the tools listed per access and feature switch, a read, a write named after the token in the activity log, and a browser session that lists none | S |
 
 ## Suggested order
 
