@@ -1,6 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Rows } from "@/components/ui/rows/rows";
+import { buttonVariants } from "@/components/ui/button/button";
 import { LandingShell, landingColumn } from "@/features/landing/landing-shell/landing-shell";
 import {
   BudgetCard,
@@ -56,8 +57,9 @@ function GroupSection({ group }: Readonly<{ group: FeatureGroup }>) {
 
   return (
     <section
+      id={group.key}
       aria-labelledby={titleId}
-      className="grid gap-x-16 gap-y-6 py-12 lg:grid-cols-[5fr_8fr] lg:py-16"
+      className="grid scroll-mt-4 gap-x-16 gap-y-6 py-12 lg:grid-cols-[5fr_8fr] lg:py-16"
     >
       <div className="lg:sticky lg:top-8 lg:self-start">
         <h2 id={titleId} className="font-serif text-page-title font-display">
@@ -65,9 +67,13 @@ function GroupSection({ group }: Readonly<{ group: FeatureGroup }>) {
         </h2>
         <Visual className="mt-5 max-w-sm" />
       </div>
-      <Rows className="lg:-mt-3">
+      <ul className="grid gap-x-10 xl:grid-cols-2">
         {group.features.map((feature) => (
-          <li key={feature} className="py-3">
+          <li
+            key={feature}
+            id={feature}
+            className="scroll-mt-8 border-t py-4 first:border-t-0 first:pt-0 xl:nth-2:border-t-0 xl:nth-2:pt-0"
+          >
             <h3 className="text-base font-semibold">
               {t(`landing.featuresPage.items.${feature}.title`)}
             </h3>
@@ -80,7 +86,7 @@ function GroupSection({ group }: Readonly<{ group: FeatureGroup }>) {
             </p>
           </li>
         ))}
-      </Rows>
+      </ul>
     </section>
   );
 }
@@ -96,6 +102,21 @@ export function FeaturesPage() {
       <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-muted-foreground">
         {t("landing.featuresPage.lead")}
       </p>
+      <nav aria-label={t("landing.featuresPage.jump")} className="mt-8">
+        <ul className="flex flex-wrap gap-2">
+          {featureGroups.map((group) => (
+            <li key={group.key}>
+              <Link
+                to="/features"
+                hash={group.key}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {t(`landing.featuresPage.groups.${group.key}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 

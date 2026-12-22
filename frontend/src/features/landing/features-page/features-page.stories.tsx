@@ -1,5 +1,5 @@
 import preview from "#.storybook/preview";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { storyRouter } from "@/storybook/decorators";
 import { FeaturesPage, featureCount, featureGroups } from "./features-page";
 
@@ -24,6 +24,17 @@ export const Default = meta.story({
         name: "Net worth over the last six months, rising",
       }),
     ).toBeInTheDocument();
+  },
+});
+
+export const JumpToAGroup = meta.story({
+  play: async ({ canvas }) => {
+    const groups = within(canvas.getByRole("navigation", { name: "Feature groups" }));
+    const links = groups.getAllByRole("link");
+    await expect(links.map((link) => link.getAttribute("href"))).toEqual(
+      featureGroups.map((group) => `/features#${group.key}`),
+    );
+    await expect(canvas.getByRole("region", { name: "Planning" })).toHaveAttribute("id", "plan");
   },
 });
 

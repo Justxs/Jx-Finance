@@ -83,3 +83,19 @@ test("a signed-in user who opens the features page goes to the dashboard", async
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard"), appWait);
 });
+
+test("a feature on the landing page opens its place on the features page", async () => {
+  setAuthenticated(false);
+  const scrolled: string[] = [];
+  Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+    scrolled.push(this.id);
+  };
+  const { router } = mountApp("/");
+
+  await landingShown();
+  fireEvent.click(screen.getByRole("link", { name: "Budgets" }));
+
+  await waitFor(() => expect(router.state.location.pathname).toBe("/features"), appWait);
+  expect(router.state.location.hash).toBe("budgets");
+  await waitFor(() => expect(scrolled).toContain("budgets"), appWait);
+});
