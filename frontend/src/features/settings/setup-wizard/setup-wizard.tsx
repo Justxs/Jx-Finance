@@ -38,10 +38,7 @@ import { cn } from "@/lib/utils";
 import { optionalText } from "@/lib/validation";
 import { StartStep } from "./start-step";
 import { TourPanels } from "./tour-panels";
-
-export const wizardSteps = ["basics", "features", "start", "notifications", "tour"] as const;
-
-type WizardStep = (typeof wizardSteps)[number];
+import { type WizardStep, wizardSteps } from "./wizard-steps";
 
 const shownSteps = ["admin", ...wizardSteps] as const;
 

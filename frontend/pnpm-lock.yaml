@@ -205,9 +205,6 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-db':
-        specifier: ^1.0.0-rc.1.10
-        version: 1.0.0-rc.1.10(react@19.3.1)(typescript@7.1.2)
       '@tanstack/react-form':
         specifier: ^2.0.0-alpha.4
         version: 2.0.0-alpha.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2358,22 +2355,6 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/db-ivm@1.0.0-rc.1.7':
-    resolution: {integrity: sha512-zkCAJirgTy+EU/VFtrtxEDb3u0D9iHDiGpIKq1jr3PPRafUlqESzJpTBTvbXuey6gGDUSSxlm4vhrOqfXhbosQ==}
-    peerDependencies:
-      typescript: '>=4.7'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
-  '@tanstack/db@1.0.0-rc.1.10':
-    resolution: {integrity: sha512-rUBQ0PhbZo5DeLLmxq4D3ObDpdaZLBLYXNQw2TYQtMhqZ3vENYZlhvDgRCbSuIoHKtANR06wprUN167LOcRzsQ==}
-    peerDependencies:
-      typescript: '>=4.7'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
   '@tanstack/devtools-event-client@0.5.2':
     resolution: {integrity: sha512-FKOQ6l5f8W7NtV2E+lrzI3cShSP4zYGTjypI1Zf1dQChD0txt6i7/qpdS3q05Fcfqff29VD/WNFPnVO6lvxX4g==}
     engines: {node: '>=18'}
@@ -2390,21 +2371,12 @@ packages:
     resolution: {integrity: sha512-x3jkEZb9TipvEPQDxQPMZrUPxHWyHa2uYUlt09yDf1MpY54CUQPzOGUocB5fBWTPyV1s5icPs+a0qxuVVupJ9g==}
     engines: {node: '>=20'}
 
-  '@tanstack/pacer-lite@0.3.0':
-    resolution: {integrity: sha512-+YeHKWX5Zd1Irga2smwAolGtzOcf8VVYhM2QI5XEA5TN58iKKufTjhvrbTCEgLLglR1ynHMGVT/l4m5PkwOdaw==}
-    engines: {node: '>=20'}
-
   '@tanstack/pacer@0.23.1':
     resolution: {integrity: sha512-ROZj19aPPGYebeRPhFZNRlqNaR2e4vkcLbgiXfbi5uJu8WiW/etsYmkcAcoSQRGOwGZbbioWRX7xssewDRVRhw==}
     engines: {node: '>=20'}
 
   '@tanstack/query-core@5.108.8':
     resolution: {integrity: sha512-oApytzRNEEVTo+dA+a0vWyhFyQ5ohCo/4en6mSbm6pAdfB1jt2UAlIndfQXdaIyiup9RC8c5kd7UoRzQqQWUkQ==}
-
-  '@tanstack/react-db@1.0.0-rc.1.10':
-    resolution: {integrity: sha512-gEa3ug161kc84OZwHYXTLd3NqwunsqKlOhy+QXZiTb2UFbIsbh3HOx2TZrK1mdhdOJepjWD0cA4/7DCNx8BqqQ==}
-    peerDependencies:
-      react: '>=18.0.0'
 
   '@tanstack/react-form@2.0.0-alpha.4':
     resolution: {integrity: sha512-gvVC1Ka7b4JkRIoYivLF8jFw1SE+u5Se6geyQ5AYX2j4Rv+1BcwnGXOk9JTwrQbmVUx4CEliJUkstyCwPX7Msw==}
@@ -6266,18 +6238,6 @@ snapshots:
       tailwindcss: 4.3.5
       vite: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
 
-  '@tanstack/db-ivm@1.0.0-rc.1.7(typescript@7.1.2)':
-    optionalDependencies:
-      typescript: 7.1.2
-
-  '@tanstack/db@1.0.0-rc.1.10(typescript@7.1.2)':
-    dependencies:
-      '@standard-schema/spec': 1.1.0
-      '@tanstack/db-ivm': 1.0.0-rc.1.7(typescript@7.1.2)
-      '@tanstack/pacer-lite': 0.3.0
-    optionalDependencies:
-      typescript: 7.1.2
-
   '@tanstack/devtools-event-client@0.5.2': {}
 
   '@tanstack/form-core@2.0.0-alpha.4':
@@ -6288,21 +6248,12 @@ snapshots:
 
   '@tanstack/hotkeys@1.0.1': {}
 
-  '@tanstack/pacer-lite@0.3.0': {}
-
   '@tanstack/pacer@0.23.1':
     dependencies:
       '@tanstack/devtools-event-client': 0.5.2
       '@tanstack/store': 0.11.3
 
   '@tanstack/query-core@5.108.8': {}
-
-  '@tanstack/react-db@1.0.0-rc.1.10(react@19.3.1)(typescript@7.1.2)':
-    dependencies:
-      '@tanstack/db': 1.0.0-rc.1.10(typescript@7.1.2)
-      react: 19.3.1
-    transitivePeerDependencies:
-      - typescript
 
   '@tanstack/react-form@2.0.0-alpha.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

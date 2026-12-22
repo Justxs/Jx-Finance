@@ -277,7 +277,7 @@ The page clears the selection after either action and shows one toast: "5 transa
 
 ## Saved filters
 
-A saved filter is a name put on the filter half of the search params. It lives in the browser, in the `jx-saved-filters` TanStack DB local-storage collection of `features/transactions/transaction-views.ts`, next to the preferences row; there is no table, no endpoint and nothing to invalidate. The menu sits in the page header beside the export menu, holds the whole list, and saves, renames, deletes and applies. Deleting a saved filter or a template asks first in a confirmation that names it, because a browser-side list has no trash and no undo.
+A saved filter is a name put on the filter half of the search params. It lives in the browser, in the `jx-saved-filters` local-storage collection of `features/transactions/transaction-views.ts`, next to the preferences row; there is no table, no endpoint and nothing to invalidate. The menu sits in the page header beside the export menu, holds the whole list, and saves, renames, deletes and applies. Deleting a saved filter or a template asks first in a confirmation that names it, because a browser-side list has no trash and no undo.
 
 ```mermaid
 flowchart TD

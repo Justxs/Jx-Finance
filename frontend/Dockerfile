@@ -1,12 +1,14 @@
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
-RUN apk add --no-cache libgcc libstdc++ && npm install --global --ignore-scripts vite-plus@1.11.0
+RUN apk add --no-cache libgcc libstdc++ brotli && npm install --global --ignore-scripts vite-plus@1.11.0
 WORKDIR /app
 
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN vp install --frozen-lockfile
 
 COPY frontend/ ./
-RUN vp run build
+RUN vp run build \
+    && find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' -o -name '*.webmanifest' \) \
+       -exec brotli --best --keep {} + -exec gzip -9 -k {} +
 
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 LABEL org.opencontainers.image.title="Jx Finance web" \

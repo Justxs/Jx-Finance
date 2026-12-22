@@ -1,6 +1,5 @@
-import { useLiveQuery } from "@tanstack/react-db";
 import { z } from "zod";
-import { localCollection } from "./local-collection";
+import { localCollection, useLocalRows } from "./local-collection";
 
 export const PREFERENCES_STORAGE_KEY = "jx-preferences";
 
@@ -59,11 +58,7 @@ const preferencesSchema = z.object({
 export type Preferences = z.output<typeof preferencesSchema>;
 type PreferencesPatch = Partial<Omit<Preferences, "id">>;
 
-export const preferencesCollection = localCollection(
-  "preferences",
-  PREFERENCES_STORAGE_KEY,
-  preferencesSchema,
-);
+export const preferencesCollection = localCollection(PREFERENCES_STORAGE_KEY, preferencesSchema);
 
 function parsedPreferences(row: Preferences | undefined): Preferences {
   return preferencesSchema.parse({ ...row, id: ROW_ID });
@@ -97,10 +92,9 @@ export function forgetUserPreferences() {
 }
 
 export function onPreferencesChange(listener: () => void) {
-  const subscription = preferencesCollection.subscribeChanges(listener);
-  return () => subscription.unsubscribe();
+  return preferencesCollection.subscribe(listener);
 }
 
 export function usePreferences(): Preferences {
-  return parsedPreferences(useLiveQuery(preferencesCollection).state.get(ROW_ID));
+  return parsedPreferences(useLocalRows(preferencesCollection).get(ROW_ID));
 }

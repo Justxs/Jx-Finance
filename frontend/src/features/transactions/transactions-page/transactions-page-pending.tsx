@@ -8,7 +8,7 @@ import {
   TextSkeleton,
   rowWidth,
 } from "@/components/ui/skeleton/skeleton";
-import { TransactionsTableSkeleton } from "@/features/transactions/transactions-table/transactions-table";
+import { TransactionsTableSkeleton } from "@/features/transactions/transactions-table/transactions-table-skeleton";
 import { useSettings } from "@/hooks/use-settings";
 import { usePreferences } from "@/stores/preferences";
 
