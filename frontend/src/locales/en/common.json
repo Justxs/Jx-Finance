@@ -919,7 +919,8 @@
       "home": "Home",
       "features": "Features"
     },
-    "seeFeatures": "See all features",
+    "seeFeatures_one": "See {{count}} feature",
+    "seeFeatures_other": "See all {{count}} features",
     "overview": "What you'll find inside",
     "sample": {
       "label": "Sample ledger",
@@ -1020,6 +1021,8 @@
       "title": "What Jx Finance can do",
       "lead": "Each part comes with an example of how a household might use it. An administrator can switch parts on or off.",
       "jump": "Feature groups",
+      "count_one": "{{count}} feature",
+      "count_other": "{{count}} features",
       "example": "For example:",
       "groups": {
         "everyday": "Everyday money",

@@ -60,9 +60,9 @@ export const HowItWorksInThreeSteps = meta.story({
     await expect(
       steps.getAllByRole("heading", { level: 3 }).map((step) => step.textContent),
     ).toEqual(["Download your statement", "Check each line", "See where the money went"]);
-    await expect(canvas.getByRole("link", { name: "Budgets" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: "Planning" })).toHaveAttribute(
       "href",
-      "/features#budgets",
+      "/features?group=plan",
     );
   },
 });

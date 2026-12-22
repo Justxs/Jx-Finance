@@ -979,7 +979,10 @@
       "home": "Pradžia",
       "features": "Funkcijos"
     },
-    "seeFeatures": "Visos funkcijos",
+    "seeFeatures_one": "Visos {{count}} funkcija",
+    "seeFeatures_few": "Visos {{count}} funkcijos",
+    "seeFeatures_many": "Visos {{count}} funkcijos",
+    "seeFeatures_other": "Visos {{count}} funkcijų",
     "overview": "Ką rasite viduje",
     "sample": {
       "label": "Pavyzdinės operacijos",
@@ -1080,6 +1083,10 @@
       "title": "Ką galite daryti su Jx Finance",
       "lead": "Prie kiekvienos dalies rasite pavyzdį, kaip ja gali naudotis namų ūkis. Kai kurias dalis administratorius gali įjungti arba išjungti.",
       "jump": "Funkcijų grupės",
+      "count_one": "{{count}} funkcija",
+      "count_few": "{{count}} funkcijos",
+      "count_many": "{{count}} funkcijos",
+      "count_other": "{{count}} funkcijų",
       "example": "Pavyzdžiui:",
       "groups": {
         "everyday": "Kasdieniai finansai",

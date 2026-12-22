@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonVariants } from "@/components/ui/button/button";
-import { featureGroups } from "@/features/landing/features-page/features-page";
+import { featureCount, featureGroups } from "@/features/landing/features-page/features-page";
 import {
   ExternalLink,
   LandingShell,
@@ -24,9 +24,6 @@ const facts = [
 ] as const;
 
 const steps = ["download", "check", "see"] as const;
-
-const featureLink =
-  "rounded-sm underline-offset-4 focus-ring transition-colors hover:text-foreground hover:underline";
 
 function HowItWorks() {
   const { t } = useTranslation();
@@ -108,32 +105,44 @@ function FeatureOverview() {
       <h2 id={titleId} className="font-serif text-page-title font-display">
         {t("landing.overview")}
       </h2>
-      <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-8 lg:grid-cols-4">
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {featureGroups.map((group) => (
-          <div key={group.key} className="border-t border-rule pt-3">
-            <h3 className="text-sm font-semibold">
-              <Link to="/features" hash={group.key} className={featureLink}>
-                {t(`landing.featuresPage.groups.${group.key}`)}
-              </Link>
-            </h3>
-            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              {group.features.map((feature) => (
-                <li key={feature}>
-                  <Link to="/features" hash={feature} className={featureLink}>
+          <li
+            key={group.key}
+            className="relative flex flex-col rounded-xl border-2 border-edge bg-card p-5 text-card-foreground shadow-pop transition duration-base ease-spring has-[a:hover]:-translate-y-0.5 has-[a:hover]:shadow-pop-lg"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="text-base font-semibold">
+                <Link
+                  to="/features"
+                  search={{ group: group.key }}
+                  className="rounded-sm focus-ring after:absolute after:inset-0 after:rounded-xl"
+                >
+                  {t(`landing.featuresPage.groups.${group.key}`)}
+                </Link>
+              </h3>
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {group.features.map((feature, index) => (
+                <span key={feature}>
+                  {index > 0 ? " " : null}
+                  <span className="whitespace-nowrap">
                     {t(`landing.featuresPage.items.${feature}.title`)}
-                  </Link>
-                </li>
+                    {index < group.features.length - 1 ? " ·" : null}
+                  </span>
+                </span>
               ))}
-            </ul>
-          </div>
+            </p>
+          </li>
         ))}
-        <div className="border-t border-rule pt-4">
+        <li className="flex items-center justify-center p-5 sm:justify-start lg:justify-center">
           <Link to="/features" className={buttonVariants({ variant: "outline" })}>
-            {t("landing.seeFeatures")}
+            {t("landing.seeFeatures", { count: featureCount })}
             <ArrowRight aria-hidden="true" />
           </Link>
-        </div>
-      </div>
+        </li>
+      </ul>
     </section>
   );
 }
