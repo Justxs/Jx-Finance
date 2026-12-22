@@ -5,7 +5,7 @@ Back to the [feature walkthrough](README.md). See also [architecture overview](.
 ```mermaid
 flowchart LR
     Browser["Browser<br/>React 19, TanStack Router, Query, Form"]
-    Client["Script<br/>personal API token;<br/>/api/mcp not yet reachable with one"]
+    Client["Script or AI client<br/>personal API token;<br/>REST or MCP at /api/mcp"]
     Caddy["Caddy<br/>static site, security headers, /api proxy"]
     Maps[["maps volume<br/>lithuania.pmtiles, read only"]]
     Api["ASP.NET Core API<br/>FastEndpoints, background jobs, Tesseract"]

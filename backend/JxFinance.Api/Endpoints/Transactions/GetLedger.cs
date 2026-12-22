@@ -1,4 +1,5 @@
 using JxFinance.Common.Json;
+using JxFinance.Common.Mcp;
 using JxFinance.Common.OpenApi;
 using JxFinance.Endpoints.Transactions.GetTransactions;
 using JxFinance.Endpoints.Transactions.Interfaces;
@@ -66,6 +67,7 @@ public sealed class GetLedgerEndpoint(ITransactionQueryService transactionServic
     {
         Get(ApiRoutes.Transactions + "/ledger");
         Group<TransactionsGroup>();
+        Metadata(NotAnMcpTool.Instance);
     }
 
     public override async Task HandleAsync(GetLedgerRequest req, CancellationToken ct) =>

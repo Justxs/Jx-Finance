@@ -1,3 +1,4 @@
+using JxFinance.Common.Mcp;
 using JxFinance.Endpoints.Households.Interfaces;
 using JxFinance.Endpoints.Households.Shared;
 
@@ -22,6 +23,7 @@ public sealed class GetHouseholdInvitationsEndpoint(IHouseholdInvitationService 
     {
         Get(ApiRoutes.Households + "/invitations");
         Group<HouseholdsGroup>();
+        Metadata(NotAnMcpTool.Instance);
     }
 
     public override async Task HandleAsync(CancellationToken ct) =>

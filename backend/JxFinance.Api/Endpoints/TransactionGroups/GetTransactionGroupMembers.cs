@@ -1,3 +1,4 @@
+using JxFinance.Common.Mcp;
 using JxFinance.Endpoints.TransactionGroups.Interfaces;
 using JxFinance.Endpoints.TransactionGroups.Shared;
 using JxFinance.Endpoints.Transactions.Shared;
@@ -33,6 +34,7 @@ public sealed class GetTransactionGroupMembersEndpoint(ITransactionGroupService 
     {
         Get(ApiRoutes.TransactionGroups + "/{id}/members");
         Group<TransactionGroupsGroup>();
+        Metadata(NotAnMcpTool.Instance);
         Description(d => d.ProducesProblemDetails(404));
     }
 

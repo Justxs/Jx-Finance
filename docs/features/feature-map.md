@@ -264,7 +264,7 @@ flowchart LR
     end
     SInv --> FInv["Investments page, tax summary,<br/>investment cash flow on the dashboard,<br/>BrokerSyncJob, PriceSyncJob"]
     SRec --> FRec["Fill from receipt"]
-    STok --> FTok["Personal API tokens;<br/>the MCP tools, not yet reachable with a token"]
+    STok --> FTok["Personal API tokens<br/>and the MCP tools"]
     SLoc --> FLoc["Places on transactions, place filter,<br/>expense by place and its map"]
     SLearn --> FLearn["Learned category guesses in the import,<br/>the form and Suggest categories"]
 
@@ -359,7 +359,7 @@ flowchart LR
         Folder[("import inbox folder")]
     end
     Member["Member in a browser"] -->|"cookie session"| Jx
-    Script["Script, or later an AI client over MCP"] -->|"personal API token"| Jx
+    Script["Script, or an AI client over MCP"] -->|"personal API token"| Jx
     Bank["Bank statement exports"] -.->|"files, uploaded or dropped"| Folder
     Folder --> Jx
     Jx -->|"multi-currency"| Frank

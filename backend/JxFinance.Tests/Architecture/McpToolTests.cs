@@ -46,16 +46,12 @@ public sealed class McpToolTests
         "get_goals",
         "get_household",
         "get_household_audit",
-        "get_household_invitations",
         "get_households",
         "get_investment_transactions",
-        "get_ledger",
         "get_monthly_trend",
         "get_net_worth",
         "get_net_worth_history",
         "get_payee_names",
-        "get_ping",
-        "get_places",
         "get_portfolio",
         "get_reconciliation_preview",
         "get_reconciliations",
@@ -72,7 +68,6 @@ public sealed class McpToolTests
         "get_tags",
         "get_tax_summary",
         "get_transaction",
-        "get_transaction_group_members",
         "get_transaction_groups",
         "get_transactions",
         "get_transactions_summary",
@@ -85,7 +80,7 @@ public sealed class McpToolTests
     ];
 
     [Fact]
-    public void Exactly_the_token_routes_without_a_file_answer_are_mcp_tools()
+    public void Exactly_the_token_routes_without_a_file_answer_or_an_opt_out_are_mcp_tools()
     {
         var tools = FastEndpointsPipeline.Endpoints
             .Select(endpoint => endpoint.Metadata.GetMetadata<McpToolInfo>()?.Name)
@@ -98,8 +93,8 @@ public sealed class McpToolTests
             Tools,
             tools,
             ListName,
-            tool => $"{tool} is an MCP tool but not in {ListName}. Every token-readable or token-writable route without a file answer becomes a tool (McpTools.OptIn); add it if an AI client holding a personal API token may call it, or take the route off the token lists.",
-            tool => $"{tool} is in {ListName} but no endpoint exposes it any more. Remove it from the list if the endpoint was renamed, removed or taken off the token lists on purpose.");
+            tool => $"{tool} is an MCP tool but not in {ListName}. Every token-readable or token-writable route without a file answer becomes a tool (McpTools.OptIn); add it if an AI client holding a personal API token may call it, or mark the endpoint with NotAnMcpTool.",
+            tool => $"{tool} is in {ListName} but no endpoint exposes it any more. Remove it from the list if the endpoint was renamed, removed, marked NotAnMcpTool or taken off the token lists on purpose.");
     }
 
     [Fact]

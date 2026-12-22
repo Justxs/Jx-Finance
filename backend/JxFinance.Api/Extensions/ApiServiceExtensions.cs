@@ -34,8 +34,10 @@ public static class ApiServiceExtensions
             form => form.MultipartBodyLengthLimit = UploadBackupEndpoint.MaxFileBytes + (1024 * 1024));
         builder.Services.AddFastEndpoints(DiscoveredTypes.All);
         builder.Services.AddMcp(McpTools.Configure)
-            .AddMcpServer()
-            .WithRequestFilters(filters => filters.AddListToolsFilter(McpTools.DescribeArguments));
+            .AddMcpServer(McpTools.ConfigureServer)
+            .WithRequestFilters(filters => filters
+                .AddListToolsFilter(McpTools.DescribeArguments)
+                .AddCallToolFilter(McpTools.HonourIdempotencyKey));
         builder.Services.RegisterServicesFromJxFinanceApi();
         builder.Services.AddApiOpenApiDocument();
         builder.Services.AddRateLimiter(PersonalApiTokenRateLimit.Configure);

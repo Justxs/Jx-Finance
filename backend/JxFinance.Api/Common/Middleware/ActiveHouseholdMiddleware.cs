@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using JxFinance.Common.Mcp;
 using JxFinance.Domain.Households;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
@@ -28,6 +30,7 @@ public sealed class ActiveHouseholdMiddleware(RequestDelegate next)
             if (isMember)
             {
                 context.Items[ActiveHousehold.ItemKey] = householdId;
+                CarryIntoToolCalls(context, householdId);
             }
         }
 
@@ -55,6 +58,14 @@ public sealed class ActiveHouseholdMiddleware(RequestDelegate next)
         var asked = header.Length > 0 ? header : query;
         requested = Guid.TryParse(asked, out var parsed) && parsed != Guid.Empty ? new HouseholdId(parsed) : null;
         return true;
+    }
+
+    private static void CarryIntoToolCalls(HttpContext context, HouseholdId householdId)
+    {
+        if (context.GetEndpoint()?.Metadata.GetMetadata<McpRoute>() is not null)
+        {
+            context.User.AddIdentity(new ClaimsIdentity([new Claim(AuthClaims.ActiveHousehold, householdId.Value.ToString())]));
+        }
     }
 
     private static Task RefuseAsync(HttpContext context) =>

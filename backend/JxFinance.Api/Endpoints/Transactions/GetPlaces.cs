@@ -1,4 +1,5 @@
 using FluentValidation;
+using JxFinance.Common.Mcp;
 using JxFinance.Common.Settings;
 using JxFinance.Domain.Settings;
 using JxFinance.Domain.Transactions;
@@ -62,6 +63,7 @@ public sealed class GetPlacesEndpoint(IPlaceService placeService)
     {
         Get(ApiRoutes.Transactions + "/places");
         Group<TransactionsGroup>();
+        Metadata(NotAnMcpTool.Instance);
         Metadata(new RequiresFeature(Feature.Locations));
     }
 

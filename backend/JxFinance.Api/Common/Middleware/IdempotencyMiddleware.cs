@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using JxFinance.Common.Mcp;
 using JxFinance.Infrastructure.Auth;
 using JxFinance.Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace JxFinance.Common.Middleware;
 
@@ -12,25 +12,10 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
     private const string JsonContentType = "application/json; charset=utf-8";
     private const string ProblemContentType = "application/problem+json";
 
-    private static readonly DomainError KeyTooLong = new(
-        ErrorCodes.TextTooLong,
-        $"The {ApiIdempotencyKey.HeaderName} header holds at most {ApiIdempotencyKey.KeyMaxLength} characters.");
-
-    private static readonly DomainError KeyMalformed = new(
-        ErrorCodes.TextInvalidFormat,
-        $"The {ApiIdempotencyKey.HeaderName} header must be 1 to {ApiIdempotencyKey.KeyMaxLength} visible ASCII characters.");
-
-    private static readonly DomainError KeyReused = new(
-        ErrorCodes.IdempotencyKeyReused,
-        $"This {ApiIdempotencyKey.HeaderName} was already used for a different request. Send a new key for a new request.");
-
-    private static readonly DomainError StillRunning = new(
-        ErrorCodes.ConflictBusy,
-        $"The first request with this {ApiIdempotencyKey.HeaderName} is still running. Try again in a moment.");
-
     public async Task InvokeAsync(HttpContext context, AppDbContext db, IClock clock)
     {
         if (!(HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsPatch(context.Request.Method))
+            || context.GetEndpoint()?.Metadata.GetMetadata<McpRoute>() is not null
             || !context.Request.Headers.TryGetValue(ApiIdempotencyKey.HeaderName, out var header)
             || !Guid.TryParse(context.User.FindFirstValue(AuthClaims.TokenId), out var tokenId))
         {
@@ -39,7 +24,7 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         }
 
         var key = header.ToString();
-        if (KeyError(key) is { } invalid)
+        if (IdempotencyKeyClaim.KeyError(key) is { } invalid)
         {
             await ProblemResponses.WriteAsync(context, invalid);
             return;
@@ -57,8 +42,8 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
             request.Headers[ActiveHousehold.HeaderName].ToString(),
             body.ToArray());
 
-        var claim = new KeyClaim(db, tokenId, key);
-        var outcome = await claim.TakeAsync(hash, Microseconds(clock.UtcNow), context.RequestAborted);
+        var claim = new IdempotencyKeyClaim(db, tokenId, key);
+        var outcome = await claim.TakeAsync(hash, clock.UtcNow, context.RequestAborted);
         if (outcome.Stored is { } stored)
         {
             await ReplayAsync(context, stored);
@@ -87,20 +72,7 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
-    private static DateTimeOffset Microseconds(DateTimeOffset instant) =>
-        instant.AddTicks(-(instant.Ticks % TimeSpan.TicksPerMicrosecond));
-
-    private static DomainError? KeyError(string key)
-    {
-        if (key.Length > ApiIdempotencyKey.KeyMaxLength)
-        {
-            return KeyTooLong;
-        }
-
-        return key.Length == 0 || key.Any(c => c is < '!' or > '~') ? KeyMalformed : null;
-    }
-
-    private async Task RunAsync(HttpContext context, KeyClaim claim, DateTimeOffset claimedAt)
+    private async Task RunAsync(HttpContext context, IdempotencyKeyClaim claim, DateTimeOffset claimedAt)
     {
         var response = context.Response;
         var original = response.Body;
@@ -148,71 +120,5 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
             response.ContentType = response.StatusCode >= StatusCodes.Status400BadRequest ? ProblemContentType : JsonContentType;
             await response.WriteAsync(body, context.RequestAborted);
         }
-    }
-
-    private sealed record ClaimOutcome(DateTimeOffset ClaimedAt, ApiIdempotencyKey? Stored = null, DomainError? Refusal = null);
-
-    private sealed class KeyClaim(AppDbContext db, Guid tokenId, string key)
-    {
-        private IQueryable<ApiIdempotencyKey> Row => db.ApiIdempotencyKeys.Where(k => k.TokenId == tokenId && k.Key == key);
-
-        public async Task<ClaimOutcome> TakeAsync(string hash, DateTimeOffset now, CancellationToken ct)
-        {
-            var inserted = await db.Database.ExecuteSqlAsync(
-                $"""
-                INSERT INTO "ApiIdempotencyKeys" ("TokenId", "Key", "RequestHash", "CreatedAt")
-                VALUES ({tokenId}, {key}, {hash}, {now})
-                ON CONFLICT DO NOTHING
-                """,
-                ct);
-            if (inserted == 1)
-            {
-                return new ClaimOutcome(now);
-            }
-
-            var existing = await Row.AsNoTracking().FirstOrDefaultAsync(ct);
-            if (existing is null)
-            {
-                return new ClaimOutcome(now, Refusal: StillRunning);
-            }
-
-            var expired = existing.CreatedAt <= now - ApiIdempotencyKey.Lifetime;
-            if (!expired && existing.RequestHash != hash)
-            {
-                return new ClaimOutcome(now, Refusal: KeyReused);
-            }
-
-            if (!expired && existing.StatusCode is not null)
-            {
-                return new ClaimOutcome(now, Stored: existing);
-            }
-
-            if (!expired && existing.CreatedAt > now - ApiIdempotencyKey.ClaimTimeout)
-            {
-                return new ClaimOutcome(now, Refusal: StillRunning);
-            }
-
-            var taken = await Row
-                .Where(k => k.CreatedAt == existing.CreatedAt)
-                .ExecuteUpdateAsync(
-                    s => s.SetProperty(k => k.RequestHash, hash)
-                        .SetProperty(k => k.CreatedAt, now)
-                        .SetProperty(k => k.StatusCode, (int?)null)
-                        .SetProperty(k => k.Body, (string?)null)
-                        .SetProperty(k => k.Location, (string?)null),
-                    ct);
-            return taken == 1 ? new ClaimOutcome(now) : new ClaimOutcome(now, Refusal: StillRunning);
-        }
-
-        public Task<int> StoreAsync(DateTimeOffset claimedAt, int statusCode, string? body, string? location) =>
-            Row.Where(k => k.CreatedAt == claimedAt)
-                .ExecuteUpdateAsync(
-                    s => s.SetProperty(k => k.StatusCode, statusCode)
-                        .SetProperty(k => k.Body, body)
-                        .SetProperty(k => k.Location, location),
-                    CancellationToken.None);
-
-        public Task<int> ReleaseAsync(DateTimeOffset claimedAt) =>
-            Row.Where(k => k.CreatedAt == claimedAt && k.StatusCode == null).ExecuteDeleteAsync(CancellationToken.None);
     }
 }
