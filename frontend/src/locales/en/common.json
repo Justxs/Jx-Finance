@@ -919,7 +919,8 @@
       "home": "Home",
       "features": "Features"
     },
-    "seeFeatures": "See all features",
+    "seeFeatures_one": "See {{count}} feature",
+    "seeFeatures_other": "See all {{count}} features",
     "overview": "What you'll find inside",
     "sample": {
       "label": "Sample ledger",
@@ -965,19 +966,34 @@
       "phoneCode": "Code from your phone",
       "on": "On"
     },
+    "steps": {
+      "title": "How it works",
+      "download": {
+        "title": "Download your statement",
+        "text": "Get the file from your bank's website. Jx Finance never logs in to your bank."
+      },
+      "check": {
+        "title": "Check each line",
+        "text": "Your rules fill in categories and spot transfers. Nothing is saved until you say so."
+      },
+      "see": {
+        "title": "See where the money went",
+        "text": "Budgets, goals and reports update straight away."
+      }
+    },
     "statement": {
       "title": "In short",
       "bank": {
         "label": "Logins to your bank",
-        "text": "Jx Finance never logs in to your bank and never moves money. You download a statement from your bank, upload it, and check each line before it is saved."
+        "text": "You upload statements yourself. Jx Finance never moves money."
       },
       "privacy": {
         "label": "Outside companies that see your data",
-        "text": "Your data stays on your own computer or server. There are no ads and no tracking, and nothing is sent anywhere else unless an administrator switches it on."
+        "text": "No ads or tracking. Nothing leaves your server unless an administrator switches it on."
       },
       "currencies": {
         "label": "Currencies",
-        "text": "Pay in euros, dollars or any of 30 currencies. Totals are shown in one main currency."
+        "text": "Totals are shown in one main currency."
       },
       "languages": {
         "label": "Languages",
@@ -985,7 +1001,7 @@
       },
       "price": {
         "label": "Price",
-        "text": "Free to use, and the code is open for anyone to read."
+        "text": "Free, and the code is open for anyone to read."
       }
     },
     "close": {
@@ -1004,6 +1020,9 @@
     "featuresPage": {
       "title": "What Jx Finance can do",
       "lead": "Each part comes with an example of how a household might use it. An administrator can switch parts on or off.",
+      "jump": "Feature groups",
+      "count_one": "{{count}} feature",
+      "count_other": "{{count}} features",
       "example": "For example:",
       "groups": {
         "everyday": "Everyday money",

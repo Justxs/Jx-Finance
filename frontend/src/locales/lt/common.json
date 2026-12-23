@@ -979,7 +979,10 @@
       "home": "Pradžia",
       "features": "Funkcijos"
     },
-    "seeFeatures": "Visos funkcijos",
+    "seeFeatures_one": "Visos {{count}} funkcija",
+    "seeFeatures_few": "Visos {{count}} funkcijos",
+    "seeFeatures_many": "Visos {{count}} funkcijos",
+    "seeFeatures_other": "Visos {{count}} funkcijų",
     "overview": "Ką rasite viduje",
     "sample": {
       "label": "Pavyzdinės operacijos",
@@ -1025,19 +1028,34 @@
       "phoneCode": "Kodas iš telefono",
       "on": "Įjungta"
     },
+    "steps": {
+      "title": "Kaip tai veikia",
+      "download": {
+        "title": "Atsisiųskite išrašą",
+        "text": "Parsisiųskite failą iš banko svetainės. Jx Finance prie jūsų banko nesijungia."
+      },
+      "check": {
+        "title": "Peržiūrėkite eilutes",
+        "text": "Taisyklės pačios parenka kategorijas ir atpažįsta pervedimus. Niekas neišsaugoma, kol nepatvirtinsite."
+      },
+      "see": {
+        "title": "Matykite, kur dingo pinigai",
+        "text": "Biudžetai, tikslai ir ataskaitos atsinaujina iš karto."
+      }
+    },
     "statement": {
       "title": "Trumpai",
       "bank": {
         "label": "Prisijungimai prie banko",
-        "text": "Jx Finance niekada nesijungia prie jūsų banko ir neatlieka jokių mokėjimų. Atsisiunčiate išrašą iš banko, įkeliate jį ir peržiūrite kiekvieną eilutę, prieš ją išsaugodami."
+        "text": "Išrašus įkeliate patys. Jx Finance neatlieka jokių mokėjimų."
       },
       "privacy": {
         "label": "Kitos įmonės, kurios mato jūsų duomenis",
-        "text": "Duomenys lieka jūsų kompiuteryje ar serveryje. Jokių reklamų ir sekimo; niekas niekur nesiunčiama, nebent tai įjungia administratorius."
+        "text": "Jokių reklamų ir sekimo. Niekas nepalieka jūsų serverio, nebent tai įjungia administratorius."
       },
       "currencies": {
         "label": "Valiutos",
-        "text": "Mokėkite eurais, doleriais ar bet kuria kita iš 30 valiutų. Sumos rodomos viena pagrindine valiuta."
+        "text": "Sumos rodomos viena pagrindine valiuta."
       },
       "languages": {
         "label": "Kalbos",
@@ -1045,7 +1063,7 @@
       },
       "price": {
         "label": "Kaina",
-        "text": "Naudotis galima nemokamai, o programos kodą gali peržiūrėti kiekvienas."
+        "text": "Nemokama, o kodą gali peržiūrėti kiekvienas."
       }
     },
     "close": {
@@ -1064,6 +1082,11 @@
     "featuresPage": {
       "title": "Ką galite daryti su Jx Finance",
       "lead": "Prie kiekvienos dalies rasite pavyzdį, kaip ja gali naudotis namų ūkis. Kai kurias dalis administratorius gali įjungti arba išjungti.",
+      "jump": "Funkcijų grupės",
+      "count_one": "{{count}} funkcija",
+      "count_few": "{{count}} funkcijos",
+      "count_many": "{{count}} funkcijos",
+      "count_other": "{{count}} funkcijų",
       "example": "Pavyzdžiui:",
       "groups": {
         "everyday": "Kasdieniai finansai",

@@ -54,6 +54,19 @@ export const SampleLedgerReadsAsAStatement = meta.story({
   },
 });
 
+export const HowItWorksInThreeSteps = meta.story({
+  play: async ({ canvas }) => {
+    const steps = within(canvas.getByRole("region", { name: "How it works" }));
+    await expect(
+      steps.getAllByRole("heading", { level: 3 }).map((step) => step.textContent),
+    ).toEqual(["Download your statement", "Check each line", "See where the money went"]);
+    await expect(canvas.getByRole("link", { name: "Planning" })).toHaveAttribute(
+      "href",
+      "/features?group=plan",
+    );
+  },
+});
+
 export const SupportLinkSwitchedOff = meta.story({
   parameters: withHandlers(supportLinkOffHandler),
   play: async ({ canvas }) => {

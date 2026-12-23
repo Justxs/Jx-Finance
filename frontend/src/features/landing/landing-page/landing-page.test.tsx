@@ -83,3 +83,18 @@ test("a signed-in user who opens the features page goes to the dashboard", async
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard"), appWait);
 });
+
+test("a feature group on the landing page opens its tab on the features page", async () => {
+  setAuthenticated(false);
+  const { router } = mountApp("/");
+
+  await landingShown();
+  fireEvent.click(screen.getByRole("link", { name: "Planning" }));
+
+  await waitFor(() => expect(router.state.location.pathname).toBe("/features"), appWait);
+  expect(router.state.location.search).toEqual({ group: "plan" });
+  expect(
+    await screen.findByRole("tab", { name: "Planning", selected: true }, appWait),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 3, name: "Budgets" })).toBeInTheDocument();
+});

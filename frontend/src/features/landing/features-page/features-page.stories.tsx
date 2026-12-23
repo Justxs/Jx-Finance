@@ -1,7 +1,7 @@
 import preview from "#.storybook/preview";
-import { expect } from "storybook/test";
+import { expect, userEvent } from "storybook/test";
 import { storyRouter } from "@/storybook/decorators";
-import { FeaturesPage, featureCount, featureGroups } from "./features-page";
+import { FeaturesPage, featureGroups } from "./features-page";
 
 const meta = preview.meta({
   title: "Features/Landing/FeaturesPage",
@@ -14,16 +14,39 @@ export const Default = meta.story({
     await expect(
       canvas.getByRole("heading", { level: 1, name: "What Jx Finance can do" }),
     ).toBeVisible();
-    await expect(canvas.getAllByRole("heading", { level: 2 }).length).toBeGreaterThanOrEqual(
-      featureGroups.length,
+    await expect(canvas.getAllByRole("tab")).toHaveLength(featureGroups.length);
+    await expect(canvas.getByRole("tab", { name: "Everyday money" })).toHaveAttribute(
+      "aria-selected",
+      "true",
     );
-    await expect(canvas.getAllByText("For example:")).toHaveLength(featureCount);
-    await expect(canvas.getByRole("heading", { name: "Budgets" })).toBeVisible();
+    await expect(canvas.getAllByText("For example:")).toHaveLength(
+      featureGroups[0].features.length,
+    );
+    await expect(canvas.getByRole("heading", { level: 3, name: "Bank statements" })).toBeVisible();
+  },
+});
+
+export const OpenedOnAGroup = meta.story({
+  parameters: { tanstack: { router: storyRouter("/features", { group: "wealth" }) } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("tab", { name: "What you own" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(canvas.getByText("4 features")).toBeVisible();
     await expect(
       canvas.getByRole("img", {
         name: "Net worth over the last six months, rising",
       }),
     ).toBeInTheDocument();
+  },
+});
+
+export const SwitchToAnotherGroup = meta.story({
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("tab", { name: "Planning" }));
+    await expect(await canvas.findByRole("heading", { level: 3, name: "Budgets" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { level: 3, name: "Bank statements" })).toBeNull();
   },
 });
 

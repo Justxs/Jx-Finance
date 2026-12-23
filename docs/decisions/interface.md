@@ -22,6 +22,9 @@ Newest first. Each entry is a choice between real alternatives: what was chosen,
 
 Older entries are in the git history of this file (`git log -p -- docs/decisions/interface.md`).
 
+- **2026-12-22.** Show the features page one group at a time behind pill tabs, each feature as a card, and show the groups on the landing page as cards that open their tab.
+  - Rejected: One long page of all 37 features with a row of jump links; per-feature links in a plain list on the landing page.
+  - Why: The owner asked for a better way to show all features, after earlier asking for less text to read. One long page put about 110 lines of text in front of a visitor; a tab shows four to seven cards, and the group stays in the address so a link or the back button reopens it.
 - **2026-12-19.** Give Plum, Sepia and Graphite their own paper and a clearly coloured accent (berry, burnt orange, charcoal on cool grey) instead of hue-rotating the default at the same lightness.
   - Rejected: Keeping the rotated copies; adding more palettes.
   - Why: The owner found the three alternatives too alike: near-white paper and near-black accents left only a faint tint between them. The contrast test still guards every pair in both themes.
@@ -48,7 +51,4 @@ Older entries are in the git history of this file (`git log -p -- docs/decisions
 - **2026-10-03.** The Email and Discord sections of Settings › Installation become one "Notification providers" section with an Email and a Discord tab, and the profile's Notifications table shows a channel's column only while that channel is set up on the installation. With no channel set up the table keeps only the in-app column, hides the monthly digest row and its scopes, and has no Save
   - Rejected: Keeping two navigation entries; showing a disabled column for a channel that is not set up, with a note under the table saying why
   - Why: Two entries for the same job go against the fewer-pages direction, and the two forms sit naturally side by side as tabs. The owner found the disabled columns and their notes noisy: a member cannot set up a channel, so a column they cannot use tells them nothing they can act on
-- **2026-10-03.** The palette searches transactions by handing off to the ledger: any text adds a last row, "Search transactions for “…”", that opens `/transactions?search=…`. The empty state went with it, since a query can no longer come back empty
-  - Rejected: Fetching matching transactions into the palette; putting the row first; offering it only when nothing else matches; a separate search page
-  - Why: The ledger's `search` parameter already covers the description, the note, the payee, the place and the receipt items, with paging, sorting and the other filters beside it, so the palette still adds no endpoint and no request per keystroke, as decided on 2026-09-21. First place would make Enter run a transaction search for `tags` instead of opening Tags. Offering it only on no match would hide it whenever a payee also partly matches a category or a page name. A search page would be one more page, against the direction of fewer pages
 

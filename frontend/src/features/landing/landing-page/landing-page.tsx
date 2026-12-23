@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonVariants } from "@/components/ui/button/button";
-import { featureGroups } from "@/features/landing/features-page/features-page";
+import { featureCount, featureGroups } from "@/features/landing/features-page/features-page";
 import {
   ExternalLink,
   LandingShell,
@@ -23,6 +23,43 @@ const facts = [
   { key: "price", figure: 0, price: true },
 ] as const;
 
+const steps = ["download", "check", "see"] as const;
+
+function HowItWorks() {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const number = useNumberFormat();
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className={cn(landingColumn, "pt-12 pb-12 sm:pb-16 lg:pt-56")}
+    >
+      <h2 id={titleId} className="font-serif text-page-title font-display">
+        {t("landing.steps.title")}
+      </h2>
+      <ol className="mt-5 grid gap-x-12 gap-y-6 border-t border-rule pt-6 sm:grid-cols-3">
+        {steps.map((step, index) => (
+          <li key={step} className="flex gap-4 sm:flex-col sm:gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-edge bg-card text-lg font-extrabold tabular-nums shadow-pop-sm"
+            >
+              {number.format(index + 1)}
+            </span>
+            <div>
+              <h3 className="text-base font-semibold">{t(`landing.steps.${step}.title`)}</h3>
+              <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+                {t(`landing.steps.${step}.text`)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Statement() {
   const { t } = useTranslation();
   const titleId = useId();
@@ -35,27 +72,22 @@ function Statement() {
   });
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(landingColumn, "pt-12 pb-12 sm:pb-16 lg:pt-56")}
-    >
+    <section aria-labelledby={titleId} className={cn(landingColumn, "pb-12 sm:pb-16")}>
       <h2 id={titleId} className="font-serif text-page-title font-display">
         {t("landing.statement.title")}
       </h2>
-      <dl className="mt-5 divide-y divide-border border-y border-rule">
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 border-y border-rule py-2 lg:grid-cols-5 lg:gap-x-0 lg:divide-x lg:divide-border lg:py-0">
         {facts.map((fact) => (
           <div
             key={fact.key}
-            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_6rem] sm:items-baseline lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_8rem]"
+            className="flex flex-col py-4 last:col-span-2 lg:px-6 lg:py-6 lg:first:pl-0 lg:last:col-span-1 lg:last:pr-0"
           >
-            <dt className="col-start-1 row-start-1 text-sm font-semibold">
-              {t(`landing.statement.${fact.key}.label`)}
-            </dt>
-            <dd className="col-span-2 col-start-1 row-start-2 max-w-prose text-sm text-muted-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1">
-              {t(`landing.statement.${fact.key}.text`)}
-            </dd>
-            <dd className="col-start-2 row-start-1 text-right font-serif text-stat font-display tabular-nums sm:col-start-3">
+            <dt className="text-sm font-semibold">{t(`landing.statement.${fact.key}.label`)}</dt>
+            <dd className="order-first font-serif text-stat font-display tabular-nums">
               {"price" in fact ? euros.format(fact.figure) : number.format(fact.figure)}
+            </dd>
+            <dd className="mt-1 max-w-prose text-sm text-muted-foreground">
+              {t(`landing.statement.${fact.key}.text`)}
             </dd>
           </div>
         ))}
@@ -73,26 +105,44 @@ function FeatureOverview() {
       <h2 id={titleId} className="font-serif text-page-title font-display">
         {t("landing.overview")}
       </h2>
-      <div className="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {featureGroups.map((group) => (
-          <div key={group.key} className="border-t border-rule pt-3">
-            <h3 className="text-sm font-semibold">
-              {t(`landing.featuresPage.groups.${group.key}`)}
-            </h3>
-            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              {group.features.map((feature) => (
-                <li key={feature}>{t(`landing.featuresPage.items.${feature}.title`)}</li>
+          <li
+            key={group.key}
+            className="relative flex flex-col rounded-xl border-2 border-edge bg-card p-5 text-card-foreground shadow-pop transition duration-base ease-spring has-[a:hover]:-translate-y-0.5 has-[a:hover]:shadow-pop-lg"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="text-base font-semibold">
+                <Link
+                  to="/features"
+                  search={{ group: group.key }}
+                  className="rounded-sm focus-ring after:absolute after:inset-0 after:rounded-xl"
+                >
+                  {t(`landing.featuresPage.groups.${group.key}`)}
+                </Link>
+              </h3>
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {group.features.map((feature, index) => (
+                <span key={feature}>
+                  {index > 0 ? " " : null}
+                  <span className="whitespace-nowrap">
+                    {t(`landing.featuresPage.items.${feature}.title`)}
+                    {index < group.features.length - 1 ? " ·" : null}
+                  </span>
+                </span>
               ))}
-            </ul>
-          </div>
+            </p>
+          </li>
         ))}
-        <div className="border-t border-rule pt-4">
+        <li className="flex items-center justify-center p-5 sm:justify-start lg:justify-center">
           <Link to="/features" className={buttonVariants({ variant: "outline" })}>
-            {t("landing.seeFeatures")}
+            {t("landing.seeFeatures", { count: featureCount })}
             <ArrowRight aria-hidden="true" />
           </Link>
-        </div>
-      </div>
+        </li>
+      </ul>
     </section>
   );
 }
@@ -146,6 +196,7 @@ export function LandingPage() {
 
   return (
     <LandingShell hero={hero}>
+      <HowItWorks />
       <Statement />
       <FeatureOverview />
     </LandingShell>
