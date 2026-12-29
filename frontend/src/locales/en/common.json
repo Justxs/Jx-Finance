@@ -44,7 +44,8 @@
     "close": "Close",
     "rename": "Rename",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "showPassword": "Show password"
   },
   "common": {
     "actions": "Actions",

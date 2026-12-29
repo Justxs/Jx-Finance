@@ -136,7 +136,7 @@ export default defineConfig({
               allow: ["layout", "rounded"],
             },
             {
-              pattern: "^Input$",
+              pattern: "^(Password)?Input$",
               allow: ["layout", "stale", "font-family"],
             },
           ],
