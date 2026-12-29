@@ -44,7 +44,8 @@
     "close": "Uždaryti",
     "rename": "Pervadinti",
     "moveUp": "Pakelti",
-    "moveDown": "Nuleisti"
+    "moveDown": "Nuleisti",
+    "showPassword": "Rodyti slaptažodį"
   },
   "common": {
     "actions": "Veiksmai",

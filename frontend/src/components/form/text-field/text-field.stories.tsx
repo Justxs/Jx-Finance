@@ -58,7 +58,18 @@ export const WithHint = meta.story({
   args: { hint: "Shown on every report." },
 });
 
-export const Password = meta.story({ args: { type: "password" } });
+export const Password = meta.story({
+  args: { type: "password" },
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText("Name");
+    await userEvent.type(input, "correct horse");
+    await userEvent.click(canvas.getByRole("button", { name: "Show password" }));
+    await expect(input).toHaveAttribute("type", "text");
+    await expect(input).toHaveValue("correct horse");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(input).toHaveAttribute("type", "password");
+  },
+});
 
 export const Disabled = meta.story({ args: { disabled: true } });
 
